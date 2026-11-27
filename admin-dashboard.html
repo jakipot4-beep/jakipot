@@ -13,7 +13,6 @@
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
         
-        /* ✅ Mobile Keyboard Support */
         html, body { 
             height: 100%; 
             height: 100dvh;
@@ -84,6 +83,39 @@
         .img-preview-box img { width: 100%; height: 100%; object-fit: cover; }
         .img-preview-badge { position: absolute; top: 8px; left: 8px; background: rgba(16, 185, 129, 0.9); color: #fff; padding: 3px 8px; border-radius: 6px; font-size: 10px; font-weight: 800; }
 
+        /* ---------- WATCH & EARN — Video Upload ---------- */
+        .video-preview-box {
+            margin-top: 10px; display: none;
+            border-radius: 12px; overflow: hidden;
+            border: 1px solid var(--border-light);
+            background: #000; position: relative; height: 180px;
+        }
+        .video-preview-box.show { display: block; }
+        .video-preview-box video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+        .video-preview-badge {
+            position: absolute; top: 8px; left: 8px;
+            background: rgba(0, 217, 255, 0.9); color: #000;
+            padding: 3px 8px; border-radius: 6px;
+            font-size: 10px; font-weight: 800; z-index: 2;
+        }
+
+        .upload-progress {
+            width: 100%; height: 6px;
+            background: var(--bg-elevated); border-radius: 3px;
+            overflow: hidden; margin-top: 8px; display: none;
+        }
+        .upload-progress.show { display: block; }
+        .upload-progress-bar {
+            height: 100%; background: var(--cyan);
+            width: 0%; transition: width 0.2s ease;
+        }
+
+        .file-hint {
+            font-size: 11px; color: var(--text-muted);
+            margin-top: 4px; font-weight: 600;
+        }
+        .file-hint.warn { color: var(--gold); }
+
         /* ============================================================
            CHAT DESIGN — Responsive Drill-Down Layout
            ============================================================ */
@@ -102,7 +134,6 @@
         .chat-avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
         .chat-avatar-circle.global { background: linear-gradient(135deg, var(--cyan), var(--emerald)); border-color: var(--cyan); box-shadow: 0 0 15px rgba(0, 217, 255, 0.4); font-size: 22px; }
 
-        /* ✅ Unread Dot */
         .unread-dot { position: absolute; top: 0; right: 0; width: 12px; height: 12px; background: var(--emerald); border-radius: 50%; border: 2px solid var(--bg-card); box-shadow: 0 0 8px var(--emerald); display: none; }
 
         .chat-preview { flex: 1; min-width: 0; }
@@ -133,7 +164,6 @@
         .msg img.msg-image { max-width: 100%; border-radius: 12px; margin-bottom: 5px; }
         .msg-sender-name { font-size: 11px; font-weight: 800; color: var(--gold); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
 
-        /* ✅ Voice Note UI in Admin */
         .voice-bubble { display: flex; align-items: center; gap: 12px; min-width: 200px; padding: 5px !important; }
         .voice-play-btn { background: transparent; border: none; cursor: pointer; display: grid; place-items: center; padding: 0; width: 28px; height: 28px; color: inherit; font-size: 18px; }
         .voice-progress-container { flex: 1; height: 4px; background: rgba(0,0,0,0.2); border-radius: 2px; position: relative; cursor: pointer; margin-top: 5px; }
@@ -150,13 +180,10 @@
         .btn-img { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--border-light); background: var(--bg-elevated); color: var(--cyan); font-size: 20px; cursor: pointer; display: grid; place-items: center; transition: 0.2s; flex-shrink: 0; }
         .btn-img:hover { background: #334155; }
 
-        /* ✅ MOBILE RESPONSIVE: Drill down logic */
         @media (max-width: 768px) {
             .chat-sidebar { width: 100%; border-right: none; }
             .chat-main { display: none; width: 100%; }
             .mobile-back-btn { display: block; }
-            
-            /* When chat is open, hide sidebar and show chat main */
             .chat-container.chat-open .chat-sidebar { display: none; }
             .chat-container.chat-open .chat-main { display: flex; }
         }
@@ -200,6 +227,8 @@
         <div class="nav-tab" onclick="switchTab('withdrawals', this)">🏦 Withdrawals</div>
         <div class="nav-tab" onclick="switchTab('plans', this)">📈 Plans</div>
         <div class="nav-tab" onclick="switchTab('ads', this)">📢 Ads</div>
+        <div class="nav-tab" onclick="switchTab('packages', this)">🎬 Create Package</div>
+        <div class="nav-tab" onclick="switchTab('mix', this)">🎥 Movie Mix</div>
         <div class="nav-tab" onclick="switchTab('machine', this)">🏭 Trending Machine</div>
         <div class="nav-tab" onclick="switchTab('challenge', this)">⚔️ Challenge</div>
         <div class="nav-tab" onclick="switchTab('live-trending', this)">📉 Live Trending Engine</div>
@@ -286,7 +315,6 @@
         <div class="tab-panel" id="tab-users">
             <div class="page-title">Manage Users</div>
             
-            <!-- ✅ BULK BALANCE ADJUSTMENT -->
             <div class="form-card" style="border-color: rgba(0, 217, 255, 0.3);">
                 <h3 style="margin-bottom: 10px; color: var(--cyan);">Bulk Balance Adjustment</h3>
                 <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 15px;">Apply an amount to ALL users at once. This is permanent.</p>
@@ -352,7 +380,6 @@
             <div class="list-container" id="plans-list"></div>
         </div>
 
-        <!-- 📢 ADS TAB -->
         <div class="tab-panel" id="tab-ads">
             <div class="page-title">Create New Advertisement</div>
             <p style="font-size: 13px; color: var(--gold); margin-bottom: 20px; line-height: 1.5;">
@@ -393,6 +420,147 @@
             <div class="page-title" style="margin-top: 30px;">Existing Ads</div>
             <div class="list-container" id="ads-list">
                 <div style="color: var(--text-muted); text-align: center; padding: 20px;">Loading ads...</div>
+            </div>
+        </div>
+
+        <!-- 🎬 CREATE INVEST PACKAGE TAB -->
+        <div class="tab-panel" id="tab-packages">
+            <div class="page-title">Create Invest Package</div>
+            <p style="font-size: 13px; color: var(--gold); margin-bottom: 20px; line-height: 1.5;">
+                <b>Note:</b> The invest movie plays <b>once</b> for the user immediately after they invest, then never again. Users will see the movie's <b>cover image</b> daily on their task card, but the videos they actually watch every day come from the <b>Movie Mix library</b>. Make sure you have at least <b>4 mix videos</b> uploaded before creating packages.
+            </p>
+
+            <div class="form-card">
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label>Movie Cover Image *</label>
+                        <input type="file" id="pkg-cover-file" accept="image/jpeg,image/jpg,image/png,image/webp" hidden onchange="uploadPackageCover(this)">
+                        <button type="button" class="btn btn-neutral" id="pkg-cover-btn" onclick="document.getElementById('pkg-cover-file').click()" style="width: 100%; padding: 14px; font-size: 14px;">📁 Upload Cover</button>
+                    </div>
+                    <div class="input-group">
+                        <label>Invest Movie * (Max 4 min)</label>
+                        <input type="file" id="pkg-video-file" accept="video/mp4,video/webm,video/quicktime" hidden onchange="uploadPackageVideo(this)">
+                        <button type="button" class="btn btn-neutral" id="pkg-video-btn" onclick="document.getElementById('pkg-video-file').click()" style="width: 100%; padding: 14px; font-size: 14px;">📁 Upload Movie (&lt; 4 min)</button>
+                        <div class="file-hint warn">⚠️ Videos longer than 4:00 will be rejected</div>
+                    </div>
+                </div>
+
+                <div class="img-preview-box" id="pkg-cover-preview">
+                    <span class="img-preview-badge">COVER PREVIEW</span>
+                    <img id="pkg-cover-preview-tag" src="" alt="Cover preview">
+                </div>
+
+                <div class="video-preview-box" id="pkg-video-preview">
+                    <span class="video-preview-badge">MOVIE PREVIEW</span>
+                    <video id="pkg-video-preview-tag" controls muted playsinline></video>
+                </div>
+
+                <div class="upload-progress" id="pkg-video-progress">
+                    <div class="upload-progress-bar" id="pkg-video-progress-bar"></div>
+                </div>
+
+                <div class="form-grid" style="margin-top: 15px;">
+                    <div class="input-group">
+                        <label>Movie Title *</label>
+                        <input type="text" id="pkg-title" placeholder="e.g. Test Package Movie">
+                    </div>
+                    <div class="input-group">
+                        <label>Category</label>
+                        <input type="text" id="pkg-category" placeholder="e.g. Adventure" value="Adventure">
+                    </div>
+                </div>
+
+                <div class="input-group" style="margin-bottom: 15px;">
+                    <label>Description</label>
+                    <textarea id="pkg-desc" rows="3" placeholder="Short description of the movie..."></textarea>
+                </div>
+
+                <div class="form-grid">
+                    <div class="input-group"><label>Invest Amount (K) *</label><input type="number" id="pkg-invest" placeholder="200"></div>
+                    <div class="input-group"><label>Duration (Days) *</label><input type="number" id="pkg-days" placeholder="20"></div>
+                    <div class="input-group"><label>Daily Income Per Task (K) *</label><input type="number" id="pkg-daily" placeholder="20"></div>
+                    <div class="input-group"><label>Total Income (K) *</label><input type="number" id="pkg-total" placeholder="400"></div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="input-group"><label>Videos Per Day *</label><input type="number" id="pkg-videos-per-day" placeholder="4" value="4" min="1" max="20"></div>
+                    <div class="input-group">
+                        <label>Status</label>
+                        <select id="pkg-status">
+                            <option value="active">Active (Visible to Users)</option>
+                            <option value="draft">Draft (Hidden)</option>
+                            <option value="disabled">Disabled</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="btn btn-approve" style="width: 100%; padding: 16px; font-size: 16px; margin-top: 15px;" onclick="createPackage()">CREATE INVEST PACKAGE</button>
+            </div>
+
+            <div class="page-title" style="margin-top: 30px;">Existing Packages</div>
+            <div class="list-container" id="packages-list">
+                <div style="color: var(--text-muted); text-align: center; padding: 20px;">Loading packages...</div>
+            </div>
+        </div>
+
+        <!-- 🎥 MOVIE MIX LIBRARY TAB -->
+        <div class="tab-panel" id="tab-mix">
+            <div class="page-title">Movie Mix Library</div>
+            <p style="font-size: 13px; color: var(--gold); margin-bottom: 20px; line-height: 1.5;">
+                <b>Note:</b> These are the backup videos users watch daily. Every invest package needs at least <b>4 mix videos</b> in the library for daily tasks to work. Keep this library stocked with <b>20+ videos</b> for smooth rotation — users see 4 different videos each day.
+            </p>
+
+            <div class="form-card">
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label>Movie Cover Image *</label>
+                        <input type="file" id="mix-cover-file" accept="image/jpeg,image/jpg,image/png,image/webp" hidden onchange="uploadMixCover(this)">
+                        <button type="button" class="btn btn-neutral" id="mix-cover-btn" onclick="document.getElementById('mix-cover-file').click()" style="width: 100%; padding: 14px; font-size: 14px;">📁 Upload Cover</button>
+                    </div>
+                    <div class="input-group">
+                        <label>Movie File * (Max 4 min)</label>
+                        <input type="file" id="mix-video-file" accept="video/mp4,video/webm,video/quicktime" hidden onchange="uploadMixVideo(this)">
+                        <button type="button" class="btn btn-neutral" id="mix-video-btn" onclick="document.getElementById('mix-video-file').click()" style="width: 100%; padding: 14px; font-size: 14px;">📁 Upload Movie (&lt; 4 min)</button>
+                        <div class="file-hint warn">⚠️ Videos longer than 4:00 will be rejected</div>
+                    </div>
+                </div>
+
+                <div class="img-preview-box" id="mix-cover-preview">
+                    <span class="img-preview-badge">COVER PREVIEW</span>
+                    <img id="mix-cover-preview-tag" src="" alt="Cover preview">
+                </div>
+
+                <div class="video-preview-box" id="mix-video-preview">
+                    <span class="video-preview-badge">MOVIE PREVIEW</span>
+                    <video id="mix-video-preview-tag" controls muted playsinline></video>
+                </div>
+
+                <div class="upload-progress" id="mix-video-progress">
+                    <div class="upload-progress-bar" id="mix-video-progress-bar"></div>
+                </div>
+
+                <div class="form-grid" style="margin-top: 15px;">
+                    <div class="input-group">
+                        <label>Movie Title *</label>
+                        <input type="text" id="mix-title" placeholder="e.g. Adventure Clip 1">
+                    </div>
+                    <div class="input-group">
+                        <label>Category</label>
+                        <input type="text" id="mix-category" placeholder="e.g. Adventure" value="Adventure">
+                    </div>
+                </div>
+
+                <div class="input-group" style="margin-bottom: 15px;">
+                    <label>Description</label>
+                    <textarea id="mix-desc" rows="3" placeholder="Short description..."></textarea>
+                </div>
+
+                <button class="btn btn-approve" style="width: 100%; padding: 16px; font-size: 16px; margin-top: 15px;" onclick="createMixMovie()">ADD TO MIX LIBRARY</button>
+            </div>
+
+            <div class="page-title" style="margin-top: 30px;">Movie Mix Library</div>
+            <div class="list-container" id="mix-list">
+                <div style="color: var(--text-muted); text-align: center; padding: 20px;">Loading videos...</div>
             </div>
         </div>
 
@@ -484,23 +652,18 @@
             </div>
         </div>
 
-        <!-- 💬 SOFT CHAT UI -->
         <div class="tab-panel" id="tab-chat">
             <div class="page-title">Live Support Chat</div>
             
-            <!-- Chat Container -->
             <div class="chat-container" id="main-chat-container">
                 
-                <!-- Sidebar (List of chats) -->
                 <div class="chat-sidebar" id="chat-user-list">
                     <div style="padding: 20px; text-align: center; color: var(--text-muted); font-size: 13px;">Loading chats...</div>
                 </div>
 
-                <!-- Chat Area -->
                 <div class="chat-main">
                     
                     <div class="chat-header" id="chat-header" style="display: none;">
-                        <!-- Back button for mobile -->
                         <button class="mobile-back-btn" onclick="closeChatMobile()">⬅️</button>
                         
                         <div class="chat-header-avatar" id="chat-header-avatar">💬</div>
@@ -704,11 +867,22 @@
         let uploadedUpdateImageUrl = '';
         let uploadedAdImageUrl = '';
         let uploadedMachineImageUrl = '';
+
+        // ✅ WATCH & EARN — package + mix upload state
+        const WATCH_MAX_SECONDS = 240;
+        const WATCH_FOLDER_MOVIES = 'jakipot/movies';
+        const WATCH_FOLDER_COVERS = 'jakipot/movie-covers';
+
+        let uploadedPkgCoverUrl = '';
+        let uploadedPkgVideoUrl = '';
+        let uploadedPkgVideoDuration = 0;
+        let uploadedMixCoverUrl = '';
+        let uploadedMixVideoUrl = '';
+        let uploadedMixVideoDuration = 0;
         
         const userCache = {};
         let lastChatGroupsSnapshot = null;
 
-        // ✅ Tracking unread messages
         let unreadChats = JSON.parse(localStorage.getItem('mychat_admin_unread')) || {};
 
         let engineRunning = false;
@@ -721,7 +895,6 @@
         let crashSequence = [];
         let currentLoopIndex = 0;
 
-        // ✅ Mobile Keyboard Support for Admin Panel Chat
         if (window.visualViewport) {
             window.visualViewport.addEventListener('resize', () => {
                 const chatContainer = document.querySelector('.chat-container');
@@ -754,6 +927,8 @@
                 loadGroups();
                 loadUpdates();
                 loadNotifications();
+                loadPackages();
+                loadMixLibrary();
             } else {
                 alert("Access Denied. You are not an Admin.");
                 window.location.replace('home.html'); 
@@ -1047,7 +1222,7 @@
         };
 
         // ============================================================
-        // NOTIFICATIONS TAB (Uses `system_messages` collection)
+        // NOTIFICATIONS TAB
         // ============================================================
         window.createNotification = async () => {
             const title = document.getElementById('notif-title').value.trim();
@@ -1208,7 +1383,7 @@
         }
 
         // ============================================================
-        // CHALLENGE (WITH PROPER GAME TYPES AND FEE)
+        // CHALLENGE
         // ============================================================
         function loadChallengeSelects() {
             const cSelect = document.getElementById('challenger-select');
@@ -1305,7 +1480,6 @@
         // DASHBOARD LISTENERS
         // ============================================================
         function initDashboard() {
-            // Users List
             onSnapshot(collection(db, 'users'), async (snap) => {
                 const list = document.getElementById('users-list');
                 list.innerHTML = '';
@@ -1315,7 +1489,6 @@
                     const u = doc.data();
                     const isBlocked = u.status === 'suspended';
                     
-                    // Fetch active plans
                     const plansSnap = await getDocs(query(collection(db, 'user_investments'), where('uid', '==', doc.id), where('status', '==', 'active')));
                     
                     let plansHtml = 'None';
@@ -1350,7 +1523,6 @@
                 }
             });
 
-            // VIP REQUESTS LISTENER
             onSnapshot(query(collection(db, 'vip_requests'), where('status', '==', 'pending')), (snap) => {
                 const list = document.getElementById('vip-list');
                 if (!list) return;
@@ -1377,7 +1549,6 @@
                 });
             });
 
-            // KYC DOCUMENTS LISTENER
             onSnapshot(query(collection(db, 'kyc_documents'), where('status', '==', 'pending_review')), async (snap) => {
                 const list = document.getElementById('kyc-list');
                 if (!list) return;
@@ -1430,7 +1601,6 @@
                 }
             });
 
-            // PENDING ACTIVATIONS
             onSnapshot(query(collection(db, 'deposits'), where('status', '==', 'pending'), where('type', '==', 'activation')), async (snap) => {
                 const list = document.getElementById('activations-list');
                 const dashStat = document.getElementById('stat-activations');
@@ -1472,7 +1642,6 @@
                 }
             });
 
-            // APPROVED USERS AWAITING CODE ENTRY
             onSnapshot(query(collection(db, 'users'), where('status', '==', 'approved')), (snap) => {
                 const list = document.getElementById('approved-activations-list');
                 if (!list) return;
@@ -1497,7 +1666,6 @@
                 });
             });
 
-            // DEPOSITS
             onSnapshot(query(collection(db, 'deposits'), where('status', '==', 'pending'), where('type', '==', 'deposit')), async (snap) => {
                 const list = document.getElementById('deposits-list');
                 const dashStat = document.getElementById('stat-deposits');
@@ -1545,7 +1713,6 @@
                 }
             });
 
-            // Withdrawals List
             onSnapshot(query(collection(db, 'withdrawals'), where('status', '==', 'pending')), async (snap) => {
                 const list = document.getElementById('withdrawals-list');
                 list.innerHTML = '';
@@ -1574,7 +1741,6 @@
                 }
             });
 
-            // CHAT GROUPS LISTENER
             onSnapshot(collection(db, 'chat_groups'), (snap) => {
                 lastChatGroupsSnapshot = snap;
                 renderChatSidebar();
@@ -1582,7 +1748,7 @@
         }
 
         // ============================================================
-        // USER ACTIONS (PIN & PLANS & BULK)
+        // USER ACTIONS
         // ============================================================
         window.deleteUserPlan = async (planId) => {
             if (!confirm("Delete this active investment plan? The user will lose this plan.")) return;
@@ -1598,13 +1764,9 @@
             const newPin = Math.floor(1000 + Math.random() * 9000).toString();
             
             try {
-                // 1. Update user_secrets with new PIN
                 await setDoc(doc(db, 'user_secrets', uid), { withdrawPinHash: newPin }, { merge: true });
-                
-                // 2. Save plaintext PIN to user doc so Admin can see it
                 await updateDoc(doc(db, 'users', uid), { withdrawPinPlaintext: newPin });
                 
-                // 3. Send private message to user
                 const privateChatId = `private_${currentAdmin.uid}_${uid}`;
                 const groupRef = doc(db, 'chat_groups', privateChatId);
                 const groupSnap = await getDoc(groupRef);
@@ -1949,7 +2111,6 @@
             document.getElementById(`tab-${tabId}`).classList.add('active');
             element.classList.add('active');
             
-            // If switching away from chat on mobile, close it
             if (tabId !== 'chat' && window.innerWidth <= 768) {
                 closeChatMobile();
             }
@@ -2280,7 +2441,7 @@
         };
 
         // ============================================================
-        // ENGINE — WITH AUTO-SHUFFLE AFTER EVERY 20 ROUNDS
+        // ENGINE
         // ============================================================
         async function loadCrashSequence() {
             const grid = document.getElementById('sequence-grid');
@@ -2299,7 +2460,6 @@
             }
         }
 
-        // Fisher-Yates shuffle — returns a new shuffled array
         function fisherYatesShuffle(arr) {
             const a = [...arr];
             for (let i = a.length - 1; i > 0; i--) {
@@ -2398,7 +2558,6 @@
             document.getElementById('engine-state-display').innerText = "Betting Phase (10s)...";
             document.getElementById('engine-state-display').style.color = "var(--gold)";
 
-            // Get the crash point for this specific round
             currentCrashPoint = crashSequence[currentRoundIndex];
 
             try {
@@ -2433,7 +2592,6 @@
                 await new Promise(r => engineTimeout = setTimeout(r, 10000));
                 if (!engineRunning) return;
 
-                // ✅ Sync the client to start flying
                 try {
                     await updateDoc(doc(db, 'live_trends', currentRoundId), { status: 'running' });
                 } catch(e) { console.warn("Could not update status to running:", e); }
@@ -2456,7 +2614,6 @@
                             document.getElementById('engine-multiplier-display').style.color = "var(--danger)";
                             document.getElementById('engine-multiplier-display').innerText = currentCrashPoint.toFixed(2) + "x CRASHED";
                             
-                            // ✅ SECURE CRASH VIA VERCEL
                             try {
                                 await fetch('https://jakipot.vercel.app/api/crash', {
                                     method: 'POST',
@@ -2516,7 +2673,7 @@
         };
 
         // ============================================================
-        // OPEN CHAT (Mobile Responsive)
+        // OPEN CHAT
         // ============================================================
         window.openChat = (chatId, userName, userAvatar) => {
             currentChatId = chatId;
@@ -2622,14 +2779,12 @@
             });
         };
 
-        // ✅ Close Mobile Chat View
         window.closeChatMobile = () => {
             document.getElementById('main-chat-container').classList.remove('chat-open');
             if (unsubscribeChat) { unsubscribeChat(); unsubscribeChat = null; }
             currentChatId = null;
         };
 
-        // ✅ Listen for new messages to show dots
         function listenForUnreadMessages() {
             onSnapshot(collection(db, 'chat_groups'), (snap) => {
                 snap.docChanges().forEach((change) => {
@@ -2638,11 +2793,10 @@
                         const id = change.doc.id;
                         const lastTime = data.lastMessageTime?.toMillis?.() || 0;
                         
-                        // If it's not the active chat, mark as unread
                         if (currentChatId !== id && lastTime > 0) {
                             unreadChats[id] = true;
                             localStorage.setItem('mychat_admin_unread', JSON.stringify(unreadChats));
-                            renderChatSidebar(); // Update UI
+                            renderChatSidebar();
                         }
                     }
                 });
@@ -2746,7 +2900,6 @@
             input.value = '';
         };
 
-        // ✅ Admin Voice Note Recorder
         let adminMediaRecorder;
         let adminAudioChunks = [];
         let isAdminRecording = false;
@@ -2821,9 +2974,473 @@
             }
         };
 
+        // ============================================================
+        // ⭐ WATCH & EARN — PACKAGE + MIX UPLOADS
+        // ============================================================
+
+        function getVideoDuration(file) {
+            return new Promise((resolve, reject) => {
+                const video = document.createElement('video');
+                video.preload = 'metadata';
+                video.onloadedmetadata = () => {
+                    URL.revokeObjectURL(video.src);
+                    resolve(video.duration);
+                };
+                video.onerror = () => reject(new Error('Invalid video file'));
+                video.src = URL.createObjectURL(file);
+            });
+        }
+
+        function uploadVideoToCloudinary(file, onProgress) {
+            return new Promise((resolve, reject) => {
+                const formData = new FormData();
+                formData.append('file', file);
+                formData.append('upload_preset', CLOUDINARY.uploadPreset);
+                formData.append('folder', WATCH_FOLDER_MOVIES);
+
+                const xhr = new XMLHttpRequest();
+                xhr.open('POST', `https://api.cloudinary.com/v1_1/${CLOUDINARY.cloudName}/video/upload`);
+
+                xhr.upload.onprogress = (e) => {
+                    if (e.lengthComputable && onProgress) {
+                        onProgress(Math.round((e.loaded / e.total) * 100));
+                    }
+                };
+
+                xhr.onload = () => {
+                    try {
+                        const data = JSON.parse(xhr.responseText);
+                        if (data.secure_url) {
+                            resolve({
+                                url: data.secure_url,
+                                duration: Math.round(data.duration || 0),
+                                publicId: data.public_id
+                            });
+                        } else {
+                            reject(new Error(data.error?.message || 'Video upload failed'));
+                        }
+                    } catch (err) {
+                        reject(new Error('Invalid upload response'));
+                    }
+                };
+                xhr.onerror = () => reject(new Error('Network error during upload'));
+                xhr.send(formData);
+            });
+        }
+
+        async function uploadCoverToCloudinary(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('upload_preset', CLOUDINARY.uploadPreset);
+            formData.append('folder', WATCH_FOLDER_COVERS);
+
+            const res = await fetch(
+                `https://api.cloudinary.com/v1_1/${CLOUDINARY.cloudName}/image/upload`,
+                { method: 'POST', body: formData }
+            );
+            const data = await res.json();
+            if (!data.secure_url) throw new Error(data.error?.message || 'Cover upload failed');
+            return data.secure_url;
+        }
+
+        window.uploadPackageCover = async (input) => {
+            const file = input.files[0];
+            if (!file) return;
+            if (!['image/jpeg', 'image/jpg', 'image/png', 'image/webp'].includes(file.type)) {
+                alert('Only JPG, PNG or WEBP allowed.'); input.value = ''; return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                alert('Cover too large — max 5MB'); input.value = ''; return;
+            }
+
+            const btn = document.getElementById('pkg-cover-btn');
+            btn.innerText = 'Uploading...';
+            btn.disabled = true;
+
+            try {
+                const url = await uploadCoverToCloudinary(file);
+                uploadedPkgCoverUrl = url;
+                document.getElementById('pkg-cover-preview-tag').src = url;
+                document.getElementById('pkg-cover-preview').classList.add('show');
+                btn.innerText = 'Cover Uploaded ✓';
+                setTimeout(() => { btn.innerText = 'Change Cover'; }, 3000);
+            } catch (err) {
+                console.error(err);
+                alert('Failed to upload cover: ' + err.message);
+                btn.innerText = '📁 Upload Cover';
+            } finally {
+                btn.disabled = false;
+                input.value = '';
+            }
+        };
+
+        window.uploadPackageVideo = async (input) => {
+            const file = input.files[0];
+            if (!file) return;
+            if (!['video/mp4', 'video/webm', 'video/quicktime'].includes(file.type)) {
+                alert('Only MP4, WEBM or MOV allowed.'); input.value = ''; return;
+            }
+            if (file.size > 100 * 1024 * 1024) {
+                alert('Video too large — max 100MB'); input.value = ''; return;
+            }
+
+            let duration;
+            try { duration = await getVideoDuration(file); }
+            catch { alert('Could not read video file.'); input.value = ''; return; }
+
+            if (duration > WATCH_MAX_SECONDS) {
+                alert(`Video is ${Math.round(duration)}s — must be under 4 minutes (${WATCH_MAX_SECONDS}s).`);
+                input.value = ''; return;
+            }
+
+            const btn = document.getElementById('pkg-video-btn');
+            const progressBox = document.getElementById('pkg-video-progress');
+            const progressBar = document.getElementById('pkg-video-progress-bar');
+            btn.innerText = 'Uploading...';
+            btn.disabled = true;
+            progressBox.classList.add('show');
+            progressBar.style.width = '0%';
+
+            try {
+                const result = await uploadVideoToCloudinary(file, (pct) => {
+                    progressBar.style.width = pct + '%';
+                });
+
+                uploadedPkgVideoUrl = result.url;
+                uploadedPkgVideoDuration = result.duration || Math.round(duration);
+
+                const videoTag = document.getElementById('pkg-video-preview-tag');
+                videoTag.src = result.url;
+                document.getElementById('pkg-video-preview').classList.add('show');
+
+                btn.innerText = 'Movie Uploaded ✓';
+                setTimeout(() => { btn.innerText = 'Change Movie'; }, 3000);
+            } catch (err) {
+                console.error(err);
+                alert('Failed to upload movie: ' + err.message);
+                btn.innerText = '📁 Upload Movie (< 4 min)';
+            } finally {
+                btn.disabled = false;
+                progressBox.classList.remove('show');
+                input.value = '';
+            }
+        };
+
+        window.uploadMixCover = async (input) => {
+            const file = input.files[0];
+            if (!file) return;
+            if (!['image/jpeg', 'image/jpg', 'image/png', 'image/webp'].includes(file.type)) {
+                alert('Only JPG, PNG or WEBP allowed.'); input.value = ''; return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                alert('Cover too large — max 5MB'); input.value = ''; return;
+            }
+
+            const btn = document.getElementById('mix-cover-btn');
+            btn.innerText = 'Uploading...';
+            btn.disabled = true;
+
+            try {
+                const url = await uploadCoverToCloudinary(file);
+                uploadedMixCoverUrl = url;
+                document.getElementById('mix-cover-preview-tag').src = url;
+                document.getElementById('mix-cover-preview').classList.add('show');
+                btn.innerText = 'Cover Uploaded ✓';
+                setTimeout(() => { btn.innerText = 'Change Cover'; }, 3000);
+            } catch (err) {
+                console.error(err);
+                alert('Failed to upload cover: ' + err.message);
+                btn.innerText = '📁 Upload Cover';
+            } finally {
+                btn.disabled = false;
+                input.value = '';
+            }
+        };
+
+        window.uploadMixVideo = async (input) => {
+            const file = input.files[0];
+            if (!file) return;
+            if (!['video/mp4', 'video/webm', 'video/quicktime'].includes(file.type)) {
+                alert('Only MP4, WEBM or MOV allowed.'); input.value = ''; return;
+            }
+            if (file.size > 100 * 1024 * 1024) {
+                alert('Video too large — max 100MB'); input.value = ''; return;
+            }
+
+            let duration;
+            try { duration = await getVideoDuration(file); }
+            catch { alert('Could not read video file.'); input.value = ''; return; }
+
+            if (duration > WATCH_MAX_SECONDS) {
+                alert(`Video is ${Math.round(duration)}s — must be under 4 minutes (${WATCH_MAX_SECONDS}s).`);
+                input.value = ''; return;
+            }
+
+            const btn = document.getElementById('mix-video-btn');
+            const progressBox = document.getElementById('mix-video-progress');
+            const progressBar = document.getElementById('mix-video-progress-bar');
+            btn.innerText = 'Uploading...';
+            btn.disabled = true;
+            progressBox.classList.add('show');
+            progressBar.style.width = '0%';
+
+            try {
+                const result = await uploadVideoToCloudinary(file, (pct) => {
+                    progressBar.style.width = pct + '%';
+                });
+
+                uploadedMixVideoUrl = result.url;
+                uploadedMixVideoDuration = result.duration || Math.round(duration);
+
+                const videoTag = document.getElementById('mix-video-preview-tag');
+                videoTag.src = result.url;
+                document.getElementById('mix-video-preview').classList.add('show');
+
+                btn.innerText = 'Movie Uploaded ✓';
+                setTimeout(() => { btn.innerText = 'Change Movie'; }, 3000);
+            } catch (err) {
+                console.error(err);
+                alert('Failed to upload movie: ' + err.message);
+                btn.innerText = '📁 Upload Movie (< 4 min)';
+            } finally {
+                btn.disabled = false;
+                progressBox.classList.remove('show');
+                input.value = '';
+            }
+        };
+
+        window.createPackage = async () => {
+            const title = document.getElementById('pkg-title').value.trim();
+            const description = document.getElementById('pkg-desc').value.trim();
+            const category = document.getElementById('pkg-category').value.trim() || 'Adventure';
+            const investAmount = parseFloat(document.getElementById('pkg-invest').value);
+            const days = parseInt(document.getElementById('pkg-days').value);
+            const dailyIncome = parseFloat(document.getElementById('pkg-daily').value);
+            const totalIncome = parseFloat(document.getElementById('pkg-total').value);
+            const videosPerDay = parseInt(document.getElementById('pkg-videos-per-day').value) || 4;
+            const status = document.getElementById('pkg-status').value;
+
+            if (!title) { alert('Please enter a movie title.'); return; }
+            if (!uploadedPkgCoverUrl) { alert('Please upload a movie cover.'); return; }
+            if (!uploadedPkgVideoUrl) { alert('Please upload the invest movie.'); return; }
+            if (!investAmount || investAmount <= 0) { alert('Please enter a valid invest amount.'); return; }
+            if (!days || days <= 0) { alert('Please enter valid duration in days.'); return; }
+            if (!dailyIncome || dailyIncome <= 0) { alert('Please enter valid daily income.'); return; }
+            if (!totalIncome || totalIncome <= 0) { alert('Please enter valid total income.'); return; }
+            if (videosPerDay < 1 || videosPerDay > 20) { alert('Videos per day must be between 1 and 20.'); return; }
+
+            try {
+                const pkgRef = await addDoc(collection(db, 'watch_packages'), {
+                    title: title,
+                    description: description,
+                    thumbnail: uploadedPkgCoverUrl,
+                    anchorMovieId: 'PENDING',
+                    investmentAmount: investAmount,
+                    videosPerDay: videosPerDay,
+                    durationDays: days,
+                    dailyReward: dailyIncome,
+                    rewardPerVideo: dailyIncome / videosPerDay,
+                    totalReturn: totalIncome,
+                    status: status,
+                    createdAt: serverTimestamp()
+                });
+
+                const anchorRef = await addDoc(collection(db, 'watch_movies'), {
+                    title: title,
+                    description: description,
+                    thumbnail: uploadedPkgCoverUrl,
+                    videoUrl: uploadedPkgVideoUrl,
+                    category: category,
+                    duration: uploadedPkgVideoDuration,
+                    defaultRequiredWatchTime: Math.min(uploadedPkgVideoDuration, 45),
+                    type: 'anchor',
+                    packageId: pkgRef.id,
+                    status: 'published',
+                    createdAt: serverTimestamp()
+                });
+
+                await updateDoc(doc(db, 'watch_packages', pkgRef.id), {
+                    anchorMovieId: anchorRef.id
+                });
+
+                alert('✅ Invest package created successfully!');
+
+                document.getElementById('pkg-title').value = '';
+                document.getElementById('pkg-desc').value = '';
+                document.getElementById('pkg-invest').value = '';
+                document.getElementById('pkg-days').value = '';
+                document.getElementById('pkg-daily').value = '';
+                document.getElementById('pkg-total').value = '';
+                document.getElementById('pkg-videos-per-day').value = '4';
+                document.getElementById('pkg-cover-preview').classList.remove('show');
+                document.getElementById('pkg-video-preview').classList.remove('show');
+                document.getElementById('pkg-cover-preview-tag').src = '';
+                document.getElementById('pkg-video-preview-tag').src = '';
+                document.getElementById('pkg-cover-btn').innerText = '📁 Upload Cover';
+                document.getElementById('pkg-video-btn').innerText = '📁 Upload Movie (< 4 min)';
+                uploadedPkgCoverUrl = '';
+                uploadedPkgVideoUrl = '';
+                uploadedPkgVideoDuration = 0;
+
+            } catch (err) {
+                console.error(err);
+                alert('Failed to create package: ' + err.message);
+            }
+        };
+
+        window.createMixMovie = async () => {
+            const title = document.getElementById('mix-title').value.trim();
+            const description = document.getElementById('mix-desc').value.trim();
+            const category = document.getElementById('mix-category').value.trim() || 'Adventure';
+
+            if (!title) { alert('Please enter a movie title.'); return; }
+            if (!uploadedMixCoverUrl) { alert('Please upload a movie cover.'); return; }
+            if (!uploadedMixVideoUrl) { alert('Please upload the movie.'); return; }
+
+            try {
+                await addDoc(collection(db, 'watch_movies'), {
+                    title: title,
+                    description: description,
+                    thumbnail: uploadedMixCoverUrl,
+                    videoUrl: uploadedMixVideoUrl,
+                    category: category,
+                    duration: uploadedMixVideoDuration,
+                    defaultRequiredWatchTime: Math.min(uploadedMixVideoDuration, 45),
+                    type: 'mix',
+                    status: 'published',
+                    createdAt: serverTimestamp()
+                });
+
+                alert('✅ Mix movie added successfully!');
+
+                document.getElementById('mix-title').value = '';
+                document.getElementById('mix-desc').value = '';
+                document.getElementById('mix-cover-preview').classList.remove('show');
+                document.getElementById('mix-video-preview').classList.remove('show');
+                document.getElementById('mix-cover-preview-tag').src = '';
+                document.getElementById('mix-video-preview-tag').src = '';
+                document.getElementById('mix-cover-btn').innerText = '📁 Upload Cover';
+                document.getElementById('mix-video-btn').innerText = '📁 Upload Movie (< 4 min)';
+                uploadedMixCoverUrl = '';
+                uploadedMixVideoUrl = '';
+                uploadedMixVideoDuration = 0;
+
+            } catch (err) {
+                console.error(err);
+                alert('Failed to add mix movie: ' + err.message);
+            }
+        };
+
+        function loadPackages() {
+            onSnapshot(
+                query(collection(db, 'watch_packages'), orderBy('createdAt', 'desc')),
+                (snap) => {
+                    const list = document.getElementById('packages-list');
+                    if (!list) return;
+                    list.innerHTML = '';
+
+                    if (snap.empty) {
+                        list.innerHTML = '<div style="color: var(--text-muted); text-align: center; padding: 20px;">No packages created yet.</div>';
+                        return;
+                    }
+
+                    snap.forEach(doc => {
+                        const d = doc.data();
+                        const statusColor = d.status === 'active' ? 'var(--emerald)'
+                                          : d.status === 'disabled' ? 'var(--danger)'
+                                          : 'var(--gold)';
+                        list.innerHTML += `
+                            <div class="row-card">
+                                <div style="display: flex; align-items: center; gap: 15px; flex: 1; min-width: 0;">
+                                    <img src="${d.thumbnail || ''}" style="height: 80px; width: 60px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border-light);">
+                                    <div class="row-info">
+                                        <div class="row-title">${d.title || 'Untitled'}</div>
+                                        <div class="row-sub">Invest: <span style="color: var(--emerald);">K${d.investmentAmount}</span> &middot; Days: <span>${d.durationDays}</span> &middot; Daily: <span style="color: var(--gold);">K${d.dailyReward}</span></div>
+                                        <div class="row-sub">Total Return: <span>K${d.totalReturn}</span> &middot; Videos/Day: <span>${d.videosPerDay}</span></div>
+                                        <div class="row-sub">Status: <span style="color: ${statusColor}; font-weight: 900; text-transform: uppercase;">${d.status}</span></div>
+                                    </div>
+                                </div>
+                                <div class="row-actions">
+                                    <button class="btn btn-reject" onclick="deletePackage('${doc.id}', '${d.anchorMovieId || ''}')">🗑️ Delete</button>
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+            );
+        }
+
+        function loadMixLibrary() {
+            onSnapshot(
+                query(
+                    collection(db, 'watch_movies'),
+                    where('type', '==', 'mix'),
+                    where('status', '==', 'published')
+                ),
+                (snap) => {
+                    const list = document.getElementById('mix-list');
+                    if (!list) return;
+                    list.innerHTML = '';
+
+                    if (snap.size < 4) {
+                        const warn = document.createElement('div');
+                        warn.style.cssText = 'padding: 15px; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); border-radius: 12px; color: var(--danger); font-size: 13px; font-weight: 700; margin-bottom: 12px;';
+                        warn.innerText = `⚠️ Only ${snap.size} mix videos available. Need at least 4 for packages to function properly.`;
+                        list.appendChild(warn);
+                    }
+
+                    if (snap.empty) {
+                        const empty = document.createElement('div');
+                        empty.style.cssText = 'color: var(--text-muted); text-align: center; padding: 20px;';
+                        empty.innerText = 'No mix videos yet. Add at least 4 videos so packages can work.';
+                        list.appendChild(empty);
+                        return;
+                    }
+
+                    snap.forEach(doc => {
+                        const d = doc.data();
+                        const div = document.createElement('div');
+                        div.className = 'row-card';
+                        div.innerHTML = `
+                            <div style="display: flex; align-items: center; gap: 15px; flex: 1; min-width: 0;">
+                                <img src="${d.thumbnail || ''}" style="height: 80px; width: 60px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border-light);">
+                                <div class="row-info">
+                                    <div class="row-title">${d.title || 'Untitled'}</div>
+                                    <div class="row-sub">Category: <span>${d.category || 'N/A'}</span> &middot; Duration: <span>${d.duration || 0}s</span></div>
+                                    <div class="row-sub">${d.description || 'No description'}</div>
+                                </div>
+                            </div>
+                            <div class="row-actions">
+                                <button class="btn btn-reject" onclick="deleteMixMovie('${doc.id}')">🗑️ Delete</button>
+                            </div>
+                        `;
+                        list.appendChild(div);
+                    });
+                }
+            );
+        }
+
+        window.deletePackage = async (packageId, anchorMovieId) => {
+            if (!confirm('Delete this package? Users with active investments will keep their tasks, but no new purchases will be possible.')) return;
+            try {
+                await deleteDoc(doc(db, 'watch_packages', packageId));
+                if (anchorMovieId && anchorMovieId !== 'PENDING') {
+                    try { await deleteDoc(doc(db, 'watch_movies', anchorMovieId)); } catch (_) {}
+                }
+                alert('Package deleted.');
+            } catch (e) { alert('Failed: ' + e.message); }
+        };
+
+        window.deleteMixMovie = async (movieId) => {
+            if (!confirm('Delete this mix video?')) return;
+            try {
+                await deleteDoc(doc(db, 'watch_movies', movieId));
+                alert('Mix movie deleted.');
+            } catch (e) { alert('Failed: ' + e.message); }
+        };
+
         window.logout = async () => { await signOut(auth); window.location.replace('login.html'); };
 
-        // ✅ Start unread listener at bottom
         listenForUnreadMessages();
     </script>
 </body>
