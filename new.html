@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#070B14">
+<title>E-FLICKS — New</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-deep:#070B14;
+  --bg-sec:#0D1422;
+  --bg-card:#111B2C;
+  --primary:#20C987;
+  --primary-hi:#39E6A0;
+  --text:#FFFFFF;
+  --muted:#A3AEC0;
+  --border:#202C40;
+  --gold:#D6B15E;
+  --header-h:60px;
+  --nav-h:64px;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Inter',sans-serif;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  background:var(--bg-deep);
+  color:var(--text);
+  overflow-x:hidden;
+  min-height:100vh;
+  padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));
+}
+button,input{font-family:inherit;}
+a{color:inherit;text-decoration:none;}
+
+/* ============================================================
+   TOP HEADER — clean, logo only
+   ============================================================ */
+.top-header{
+  position:fixed;top:0;left:0;right:0;height:var(--header-h);
+  display:flex;align-items:center;justify-content:center;
+  padding:0 16px;
+  background:linear-gradient(180deg, rgba(7,11,20,.96) 0%, rgba(7,11,20,.75) 80%, transparent 100%);
+  z-index:100;
+  transition:background .3s;
+}
+.top-header.solid{
+  background:rgba(7,11,20,.98);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border);
+}
+.efl-logo{
+  display:flex;align-items:baseline;gap:2px;
+  font-weight:900;line-height:1;user-select:none;
+}
+.efl-logo .E{
+  font-size:26px;color:var(--primary);letter-spacing:-1.5px;
+  text-shadow:0 0 20px rgba(32,201,135,.4);
+}
+.efl-logo .FLICKS{
+  font-size:16px;color:var(--text);letter-spacing:2px;
+}
+
+/* ============================================================
+   MAIN
+   ============================================================ */
+main{
+  padding-top:var(--header-h);
+  min-height:100vh;
+}
+
+/* ============================================================
+   FEATURED SLIDER
+   ============================================================ */
+.featured-slider{
+  position:relative;
+  margin:8px 0 22px;
+  overflow:hidden;
+  display:none;
+}
+.featured-slider.show{display:block;}
+.slider-track{
+  display:flex;
+  overflow-x:auto;
+  scroll-snap-type:x mandatory;
+  scrollbar-width:none;
+  -ms-overflow-style:none;
+  scroll-behavior:smooth;
+}
+.slider-track::-webkit-scrollbar{display:none;}
+.slider-slide{
+  flex:0 0 100%;
+  scroll-snap-align:start;
+  position:relative;
+  height:min(56vw, 320px);
+  min-height:220px;
+  padding:0 14px;
+}
+.slider-slide-inner{
+  position:relative;
+  width:100%;height:100%;
+  border-radius:20px;
+  overflow:hidden;
+  background:var(--bg-card);
+  box-shadow:0 20px 40px rgba(0,0,0,.5);
+  cursor:pointer;
+}
+.slider-bg{
+  position:absolute;inset:0;
+  background-size:cover;
+  background-position:center;
+  transition:transform 6s ease;
+}
+.slider-slide-inner:hover .slider-bg{transform:scale(1.06);}
+.slider-bg::after{
+  content:'';
+  position:absolute;inset:0;
+  background:linear-gradient(180deg, rgba(7,11,20,0) 45%, rgba(7,11,20,.85) 100%);
+}
+.slider-content{
+  position:absolute;left:18px;right:18px;bottom:14px;
+  z-index:2;
+}
+.slider-title{
+  font-size:20px;font-weight:900;line-height:1.2;
+  margin-bottom:4px;
+  text-shadow:0 2px 12px rgba(0,0,0,.8);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.slider-sub{
+  font-size:11.5px;color:#d1dae7;font-weight:600;
+  letter-spacing:.3px;
+  text-shadow:0 1px 6px rgba(0,0,0,.9);
+  text-transform:uppercase;
+}
+.slider-dots{
+  display:flex;justify-content:center;gap:5px;
+  padding:10px 0 0;
+}
+.slider-dots .dot{
+  width:6px;height:6px;border-radius:3px;
+  background:rgba(255,255,255,.25);
+  transition:all .3s;
+  cursor:pointer;
+}
+.slider-dots .dot.active{background:var(--primary);width:20px;}
+
+/* ============================================================
+   MOVIE ROWS
+   ============================================================ */
+.movie-row{margin-bottom:22px;display:none;}
+.movie-row.show{display:block;}
+.row-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 16px;margin-bottom:10px;
+}
+.row-title{
+  font-size:15px;font-weight:900;color:var(--text);
+  letter-spacing:.3px;
+  display:flex;align-items:center;gap:8px;
+}
+.free-limit-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 8px;border-radius:5px;
+  background:rgba(214,177,94,.15);
+  border:1px solid rgba(214,177,94,.4);
+  color:var(--gold);
+  font-size:9.5px;font-weight:900;letter-spacing:.4px;
+  text-transform:uppercase;
+}
+.free-limit-badge.reached{
+  background:rgba(239,68,68,.15);
+  border-color:rgba(239,68,68,.45);
+  color:#ef4444;
+}
+.row-view-all{
+  font-size:11px;font-weight:800;color:var(--primary);
+  cursor:pointer;padding:4px 2px;
+  display:flex;align-items:center;gap:2px;
+}
+.row-view-all svg{width:10px;height:10px;fill:currentColor;}
+.row-scroll{
+  display:flex;gap:10px;
+  overflow-x:auto;
+  padding:0 16px 8px;
+  scrollbar-width:none;
+  -ms-overflow-style:none;
+  scroll-behavior:smooth;
+}
+.row-scroll::-webkit-scrollbar{display:none;}
+
+/* ============================================================
+   MOVIE CARDS
+   ============================================================ */
+.movie-card{
+  flex:0 0 auto;
+  width:calc((100vw - 60px) / 1.55);
+  max-width:220px;
+  cursor:pointer;
+  transition:transform .2s;
+  position:relative;
+}
+.movie-card:active{transform:scale(.97);}
+.movie-poster{
+  position:relative;width:100%;aspect-ratio:2/3;
+  border-radius:12px;overflow:hidden;
+  background:var(--bg-card);
+  box-shadow:0 8px 20px rgba(0,0,0,.4);
+  border:1px solid var(--border);
+}
+.movie-poster img{
+  width:100%;height:100%;object-fit:cover;display:block;
+  transition:transform .3s;
+}
+.movie-card:hover .movie-poster img{transform:scale(1.05);}
+.poster-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(180deg, transparent 45%, rgba(0,0,0,.85) 100%);
+  pointer-events:none;
+}
+.poster-badge{
+  position:absolute;top:8px;left:8px;
+  padding:3px 7px;border-radius:5px;
+  font-size:8px;font-weight:900;letter-spacing:.6px;
+  text-transform:uppercase;
+  z-index:2;
+}
+.poster-badge.invest{
+  background:var(--primary);color:#04231a;
+  box-shadow:0 2px 10px rgba(32,201,135,.5);
+}
+.poster-badge.free{
+  background:var(--gold);color:#2b1d00;
+  box-shadow:0 2px 10px rgba(214,177,94,.5);
+}
+.poster-badge.locked{
+  background:rgba(239,68,68,.9);color:#fff;
+}
+.poster-play{
+  position:absolute;bottom:8px;right:8px;
+  width:28px;height:28px;border-radius:50%;
+  background:rgba(32,201,135,.9);
+  display:grid;place-items:center;
+  z-index:2;
+  box-shadow:0 4px 12px rgba(0,0,0,.4);
+}
+.poster-play svg{width:11px;height:11px;fill:#04231a;margin-left:1px;}
+.poster-info{
+  padding:8px 2px 0;
+}
+.poster-title{
+  font-size:12.5px;font-weight:800;line-height:1.25;
+  color:var(--text);
+  display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;
+  margin-bottom:2px;
+}
+.poster-meta{
+  display:flex;align-items:center;gap:6px;
+  font-size:10px;font-weight:700;
+  color:var(--muted);
+}
+.poster-meta .cat{
+  display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;
+  flex:1;
+  min-width:0;
+}
+.poster-meta .pay{
+  color:var(--primary-hi);font-weight:900;
+  flex-shrink:0;
+}
+
+/* ============================================================
+   SKELETON
+   ============================================================ */
+.skeleton-row{display:flex;gap:10px;padding:0 16px;}
+.skel-card{
+  flex:0 0 auto;
+  width:calc((100vw - 60px) / 1.55);
+  max-width:220px;
+}
+.skel-poster{
+  width:100%;aspect-ratio:2/3;border-radius:12px;
+  background:linear-gradient(90deg, #111B2C 0%, #1a2740 50%, #111B2C 100%);
+  background-size:200% 100%;
+  animation:shimmer 1.6s linear infinite;
+  margin-bottom:8px;
+}
+.skel-line{
+  height:10px;border-radius:5px;margin-bottom:6px;
+  background:linear-gradient(90deg, #111B2C 0%, #1a2740 50%, #111B2C 100%);
+  background-size:200% 100%;
+  animation:shimmer 1.6s linear infinite;
+}
+.skel-line.short{width:60%;}
+@keyframes shimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
+
+/* ============================================================
+   EMPTY STATE
+   ============================================================ */
+.empty-banner{
+  padding:40px 24px;text-align:center;
+  background:var(--bg-card);
+  border:1px dashed var(--border);
+  border-radius:16px;
+  margin:16px;
+}
+.empty-banner .ico{
+  width:56px;height:56px;margin:0 auto 12px;
+  border-radius:50%;background:rgba(32,201,135,.1);
+  display:grid;place-items:center;
+}
+.empty-banner .ico svg{width:26px;height:26px;fill:var(--primary);}
+.empty-banner h3{font-size:15px;font-weight:800;margin-bottom:6px;}
+.empty-banner p{font-size:12px;color:var(--muted);line-height:1.5;}
+.empty-banner button{
+  margin-top:14px;padding:9px 18px;border-radius:9px;
+  background:var(--primary);border:none;color:#04231a;
+  font-weight:900;font-size:12px;cursor:pointer;
+}
+
+/* ============================================================
+   BOTTOM NAV
+   ============================================================ */
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;
+  height:var(--nav-h);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  background:rgba(7,11,20,.98);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-top:1px solid var(--border);
+  display:flex;justify-content:space-around;align-items:center;
+  z-index:200;
+}
+.nav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:6px 0;cursor:pointer;
+  color:var(--muted);transition:color .2s;
+  position:relative;
+}
+.nav-item:active{opacity:.7;}
+.nav-item svg{width:22px;height:22px;fill:currentColor;}
+.nav-item .label{font-size:9.5px;font-weight:800;letter-spacing:.2px;}
+.nav-item.active{color:var(--primary);}
+.nav-item.active::before{
+  content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:26px;height:2.5px;border-radius:0 0 3px 3px;
+  background:var(--primary);
+}
+
+/* ============================================================
+   TRAILER MODAL
+   ============================================================ */
+.trailer-modal{
+  position:fixed;inset:0;z-index:900;
+  background:rgba(0,0,0,.94);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  display:none;
+  align-items:center;justify-content:center;
+  padding:20px;
+}
+.trailer-modal.active{display:flex;}
+.trailer-modal-inner{
+  width:100%;max-width:520px;
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  overflow:hidden;
+  position:relative;
+  animation:modalIn .3s cubic-bezier(.2,.9,.3,1);
+}
+@keyframes modalIn{
+  from{opacity:0;transform:scale(.92) translateY(20px);}
+  to{opacity:1;transform:scale(1) translateY(0);}
+}
+.trailer-modal-close{
+  position:absolute;top:10px;right:10px;z-index:3;
+  width:34px;height:34px;border-radius:50%;
+  background:rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.2);
+  color:#fff;font-size:18px;font-weight:900;cursor:pointer;
+  display:grid;place-items:center;
+  transition:background .2s;
+}
+.trailer-modal-close:active{background:rgba(239,68,68,.8);}
+.trailer-modal video{
+  width:100%;display:block;
+  max-height:60vh;
+  background:#000;
+}
+.trailer-modal-info{
+  padding:14px 16px 18px;
+}
+.trailer-modal-title{
+  font-size:16px;font-weight:900;
+  color:var(--text);
+  margin-bottom:4px;
+}
+.trailer-modal-cat{
+  font-size:11.5px;font-weight:700;
+  color:var(--muted);
+  text-transform:uppercase;
+  letter-spacing:.5px;
+}
+.trailer-modal-counter{
+  margin-top:10px;
+  padding:8px 12px;
+  border-radius:8px;
+  background:rgba(214,177,94,.1);
+  border:1px solid rgba(214,177,94,.3);
+  font-size:11.5px;font-weight:800;
+  color:var(--gold);
+  text-align:center;
+}
+.trailer-modal-counter.warn{
+  background:rgba(239,68,68,.1);
+  border-color:rgba(239,68,68,.35);
+  color:#ef4444;
+}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+.toast{
+  position:fixed;bottom:calc(var(--nav-h) + 20px);left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-left:3px solid var(--primary);
+  padding:11px 18px;border-radius:10px;
+  font-size:12.5px;font-weight:700;
+  color:var(--text);
+  box-shadow:0 10px 30px rgba(0,0,0,.5);
+  z-index:1000;
+  opacity:0;pointer-events:none;
+  transition:all .3s;
+  max-width:calc(100% - 32px);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     TOP HEADER — logo only, centered, clean
+     ============================================================ -->
+<header class="top-header" id="topHeader">
+  <div class="efl-logo">
+    <span class="E">E</span><span class="FLICKS">FLICKS</span>
+  </div>
+</header>
+
+<!-- ============================================================
+     MAIN
+     ============================================================ -->
+<main>
+
+  <!-- Featured slider -->
+  <section class="featured-slider" id="featuredSlider">
+    <div class="slider-track" id="sliderTrack"></div>
+    <div class="slider-dots" id="sliderDots"></div>
+  </section>
+
+  <!-- Skeleton placeholder while loading -->
+  <div id="skeletonContainer">
+    <div class="movie-row show">
+      <div class="row-header">
+        <div class="row-title" style="opacity:.4;">Loading...</div>
+      </div>
+      <div class="skeleton-row">
+        <div class="skel-card"><div class="skel-poster"></div><div class="skel-line"></div><div class="skel-line short"></div></div>
+        <div class="skel-card"><div class="skel-poster"></div><div class="skel-line"></div><div class="skel-line short"></div></div>
+        <div class="skel-card"><div class="skel-poster"></div><div class="skel-line"></div><div class="skel-line short"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PACKAGES ROW -->
+  <section class="movie-row" id="packagesRow">
+    <div class="row-header">
+      <div class="row-title">Packages</div>
+      <div class="row-view-all" data-row="packages">
+        View All
+        <svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+      </div>
+    </div>
+    <div class="row-scroll" id="packagesScroll"></div>
+  </section>
+
+  <!-- FREE WATCH ROW -->
+  <section class="movie-row" id="freeWatchRow">
+    <div class="row-header">
+      <div class="row-title">
+        Free Watch
+        <span class="free-limit-badge" id="freeLimitBadge">0/2 today</span>
+      </div>
+      <div class="row-view-all" data-row="free">
+        View All
+        <svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+      </div>
+    </div>
+    <div class="row-scroll" id="freeWatchScroll"></div>
+  </section>
+
+  <!-- NEW PACKAGES ROW -->
+  <section class="movie-row" id="newPackagesRow">
+    <div class="row-header">
+      <div class="row-title">New Packages</div>
+      <div class="row-view-all" data-row="new">
+        View All
+        <svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+      </div>
+    </div>
+    <div class="row-scroll" id="newPackagesScroll"></div>
+  </section>
+
+  <!-- Empty fallback -->
+  <div id="emptyState" style="display:none;"></div>
+
+</main>
+
+<!-- ============================================================
+     BOTTOM NAVIGATION
+     ============================================================ -->
+<nav class="bottom-nav">
+  <a class="nav-item" href="eflicks.html">
+    <svg viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg>
+    <span class="label">E-FLICKS</span>
+  </a>
+  <a class="nav-item active" href="new.html">
+    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+    <span class="label">NEW</span>
+  </a>
+  <a class="nav-item" href="tasks.html">
+    <svg viewBox="0 0 24 24"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm-2 15-4-4 1.41-1.41L10 15.17l6.59-6.59L18 10l-8 8z"/></svg>
+    <span class="label">Your Tasks</span>
+  </a>
+  <a class="nav-item" href="my-wallet.html">
+    <svg viewBox="0 0 24 24"><path d="M21 7.28V5c0-1.1-.9-2-2-2H5a3 3 0 0 0 0 6h14c.55 0 1 .45 1 1v2h-3c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h3v2c0 .55-.45 1-1 1H5c-1.1 0-2-.9-2-2V6c0-.55.45-1 1-1h14c.55 0 1-.45 1-.45zM5 4.5c-.55 0-1-.22-1-.5s.45-.5 1-.5h12v1H5zm14 8.5h-2v-1h2v1z"/></svg>
+    <span class="label">My Wallet</span>
+  </a>
+</nav>
+
+<!-- ============================================================
+     TRAILER MODAL
+     ============================================================ -->
+<div class="trailer-modal" id="trailerModal">
+  <div class="trailer-modal-inner">
+    <button class="trailer-modal-close" onclick="closeTrailer()">✕</button>
+    <video id="trailerVideo" playsinline controls></video>
+    <div class="trailer-modal-info">
+      <div class="trailer-modal-title" id="trailerModalTitle">Trailer</div>
+      <div class="trailer-modal-cat" id="trailerModalCat">Free</div>
+      <div class="trailer-modal-counter" id="trailerModalCounter">Free trailer 1 of 2 today</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toastEl"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
+import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app-check.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
+import {
+  getFirestore, doc, getDoc, collection, query, where, orderBy, getDocs, limit
+} from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+
+/* ---------- CONFIG ---------- */
+const firebaseConfig = {
+  apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
+  authDomain: "jakipot.firebaseapp.com",
+  projectId: "jakipot",
+  storageBucket: "jakipot.firebasestorage.app",
+  messagingSenderId: "396191754293",
+  appId: "1:396191754293:web:5b11a11d82e773d19ee97c",
+  measurementId: "G-L1CLB5TDHV"
+};
+
+const app = initializeApp(firebaseConfig);
+initializeAppCheck(app, {
+  provider: new ReCaptchaV3Provider('6LdTwQsuAAAAAITxU1ur4P5_lw3Qg3pltPqO3D3H'),
+  isTokenAutoRefreshEnabled: true
+});
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+/* ---------- CONSTANTS ---------- */
+const FREE_WATCH_LIMIT = 2;
+const FREE_WATCH_STORAGE_KEY = 'eflicks_free_watch_state';
+const FEATURED_COUNT = 6;
+
+/* ---------- STATE ---------- */
+let currentUser = null;
+let userProfile = null;
+let allPackages = [];
+let allMovies = [];
+let featuredMovies = [];
+let sliderIndex = 0;
+let sliderAutoTimer = null;
+let sliderPaused = false;
+let currentTrailerMovie = null;
+const rowAutoScrolls = new Map();
+
+/* ---------- AUTH ---------- */
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    window.location.replace('login.html');
+    return;
+  }
+  currentUser = user;
+
+  try {
+    await loadAllData();
+
+    document.getElementById('skeletonContainer').style.display = 'none';
+
+    renderFeaturedSlider();
+    renderPackagesRow();
+    renderFreeWatchRow();
+    renderNewPackagesRow();
+    updateFreeLimitBadge();
+
+    checkEmptyState();
+
+  } catch (err) {
+    console.error('Load error:', err);
+    document.getElementById('skeletonContainer').style.display = 'none';
+    toast('Some content failed to load');
+  }
+});
+
+/* ---------- LOADERS ---------- */
+async function loadAllData() {
+  try {
+    const q = query(
+      collection(db, 'watch_packages'),
+      where('status', '==', 'active'),
+      orderBy('createdAt', 'desc')
+    );
+    const snap = await getDocs(q);
+    allPackages = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  } catch (e) {
+    console.warn('Packages query failed, trying fallback:', e);
+    try {
+      const q2 = query(collection(db, 'watch_packages'), where('status', '==', 'active'));
+      const snap2 = await getDocs(q2);
+      allPackages = snap2.docs.map(d => ({ id: d.id, ...d.data() }));
+      allPackages.sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+    } catch (e2) {
+      console.error('Packages unavailable:', e2);
+      allPackages = [];
+    }
+  }
+
+  try {
+    const q = query(
+      collection(db, 'watch_movies'),
+      where('status', '==', 'published'),
+      orderBy('createdAt', 'desc'),
+      limit(120)
+    );
+    const snap = await getDocs(q);
+    allMovies = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  } catch (e) {
+    console.warn('Movies query failed, trying fallback:', e);
+    try {
+      const q2 = query(collection(db, 'watch_movies'), where('status', '==', 'published'), limit(120));
+      const snap2 = await getDocs(q2);
+      allMovies = snap2.docs.map(d => ({ id: d.id, ...d.data() }));
+    } catch (e2) {
+      console.error('Movies unavailable:', e2);
+      allMovies = [];
+    }
+  }
+}
+
+/* ============================================================
+   FEATURED SLIDER — daily rotation
+   ============================================================ */
+function getDailySeed() {
+  const now = new Date();
+  const y = now.getUTCFullYear();
+  const m = String(now.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(now.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function seededShuffle(arr, seed) {
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) {
+    h = ((h << 5) - h) + seed.charCodeAt(i);
+    h |= 0;
+  }
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    h = (h * 1103515245 + 12345) & 0x7fffffff;
+    const j = h % (i + 1);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function pickFeaturedMovies() {
+  const flagged = allMovies.filter(m => m.featured === true);
+  const pool = flagged.length > 0 ? flagged : allMovies;
+  if (pool.length === 0) return [];
+  const seed = getDailySeed();
+  const shuffled = seededShuffle(pool, seed);
+  return shuffled.slice(0, Math.min(FEATURED_COUNT, shuffled.length));
+}
+
+function renderFeaturedSlider() {
+  featuredMovies = pickFeaturedMovies();
+  const container = document.getElementById('featuredSlider');
+  const track = document.getElementById('sliderTrack');
+  const dots = document.getElementById('sliderDots');
+
+  if (featuredMovies.length === 0) {
+    container.classList.remove('show');
+    return;
+  }
+
+  container.classList.add('show');
+  track.innerHTML = '';
+  dots.innerHTML = '';
+
+  featuredMovies.forEach((m, i) => {
+    const slide = document.createElement('div');
+    slide.className = 'slider-slide';
+    slide.innerHTML = `
+      <div class="slider-slide-inner">
+        <div class="slider-bg" style="background-image:url('${m.thumbnail || ''}')"></div>
+        <div class="slider-content">
+          <div class="slider-title">${escapeHtml(m.title || 'Untitled')}</div>
+          <div class="slider-sub">${escapeHtml(m.category || 'Featured')}</div>
+        </div>
+      </div>
+    `;
+    slide.querySelector('.slider-slide-inner').addEventListener('click', () => {
+      openMovieById(m.id, m.type);
+    });
+    track.appendChild(slide);
+
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i === 0 ? ' active' : '');
+    dot.addEventListener('click', () => scrollSliderTo(i));
+    dots.appendChild(dot);
+  });
+
+  sliderIndex = 0;
+  startSliderAuto();
+
+  track.addEventListener('scroll', onSliderScroll, { passive: true });
+  track.addEventListener('touchstart', () => { sliderPaused = true; }, { passive: true });
+  track.addEventListener('touchend', () => {
+    setTimeout(() => { sliderPaused = false; }, 3500);
+  }, { passive: true });
+}
+
+function scrollSliderTo(index) {
+  const track = document.getElementById('sliderTrack');
+  const slideW = track.clientWidth;
+  track.scrollTo({ left: slideW * index, behavior: 'smooth' });
+}
+
+function onSliderScroll() {
+  const track = document.getElementById('sliderTrack');
+  const idx = Math.round(track.scrollLeft / track.clientWidth);
+  if (idx !== sliderIndex) {
+    sliderIndex = idx;
+    document.querySelectorAll('.slider-dots .dot').forEach((d, i) =>
+      d.classList.toggle('active', i === idx)
+    );
+  }
+}
+
+function startSliderAuto() {
+  if (sliderAutoTimer) clearInterval(sliderAutoTimer);
+  sliderAutoTimer = setInterval(() => {
+    if (sliderPaused || featuredMovies.length < 2) return;
+    sliderIndex = (sliderIndex + 1) % featuredMovies.length;
+    scrollSliderTo(sliderIndex);
+  }, 4000);
+}
+
+/* ============================================================
+   PACKAGES ROW
+   ============================================================ */
+function renderPackagesRow() {
+  const row = document.getElementById('packagesRow');
+  const scroll = document.getElementById('packagesScroll');
+
+  if (allPackages.length === 0) {
+    row.classList.remove('show');
+    return;
+  }
+
+  row.classList.add('show');
+  scroll.innerHTML = '';
+
+  allPackages.forEach(pkg => {
+    scroll.appendChild(buildPackageCard(pkg));
+  });
+
+  setupRowAutoScroll(scroll, 'packages');
+}
+
+function buildPackageCard(pkg) {
+  const card = document.createElement('div');
+  card.className = 'movie-card';
+  card.innerHTML = `
+    <div class="movie-poster">
+      <div class="poster-badge invest">INVEST</div>
+      <img src="${pkg.thumbnail || fallbackImage()}" alt="${escapeHtml(pkg.title || '')}" loading="lazy" onerror="this.src='${fallbackImage()}'">
+      <div class="poster-overlay"></div>
+      <div class="poster-play">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </div>
+    </div>
+    <div class="poster-info">
+      <div class="poster-title">${escapeHtml(pkg.title || 'Untitled')}</div>
+      <div class="poster-meta">
+        <span class="cat">${escapeHtml(pkg.category || `${pkg.durationDays} days`)}</span>
+        <span class="pay">K${pkg.investmentAmount || 0}</span>
+      </div>
+    </div>
+  `;
+  card.addEventListener('click', () => openPackageDetails(pkg.id));
+  return card;
+}
+
+function openPackageDetails(packageId) {
+  window.location.href = `investment-details.html?packageId=${packageId}`;
+}
+
+/* ============================================================
+   FREE WATCH ROW
+   ============================================================ */
+function renderFreeWatchRow() {
+  const row = document.getElementById('freeWatchRow');
+  const scroll = document.getElementById('freeWatchScroll');
+
+  const trailers = allMovies.filter(m => m.type === 'trailer' || m.type === 'free');
+
+  if (trailers.length === 0) {
+    row.classList.remove('show');
+    return;
+  }
+
+  row.classList.add('show');
+  scroll.innerHTML = '';
+
+  const count = getFreeWatchCount();
+  const limitReached = count >= FREE_WATCH_LIMIT;
+
+  trailers.forEach(trailer => {
+    scroll.appendChild(buildTrailerCard(trailer, limitReached));
+  });
+
+  setupRowAutoScroll(scroll, 'free');
+}
+
+function buildTrailerCard(trailer, limitReached) {
+  const card = document.createElement('div');
+  card.className = 'movie-card';
+  const badge = limitReached
+    ? `<div class="poster-badge locked">LIMIT REACHED</div>`
+    : `<div class="poster-badge free">FREE</div>`;
+  card.innerHTML = `
+    <div class="movie-poster">
+      ${badge}
+      <img src="${trailer.thumbnail || fallbackImage()}" alt="${escapeHtml(trailer.title || '')}" loading="lazy" onerror="this.src='${fallbackImage()}'">
+      <div class="poster-overlay"></div>
+      <div class="poster-play">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </div>
+    </div>
+    <div class="poster-info">
+      <div class="poster-title">${escapeHtml(trailer.title || 'Untitled')}</div>
+      <div class="poster-meta">
+        <span class="cat">${escapeHtml(trailer.category || 'Trailer')}</span>
+        <span class="pay" style="color:var(--gold);">FREE</span>
+      </div>
+    </div>
+  `;
+  card.addEventListener('click', () => handleTrailerTap(trailer, limitReached));
+  return card;
+}
+
+function handleTrailerTap(trailer, limitReached) {
+  if (limitReached) {
+    alert('You have reached your free trailer limit for today (2 of 2).\n\nPlease buy a package to continue watching.');
+    return;
+  }
+
+  const count = getFreeWatchCount();
+  if (count >= FREE_WATCH_LIMIT) {
+    alert('You have reached your free trailer limit for today (2 of 2).\n\nPlease buy a package to continue watching.');
+    renderFreeWatchRow();
+    return;
+  }
+
+  openTrailerModal(trailer);
+}
+
+function openTrailerModal(trailer) {
+  currentTrailerMovie = trailer;
+  const modal = document.getElementById('trailerModal');
+  const video = document.getElementById('trailerVideo');
+
+  document.getElementById('trailerModalTitle').textContent = trailer.title || 'Trailer';
+  document.getElementById('trailerModalCat').textContent = (trailer.category || 'Trailer').toUpperCase();
+
+  const count = getFreeWatchCount();
+  updateModalCounter(count + 1);
+
+  video.src = trailer.videoUrl || '';
+  modal.classList.add('active');
+
+  video.play().catch(() => {});
+
+  video.onended = () => {
+    const newCount = incrementFreeWatchCount();
+    updateModalCounter(newCount);
+    updateFreeLimitBadge();
+
+    if (newCount >= FREE_WATCH_LIMIT) {
+      setTimeout(() => {
+        alert('You have reached your free trailer limit for today (2 of 2).\n\nPlease buy a package to continue watching.');
+      }, 300);
+    }
+
+    renderFreeWatchRow();
+  };
+}
+
+function updateModalCounter(count) {
+  const counter = document.getElementById('trailerModalCounter');
+  if (count >= FREE_WATCH_LIMIT) {
+    counter.className = 'trailer-modal-counter warn';
+    counter.textContent = `Trailer ${FREE_WATCH_LIMIT} of ${FREE_WATCH_LIMIT} — limit reached`;
+  } else {
+    counter.className = 'trailer-modal-counter';
+    counter.textContent = `Free trailer ${count} of ${FREE_WATCH_LIMIT} today`;
+  }
+}
+
+window.closeTrailer = () => {
+  const modal = document.getElementById('trailerModal');
+  const video = document.getElementById('trailerVideo');
+  video.pause();
+  video.src = '';
+  modal.classList.remove('active');
+  currentTrailerMovie = null;
+};
+
+document.getElementById('trailerModal').addEventListener('click', (e) => {
+  if (e.target.id === 'trailerModal') closeTrailer();
+});
+
+/* ============================================================
+   NEW PACKAGES ROW
+   ============================================================ */
+function renderNewPackagesRow() {
+  const row = document.getElementById('newPackagesRow');
+  const scroll = document.getElementById('newPackagesScroll');
+
+  if (allPackages.length === 0) {
+    row.classList.remove('show');
+    return;
+  }
+
+  const sorted = allPackages.slice().sort((a, b) => {
+    const at = a.createdAt?.toMillis?.() || 0;
+    const bt = b.createdAt?.toMillis?.() || 0;
+    return bt - at;
+  });
+
+  const newest = sorted.slice(0, 10);
+
+  row.classList.add('show');
+  scroll.innerHTML = '';
+
+  newest.forEach(pkg => {
+    scroll.appendChild(buildPackageCard(pkg));
+  });
+
+  setupRowAutoScroll(scroll, 'new');
+}
+
+/* ============================================================
+   FREE WATCH LIMIT
+   ============================================================ */
+function getFreeWatchState() {
+  const today = new Date().toDateString();
+  try {
+    const raw = localStorage.getItem(FREE_WATCH_STORAGE_KEY);
+    if (!raw) return { date: today, count: 0 };
+    const parsed = JSON.parse(raw);
+    if (parsed.date !== today) return { date: today, count: 0 };
+    return { date: today, count: Number(parsed.count) || 0 };
+  } catch {
+    return { date: today, count: 0 };
+  }
+}
+
+function getFreeWatchCount() {
+  return getFreeWatchState().count;
+}
+
+function incrementFreeWatchCount() {
+  const state = getFreeWatchState();
+  state.count = Math.min(FREE_WATCH_LIMIT, state.count + 1);
+  try {
+    localStorage.setItem(FREE_WATCH_STORAGE_KEY, JSON.stringify(state));
+  } catch {}
+  return state.count;
+}
+
+function updateFreeLimitBadge() {
+  const badge = document.getElementById('freeLimitBadge');
+  if (!badge) return;
+  const count = getFreeWatchCount();
+  badge.textContent = `${count}/${FREE_WATCH_LIMIT} today`;
+  badge.classList.toggle('reached', count >= FREE_WATCH_LIMIT);
+}
+
+/* ============================================================
+   ROW AUTO-SCROLL
+   ============================================================ */
+function setupRowAutoScroll(el, key) {
+  const state = {
+    el, paused: false, direction: 1,
+    lastTime: performance.now(),
+    pauseUntil: 0, speed: 28, rafId: null
+  };
+  rowAutoScrolls.set(key, state);
+
+  const pause = () => {
+    state.paused = true;
+    state.pauseUntil = performance.now() + 3000;
+  };
+  el.addEventListener('touchstart', pause, { passive: true });
+  el.addEventListener('mousedown', pause);
+  el.addEventListener('wheel', pause, { passive: true });
+
+  const tick = (now) => {
+    const dt = Math.min(now - state.lastTime, 50);
+    state.lastTime = now;
+    if (now > state.pauseUntil) state.paused = false;
+    if (!state.paused && el.scrollWidth > el.clientWidth + 4) {
+      el.scrollLeft += (state.speed * dt / 1000) * state.direction;
+      if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 1) {
+        state.direction = -1;
+        state.pauseUntil = now + 1500;
+      } else if (el.scrollLeft <= 0) {
+        state.direction = 1;
+        state.pauseUntil = now + 1500;
+      }
+    }
+    state.rafId = requestAnimationFrame(tick);
+  };
+  state.rafId = requestAnimationFrame(tick);
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+function openMovieById(movieId, movieType) {
+  if (movieType === 'anchor') {
+    const movie = allMovies.find(m => m.id === movieId);
+    if (movie && movie.packageId) {
+      openPackageDetails(movie.packageId);
+      return;
+    }
+  }
+  if (movieType === 'trailer' || movieType === 'free') {
+    const movie = allMovies.find(m => m.id === movieId);
+    if (movie) {
+      handleTrailerTap(movie, getFreeWatchCount() >= FREE_WATCH_LIMIT);
+    }
+    return;
+  }
+  window.location.href = `movie-player.html?movieId=${movieId}`;
+}
+
+/* ============================================================
+   EMPTY STATE
+   ============================================================ */
+function checkEmptyState() {
+  const hasPackages = allPackages.length > 0;
+  const hasTrailers = allMovies.some(m => m.type === 'trailer' || m.type === 'free');
+
+  if (!hasPackages && !hasTrailers) {
+    const empty = document.getElementById('emptyState');
+    empty.style.display = 'block';
+    empty.innerHTML = `
+      <div class="empty-banner">
+        <div class="ico">
+          <svg viewBox="0 0 24 24"><path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V4h-4z"/></svg>
+        </div>
+        <h3>Nothing new yet</h3>
+        <p>No packages or trailers available right now.<br>Check back soon — we add new content regularly.</p>
+        <button onclick="location.href='eflicks.html'">Back to Home</button>
+      </div>
+    `;
+  }
+}
+
+/* ============================================================
+   VIEW ALL
+   ============================================================ */
+document.querySelectorAll('.row-view-all').forEach(el => {
+  el.addEventListener('click', () => {
+    const row = el.dataset.row;
+    let count = 0;
+    if (row === 'packages') count = allPackages.length;
+    if (row === 'free') count = allMovies.filter(m => m.type === 'trailer' || m.type === 'free').length;
+    if (row === 'new') count = Math.min(10, allPackages.length);
+    toast(`Showing ${count} item${count === 1 ? '' : 's'}`);
+  });
+});
+
+/* ============================================================
+   HEADER SCROLL
+   ============================================================ */
+window.addEventListener('scroll', () => {
+  const header = document.getElementById('topHeader');
+  header.classList.toggle('solid', window.scrollY > 30);
+}, { passive: true });
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+window.toast = function (msg) {
+  const el = document.getElementById('toastEl');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._toastT);
+  window._toastT = setTimeout(() => el.classList.remove('show'), 2400);
+};
+
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+function fallbackImage() {
+  return 'data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 300%22><rect fill=%22%23111B2C%22 width=%22200%22 height=%22300%22/><text x=%22100%22 y=%22155%22 fill=%22%23555%22 font-family=%22Arial%22 font-size=%2216%22 text-anchor=%22middle%22>No Cover</text></svg>';
+}
+</script>
+</body>
+</html>
