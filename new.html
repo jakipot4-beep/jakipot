@@ -33,7 +33,7 @@ button,input{font-family:inherit;}
 a{color:inherit;text-decoration:none;}
 
 /* ============================================================
-   TOP HEADER — clean, logo only
+   TOP HEADER
    ============================================================ */
 .top-header{
   position:fixed;top:0;left:0;right:0;height:var(--header-h);
@@ -438,18 +438,14 @@ main{
 </head>
 <body>
 
-<!-- ============================================================
-     TOP HEADER — logo only, centered, clean
-     ============================================================ -->
+<!-- TOP HEADER -->
 <header class="top-header" id="topHeader">
   <div class="efl-logo">
     <span class="E">E</span><span class="FLICKS">FLICKS</span>
   </div>
 </header>
 
-<!-- ============================================================
-     MAIN
-     ============================================================ -->
+<!-- MAIN -->
 <main>
 
   <!-- Featured slider -->
@@ -516,9 +512,7 @@ main{
 
 </main>
 
-<!-- ============================================================
-     BOTTOM NAVIGATION
-     ============================================================ -->
+<!-- BOTTOM NAVIGATION -->
 <nav class="bottom-nav">
   <a class="nav-item" href="eflicks.html">
     <svg viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg>
@@ -538,9 +532,7 @@ main{
   </a>
 </nav>
 
-<!-- ============================================================
-     TRAILER MODAL
-     ============================================================ -->
+<!-- TRAILER MODAL -->
 <div class="trailer-modal" id="trailerModal">
   <div class="trailer-modal-inner">
     <button class="trailer-modal-close" onclick="closeTrailer()">✕</button>
@@ -583,7 +575,7 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 /* ---------- CONSTANTS ---------- */
-const FREE_WATCH_LIMIT = 2;
+const FREE_WATCH_LIMIT = 2; // STRICTLY 2 VIDEOS PER DAY
 const FREE_WATCH_STORAGE_KEY = 'eflicks_free_watch_state';
 const FEATURED_COUNT = 6;
 
@@ -673,7 +665,7 @@ async function loadAllData() {
 }
 
 /* ============================================================
-   FEATURED SLIDER — daily rotation
+   FEATURED SLIDER
    ============================================================ */
 function getDailySeed() {
   const now = new Date();
@@ -906,11 +898,14 @@ function openTrailerModal(trailer) {
   const modal = document.getElementById('trailerModal');
   const video = document.getElementById('trailerVideo');
 
+  // FIX: Increment immediately when they open it, so they can't spam open/close
+  const newCount = incrementFreeWatchCount();
+  updateFreeLimitBadge();
+  renderFreeWatchRow(); // Update UI badges in background
+
   document.getElementById('trailerModalTitle').textContent = trailer.title || 'Trailer';
   document.getElementById('trailerModalCat').textContent = (trailer.category || 'Trailer').toUpperCase();
-
-  const count = getFreeWatchCount();
-  updateModalCounter(count + 1);
+  updateModalCounter(newCount);
 
   video.src = trailer.videoUrl || '';
   modal.classList.add('active');
@@ -918,17 +913,11 @@ function openTrailerModal(trailer) {
   video.play().catch(() => {});
 
   video.onended = () => {
-    const newCount = incrementFreeWatchCount();
-    updateModalCounter(newCount);
-    updateFreeLimitBadge();
-
     if (newCount >= FREE_WATCH_LIMIT) {
       setTimeout(() => {
         alert('You have reached your free trailer limit for today (2 of 2).\n\nPlease buy a package to continue watching.');
       }, 300);
     }
-
-    renderFreeWatchRow();
   };
 }
 
@@ -987,7 +976,7 @@ function renderNewPackagesRow() {
 }
 
 /* ============================================================
-   FREE WATCH LIMIT
+   FREE WATCH LIMIT (2 PER DAY)
    ============================================================ */
 function getFreeWatchState() {
   const today = new Date().toDateString();
@@ -995,6 +984,7 @@ function getFreeWatchState() {
     const raw = localStorage.getItem(FREE_WATCH_STORAGE_KEY);
     if (!raw) return { date: today, count: 0 };
     const parsed = JSON.parse(raw);
+    // If the day changed, reset the count
     if (parsed.date !== today) return { date: today, count: 0 };
     return { date: today, count: Number(parsed.count) || 0 };
   } catch {
