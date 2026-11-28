@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#070B14">
+<title>E-FLICKS — My Tasks</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-deep:#070B14;
+  --bg-sec:#0D1422;
+  --bg-card:#111B2C;
+  --primary:#20C987;
+  --primary-hi:#39E6A0;
+  --blue:#2563EB;
+  --blue-hi:#3B82F6;
+  --text:#FFFFFF;
+  --muted:#A3AEC0;
+  --border:#202C40;
+  --gold:#D6B15E;
+  --danger:#ef4444;
+  --header-h:60px;
+  --nav-h:64px;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Inter',sans-serif;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  background:var(--bg-deep);
+  color:var(--text);
+  overflow-x:hidden;
+  min-height:100vh;
+  padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));
+}
+a{color:inherit;text-decoration:none;}
+
+/* ============================================================
+   TOP HEADER
+   ============================================================ */
+.top-header{
+  position:fixed;top:0;left:0;right:0;height:var(--header-h);
+  display:flex;align-items:center;gap:12px;
+  padding:0 16px;
+  background:linear-gradient(180deg, rgba(7,11,20,.98) 0%, rgba(7,11,20,.85) 100%);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  z-index:100;
+  border-bottom:1px solid var(--border);
+}
+.back-btn{
+  background:transparent;border:none;color:var(--text);cursor:pointer;
+  display:grid;place-items:center;width:32px;height:32px;
+}
+.back-btn svg{width:24px;height:24px;fill:var(--text);}
+.header-title{font-size:18px;font-weight:900;}
+.header-sub{font-size:11px;color:var(--muted);font-weight:600;margin-top:2px;}
+.efl-logo{
+  margin-left:auto;
+  display:flex;align-items:baseline;gap:2px;font-weight:900;line-height:1;
+}
+.efl-logo .E{font-size:20px;color:var(--primary);letter-spacing:-1px;}
+.efl-logo .FLICKS{font-size:12px;color:var(--text);letter-spacing:1px;}
+
+/* ============================================================
+   MAIN
+   ============================================================ */
+main{
+  padding-top:calc(var(--header-h) + 16px);
+  padding-bottom:40px;
+  max-width:600px;
+  margin:0 auto;
+  width:100%;
+}
+
+/* ============================================================
+   ACTIVE PACKAGE CARD
+   ============================================================ */
+.package-overview{
+  margin:0 16px 24px;
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  overflow:hidden;
+  box-shadow:0 10px 30px rgba(0,0,0,0.4);
+}
+.pkg-cover-wrap{
+  position:relative;width:100%;height:140px;
+  background:#000;
+}
+.pkg-cover{width:100%;height:100%;object-fit:cover;opacity:0.8;}
+.pkg-cover-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top, var(--bg-card) 0%, transparent 100%);
+}
+.pkg-status-badge{
+  position:absolute;top:12px;right:12px;
+  padding:4px 10px;border-radius:6px;
+  font-size:10px;font-weight:900;letter-spacing:0.5px;text-transform:uppercase;
+  background:rgba(32,201,135,0.9);color:#000;
+}
+.pkg-status-badge.expired{background:rgba(239,68,68,0.9);color:#fff;}
+.pkg-info{padding:16px;}
+.pkg-title{font-size:20px;font-weight:900;margin-bottom:4px;}
+.pkg-desc{font-size:12px;color:var(--muted);line-height:1.4;margin-bottom:14px;}
+.pkg-stats{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  margin-bottom:8px;
+}
+.pkg-stat-label{font-size:10px;color:var(--muted);text-transform:uppercase;font-weight:800;}
+.pkg-stat-val{font-size:14px;font-weight:800;color:var(--text);margin-top:2px;}
+.pkg-progress-bar{
+  width:100%;height:6px;background:rgba(255,255,255,0.1);border-radius:3px;overflow:hidden;
+  margin-top:6px;
+}
+.pkg-progress-fill{
+  height:100%;background:var(--primary);width:0%;transition:width 0.5s ease;
+  border-radius:3px;
+}
+
+/* Empty State */
+.empty-package{
+  margin:0 16px 24px;
+  padding:40px 24px;
+  background:var(--bg-card);
+  border:1px dashed var(--border);
+  border-radius:16px;
+  text-align:center;
+}
+.empty-package svg{width:48px;height:48px;fill:var(--muted);margin-bottom:12px;}
+.empty-package h3{font-size:16px;font-weight:800;margin-bottom:6px;}
+.empty-package p{font-size:13px;color:var(--muted);line-height:1.4;margin-bottom:16px;}
+.btn-explore{
+  display:inline-block;padding:10px 20px;border-radius:8px;
+  background:var(--blue);color:#fff;font-size:13px;font-weight:800;
+  text-decoration:none;
+}
+
+/* ============================================================
+   DAY LIST
+   ============================================================ */
+.section-title{
+  font-size:16px;font-weight:900;color:var(--text);
+  padding:0 16px;margin-bottom:12px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+
+.day-container{
+  margin:0 16px 16px;
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:14px;
+  overflow:hidden;
+  transition:border-color 0.3s;
+}
+.day-container.today{
+  border-color:var(--blue);
+  box-shadow:0 0 15px rgba(37,99,235,0.15);
+}
+.day-container.locked{
+  opacity:0.6;pointer-events:none;
+}
+.day-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px;
+  background:rgba(255,255,255,0.02);
+  border-bottom:1px solid var(--border);
+}
+.day-name-wrap{display:flex;align-items:center;gap:8px;}
+.day-num{font-size:14px;font-weight:900;}
+.day-date{font-size:11px;color:var(--muted);font-weight:600;}
+.day-badge{
+  padding:3px 8px;border-radius:5px;
+  font-size:10px;font-weight:900;
+}
+.day-badge.progress{background:rgba(255,255,255,0.1);color:var(--text);}
+.day-badge.completed{background:rgba(32,201,135,0.15);color:var(--primary-hi);}
+.day-badge.locked{background:rgba(255,255,255,0.05);color:var(--muted);}
+.day-badge.today{background:rgba(37,99,235,0.15);color:var(--blue-hi);}
+
+/* Horizontal Movie Scroll */
+.day-movies-scroll{
+  display:flex;gap:10px;
+  overflow-x:auto;
+  padding:14px 16px;
+  scrollbar-width:none;
+}
+.day-movies-scroll::-webkit-scrollbar{display:none;}
+
+/* Daily Movie Card */
+.daily-movie-card{
+  flex:0 0 auto;
+  width:120px;
+  display:flex;flex-direction:column;
+}
+.dm-thumb-wrap{
+  width:100%;aspect-ratio:16/9;
+  border-radius:8px;overflow:hidden;
+  background:#000;position:relative;
+  margin-bottom:6px;
+}
+.dm-thumb{width:100%;height:100%;object-fit:cover;}
+.dm-duration{
+  position:absolute;bottom:4px;right:4px;
+  background:rgba(0,0,0,0.8);color:#fff;
+  font-size:9px;font-weight:700;
+  padding:2px 4px;border-radius:3px;
+}
+.dm-title{
+  font-size:11.5px;font-weight:700;color:var(--text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  margin-bottom:6px;
+}
+.btn-action{
+  width:100%;padding:6px 0;
+  border-radius:6px;border:none;
+  font-size:10.5px;font-weight:900;
+  cursor:pointer;text-align:center;
+  transition:transform 0.1s;
+}
+.btn-action:active{transform:scale(0.95);}
+.btn-watch{background:var(--blue);color:#fff;}
+.btn-watched{background:rgba(32,201,135,0.15);color:var(--primary-hi);border:1px solid rgba(32,201,135,0.3);}
+.btn-locked{background:rgba(255,255,255,0.05);color:var(--muted);pointer-events:none;}
+
+/* ============================================================
+   BOTTOM NAV
+   ============================================================ */
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;height:var(--nav-h);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  background:rgba(7,11,20,.98);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-top:1px solid var(--border);
+  display:flex;justify-content:space-around;align-items:center;
+  z-index:200;
+}
+.nav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:6px 0;cursor:pointer;
+  color:var(--muted);transition:color .2s;
+  position:relative;
+}
+.nav-item svg{width:22px;height:22px;fill:currentColor;}
+.nav-item .label{font-size:9.5px;font-weight:800;}
+.nav-item.active{color:var(--primary);}
+.nav-item.active::before{
+  content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:26px;height:2.5px;border-radius:0 0 3px 3px;
+  background:var(--primary);
+}
+
+/* Skeleton Loading */
+.skeleton-box{
+  background:linear-gradient(90deg, #182130 0%, #202a3d 50%, #182130 100%);
+  background-size:200% 100%;
+  animation:shimmer 1.6s infinite;
+  border-radius:8px;
+}
+@keyframes shimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="top-header">
+  <button class="back-btn" onclick="window.location.href='eflicks2.html'">
+    <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+  </button>
+  <div>
+    <div class="header-title">My Tasks</div>
+    <div class="header-sub">Watch your daily assigned movies</div>
+  </div>
+  <div class="efl-logo">
+    <span class="E">E</span><span class="FLICKS">FLICKS</span>
+  </div>
+</header>
+
+<!-- MAIN CONTENT -->
+<main id="mainContent">
+  <!-- Skeletons -->
+  <div id="loadingSkeletons">
+    <div class="package-overview skeleton-box" style="height:250px;border:none;"></div>
+    <div class="section-title skeleton-box" style="width:150px;height:20px;margin-bottom:16px;"></div>
+    <div class="day-container skeleton-box" style="height:150px;border:none;margin-bottom:16px;"></div>
+    <div class="day-container skeleton-box" style="height:150px;border:none;margin-bottom:16px;"></div>
+  </div>
+
+  <div id="dynamicContent" style="display:none;">
+    <!-- Active Package Card -->
+    <div id="packageOverview"></div>
+    
+    <!-- Tasks List -->
+    <div id="tasksList">
+      <div class="section-title">Your Schedule</div>
+      <div id="daysContainer"></div>
+    </div>
+  </div>
+</main>
+
+<!-- BOTTOM NAVIGATION -->
+<nav class="bottom-nav">
+  <a class="nav-item" href="eflicks2.html">
+    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+    <span class="label">E-FLICKS</span>
+  </a>
+  <a class="nav-item" href="new.html">
+    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+    <span class="label">NEW</span>
+  </a>
+  <a class="nav-item active" href="tasks.html">
+    <svg viewBox="0 0 24 24"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm-2 15-4-4 1.41-1.41L10 15.17l6.59-6.59L18 10l-8 8z"/></svg>
+    <span class="label">Your Tasks</span>
+  </a>
+  <a class="nav-item" href="my-wallet.html">
+    <!-- FIXED ICON: Account Balance / Wallet -->
+    <svg viewBox="0 0 24 24"><path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.1 0-2-.9-2-2V5c0-1.1.9-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+    <span class="label">My Wallet</span>
+  </a>
+</nav>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
+import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app-check.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
+import { 
+  getFirestore, doc, getDoc, collection, query, where, orderBy, getDocs, limit 
+} from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+
+/* ---------- CONFIG ---------- */
+const firebaseConfig = {
+  apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
+  authDomain: "jakipot.firebaseapp.com",
+  projectId: "jakipot",
+  storageBucket: "jakipot.firebasestorage.app",
+  messagingSenderId: "396191754293",
+  appId: "1:396191754293:web:5b11a11d82e773d19ee97c",
+  measurementId: "G-L1CL5TDHV"
+};
+
+const app = initializeApp(firebaseConfig);
+initializeAppCheck(app, { provider: new ReCaptchaV3Provider('6LdTwQsuAAAAAITxU1ur4P5_lw3Qg3pltPqO3D3H'), isTokenAutoRefreshEnabled: true });
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+/* ---------- STATE ---------- */
+let currentUser = null;
+let activeInvestment = null;
+let activePackage = null;
+let dailyTasks = [];
+let moviesCache = {};
+let historyCache = {}; // Map of `dailyTaskId_movieId` -> true if completed
+
+/* ---------- INIT ---------- */
+onAuthStateChanged(auth, async (user) => {
+  if (!user) { window.location.replace('login.html'); return; }
+  currentUser = user;
+  
+  try {
+    await loadData();
+    renderUI();
+  } catch (err) {
+    console.error(err);
+    document.getElementById('loadingSkeletons').innerHTML = `<div style="text-align:center;padding:40px;color:var(--muted);">Failed to load tasks.</div>`;
+  }
+});
+
+/* ---------- DATA FETCHING ---------- */
+async function loadData() {
+  // 1. Get latest active investment (or recently expired)
+  const invQ = query(
+    collection(db, 'watch_investments'),
+    where('uid', '==', currentUser.uid),
+    where('status', 'in', ['active', 'completed', 'expired']),
+    orderBy('createdAt', 'desc'),
+    limit(1)
+  );
+  const invSnap = await getDocs(invQ);
+  
+  if (invSnap.empty) {
+    document.getElementById('loadingSkeletons').style.display = 'none';
+    renderEmptyState();
+    return;
+  }
+  
+  activeInvestment = { id: invSnap.docs[0].id, ...invSnap.docs[0].data() };
+
+  // 2. Fetch package details
+  const pkgSnap = await getDoc(doc(db, 'watch_packages', activeInvestment.packageId));
+  if (pkgSnap.exists()) {
+    activePackage = { id: pkgSnap.id, ...pkgSnap.data() };
+  } else {
+    activePackage = {
+      title: activeInvestment.packageTitle || 'Active Package',
+      description: 'Package details unavailable.',
+      thumbnail: activeInvestment.anchorImage || '',
+      durationDays: activeInvestment.durationDays
+    };
+  }
+
+  // 3. Fetch daily tasks
+  const tasksQ = query(
+    collection(db, 'daily_tasks'),
+    where('uid', '==', currentUser.uid),
+    where('investmentId', '==', activeInvestment.id),
+    orderBy('dayNumber', 'asc')
+  );
+  const tasksSnap = await getDocs(tasksQ);
+  dailyTasks = tasksSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+  if (dailyTasks.length === 0) {
+    // No tasks generated yet
+    document.getElementById('loadingSkeletons').style.display = 'none';
+    renderEmptyState('Package active. Tasks are being prepared.');
+    return;
+  }
+
+  // 4. Fetch watch history to determine what is watched
+  const historyQ = query(
+    collection(db, 'watch_history'),
+    where('uid', '==', currentUser.uid),
+    where('investmentId', '==', activeInvestment.id)
+  );
+  const historySnap = await getDocs(historyQ);
+  
+  historySnap.forEach(doc => {
+    const h = doc.data();
+    if (h.status === 'completed' && h.dailyTaskId && h.movieId) {
+      historyCache[`${h.dailyTaskId}_${h.movieId}`] = true;
+    }
+  });
+
+  // 5. Fetch all required movie metadata
+  const movieIds = new Set();
+  dailyTasks.forEach(t => {
+    (t.videoOrder || []).forEach(v => movieIds.add(v.movieId));
+    if (t.anchorMovieId) movieIds.add(t.anchorMovieId);
+  });
+
+  const movieIdsArray = Array.from(movieIds);
+  if (movieIdsArray.length > 0) {
+    const moviesQ = query(collection(db, 'watch_movies'), where('__name__', 'in', movieIdsArray.slice(0, 30)));
+    const moviesSnap = await getDocs(moviesQ);
+    moviesSnap.forEach(d => {
+      moviesCache[d.id] = d.data();
+    });
+  }
+}
+
+/* ---------- UI RENDERING ---------- */
+function renderEmptyState(msg) {
+  document.getElementById('dynamicContent').style.display = 'block';
+  document.getElementById('packageOverview').innerHTML = `
+    <div class="empty-package">
+      <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+      <h3>No Active Package</h3>
+      <p>${msg || 'You do not have an active package. Explore new packages to start earning.'}</p>
+      <a href="new.html" class="btn-explore">Explore Packages</a>
+    </div>
+  `;
+  document.getElementById('tasksList').style.display = 'none';
+}
+
+function renderUI() {
+  document.getElementById('loadingSkeletons').style.display = 'none';
+  document.getElementById('dynamicContent').style.display = 'block';
+
+  renderPackageOverview();
+  renderDays();
+}
+
+function renderPackageOverview() {
+  const isExpired = activeInvestment.status === 'expired' || activeInvestment.status === 'completed';
+  const totalDays = activePackage.durationDays || activeInvestment.durationDays || 0;
+  
+  // Calculate completed days
+  let completedDays = 0;
+  dailyTasks.forEach(t => {
+    if (t.status === 'claimed' || t.videosClaimed >= t.videosRequired) completedDays++;
+  });
+
+  const progressPct = totalDays > 0 ? (completedDays / totalDays) * 100 : 0;
+
+  const statusLabel = isExpired ? 'EXPIRED' : 'ACTIVE';
+  const statusClass = isExpired ? 'expired' : '';
+
+  document.getElementById('packageOverview').innerHTML = `
+    <div class="package-overview">
+      <div class="pkg-cover-wrap">
+        <img class="pkg-cover" src="${activePackage.thumbnail || activeInvestment.anchorImage || ''}" alt="Cover">
+        <div class="pkg-cover-overlay"></div>
+        <div class="pkg-status-badge ${statusClass}">${statusLabel}</div>
+      </div>
+      <div class="pkg-info">
+        <div class="pkg-title">${activePackage.title || 'Active Package'}</div>
+        <div class="pkg-desc">${activePackage.description || 'Watch your daily assigned movies to complete this package.'}</div>
+        
+        <div class="pkg-stats">
+          <div>
+            <div class="pkg-stat-label">Progress</div>
+            <div class="pkg-stat-val">Day ${Math.min(completedDays + 1, totalDays)} / ${totalDays}</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="pkg-stat-label">Videos/Day</div>
+            <div class="pkg-stat-val">${activeInvestment.videosPerDay || 4}</div>
+          </div>
+        </div>
+        <div class="pkg-progress-bar">
+          <div class="pkg-progress-fill" style="width:${progressPct}%"></div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderDays() {
+  const container = document.getElementById('daysContainer');
+  container.innerHTML = '';
+
+  const now = new Date();
+  const isExpired = activeInvestment.status === 'expired' || activeInvestment.status === 'completed';
+
+  // Find current day index (first non-completed, non-missed day)
+  let currentDayNum = 1;
+  for (let i = 0; i < dailyTasks.length; i++) {
+    const t = dailyTasks[i];
+    if (t.videosClaimed < t.videosRequired && t.status !== 'missed') {
+      currentDayNum = t.dayNumber;
+      break;
+    }
+    if (i === dailyTasks.length - 1) currentDayNum = t.dayNumber; // fallback to last day if all done
+  }
+
+  dailyTasks.forEach(task => {
+    // Determine state
+    const videosReq = task.videosRequired || 4;
+    let completedCount = 0;
+    
+    // Count completed videos using historyCache
+    (task.videoOrder || []).forEach(v => {
+      if (historyCache[`${task.id}_${v.movieId}`]) completedCount++;
+    });
+
+    const isDayComplete = completedCount >= videosReq;
+    const isToday = task.dayNumber === currentDayNum && !isExpired && !isDayComplete;
+    
+    // Check unlocking time
+    const availableAt = task.availableAt?.toDate() || new Date();
+    const isLocked = !isExpired && (now < availableAt) && !isToday && !isDayComplete;
+    
+    // Force locked if expired and not started
+    const isExpiredLocked = isExpired && completedCount === 0;
+
+    // Style classes
+    let containerClass = 'day-container';
+    if (isToday) containerClass += ' today';
+    if (isLocked || isExpiredLocked) containerClass += ' locked';
+
+    // Badge
+    let badgeHtml = '';
+    if (isDayComplete) {
+      badgeHtml = `<span class="day-badge completed">COMPLETED</span>`;
+    } else if (isLocked || isExpiredLocked) {
+      badgeHtml = `<span class="day-badge locked">LOCKED</span>`;
+    } else if (isToday) {
+      badgeHtml = `<span class="day-badge today">TODAY</span>`;
+    } else {
+      badgeHtml = `<span class="day-badge progress">${completedCount}/${videosReq}</span>`;
+    }
+
+    // Date string
+    let dateStr = '';
+    if (availableAt) {
+      dateStr = availableAt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    }
+
+    // Build Video Cards
+    let cardsHtml = '';
+    (task.videoOrder || []).forEach(v => {
+      const movie = moviesCache[v.movieId] || { title: 'Unknown Video', thumbnail: '', duration: 0 };
+      const isWatched = historyCache[`${task.id}_${v.movieId}`];
+      
+      let btnHtml = '';
+      if (isWatched) {
+        btnHtml = `<button class="btn-action btn-watched" disabled>WATCHED</button>`;
+      } else if (isLocked || isExpiredLocked) {
+        btnHtml = `<button class="btn-action btn-locked" disabled>LOCKED</button>`;
+      } else {
+        btnHtml = `<button class="btn-action btn-watch" onclick="goToPlayer('${v.movieId}', '${activeInvestment.id}', '${task.id}')">WATCH</button>`;
+      }
+
+      // Format duration
+      const durSecs = movie.duration || v.requiredWatchTime || 0;
+      const durMins = Math.floor(durSecs / 60);
+      const durStr = durMins > 0 ? `${durMins}m` : `${durSecs}s`;
+
+      cardsHtml += `
+        <div class="daily-movie-card">
+          <div class="dm-thumb-wrap">
+            <img class="dm-thumb" src="${movie.thumbnail || 'data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22><rect fill=%22%23111B2C%22 width=%22200%22 height=%22200%22/></svg>'}" alt="Thumb">
+            <div class="dm-duration">${durStr}</div>
+          </div>
+          <div class="dm-title">${movie.title || 'Video'}</div>
+          ${btnHtml}
+        </div>
+      `;
+    });
+
+    const dayHtml = `
+      <div class="${containerClass}">
+        <div class="day-header">
+          <div class="day-name-wrap">
+            <span class="day-num">Day ${task.dayNumber}</span>
+            ${dateStr ? `<span class="day-date">${dateStr}</span>` : ''}
+          </div>
+          ${badgeHtml}
+        </div>
+        <div class="day-movies-scroll">
+          ${cardsHtml}
+        </div>
+      </div>
+    `;
+
+    container.insertAdjacentHTML('beforeend', dayHtml);
+  });
+}
+
+/* ---------- NAVIGATION ---------- */
+window.goToPlayer = (movieId, investmentId, taskId) => {
+  window.location.href = `movie-player.html?movieId=${movieId}&investmentId=${investmentId}&taskId=${taskId}`;
+};
+</script>
+</body>
+</html>
