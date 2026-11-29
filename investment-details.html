@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#070B14">
+<title>E-FLICKS — Package Details</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-deep:#070B14;
+  --bg-card:#111B2C;
+  --primary:#20C987;
+  --primary-hi:#39E6A0;
+  --blue:#2563EB;
+  --blue-hi:#3B82F6;
+  --text:#FFFFFF;
+  --muted:#A3AEC0;
+  --border:#202C40;
+  --gold:#D6B15E;
+  --header-h:60px;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Inter',sans-serif;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  background:var(--bg-deep);
+  color:var(--text);
+  overflow-x:hidden;
+  min-height:100vh;
+  padding-bottom:40px;
+}
+a{color:inherit;text-decoration:none;}
+
+/* ============================================================
+   TOP HEADER
+   ============================================================ */
+.top-header{
+  position:fixed;top:0;left:0;right:0;height:var(--header-h);
+  display:flex;align-items:center;gap:12px;
+  padding:0 16px;
+  background:linear-gradient(180deg, rgba(7,11,20,.98) 0%, rgba(7,11,20,.85) 100%);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  z-index:100;
+  border-bottom:1px solid var(--border);
+}
+.back-btn{
+  background:transparent;border:none;color:var(--text);cursor:pointer;
+  display:grid;place-items:center;width:32px;height:32px;
+}
+.back-btn svg{width:24px;height:24px;fill:var(--text);}
+.header-title{font-size:18px;font-weight:900;}
+.efl-logo{
+  margin-left:auto;
+  display:flex;align-items:baseline;gap:2px;font-weight:900;line-height:1;
+}
+.efl-logo .E{font-size:20px;color:var(--primary);letter-spacing:-1px;}
+.efl-logo .FLICKS{font-size:12px;color:var(--text);letter-spacing:1px;}
+
+/* ============================================================
+   MAIN CONTENT
+   ============================================================ */
+main{
+  padding-top:var(--header-h);
+  max-width:600px;
+  margin:0 auto;
+  width:100%;
+}
+
+/* Cover Image */
+.cover-wrap{
+  position:relative;
+  width:100%;
+  height:220px;
+  background:#000;
+}
+.cover-img{
+  width:100%;height:100%;object-fit:cover;opacity:0.8;
+}
+.cover-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top, var(--bg-deep) 0%, transparent 60%);
+}
+.cover-badges{
+  position:absolute;bottom:16px;left:16px;right:16px;
+  display:flex;gap:8px;flex-wrap:wrap;
+}
+.badge{
+  padding:4px 10px;border-radius:6px;
+  font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:0.5px;
+}
+.badge.pkg{background:var(--primary);color:#000;}
+.badge.cat{background:var(--blue);color:#fff;}
+
+/* Details Section */
+.details-section{
+  padding:20px 16px;
+}
+.pkg-title{
+  font-size:24px;font-weight:900;line-height:1.2;margin-bottom:8px;
+}
+.pkg-desc{
+  font-size:14px;color:var(--muted);line-height:1.5;margin-bottom:20px;
+}
+
+/* Stats Grid */
+.stats-grid{
+  display:grid;grid-template-columns:repeat(3, 1fr);
+  gap:10px;margin-bottom:20px;
+}
+.stat-box{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:12px;padding:12px;text-align:center;
+}
+.stat-val{font-size:18px;font-weight:900;color:var(--text);}
+.stat-label{font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;margin-top:4px;}
+
+/* Info List */
+.info-list{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:12px;padding:16px;margin-bottom:24px;
+}
+.info-item{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:12px 0;border-bottom:1px solid var(--border);
+}
+.info-item:last-child{border-bottom:none;padding-bottom:0;}
+.info-item:first-child{padding-top:0;}
+.info-label{font-size:13px;font-weight:600;color:var(--muted);}
+.info-val{font-size:13px;font-weight:800;color:var(--text);}
+
+/* Continue Button */
+.btn-continue{
+  display:block;width:100%;padding:16px;
+  background:linear-gradient(90deg, #2563EB, #3B82F6);
+  color:#fff;border:none;border-radius:12px;
+  font-size:16px;font-weight:900;cursor:pointer;
+  box-shadow:0 4px 15px rgba(37,99,235,0.4);
+  transition:transform 0.2s;
+}
+.btn-continue:active{transform:scale(0.98);}
+.btn-continue:disabled{opacity:0.7;cursor:not-allowed;}
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+.modal-overlay{
+  position:fixed;inset:0;z-index:900;
+  background:rgba(0,0,0,0.85);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
+.modal-overlay.active{display:flex;}
+.modal-content{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:20px;width:100%;max-width:400px;
+  overflow:hidden;animation:modalIn 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+@keyframes modalIn{from{opacity:0;transform:scale(0.9);}to{opacity:1;transform:scale(1);}}
+
+.modal-header{
+  position:relative;height:120px;background:#000;
+}
+.modal-cover{width:100%;height:100%;object-fit:cover;opacity:0.7;}
+.modal-header-overlay{
+  position:absolute;inset:0;background:linear-gradient(to top, var(--bg-card) 0%, transparent 100%);
+}
+.modal-close{
+  position:absolute;top:12px;right:12px;
+  width:30px;height:30px;border-radius:50%;
+  background:rgba(0,0,0,0.5);border:none;color:#fff;
+  font-size:16px;cursor:pointer;z-index:2;
+  display:grid;place-items:center;
+}
+
+.modal-body{padding:0 20px 20px;}
+.modal-title{font-size:20px;font-weight:900;margin-bottom:4px;}
+.modal-sub{font-size:12px;color:var(--muted);margin-bottom:16px;}
+
+.modal-details{
+  background:rgba(255,255,255,0.03);border:1px solid var(--border);
+  border-radius:10px;padding:12px;margin-bottom:16px;
+}
+.modal-detail-row{display:flex;justify-content:space-between;margin-bottom:8px;}
+.modal-detail-row:last-child{margin-bottom:0;}
+.modal-detail-label{font-size:12px;color:var(--muted);font-weight:600;}
+.modal-detail-val{font-size:12px;color:var(--text);font-weight:800;}
+
+.demo-notice{
+  background:rgba(214,177,94,0.1);border-left:3px solid var(--gold);
+  padding:10px;border-radius:6px;font-size:11px;color:#d1dae7;
+  line-height:1.4;margin-bottom:20px;font-weight:600;
+}
+
+.modal-actions{display:flex;gap:10px;}
+.btn-cancel{
+  flex:1;padding:14px;border-radius:10px;
+  background:transparent;border:1px solid var(--border);
+  color:var(--text);font-size:14px;font-weight:800;cursor:pointer;
+}
+.btn-confirm{
+  flex:2;padding:14px;border-radius:10px;
+  background:var(--primary);border:none;
+  color:#000;font-size:14px;font-weight:900;cursor:pointer;
+  box-shadow:0 4px 15px rgba(32,201,135,0.3);
+}
+
+/* Success State inside Modal */
+.success-state{
+  display:none;text-align:center;padding:20px 0;
+}
+.success-state.show{display:block;}
+.success-icon{
+  width:60px;height:60px;border-radius:50%;
+  background:rgba(32,201,135,0.15);color:var(--primary);
+  display:grid;place-items:center;margin:0 auto 16px;
+  font-size:30px;border:2px solid var(--primary);
+}
+.success-title{font-size:20px;font-weight:900;color:var(--text);margin-bottom:8px;}
+.success-desc{font-size:13px;color:var(--muted);margin-bottom:24px;}
+.btn-go-tasks{
+  display:block;width:100%;padding:14px;
+  background:var(--primary);color:#000;border:none;
+  border-radius:10px;font-size:15px;font-weight:900;
+  cursor:pointer;text-decoration:none;
+}
+
+/* Spinner */
+.spinner{
+  width:20px;height:20px;border:2px solid rgba(0,0,0,0.2);
+  border-top-color:#000;border-radius:50%;
+  animation:spin 1s linear infinite;display:inline-block;
+  vertical-align:middle;margin-right:8px;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* Error/Loading State for Main */
+.page-loading{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  height:60vh;color:var(--muted);
+}
+.page-loading .spinner{
+  width:40px;height:40px;border-width:3px;
+  border-top-color:var(--blue);margin-bottom:16px;
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="top-header">
+  <button class="back-btn" onclick="window.history.back()">
+    <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+  </button>
+  <div class="header-title">Package Details</div>
+  <div class="efl-logo">
+    <span class="E">E</span><span class="FLICKS">FLICKS</span>
+  </div>
+</header>
+
+<!-- MAIN CONTENT -->
+<main id="mainContent">
+  <div class="page-loading" id="loadingState">
+    <div class="spinner"></div>
+    <p>Loading package details...</p>
+  </div>
+
+  <div id="contentState" style="display:none;">
+    <!-- Cover -->
+    <div class="cover-wrap">
+      <img class="cover-img" id="pkgCover" src="" alt="Cover">
+      <div class="cover-overlay"></div>
+      <div class="cover-badges">
+        <span class="badge pkg">DEMO PACKAGE</span>
+        <span class="badge cat" id="pkgCategory">GENERAL</span>
+      </div>
+    </div>
+
+    <!-- Details -->
+    <div class="details-section">
+      <h1 class="pkg-title" id="pkgTitle">Loading...</h1>
+      <p class="pkg-desc" id="pkgDesc"></p>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-val" id="pkgDays">0</div>
+          <div class="stat-label">Days</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="pkgVideosDay">0</div>
+          <div class="stat-label">Videos / Day</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="pkgTotalVideos">0</div>
+          <div class="stat-label">Total Videos</div>
+        </div>
+      </div>
+
+      <div class="info-list">
+        <div class="info-item">
+          <span class="info-label">Availability</span>
+          <span class="info-val" style="color: var(--primary);" id="pkgStatus">Active</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Viewing Requirements</span>
+          <span class="info-val">Watch all videos per day</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Movie Collection</span>
+          <span class="info-val">Unlocked upon activation</span>
+        </div>
+      </div>
+
+      <button class="btn-continue" id="btnContinue" onclick="openConfirmModal()">CONTINUE</button>
+    </div>
+  </div>
+</main>
+
+<!-- CONFIRMATION MODAL -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <img class="modal-cover" id="modalCover" src="">
+      <div class="modal-header-overlay"></div>
+      <button class="modal-close" onclick="closeConfirmModal()">✕</button>
+    </div>
+    
+    <div class="modal-body">
+      <!-- Standard View -->
+      <div id="modalStandardView">
+        <h2 class="modal-title" id="modalTitle">Package Title</h2>
+        <p class="modal-sub">Review your demonstration package</p>
+        
+        <div class="modal-details">
+          <div class="modal-detail-row">
+            <span class="modal-detail-label">Duration</span>
+            <span class="modal-detail-val" id="modalDays">0 Days</span>
+          </div>
+          <div class="modal-detail-row">
+            <span class="modal-detail-label">Videos per Day</span>
+            <span class="modal-detail-val" id="modalVideosDay">0</span>
+          </div>
+          <div class="modal-detail-row">
+            <span class="modal-detail-label">Total Scheduled Videos</span>
+            <span class="modal-detail-val" id="modalTotalVideos">0</span>
+          </div>
+        </div>
+
+        <div class="demo-notice">
+          ⚠️ <b>Demonstration Only:</b> This action creates a non-financial demo record. You are not purchasing a real package, no money is deducted, and no cash rewards will be issued.
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn-cancel" onclick="closeConfirmModal()">CANCEL</button>
+          <button class="btn-confirm" id="btnConfirmDemo" onclick="confirmDemo()">CONFIRM DEMO</button>
+        </div>
+      </div>
+
+      <!-- Success View -->
+      <div class="success-state" id="modalSuccessView">
+        <div class="success-icon">✓</div>
+        <h2 class="success-title">Demo Activated!</h2>
+        <p class="success-desc">Your demonstration package is ready. You can now access your daily tasks.</p>
+        <a href="tasks.html" class="btn-go-tasks">Go to My Tasks →</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
+import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app-check.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
+import { 
+  getFirestore, doc, getDoc, collection, query, where, getDocs, addDoc, serverTimestamp, limit 
+} from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
+  authDomain: "jakipot.firebaseapp.com",
+  projectId: "jakipot",
+  storageBucket: "jakipot.firebasestorage.app",
+  messagingSenderId: "396191754293",
+  appId: "1:396191754293:web:5b11a11d82e773d19ee97c",
+  measurementId: "G-L1CL5TDHV"
+};
+
+const app = initializeApp(firebaseConfig);
+initializeAppCheck(app, { provider: new ReCaptchaV3Provider('6LdTwQsuAAAAAITxU1ur4P5_lw3Qg3pltPqO3D3H'), isTokenAutoRefreshEnabled: true });
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let currentUser = null;
+let currentPackage = null;
+let packageId = null;
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) { window.location.replace('login.html'); return; }
+  currentUser = user;
+
+  const urlParams = new URLSearchParams(window.location.search);
+  packageId = urlParams.get('packageId');
+
+  if (!packageId) {
+    alert("No package selected.");
+    window.location.href = 'new.html';
+    return;
+  }
+
+  try {
+    await loadPackage();
+  } catch (err) {
+    console.error(err);
+    alert("Failed to load package details.");
+    window.location.href = 'new.html';
+  }
+});
+
+async function loadPackage() {
+  const pkgSnap = await getDoc(doc(db, 'watch_packages', packageId));
+  if (!pkgSnap.exists()) {
+    alert("This package no longer exists.");
+    window.location.href = 'new.html';
+    return;
+  }
+
+  currentPackage = { id: pkgSnap.id, ...pkgSnap.data() };
+
+  if (currentPackage.status !== 'active') {
+    alert("This package is currently unavailable.");
+    window.location.href = 'new.html';
+    return;
+  }
+
+  // Populate UI
+  document.getElementById('pkgCover').src = currentPackage.thumbnail || '';
+  document.getElementById('modalCover').src = currentPackage.thumbnail || '';
+  
+  document.getElementById('pkgTitle').textContent = currentPackage.title || 'Untitled Package';
+  document.getElementById('modalTitle').textContent = currentPackage.title || 'Untitled Package';
+  
+  document.getElementById('pkgDesc').textContent = currentPackage.description || 'No description available.';
+  
+  // We use a default category if not provided
+  document.getElementById('pkgCategory').textContent = (currentPackage.category || 'DEMO').toUpperCase();
+
+  const days = currentPackage.durationDays || 0;
+  const videosPerDay = currentPackage.videosPerDay || 0;
+  const totalVideos = days * videosPerDay;
+
+  document.getElementById('pkgDays').textContent = days;
+  document.getElementById('modalDays').textContent = `${days} Days`;
+  
+  document.getElementById('pkgVideosDay').textContent = videosPerDay;
+  document.getElementById('modalVideosDay').textContent = videosPerDay;
+  
+  document.getElementById('pkgTotalVideos').textContent = totalVideos;
+  document.getElementById('modalTotalVideos').textContent = totalVideos;
+
+  document.getElementById('loadingState').style.display = 'none';
+  document.getElementById('contentState').style.display = 'block';
+}
+
+/* =========================================
+   MODAL LOGIC
+   ========================================= */
+window.openConfirmModal = () => {
+  document.getElementById('confirmModal').classList.add('active');
+  document.getElementById('modalStandardView').style.display = 'block';
+  document.getElementById('modalSuccessView').classList.remove('show');
+  document.getElementById('btnConfirmDemo').disabled = false;
+  document.getElementById('btnConfirmDemo').innerHTML = 'CONFIRM DEMO';
+};
+
+window.closeConfirmModal = () => {
+  document.getElementById('confirmModal').classList.remove('active');
+};
+
+/* =========================================
+   CONFIRM DEMO LOGIC (NON-FINANCIAL)
+   ========================================= */
+window.confirmDemo = async () => {
+  const btn = document.getElementById('btnConfirmDemo');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> Verifying...';
+
+  try {
+    // 1. Check for existing active demo record to prevent duplicates
+    const q = query(
+      collection(db, 'watch_investments'),
+      where('uid', '==', currentUser.uid),
+      where('packageId', '==', packageId),
+      where('status', '==', 'active'),
+      limit(1)
+    );
+    const existingSnap = await getDocs(q);
+
+    if (!existingSnap.empty) {
+      // Already exists, skip creation and go straight to success
+      showSuccessState();
+      return;
+    }
+
+    // 2. Calculate End Date
+    const startDate = new Date();
+    const endDate = new Date();
+    endDate.setDate(startDate.getDate() + (currentPackage.durationDays || 1));
+
+    // 3. Create Demonstration Record
+    await addDoc(collection(db, 'watch_investments'), {
+      uid: currentUser.uid,
+      packageId: packageId,
+      packageTitle: currentPackage.title || 'Demo Package',
+      anchorImage: currentPackage.thumbnail || '',
+      amountPaid: 0, // Demo only, no money paid
+      dailyReward: 0, // Demo only, no real cash
+      rewardPerVideo: 0,
+      videosPerDay: currentPackage.videosPerDay || 4,
+      durationDays: currentPackage.durationDays || 1,
+      startDate: startDate,
+      endDate: endDate,
+      daysCompleted: 0,
+      totalClaimed: 0,
+      status: 'active',
+      isDemo: true, // Explicitly mark as demo
+      createdAt: serverTimestamp()
+    });
+
+    // 4. Show Success
+    showSuccessState();
+
+  } catch (err) {
+    console.error("Error creating demo record:", err);
+    alert("Failed to create demo package. Please try again.");
+    btn.disabled = false;
+    btn.innerHTML = 'CONFIRM DEMO';
+  }
+};
+
+function showSuccessState() {
+  document.getElementById('modalStandardView').style.display = 'none';
+  document.getElementById('modalSuccessView').classList.add('show');
+}
+</script>
+</body>
+</html>
