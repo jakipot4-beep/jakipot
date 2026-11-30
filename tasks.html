@@ -53,8 +53,23 @@ a{color:inherit;text-decoration:none;}
 .back-btn svg{width:24px;height:24px;fill:var(--text);}
 .header-title{font-size:18px;font-weight:900;}
 .header-sub{font-size:11px;color:var(--muted);font-weight:600;margin-top:2px;}
-.efl-logo{
+
+/* Header Right Section */
+.header-right{
   margin-left:auto;
+  display:flex;align-items:center;gap:12px;
+}
+.history-btn{
+  background:rgba(255,255,255,0.05);
+  border:1px solid var(--border);
+  border-radius:50%;width:34px;height:34px;
+  display:grid;place-items:center;cursor:pointer;
+  transition:background 0.2s;
+}
+.history-btn svg{width:16px;height:16px;fill:var(--muted);}
+.history-btn:active{background:rgba(255,255,255,0.15);}
+
+.efl-logo{
   display:flex;align-items:baseline;gap:2px;font-weight:900;line-height:1;
 }
 .efl-logo .E{font-size:20px;color:var(--primary);letter-spacing:-1px;}
@@ -114,6 +129,14 @@ main{
 .pkg-progress-fill{
   height:100%;background:var(--primary);width:0%;transition:width 0.5s ease;
   border-radius:3px;
+}
+
+/* View History Link inside package */
+.btn-view-history{
+  display:inline-block; margin-top:12px;
+  font-size:11px; font-weight:800; color:var(--blue-hi);
+  background:rgba(37,99,235,0.1); padding:5px 12px; border-radius:6px;
+  text-decoration:none; border:1px solid rgba(37,99,235,0.2);
 }
 
 /* Empty State */
@@ -269,8 +292,14 @@ main{
     <div class="header-title">My Tasks</div>
     <div class="header-sub">Watch your daily assigned movies</div>
   </div>
-  <div class="efl-logo">
-    <span class="E">E</span><span class="FLICKS">FLICKS</span>
+  <div class="header-right">
+    <!-- HISTORY ICON -->
+    <button class="history-btn" onclick="window.location.href='eflicks-history.html'" title="View History">
+      <svg viewBox="0 0 24 24"><path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+    </button>
+    <div class="efl-logo">
+      <span class="E">E</span><span class="FLICKS">FLICKS</span>
+    </div>
   </div>
 </header>
 
@@ -311,7 +340,6 @@ main{
     <span class="label">Your Tasks</span>
   </a>
   <a class="nav-item" href="my-wallet.html">
-    <!-- FIXED ICON: Account Balance / Wallet -->
     <svg viewBox="0 0 24 24"><path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.1 0-2-.9-2-2V5c0-1.1.9-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
     <span class="label">My Wallet</span>
   </a>
@@ -506,6 +534,9 @@ function renderPackageOverview() {
         <div class="pkg-progress-bar">
           <div class="pkg-progress-fill" style="width:${progressPct}%"></div>
         </div>
+        
+        <!-- VIEW HISTORY BUTTON -->
+        <a href="eflicks-history.html" class="btn-view-history">View History →</a>
       </div>
     </div>
   `;

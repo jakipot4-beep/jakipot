@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#070B14">
+<title>E-FLICKS — Confirm Purchase</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-deep:#070B14;
+  --bg-card:#111B2C;
+  --primary:#20C987;
+  --primary-hi:#39E6A0;
+  --blue:#2563EB;
+  --blue-hi:#3B82F6;
+  --text:#FFFFFF;
+  --muted:#A3AEC0;
+  --border:#202C40;
+  --gold:#D6B15E;
+  --danger:#ef4444;
+  --header-h:60px;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Inter',sans-serif;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  background:var(--bg-deep);
+  color:var(--text);
+  overflow-x:hidden;
+  min-height:100vh;
+  padding-bottom:40px;
+}
+a{color:inherit;text-decoration:none;}
+
+/* TOP HEADER */
+.top-header{
+  position:fixed;top:0;left:0;right:0;height:var(--header-h);
+  display:flex;align-items:center;gap:12px;
+  padding:0 16px;
+  background:linear-gradient(180deg, rgba(7,11,20,.98) 0%, rgba(7,11,20,.85) 100%);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  z-index:100;
+  border-bottom:1px solid var(--border);
+}
+.back-btn{
+  background:transparent;border:none;color:var(--text);cursor:pointer;
+  display:grid;place-items:center;width:32px;height:32px;
+}
+.back-btn svg{width:24px;height:24px;fill:var(--text);}
+.header-title{font-size:18px;font-weight:900;}
+.efl-logo{
+  margin-left:auto;
+  display:flex;align-items:baseline;gap:2px;font-weight:900;line-height:1;
+}
+.efl-logo .E{font-size:20px;color:var(--primary);letter-spacing:-1px;}
+.efl-logo .FLICKS{font-size:12px;color:var(--text);letter-spacing:1px;}
+
+/* MAIN CONTENT */
+main{
+  padding-top:var(--header-h);
+  max-width:600px;
+  margin:0 auto;
+  width:100%;
+}
+
+/* Cover Image */
+.cover-wrap{
+  position:relative;
+  width:100%;
+  height:200px;
+  background:#000;
+}
+.cover-img{ width:100%;height:100%;object-fit:cover;opacity:0.8; }
+.cover-overlay{ position:absolute;inset:0;background:linear-gradient(to top, var(--bg-deep) 0%, transparent 60%); }
+.cover-title{
+  position:absolute;bottom:16px;left:16px;right:16px;
+  font-size:24px;font-weight:900;text-shadow:0 2px 10px rgba(0,0,0,0.8);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+
+/* Details Section */
+.details-section{ padding:20px 16px; }
+
+/* Transaction Summary Card */
+.summary-card{
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:20px;
+  margin-bottom:24px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.3);
+}
+.summary-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:14px 0;border-bottom:1px solid var(--border);
+}
+.summary-row:last-child{ border-bottom:none; padding-bottom:0; }
+.summary-row:first-child{ padding-top:0; }
+.sum-label{ font-size:14px; font-weight:600; color:var(--muted); }
+.sum-val{ font-size:15px; font-weight:800; color:var(--text); }
+.sum-val.green{ color:var(--primary); font-size:18px; }
+.sum-val.gold{ color:var(--gold); font-size:18px; }
+.sum-val.blue{ color:var(--blue-hi); }
+
+/* Wallet Info */
+.wallet-info{
+  background:linear-gradient(90deg, rgba(32,201,135,0.1), transparent);
+  border-left:3px solid var(--primary);
+  border-radius:8px; padding:12px; margin-bottom:24px;
+  display:flex; justify-content:space-between; align-items:center;
+}
+.wallet-label{ font-size:12px; font-weight:700; color:var(--muted); }
+.wallet-val{ font-size:18px; font-weight:900; color:var(--primary-hi); }
+
+/* Action Button */
+.btn-primary{
+  display:block;width:100%;padding:16px;
+  background:linear-gradient(90deg, var(--primary), var(--primary-hi));
+  color:#04231a;border:none;border-radius:12px;
+  font-size:16px;font-weight:900;cursor:pointer;
+  box-shadow:0 4px 20px rgba(32,201,135,0.4);
+  transition:transform 0.2s;
+}
+.btn-primary:active{transform:scale(0.98);}
+.btn-primary:disabled{opacity:0.5;cursor:not-allowed;box-shadow:none;}
+
+/* MODAL */
+.modal-overlay{
+  position:fixed;inset:0;z-index:900;
+  background:rgba(0,0,0,0.85);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
+.modal-overlay.active{display:flex;}
+.modal-content{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:20px;width:100%;max-width:380px;
+  padding:24px;text-align:center;
+  animation:modalIn 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+@keyframes modalIn{from{opacity:0;transform:scale(0.9);}to{opacity:1;transform:scale(1);}}
+
+.modal-icon{ font-size:40px; margin-bottom:16px; }
+.modal-title{ font-size:20px; font-weight:900; margin-bottom:8px; }
+.modal-desc{ font-size:13px; color:var(--muted); line-height:1.5; margin-bottom:24px; }
+.modal-actions{ display:flex; gap:10px; }
+.btn-cancel{ flex:1;padding:14px;border-radius:10px;background:transparent;border:1px solid var(--border);color:var(--text);font-size:14px;font-weight:800;cursor:pointer; }
+.btn-confirm{ flex:1;padding:14px;border-radius:10px;background:var(--primary);border:none;color:#000;font-size:14px;font-weight:900;cursor:pointer; }
+
+/* Success Screen */
+.success-screen{
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  padding:40px 20px;text-align:center;min-height:60vh;
+}
+.success-screen.show{display:flex;}
+.success-icon{
+  width:80px;height:80px;border-radius:50%;
+  background:rgba(32,201,135,0.15);color:var(--primary);
+  display:grid;place-items:center;font-size:40px;
+  border:3px solid var(--primary);margin-bottom:24px;
+  box-shadow:0 0 30px rgba(32,201,135,0.3);
+}
+.success-title{ font-size:24px; font-weight:900; margin-bottom:12px; }
+.success-desc{ font-size:14px; color:var(--muted); margin-bottom:30px; }
+.btn-go-tasks{
+  width:100%;padding:16px;background:var(--primary);color:#000;
+  border:none;border-radius:12px;font-size:16px;font-weight:900;
+  text-decoration:none;display:block;
+}
+
+/* Spinners & Loading */
+.spinner-btn{ width:20px;height:20px;border:2px solid rgba(0,0,0,0.3);border-top-color:#000;border-radius:50%;animation:spin 1s linear infinite;display:inline-block;vertical-align:middle;margin-right:8px; }
+@keyframes spin{to{transform:rotate(360deg);}}
+.page-loading{ display:flex;flex-direction:column;align-items:center;justify-content:center;height:60vh;color:var(--muted); }
+.page-loading .spinner{ width:40px;height:40px;border-width:3px;border-top-color:var(--blue);margin-bottom:16px; }
+</style>
+</head>
+<body>
+
+<header class="top-header">
+  <button class="back-btn" onclick="window.history.back()">
+    <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+  </button>
+  <div class="header-title">Confirm Purchase</div>
+  <div class="efl-logo">
+    <span class="E">E</span><span class="FLICKS">FLICKS</span>
+  </div>
+</header>
+
+<main id="mainContent">
+  <!-- LOADING STATE -->
+  <div class="page-loading" id="loadingState">
+    <div class="spinner"></div>
+    <p>Loading package details...</p>
+  </div>
+
+  <!-- DETAILS STATE -->
+  <div id="detailsState" style="display:none;">
+    <div class="cover-wrap">
+      <img class="cover-img" id="pkgCover" src="" alt="Cover">
+      <div class="cover-overlay"></div>
+      <div class="cover-title" id="pkgTitle">Package Title</div>
+    </div>
+
+    <div class="details-section">
+      <!-- Wallet -->
+      <div class="wallet-info">
+        <div class="wallet-label">Your Wallet Balance</div>
+        <div class="wallet-val" id="walletBalance">K0.00</div>
+      </div>
+
+      <!-- Summary -->
+      <div class="summary-card">
+        <div class="summary-row">
+          <span class="sum-label">Package Price</span>
+          <span class="sum-val" style="color:var(--danger);" id="sumPrice">K0</span>
+        </div>
+        <div class="summary-row">
+          <span class="sum-label">Daily Income</span>
+          <span class="sum-val green" id="sumDaily">K0</span>
+        </div>
+        <div class="summary-row">
+          <span class="sum-label">Duration</span>
+          <span class="sum-val" id="sumDays">0 Days</span>
+        </div>
+        <div class="summary-row">
+          <span class="sum-label">Daily Tasks</span>
+          <span class="sum-val blue" id="sumTasks">0 Videos</span>
+        </div>
+        <div class="summary-row">
+          <span class="sum-label">Total Expected Income</span>
+          <span class="sum-val gold" id="sumTotal">K0</span>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="btnConfirm" onclick="openConfirmModal()">CONFIRM PURCHASE</button>
+    </div>
+  </div>
+
+  <!-- SUCCESS STATE -->
+  <div class="success-screen" id="successState">
+    <div class="success-icon">✓</div>
+    <h1 class="success-title">Purchase Successful!</h1>
+    <p class="success-desc">Your package has been activated. You can now start watching your daily tasks.</p>
+    <a href="tasks.html" class="btn-go-tasks">Go to My Tasks →</a>
+  </div>
+</main>
+
+<!-- CONFIRMATION MODAL -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-content">
+    <div class="modal-icon">🛒</div>
+    <h2 class="modal-title">Confirm Purchase</h2>
+    <p class="modal-desc">
+      Are you sure you want to purchase this package?<br>
+      <b id="modalPrice" style="color:var(--danger); display:block; margin-top:10px; font-size:16px;">K0</b>
+      will be deducted from your wallet.
+    </p>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="btnCancel" onclick="closeConfirmModal()">CANCEL</button>
+      <button class="btn-confirm" id="btnProcess" onclick="processPurchase()">YES, PURCHASE</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
+import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app-check.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+
+/* ---------- CONFIG ---------- */
+const firebaseConfig = {
+  apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
+  authDomain: "jakipot.firebaseapp.com",
+  projectId: "jakipot",
+  storageBucket: "jakipot.firebasestorage.app",
+  messagingSenderId: "396191754293",
+  appId: "1:396191754293:web:5b11a11d82e773d19ee97c",
+  measurementId: "G-L1CL5TDHV"
+};
+
+const app = initializeApp(firebaseConfig);
+initializeAppCheck(app, { provider: new ReCaptchaV3Provider('6LdTwQsuAAAAAITxU1ur4P5_lw3Qg3pltPqO3D3H'), isTokenAutoRefreshEnabled: true });
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+/* ---------- STATE ---------- */
+let currentUser = null;
+let currentPackage = null;
+let packageId = null;
+let userBalance = 0;
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) { window.location.replace('login.html'); return; }
+  currentUser = user;
+
+  const urlParams = new URLSearchParams(window.location.search);
+  packageId = urlParams.get('packageId');
+
+  if (!packageId) {
+    alert("No package selected.");
+    window.location.href = 'new.html';
+    return;
+  }
+
+  try {
+    await loadData();
+  } catch (err) {
+    console.error(err);
+    alert("Failed to load package details.");
+    window.location.href = 'new.html';
+  }
+});
+
+async function loadData() {
+  // 1. Fetch Package
+  const pkgSnap = await getDoc(doc(db, 'watch_packages', packageId));
+  if (!pkgSnap.exists() || pkgSnap.data().status !== 'active') {
+    alert("This package is currently unavailable.");
+    window.location.href = 'new.html';
+    return;
+  }
+  currentPackage = { id: pkgSnap.id, ...pkgSnap.data() };
+
+  // 2. Fetch Wallet Balance
+  const walletSnap = await getDoc(doc(db, 'wallets', currentUser.uid));
+  if (walletSnap.exists()) {
+    userBalance = walletSnap.data().balance || 0;
+  }
+
+  // 3. Populate UI
+  const fmt = (num) => 'K' + Number(num).toLocaleString('en-US', {minimumFractionDigits: 2});
+  
+  document.getElementById('pkgCover').src = currentPackage.thumbnail || '';
+  document.getElementById('pkgTitle').textContent = currentPackage.title || 'Untitled Package';
+  document.getElementById('walletBalance').textContent = fmt(userBalance);
+  
+  document.getElementById('sumPrice').textContent = fmt(currentPackage.investmentAmount);
+  document.getElementById('sumDaily').textContent = fmt(currentPackage.dailyReward);
+  document.getElementById('sumDays').textContent = `${currentPackage.durationDays} Days`;
+  document.getElementById('sumTasks').textContent = `${currentPackage.videosPerDay} Videos`;
+  document.getElementById('sumTotal').textContent = fmt(currentPackage.totalReturn);
+  
+  document.getElementById('modalPrice').textContent = fmt(currentPackage.investmentAmount);
+
+  // 4. Check Balance locally (UX Only)
+  if (userBalance < currentPackage.investmentAmount) {
+    const btn = document.getElementById('btnConfirm');
+    btn.disabled = true;
+    btn.textContent = 'INSUFFICIENT FUNDS';
+    btn.style.background = 'var(--danger)';
+    btn.style.color = '#fff';
+  }
+
+  // Hide loading, show content
+  document.getElementById('loadingState').style.display = 'none';
+  document.getElementById('detailsState').style.display = 'block';
+}
+
+/* =========================================
+   MODAL LOGIC
+   ========================================= */
+window.openConfirmModal = () => {
+  document.getElementById('confirmModal').classList.add('active');
+};
+
+window.closeConfirmModal = () => {
+  document.getElementById('confirmModal').classList.remove('active');
+};
+
+/* =========================================
+   SECURE VERCEL BACKEND PURCHASE
+   ========================================= */
+window.processPurchase = async () => {
+  const btn = document.getElementById('btnProcess');
+  const cancelBtn = document.getElementById('btnCancel');
+  
+  // Prevent double clicks
+  btn.disabled = true;
+  cancelBtn.disabled = true;
+  btn.innerHTML = '<div class="spinner-btn"></div> Processing...';
+
+  try {
+    // 1. Get secure token
+    const token = await currentUser.getIdToken();
+
+    // 2. Send request to Vercel Backend
+    // We only send the packageId. The backend will look up the price in Firestore.
+    // Never trust the frontend price.
+    const response = await fetch('https://jakipot.vercel.app/api/purchase-package', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({ packageId: packageId })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || "Purchase failed. Please try again.");
+    }
+
+    // 3. Success! Hide modal, show success screen
+    closeConfirmModal();
+    document.getElementById('detailsState').style.display = 'none';
+    document.getElementById('successState').classList.add('show');
+
+    // Optional: Auto redirect after 5 seconds
+    setTimeout(() => {
+      window.location.href = 'tasks.html';
+    }, 5000);
+
+  } catch (err) {
+    console.error("Purchase Error:", err);
+    alert(err.message);
+    
+    // Reset buttons
+    btn.disabled = false;
+    cancelBtn.disabled = false;
+    btn.innerHTML = 'YES, PURCHASE';
+    closeConfirmModal();
+  }
+};
+</script>
+</body>
+</html>
