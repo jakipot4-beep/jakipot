@@ -259,7 +259,7 @@ input[type="range"].timeline::-webkit-slider-thumb{ -webkit-appearance:none; wid
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
 import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app-check.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, collection, query, where, getDocs, limit, addDoc, updateDoc, increment, serverTimestamp, runTransaction } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, collection, query, where, getDocs, limit, addDoc, updateDoc, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
@@ -329,10 +329,14 @@ onAuthStateChanged(auth, async (user) => {
     document.getElementById('walletMoneyVal').textContent = currentMoneyBalance.toFixed(2);
     document.getElementById('walletDiamondVal').textContent = currentDiamondBalance;
 
-    // 2. Check Active Package
-    const invQ = query(collection(db, 'watch_investments'), where('uid', '==', currentUser.uid), where('status', '==', 'active'), limit(1));
-    const invSnap = await getDocs(invQ);
-    if (!invSnap.empty) { activePackage = invSnap.docs[0].data(); }
+    // 2. Check Active Package (Safely)
+    try {
+      const invQ = query(collection(db, 'watch_investments'), where('uid', '==', currentUser.uid), where('status', '==', 'active'), limit(1));
+      const invSnap = await getDocs(invQ);
+      if (!invSnap.empty) { activePackage = invSnap.docs[0].data(); }
+    } catch (pkgErr) {
+      console.warn("Could not verify active package (index missing?):", pkgErr);
+    }
 
   } catch (e) { console.warn("Data fetch error:", e); }
 
@@ -363,25 +367,29 @@ async function initPlayer() {
     const hasPackageAccess = activePackage && (currentMovie.type === 'mix' || currentMovie.packageId);
     isPackage = isAnchor || hasPackageAccess;
 
-    // 3. Check 24-hour limits using Firestore (Logout-proof)
+    // 3. Check 24-hour limits (Safely wrapped so missing index doesn't crash the player)
     if (!isPackage) {
-      const time24hAgo = new Date(Date.now() - 86400000);
-      const historyQ = query(
-        collection(db, 'watch_history'),
-        where('uid', '==', currentUser.uid),
-        where('isPackage', '==', false),
-        where('createdAt', '>=', time24hAgo)
-      );
-      const historySnap = await getDocs(historyQ);
-      
-      if (historySnap.size >= 2) {
-        document.getElementById('infoMsg').classList.add('show');
-        document.getElementById('infoMsg').innerHTML = `<strong>Limit Reached:</strong> You have watched 2 free trailers today. Please buy a package or come back tomorrow.`;
-        document.getElementById('bigPlayBtn').style.display = 'none';
-        document.getElementById('progressCard').style.display = 'none';
-        prePlayTitle.textContent = 'Daily Limit Reached';
-        loadMovieInfoUI();
-        return; 
+      try {
+        const time24hAgo = new Date(Date.now() - 86400000);
+        const historyQ = query(
+          collection(db, 'watch_history'),
+          where('uid', '==', currentUser.uid),
+          where('createdAt', '>=', time24hAgo)
+        );
+        const historySnap = await getDocs(historyQ);
+        const freeWatches = historySnap.docs.filter(doc => doc.data().isPackage === false);
+        
+        if (freeWatches.length >= 2) {
+          document.getElementById('infoMsg').classList.add('show');
+          document.getElementById('infoMsg').innerHTML = `<strong>Limit Reached:</strong> You have watched 2 free trailers today. Please buy a package or come back tomorrow.`;
+          document.getElementById('bigPlayBtn').style.display = 'none';
+          document.getElementById('progressCard').style.display = 'none';
+          prePlayTitle.textContent = 'Daily Limit Reached';
+          loadMovieInfoUI();
+          return; 
+        }
+      } catch (limitErr) {
+        console.warn("Could not check 24h limit (Proceeding anyway):", limitErr);
       }
     }
 
@@ -399,7 +407,10 @@ async function initPlayer() {
     videosWatchedToday = 0;
     updateProgressUI();
 
-  } catch (err) { showError('Failed to load movie.'); }
+  } catch (err) { 
+    console.error(err);
+    showError('Error: ' + (err.message || 'Failed to load movie.')); 
+  }
 }
 
 function loadMovieInfoUI() {

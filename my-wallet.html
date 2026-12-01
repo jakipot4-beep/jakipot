@@ -241,7 +241,7 @@ main{
     </div>
   </div>
 
-  <!-- 3. DIAMOND BALANCE (NEW) -->
+  <!-- 3. DIAMOND BALANCE -->
   <div class="wallet-card diamond-wallet">
     <div class="wallet-label">E-FLICKS Diamonds 💎</div>
     <div class="wallet-amount" style="color:#60A5FA;">
@@ -350,7 +350,7 @@ async function loadWallets() {
     }
   } catch (e) { console.warn("Real wallet read failed:", e); }
 
-  // E-FLICKS Demonstration Wallet (Money)
+  // E-FLICKS Demonstration Wallet (Money & Diamonds)
   try {
     const moviesSnap = await getDoc(doc(db, 'watch_wallet', currentUser.uid));
     if (moviesSnap.exists()) {
@@ -369,6 +369,7 @@ async function loadInvestmentsAndHistory() {
   let invSnap;
   try { invSnap = await getDocs(q); } 
   catch (e) {
+    // Fallback if index is missing
     const q2 = query(collection(db, 'watch_investments'), where('uid', '==', currentUser.uid));
     invSnap = await getDocs(q2);
   }

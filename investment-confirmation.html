@@ -266,7 +266,7 @@ main{
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
 import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app-check.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
-import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, collection, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
 /* ---------- CONFIG ---------- */
 const firebaseConfig = {
@@ -369,7 +369,7 @@ window.closeConfirmModal = () => {
 };
 
 /* =========================================
-   SECURE VERCEL BACKEND PURCHASE
+   SECURE FIRESTORE PURCHASE
    ========================================= */
 window.processPurchase = async () => {
   const btn = document.getElementById('btnProcess');
@@ -381,28 +381,63 @@ window.processPurchase = async () => {
   btn.innerHTML = '<div class="spinner-btn"></div> Processing...';
 
   try {
-    // 1. Get secure token
-    const token = await currentUser.getIdToken();
+    const startDate = new Date();
+    const endDate = new Date();
+    endDate.setDate(startDate.getDate() + (currentPackage.durationDays || 1));
 
-    // 2. Send request to Vercel Backend
-    // We only send the packageId. The backend will look up the price in Firestore.
-    // Never trust the frontend price.
-    const response = await fetch('https://jakipot.vercel.app/api/purchase-package', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-      },
-      body: JSON.stringify({ packageId: packageId })
+    const invRef = doc(collection(db, 'watch_investments'));
+    const txRef = doc(collection(db, 'transactions'));
+    const walletRef = doc(db, 'wallets', currentUser.uid);
+
+    // Run Firestore Transaction
+    await runTransaction(db, async (transaction) => {
+      const walletDoc = await transaction.get(walletRef);
+      if (!walletDoc.exists()) throw new Error("Wallet not found.");
+      
+      const currentBalance = walletDoc.data().balance || 0;
+      if (currentBalance < currentPackage.investmentAmount) {
+        throw new Error("Insufficient funds.");
+      }
+
+      // Deduct Balance
+      transaction.update(walletRef, {
+        balance: currentBalance - currentPackage.investmentAmount,
+        lastTxId: txRef.id,
+        updatedAt: serverTimestamp()
+      });
+
+      // Log Transaction
+      transaction.set(txRef, {
+        uid: currentUser.uid,
+        type: 'watch_investment',
+        amount: -currentPackage.investmentAmount,
+        status: 'completed',
+        createdAt: serverTimestamp()
+      });
+
+      // Create Investment Record
+      transaction.set(invRef, {
+        uid: currentUser.uid,
+        packageId: packageId,
+        packageTitle: currentPackage.title,
+        anchorImage: currentPackage.thumbnail || '',
+        anchorMovieId: currentPackage.anchorMovieId || '', 
+        amountPaid: currentPackage.investmentAmount,
+        dailyReward: currentPackage.dailyReward,
+        rewardPerVideo: currentPackage.rewardPerVideo,
+        videosPerDay: currentPackage.videosPerDay,
+        durationDays: currentPackage.durationDays,
+        totalReturn: currentPackage.totalReturn,
+        startDate: startDate,
+        endDate: endDate,
+        daysCompleted: 0,
+        totalClaimed: 0,
+        status: 'active',
+        createdAt: serverTimestamp()
+      });
     });
 
-    const data = await response.json();
-
-    if (!response.ok || !data.success) {
-      throw new Error(data.error || "Purchase failed. Please try again.");
-    }
-
-    // 3. Success! Hide modal, show success screen
+    // Success! Hide modal, show success screen
     closeConfirmModal();
     document.getElementById('detailsState').style.display = 'none';
     document.getElementById('successState').classList.add('show');
@@ -414,7 +449,7 @@ window.processPurchase = async () => {
 
   } catch (err) {
     console.error("Purchase Error:", err);
-    alert(err.message);
+    alert(err.message || "Purchase failed. Please try again.");
     
     // Reset buttons
     btn.disabled = false;

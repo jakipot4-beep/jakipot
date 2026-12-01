@@ -88,7 +88,7 @@ main{
   color: var(--gold);
   font-size: 14px;
   padding: 6px 14px;
-  margin-left: auto; /* Pushes it to the right side */
+  margin-left: auto;
   box-shadow: 0 0 15px rgba(214,177,94,0.4);
 }
 
@@ -208,7 +208,6 @@ main{
       <div class="cover-badges">
         <span class="badge pkg">INVESTMENT</span>
         <span class="badge cat" id="pkgCategory">GENERAL</span>
-        <!-- MOVIES AMOUNT BADGE ADDED HERE -->
         <span class="badge price" id="pkgPriceBadge">K0</span>
       </div>
     </div>
@@ -217,7 +216,6 @@ main{
       <h1 class="pkg-title" id="pkgTitle">Loading...</h1>
       <p class="pkg-desc" id="pkgDesc"></p>
 
-      <!-- Real Wallet Balance -->
       <div class="wallet-box">
         <div>
           <div class="wallet-label">Your Wallet Balance</div>
@@ -250,7 +248,6 @@ main{
           <div class="stat-val" id="pkgVideosDay">0</div>
           <div class="stat-label">Videos / Day</div>
         </div>
-        <!-- UPDATED LABEL TO TOTAL MOVIES -->
         <div class="stat-box">
           <div class="stat-val" id="pkgTotalVideos">0</div>
           <div class="stat-label">Total Movies</div>
@@ -266,7 +263,6 @@ main{
   </div>
 </main>
 
-<!-- CONFIRMATION MODAL -->
 <div class="modal-overlay" id="confirmModal">
   <div class="modal-content">
     <div class="modal-header">
@@ -320,7 +316,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebas
 import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app-check.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
 import { 
-  getFirestore, doc, getDoc, collection, query, where, getDocs, addDoc, serverTimestamp, limit, runTransaction, setDoc
+  getFirestore, doc, getDoc, collection, query, where, getDocs, addDoc, serverTimestamp, limit, runTransaction
 } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -376,7 +372,6 @@ async function loadPackage() {
 
   currentPackage = { id: pkgSnap.id, ...pkgSnap.data() };
 
-  // Populate UI
   document.getElementById('pkgCover').src = currentPackage.thumbnail || '';
   document.getElementById('modalCover').src = currentPackage.thumbnail || '';
   
@@ -393,12 +388,9 @@ async function loadPackage() {
   const totalReturn = currentPackage.totalReturn || 0;
   const rewardPerVideo = currentPackage.rewardPerVideo || 0;
 
-  // Format Currency
   const fmt = (num) => 'K' + Number(num).toLocaleString('en-US', {minimumFractionDigits: 2});
 
-  // Populate Badges & Stats
   document.getElementById('pkgPriceBadge').textContent = fmt(investAmount);
-  
   document.getElementById('pkgDays').textContent = days;
   document.getElementById('pkgVideosDay').textContent = videosPerDay;
   document.getElementById('pkgTotalVideos').textContent = totalVideos;
@@ -431,9 +423,6 @@ async function loadWallet() {
   }
 }
 
-/* =========================================
-   MODAL LOGIC
-   ========================================= */
 window.openConfirmModal = () => {
   document.getElementById('confirmModal').classList.add('active');
   document.getElementById('modalStandardView').style.display = 'block';
@@ -446,16 +435,13 @@ window.closeConfirmModal = () => {
   document.getElementById('confirmModal').classList.remove('active');
 };
 
-/* =========================================
-   REAL INVESTMENT TRANSACTION
-   ========================================= */
 window.processInvestment = async () => {
   const btn = document.getElementById('btnConfirmDemo');
   btn.disabled = true;
   btn.innerHTML = '<div class="spinner"></div> Processing...';
 
   try {
-    // 1. Prevent Duplicate Active Investments for this package
+    // 1. Prevent Duplicate Active Investments
     const q = query(
       collection(db, 'watch_investments'),
       where('uid', '==', currentUser.uid),
@@ -474,21 +460,22 @@ window.processInvestment = async () => {
     const endDate = new Date();
     endDate.setDate(startDate.getDate() + (currentPackage.durationDays || 1));
 
+    // Pre-generate references for the transaction
     const invRef = doc(collection(db, 'watch_investments'));
     const txRef = doc(collection(db, 'transactions'));
     const walletRef = doc(db, 'wallets', currentUser.uid);
 
-    // 2. Run Firestore Transaction: Check Balance -> Deduct -> Create Investment
+    // 2. Run Firestore Transaction
     await runTransaction(db, async (transaction) => {
       const walletDoc = await transaction.get(walletRef);
-      if (!walletDoc.exists()) throw "Wallet not found.";
+      if (!walletDoc.exists()) throw new Error("Wallet not found.");
       
       const currentBalance = walletDoc.data().balance || 0;
       if (currentBalance < currentPackage.investmentAmount) {
-        throw "Insufficient funds.";
+        throw new Error("Insufficient funds.");
       }
 
-      // Deduct Balance
+      // Deduct Balance from Main Wallet
       transaction.update(walletRef, {
         balance: currentBalance - currentPackage.investmentAmount,
         lastTxId: txRef.id,
@@ -526,12 +513,13 @@ window.processInvestment = async () => {
       });
     });
 
+    // Show Success UI
     document.getElementById('modalStandardView').style.display = 'none';
     document.getElementById('modalSuccessView').classList.add('show');
 
   } catch (err) {
     console.error("Transaction failed: ", err);
-    alert(err);
+    alert(err.message || err);
     btn.disabled = false;
     btn.innerHTML = 'CONFIRM & PAY';
   }
