@@ -8,42 +8,26 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg-deep:#070B14;
-  --bg-card:#111B2C;
-  --primary:#20C987;
-  --primary-hi:#39E6A0;
-  --blue:#2563EB;
-  --blue-hi:#3B82F6;
-  --text:#FFFFFF;
-  --muted:#A3AEC0;
-  --border:#202C40;
-  --gold:#D6B15E;
-  --header-h:60px;
+  --bg-deep:#070B14; --bg-card:#111B2C; --primary:#20C987; --primary-hi:#39E6A0;
+  --blue:#2563EB; --blue-hi:#3B82F6; --text:#FFFFFF; --muted:#A3AEC0;
+  --border:#202C40; --gold:#D6B15E; --header-h:60px;
 }
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Inter',sans-serif;-webkit-tap-highlight-color:transparent;}
 html,body{height:100%;}
-body{
-  background:var(--bg-deep); color:var(--text); overflow-x:hidden; min-height:100vh; padding-bottom:40px;
-}
+body{ background:var(--bg-deep); color:var(--text); overflow-x:hidden; min-height:100vh; padding-bottom:40px; }
+.player-wrapper, .movie-info { -webkit-user-select: none; user-select: none; }
 
-.player-wrapper, .movie-info {
-  -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; -webkit-touch-callout: none;
-}
-
-/* TOP HEADER */
 .top-header{
   position:relative; height:var(--header-h); display:flex; align-items:center; justify-content:space-between;
   padding:0 16px; background:var(--bg-deep); padding-top:env(safe-area-inset-top, 10px); z-index:100;
 }
 .back-btn{ display:flex; align-items:center; gap:6px; background:transparent; border:none; color:var(--text); font-size:14px; font-weight:700; cursor:pointer; }
 .back-btn svg{width:20px;height:20px;fill:var(--text);}
-
 .header-wallet{ display:flex; align-items:center; gap:8px; }
 .wallet-pill{ display:flex; align-items:center; gap:4px; padding:6px 12px; border-radius:20px; font-size:13px; font-weight:800; }
 .wallet-pill.money { background:rgba(32,201,135,0.1); color:var(--primary-hi); border:1px solid rgba(32,201,135,0.3); }
 .wallet-pill.diamond { background:rgba(37,99,235,0.1); color:var(--blue-hi); border:1px solid rgba(37,99,235,0.3); }
 
-/* PLAYER */
 main{ min-height:100vh; padding-top:0; }
 .player-wrapper{ position:relative; width:100%; aspect-ratio:16/9; background:#000; z-index:10; }
 video{ width:100%; height:100%; object-fit:contain; display:block; pointer-events: none; }
@@ -51,29 +35,27 @@ video{ width:100%; height:100%; object-fit:contain; display:block; pointer-event
 .pre-play-overlay{
   position:absolute; inset:0; background-size:cover; background-position:center;
   display:flex; flex-direction:column; align-items:center; justify-content:center;
-  background-color:rgba(0,0,0,0.6); background-blend-mode:multiply; z-index:15; transition:opacity 0.3s;
+  background-color:rgba(0,0,0,0.6); z-index:15; transition:opacity 0.3s;
 }
 .pre-play-overlay.hide{opacity:0;pointer-events:none;}
-.big-play-btn{
-  width:70px; height:70px; background:var(--blue); border-radius:50%; border:none;
-  display:grid; place-items:center; cursor:pointer; box-shadow:0 0 25px rgba(37,99,235,0.6);
-}
+.big-play-btn{ width:70px; height:70px; background:var(--blue); border-radius:50%; border:none; display:grid; place-items:center; cursor:pointer; box-shadow:0 0 25px rgba(37,99,235,0.6); }
 .big-play-btn svg{width:30px;height:30px;fill:#fff;margin-left:4px;}
-.pre-play-title{ margin-top:16px; font-size:18px; font-weight:800; text-shadow:0 2px 10px rgba(0,0,0,0.8); text-align: center; padding: 0 16px; }
+.pre-play-title{ margin-top:16px; font-size:18px; font-weight:800; text-align: center; padding: 0 16px; }
 .pre-play-duration{ margin-top:4px; font-size:13px; font-weight:600; color:#ddd; }
 
-.watermark{ position:absolute; top:12px; right:12px; font-size:14px; font-weight:900; color:var(--blue-hi); text-shadow:0 2px 4px rgba(0,0,0,0.8); z-index:20; pointer-events:none; }
+.watermark{ position:absolute; top:12px; right:12px; font-size:14px; font-weight:900; color:var(--blue-hi); z-index:20; pointer-events:none; }
 
 .custom-controls{
-  position:absolute; bottom:0; left:0; right:0; background:linear-gradient(0deg, rgba(0,0,0,0.9) 0%, transparent 100%);
+  position:absolute; bottom:0; left:0; right:0;
+  background:linear-gradient(0deg, rgba(0,0,0,0.9) 0%, transparent 100%);
   padding:10px 16px 12px; z-index:20; transition:opacity 0.3s; pointer-events: auto;
 }
 .custom-controls.hide{opacity:0;pointer-events:none;}
 
 .timeline-wrap{ width:100%; height:20px; display:flex; align-items:center; position:relative; }
-input[type="range"].timeline{ -webkit-appearance:none; width:100%; height:4px; background:rgba(255,255,255,0.2); border-radius:2px; outline:none; position:relative; z-index:2; }
-input[type="range"].timeline::-webkit-slider-thumb{ -webkit-appearance:none; width:12px; height:12px; border-radius:50%; background:var(--blue); box-shadow:0 0 10px rgba(37,99,235,0.8); }
-.timeline-progress{ position:absolute; left:0; top:50%; transform:translateY(-50%); height:4px; background:var(--blue); border-radius:2px; pointer-events:none; z-index:1; }
+input[type="range"].timeline{ -webkit-appearance:none; width:100%; height:4px; background:rgba(255,255,255,0.2); border-radius:2px; outline:none; }
+input[type="range"].timeline::-webkit-slider-thumb{ -webkit-appearance:none; width:12px; height:12px; border-radius:50%; background:var(--blue); }
+.timeline-progress{ position:absolute; left:0; top:50%; transform:translateY(-50%); height:4px; background:var(--blue); border-radius:2px; pointer-events:none; }
 
 .controls-row{ display:flex; align-items:center; justify-content:space-between; margin-top:6px; }
 .controls-left, .controls-right{ display:flex; align-items:center; gap:16px; }
@@ -86,10 +68,9 @@ input[type="range"].timeline::-webkit-slider-thumb{ -webkit-appearance:none; wid
 .spinner.show{display:block;}
 @keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg);}}
 
-/* Up Next Overlay */
 .up-next-overlay{
   position:absolute; bottom:70px; right:16px; background:rgba(7,11,20,0.9); border:1px solid var(--border);
-  border-radius:12px; padding:12px; display:none; align-items:center; gap:12px; z-index:25; backdrop-filter:blur(4px);
+  border-radius:12px; padding:12px; display:none; align-items:center; gap:12px; z-index:25;
   box-shadow:0 4px 15px rgba(0,0,0,0.5); max-width: 280px;
 }
 .up-next-overlay.show { display:flex; }
@@ -99,7 +80,6 @@ input[type="range"].timeline::-webkit-slider-thumb{ -webkit-appearance:none; wid
 .un-title { font-size: 13px; font-weight: 700; color: #fff; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .un-timer { font-size: 16px; font-weight: 900; color: var(--blue-hi); margin-left: 8px; }
 
-/* MOVIE INFO & WALLET */
 .movie-info{ padding:20px 16px; }
 .live-balances{ display:flex; gap:12px; margin-bottom:16px; }
 .live-balance-card{ flex:1; background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:12px; display:flex; align-items:center; justify-content:space-between; }
@@ -114,7 +94,7 @@ input[type="range"].timeline::-webkit-slider-thumb{ -webkit-appearance:none; wid
 .diamond .lb-val { color:var(--blue-hi); }
 
 .info-badges{ display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
-.badge{ padding:4px 8px; border-radius:5px; font-size:10px; font-weight:900; letter-spacing:0.5px; text-transform:uppercase; }
+.badge{ padding:4px 8px; border-radius:5px; font-size:10px; font-weight:900; text-transform:uppercase; }
 .badge.free{background:rgba(214,177,94,0.15);color:var(--gold);border:1px solid rgba(214,177,94,0.4);}
 .badge.pkg{background:rgba(32,201,135,0.15);color:var(--primary-hi);border:1px solid rgba(32,201,135,0.4);}
 .badge.hd{background:rgba(255,255,255,0.1);color:#fff;border:1px solid rgba(255,255,255,0.2);}
@@ -122,12 +102,7 @@ input[type="range"].timeline::-webkit-slider-thumb{ -webkit-appearance:none; wid
 .info-title{font-size:22px;font-weight:900;line-height:1.2;margin-bottom:8px;}
 .info-desc{font-size:14px;line-height:1.5;color:var(--muted); margin-bottom: 16px;}
 
-/* Progress & Claim Area */
-.progress-card {
-  background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
-  padding: 16px; text-align: center; display: none;
-}
-.progress-card.show { display: block; }
+.progress-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; text-align: center; }
 .progress-text { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 12px; }
 .progress-bar-wrap { width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden; margin-bottom: 16px; }
 .progress-bar-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s; }
@@ -136,12 +111,10 @@ input[type="range"].timeline::-webkit-slider-thumb{ -webkit-appearance:none; wid
   width: 100%; padding: 16px; border-radius: 12px;
   background: linear-gradient(90deg, var(--primary), var(--primary-hi));
   color: #04231a; font-size: 16px; font-weight: 900; border: none; cursor: pointer;
-  box-shadow: 0 4px 20px rgba(32,201,135,0.4);
-  display: none;
+  box-shadow: 0 4px 20px rgba(32,201,135,0.4); display: none;
 }
-.btn-claim.show { display: block; animation: pulse 1.5s infinite; }
-.btn-claim:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; animation: none; }
-@keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+.btn-claim.show { display: block; }
+.btn-claim:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .error-overlay{ position:absolute; inset:0; background:rgba(0,0,0,0.9); display:none; flex-direction:column; align-items:center; justify-content:center; z-index:50; text-align:center; padding:20px; }
 .error-overlay.show{display:flex;}
@@ -157,12 +130,8 @@ input[type="range"].timeline::-webkit-slider-thumb{ -webkit-appearance:none; wid
     Back
   </button>
   <div class="header-wallet">
-    <div class="wallet-pill money">
-      <span>K</span> <span id="headerMoney">0.00</span>
-    </div>
-    <div class="wallet-pill diamond">
-      <span>💎</span> <span id="headerDiamond">0</span>
-    </div>
+    <div class="wallet-pill money"><span>K</span> <span id="headerMoney">0.00</span></div>
+    <div class="wallet-pill diamond"><span>💎</span> <span id="headerDiamond">0</span></div>
   </div>
 </header>
 
@@ -196,7 +165,7 @@ input[type="range"].timeline::-webkit-slider-thumb{ -webkit-appearance:none; wid
     </div>
 
     <div class="custom-controls" id="customControls">
-      <div class="timeline-wrap" id="timelineWrap">
+      <div class="timeline-wrap">
         <div class="timeline-progress" id="timelineProgress"></div>
         <input type="range" class="timeline" id="timeline" min="0" max="100" value="0" step="0.1">
       </div>
@@ -236,7 +205,7 @@ input[type="range"].timeline::-webkit-slider-thumb{ -webkit-appearance:none; wid
       </div>
     </div>
 
-    <div class="info-badges" id="infoBadges">
+    <div class="info-badges">
       <span class="badge hd">HD</span>
       <span class="badge free" id="typeBadge">FREE</span>
       <span class="badge cat" id="catBadge">ACTION</span>
@@ -244,9 +213,8 @@ input[type="range"].timeline::-webkit-slider-thumb{ -webkit-appearance:none; wid
     <h1 class="info-title" id="infoTitle">Loading...</h1>
     <p class="info-desc" id="infoDesc"></p>
 
-    <!-- Progress & Claim System -->
-    <div class="progress-card show" id="progressCard">
-      <div class="progress-text" id="progressText">Video 1 of 2</div>
+    <div class="progress-card" id="progressCard">
+      <div class="progress-text" id="progressText">Loading...</div>
       <div class="progress-bar-wrap">
         <div class="progress-bar-fill" id="progressBarFill" style="width: 0%;"></div>
       </div>
@@ -259,7 +227,7 @@ input[type="range"].timeline::-webkit-slider-thumb{ -webkit-appearance:none; wid
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
 import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app-check.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, collection, query, where, getDocs, limit, addDoc, updateDoc, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, collection, query, where, getDocs, limit, addDoc, updateDoc, increment, serverTimestamp, runTransaction } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
@@ -300,7 +268,6 @@ let currentMoneyBalance = 0;
 let currentDiamondBalance = 0;
 let activePackage = null;
 
-// Daily Tracking State
 let videosWatchedToday = 0;
 let requiredVideos = 2;
 let accumulatedDiamonds = 0;
@@ -313,12 +280,15 @@ let countdownTimer = null;
 const SPEEDS = [1, 1.25, 1.5, 2];
 let speedIndex = 0;
 
+// ⭐ SESSION STORAGE KEY ⭐
+let sessionKey = null;
+
 onAuthStateChanged(auth, async (user) => {
   if (!user) { window.location.replace('login.html'); return; }
   currentUser = user;
   
   try {
-    // 1. Fetch Wallet
+    // Fetch Wallet
     const wSnap = await getDoc(doc(db, 'watch_wallet', currentUser.uid));
     if (wSnap.exists()) {
       currentMoneyBalance = wSnap.data().balance || 0;
@@ -329,15 +299,14 @@ onAuthStateChanged(auth, async (user) => {
     document.getElementById('walletMoneyVal').textContent = currentMoneyBalance.toFixed(2);
     document.getElementById('walletDiamondVal').textContent = currentDiamondBalance;
 
-    // 2. Check Active Package (Safely)
+    // Check Active Package
     try {
       const invQ = query(collection(db, 'watch_investments'), where('uid', '==', currentUser.uid), where('status', '==', 'active'), limit(1));
       const invSnap = await getDocs(invQ);
       if (!invSnap.empty) { activePackage = invSnap.docs[0].data(); }
     } catch (pkgErr) {
-      console.warn("Could not verify active package (index missing?):", pkgErr);
+      console.warn("Could not verify active package:", pkgErr);
     }
-
   } catch (e) { console.warn("Data fetch error:", e); }
 
   initPlayer();
@@ -367,7 +336,19 @@ async function initPlayer() {
     const hasPackageAccess = activePackage && (currentMovie.type === 'mix' || currentMovie.packageId);
     isPackage = isAnchor || hasPackageAccess;
 
-    // 3. Check 24-hour limits (Safely wrapped so missing index doesn't crash the player)
+    // ⭐ SET UP SESSION KEY BASED ON MODE ⭐
+    sessionKey = `eflicks_session_${currentUser.uid}_${isPackage ? 'pkg' : 'free'}`;
+    requiredVideos = isPackage ? 4 : 2;
+
+    // ⭐ BUG FIX #2: Read count from sessionStorage (persists across page loads) ⭐
+    const sessionData = getSessionData();
+    videosWatchedToday = sessionData.count;
+    accumulatedDiamonds = isPackage ? 20 : 10;
+    accumulatedMoney = isPackage ? (activePackage ? activePackage.dailyReward : 14) : 0;
+
+    // ⭐ Check 24h limit via Firestore ⭐
+    let firestoreLimitHit = false;
+    let unclaimedCount = 0;
     if (!isPackage) {
       try {
         const time24hAgo = new Date(Date.now() - 86400000);
@@ -377,21 +358,22 @@ async function initPlayer() {
           where('createdAt', '>=', time24hAgo)
         );
         const historySnap = await getDocs(historyQ);
-        const freeWatches = historySnap.docs.filter(doc => doc.data().isPackage === false);
+        const freeWatches = historySnap.docs.filter(d => d.data().isPackage === false);
+        const unclaimed = freeWatches.filter(d => !d.data().claimed);
         
-        if (freeWatches.length >= 2) {
-          document.getElementById('infoMsg').classList.add('show');
-          document.getElementById('infoMsg').innerHTML = `<strong>Limit Reached:</strong> You have watched 2 free trailers today. Please buy a package or come back tomorrow.`;
-          document.getElementById('bigPlayBtn').style.display = 'none';
-          document.getElementById('progressCard').style.display = 'none';
-          prePlayTitle.textContent = 'Daily Limit Reached';
-          loadMovieInfoUI();
-          return; 
+        unclaimedCount = unclaimed.length;
+        
+        // If they already have 2 claimed today = blocked
+        if (freeWatches.length >= 2 && unclaimed.length === 0) {
+          firestoreLimitHit = true;
         }
       } catch (limitErr) {
-        console.warn("Could not check 24h limit (Proceeding anyway):", limitErr);
+        console.warn("24h check failed:", limitErr);
       }
     }
+
+    // ⭐ RECONCILE: Use max of session and Firestore ⭐
+    videosWatchedToday = Math.max(videosWatchedToday, unclaimedCount);
 
     if (!currentMovie.videoUrl) { showError('Video URL is missing.'); return; }
     
@@ -400,17 +382,51 @@ async function initPlayer() {
     prePlayTitle.textContent = currentMovie.title || 'Untitled';
     
     loadMovieInfoUI();
+
+    // ⭐ BUG FIX #1: Broaden getRandomMovie pool so it always returns something ⭐
     nextVideoData = await getRandomMovie(isPackage ? 'anchor' : 'trailer', currentMovie.id);
-    
-    // Initialise progress UI
-    requiredVideos = isPackage ? 4 : 2;
-    videosWatchedToday = 0;
+
+    // ⭐ If limit reached or all videos watched, show claim and hide play ⭐
+    if (firestoreLimitHit) {
+      document.getElementById('bigPlayBtn').style.display = 'none';
+      prePlayTitle.textContent = 'Daily Limit Reached';
+    } else if (videosWatchedToday >= requiredVideos) {
+      document.getElementById('bigPlayBtn').style.display = 'none';
+      prePlayTitle.textContent = 'Ready to Claim';
+    }
+
     updateProgressUI();
 
   } catch (err) { 
     console.error(err);
     showError('Error: ' + (err.message || 'Failed to load movie.')); 
   }
+}
+
+/* ⭐ SESSION STORAGE HELPERS ⭐ */
+function getSessionData() {
+  const today = new Date().toDateString();
+  try {
+    const raw = sessionStorage.getItem(sessionKey);
+    if (!raw) return { date: today, count: 0, movieIds: [] };
+    const data = JSON.parse(raw);
+    if (data.date !== today) return { date: today, count: 0, movieIds: [] };
+    return data;
+  } catch { return { date: today, count: 0, movieIds: [] }; }
+}
+
+function saveSessionData(data) {
+  try { sessionStorage.setItem(sessionKey, JSON.stringify(data)); } catch {}
+}
+
+function markVideoWatched(movieId) {
+  const data = getSessionData();
+  if (!data.movieIds.includes(movieId)) {
+    data.movieIds.push(movieId);
+    data.count = data.movieIds.length;
+    saveSessionData(data);
+  }
+  return data.count;
 }
 
 function loadMovieInfoUI() {
@@ -425,14 +441,10 @@ function loadMovieInfoUI() {
     typeBadge.textContent = 'PACKAGE';
     typeBadge.className = 'badge pkg';
     moneyCard.style.display = 'flex';
-    accumulatedMoney = activePackage ? activePackage.dailyReward : 14; 
-    accumulatedDiamonds = 20;
   } else {
     typeBadge.textContent = 'FREE';
     typeBadge.className = 'badge free';
     moneyCard.style.display = 'none';
-    accumulatedMoney = 0; 
-    accumulatedDiamonds = 10; // 2 videos * 5
   }
 
   video.addEventListener('loadedmetadata', () => {
@@ -442,15 +454,15 @@ function loadMovieInfoUI() {
 }
 
 function updateProgressUI() {
-  const pct = (videosWatchedToday / requiredVideos) * 100;
+  const pct = Math.min((videosWatchedToday / requiredVideos) * 100, 100);
   document.getElementById('progressBarFill').style.width = pct + '%';
-  document.getElementById('progressText').textContent = `Video ${videosWatchedToday} of ${requiredVideos}`;
   
   if (videosWatchedToday >= requiredVideos) {
     document.getElementById('btnClaim').classList.add('show');
     document.getElementById('progressText').textContent = 'All tasks completed! Claim now.';
   } else {
     document.getElementById('btnClaim').classList.remove('show');
+    document.getElementById('progressText').textContent = `Video ${videosWatchedToday + 1} of ${requiredVideos}`;
   }
 }
 
@@ -495,30 +507,32 @@ video.addEventListener('timeupdate', () => {
 
     const timeRemaining = video.duration - video.currentTime;
 
-    // 30s remaining - Show next video
-    if (timeRemaining <= 30 && !nextVideoTriggered && nextVideoData) {
-      nextVideoTriggered = true;
-      document.getElementById('upNextThumb').src = nextVideoData.thumbnail || '';
-      document.getElementById('upNextTitle').textContent = nextVideoData.title || 'Next Video';
-      document.getElementById('upNextOverlay').classList.add('show');
-    }
+    // Only show up-next if we're not already at limit
+    if (videosWatchedToday < requiredVideos) {
+      // 30s remaining - show next video
+      if (timeRemaining <= 30 && !nextVideoTriggered && nextVideoData) {
+        nextVideoTriggered = true;
+        document.getElementById('upNextThumb').src = nextVideoData.thumbnail || '';
+        document.getElementById('upNextTitle').textContent = nextVideoData.title || 'Next Video';
+        document.getElementById('upNextOverlay').classList.add('show');
+      }
 
-    // 8s remaining - Start countdown
-    if (timeRemaining <= 8 && !countdownTriggered && nextVideoData) {
-      countdownTriggered = true;
-      let count = 8;
-      document.getElementById('upNextTimer').textContent = `${count}s`;
-      
-      countdownTimer = setInterval(() => {
-        count--;
-        if (count > 0) {
-          document.getElementById('upNextTimer').textContent = `${count}s`;
-        }
-        if (count <= 0) {
-          clearInterval(countdownTimer);
-          playNextVideo();
-        }
-      }, 1000);
+      // 8s remaining - countdown
+      if (timeRemaining <= 8 && !countdownTriggered && nextVideoData) {
+        countdownTriggered = true;
+        let count = 8;
+        document.getElementById('upNextTimer').textContent = `${count}s`;
+        
+        countdownTimer = setInterval(() => {
+          count--;
+          if (count > 0) {
+            document.getElementById('upNextTimer').textContent = `${count}s`;
+          } else {
+            clearInterval(countdownTimer);
+            playNextVideo();
+          }
+        }, 1000);
+      }
     }
   }
 });
@@ -562,37 +576,52 @@ video.addEventListener('pause', () => {
 video.addEventListener('ended', async () => {
   spinner.classList.remove('show');
   customControls.classList.add('hide');
-  
-  // Log completion to Firestore (silent)
-  try {
-    await addDoc(collection(db, 'watch_history'), {
-      uid: currentUser.uid,
-      movieId: currentMovie.id,
-      isPackage: isPackage,
-      earnedDiamonds: isPackage ? 5 : 5, // Per video tracking
-      earnedMoney: isPackage ? (accumulatedMoney / 4) : 0,
-      createdAt: serverTimestamp()
-    });
-  } catch(e) { console.warn("History log failed", e); }
 
-  videosWatchedToday++;
-  updateProgressUI();
+  // ⭐ BUG FIX #3: Prevent double-counting if video was already watched ⭐
+  const sessionData = getSessionData();
+  const alreadyWatched = sessionData.movieIds.includes(currentMovie.id);
 
-  // If limit reached, STOP and show claim button
+  if (!alreadyWatched) {
+    // Log to Firestore with claimed: false
+    try {
+      await addDoc(collection(db, 'watch_history'), {
+        uid: currentUser.uid,
+        movieId: currentMovie.id,
+        isPackage: isPackage,
+        earnedDiamonds: isPackage ? 20 : 5,
+        earnedMoney: isPackage ? (accumulatedMoney / 4) : 0,
+        claimed: false,  // ⭐ NEW: tracks claim status
+        createdAt: serverTimestamp()
+      });
+    } catch(e) { console.warn("History log failed:", e); }
+
+    // ⭐ Mark in sessionStorage ⭐
+    markVideoWatched(currentMovie.id);
+    videosWatchedToday++;
+    updateProgressUI();
+  }
+
+  // ⭐ CRITICAL FIX: If we reached the limit, STOP and show claim button ⭐
   if (videosWatchedToday >= requiredVideos) {
     document.getElementById('upNextOverlay').classList.remove('show');
     if (countdownTimer) clearInterval(countdownTimer);
-    return; // Do not auto-play next
+    return; // Don't navigate away
   }
 
-  // Otherwise, auto-play next
+  // Otherwise, play next
   playNextVideo();
 });
 
 window.playNextVideo = () => {
   if (countdownTimer) clearInterval(countdownTimer);
-  if (nextVideoData) { window.location.href = `movie-player.html?movieId=${nextVideoData.id}`; } 
-  else { exitPlayer(); }
+  
+  if (nextVideoData) { 
+    window.location.href = `movie-player.html?movieId=${nextVideoData.id}`; 
+  } else {
+    // No next video available but we haven't reached limit
+    // Just go back to home
+    window.location.href = 'eflicks2.html';
+  }
 };
 
 window.claimRewards = async () => {
@@ -601,31 +630,71 @@ window.claimRewards = async () => {
   btn.textContent = 'Claiming...';
 
   try {
-    // 1. Update Wallet securely
+    // 1. Update Wallet
     const walletRef = doc(db, 'watch_wallet', currentUser.uid);
-    await updateDoc(walletRef, {
-      diamonds: increment(accumulatedDiamonds),
-      balance: increment(accumulatedMoney)
-    });
+    const walletSnap = await getDoc(walletRef);
+    
+    if (!walletSnap.exists()) {
+      // Create wallet if it doesn't exist
+      await updateDoc(walletRef, {
+        diamonds: accumulatedDiamonds,
+        balance: accumulatedMoney,
+        updatedAt: serverTimestamp()
+      }).catch(async () => {
+        // If update fails (doc doesn't exist), create it
+        const { setDoc } = await import("https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js");
+        await setDoc(walletRef, {
+          balance: accumulatedMoney,
+          diamonds: accumulatedDiamonds,
+          updatedAt: serverTimestamp()
+        });
+      });
+    } else {
+      await updateDoc(walletRef, {
+        diamonds: increment(accumulatedDiamonds),
+        balance: increment(accumulatedMoney),
+        updatedAt: serverTimestamp()
+      });
+    }
 
-    // 2. Add to History for transaction logs
-    await addDoc(collection(db, 'watch_transactions'), {
-      uid: currentUser.uid,
-      type: 'daily_reward',
-      amount: accumulatedMoney,
-      description: `Claimed rewards for ${requiredVideos} videos (${accumulatedDiamonds} diamonds)`,
-      status: 'completed',
-      createdAt: serverTimestamp()
-    });
+    // 2. Mark today's videos as claimed
+    try {
+      const time24hAgo = new Date(Date.now() - 86400000);
+      const unclaimedQ = query(
+        collection(db, 'watch_history'),
+        where('uid', '==', currentUser.uid),
+        where('isPackage', '==', isPackage),
+        where('claimed', '==', false),
+        where('createdAt', '>=', time24hAgo)
+      );
+      const unclaimedSnap = await getDocs(unclaimedQ);
+      for (const d of unclaimedSnap.docs) {
+        await updateDoc(d.ref, { claimed: true, claimedAt: serverTimestamp() });
+      }
+    } catch (e) { console.warn('Claim marking failed:', e); }
+
+    // 3. Log transaction
+    try {
+      await addDoc(collection(db, 'watch_transactions'), {
+        uid: currentUser.uid,
+        type: 'daily_reward',
+        amount: accumulatedMoney,
+        description: `Claimed rewards for ${requiredVideos} videos (${accumulatedDiamonds} diamonds)`,
+        status: 'completed',
+        createdAt: serverTimestamp()
+      });
+    } catch (e) { console.warn('Transaction log failed:', e); }
+
+    // 4. Clear session
+    try { sessionStorage.removeItem(sessionKey); } catch {}
 
     alert(`Successfully claimed! You earned ${accumulatedDiamonds} Diamonds ${accumulatedMoney > 0 ? `and K${accumulatedMoney.toFixed(2)}` : ''}.`);
     
-    // 3. Redirect to home
     window.location.href = 'eflicks2.html';
 
   } catch(e) {
     console.error(e);
-    alert("Failed to claim. Please try again.");
+    alert("Failed to claim: " + (e.message || 'Please try again.'));
     btn.disabled = false;
     btn.textContent = 'CLAIM REWARDS';
   }
@@ -638,15 +707,40 @@ window.exitPlayer = () => {
   window.history.length > 1 ? window.history.back() : window.location.href = 'eflicks2.html';
 };
 
+/* ⭐ BUG FIX #1: Broaden the pool so it ALWAYS returns a video ⭐ */
 async function getRandomMovie(type, excludeId) {
   try {
     const q = query(collection(db, 'watch_movies'), where('status', '==', 'published'), limit(50));
     const snap = await getDocs(q);
+    
+    // Get all videos except current
     let pool = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(m => m.id !== excludeId);
-    if (type === 'trailer') { pool = pool.filter(m => m.type === 'trailer' || m.type === 'free'); } 
-    else { pool = pool.filter(m => m.type === 'anchor' || m.packageId); }
-    return pool.length > 0 ? pool[Math.floor(Math.random() * pool.length)] : null;
-  } catch { return null; }
+    
+    // Exclude already-watched videos this session
+    const sessionData = getSessionData();
+    const unwatched = pool.filter(m => !sessionData.movieIds.includes(m.id));
+    
+    // Use unwatched if available, else fall back to all
+    pool = unwatched.length > 0 ? unwatched : pool;
+    
+    if (pool.length === 0) return null;
+    
+    // Prefer the requested type, but ALWAYS fall back to any video
+    let preferred = [];
+    if (type === 'trailer') {
+      preferred = pool.filter(m => m.type === 'trailer' || m.type === 'free');
+    } else {
+      preferred = pool.filter(m => m.type === 'anchor' || m.type === 'mix' || m.packageId);
+    }
+    
+    // ⭐ KEY FIX: If preferred is empty, use full pool (no null return) ⭐
+    const finalPool = preferred.length > 0 ? preferred : pool;
+    
+    return finalPool[Math.floor(Math.random() * finalPool.length)];
+  } catch (err) {
+    console.error('getRandomMovie error:', err);
+    return null;
+  }
 }
 </script>
 </body>
