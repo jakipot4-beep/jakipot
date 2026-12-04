@@ -13,7 +13,7 @@
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
         body { background: var(--bg-deep); color: var(--text-white); min-height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-        
+
         .top-header { display: flex; align-items: center; justify-content: space-between; padding: 15px 20px; background: var(--bg-card); border-bottom: 1px solid var(--border-light); }
         .back-btn { background: transparent; border: none; cursor: pointer; color: var(--cyan); padding: 4px; }
         .back-btn svg { width: 24px; height: 24px; fill: currentColor; }
@@ -22,18 +22,18 @@
 
         .content-area { flex: 1; padding: 30px 20px; display: flex; flex-direction: column; overflow-y: auto; }
         .section-label { font-size: 13px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-bottom: 10px; margin-top: 20px; letter-spacing: 1px; }
-        
+
         .input-box { background: var(--bg-card); border: 2px solid var(--border-light); border-radius: 16px; padding: 20px; transition: border-color 0.3s; }
         .input-box:focus-within { border-color: var(--cyan); box-shadow: 0 0 15px rgba(0, 217, 255, 0.2); }
-        
+
         .amount-input-wrap { display: flex; align-items: center; justify-content: center; gap: 10px; }
         .currency-symbol { font-size: 32px; font-weight: 800; color: var(--gold); }
         .main-input { background: transparent; border: none; color: var(--white); font-size: 40px; font-weight: 900; width: 100%; text-align: center; outline: none; }
-        
+
         .phone-input { background: transparent; border: none; color: var(--white); font-size: 20px; font-weight: 800; width: 100%; text-align: center; outline: none; }
         .phone-label { font-size: 12px; color: var(--emerald); text-align: center; margin-top: 5px; font-weight: 700; }
 
-        /* ✅ NEW FEE BREAKDOWN */
+        /* ✅ DYNAMIC FEE BREAKDOWN */
         .fee-breakdown {
             background: var(--bg-card);
             border: 1px solid var(--border-light);
@@ -67,6 +67,32 @@
             font-size: 18px;
             font-weight: 900;
         }
+
+        /* ✅ DELIVERY NOTE */
+        .delivery-note {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-top: 20px;
+            padding: 14px 16px;
+            background: rgba(0, 217, 255, 0.05);
+            border: 1px solid rgba(0, 217, 255, 0.15);
+            border-left: 3px solid var(--cyan);
+            border-radius: 10px;
+            font-size: 12px;
+            line-height: 1.6;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        .delivery-note svg {
+            width: 16px;
+            height: 16px;
+            fill: var(--cyan);
+            flex-shrink: 0;
+            margin-top: 2px;
+            filter: drop-shadow(0 0 4px rgba(0, 217, 255, 0.4));
+        }
+        .delivery-note b { color: var(--text-white); font-weight: 800; }
 
         .btn-next { width: 100%; padding: 18px; border-radius: 14px; border: none; background: var(--cyan); color: #000; font-size: 16px; font-weight: 900; text-transform: uppercase; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 20px rgba(0, 217, 255, 0.3); margin-top: 25px; }
         .btn-next:active { transform: scale(0.98); }
@@ -118,14 +144,14 @@
             </div>
         </div>
 
-        <!-- ✅ FEE BREAKDOWN CALCULATOR -->
+        <!-- ✅ DYNAMIC FEE BREAKDOWN -->
         <div class="fee-breakdown" id="fee-breakdown">
             <div class="fee-row">
                 <span>Withdrawal Amount</span>
                 <span id="calc-amount">K0.00</span>
             </div>
             <div class="fee-row">
-                <span>Processing Fee (5%)</span>
+                <span id="fee-label">Processing Fee (5%)</span>
                 <span id="calc-fee" style="color: var(--danger);">-K0.00</span>
             </div>
             <div class="fee-row total">
@@ -140,6 +166,12 @@
             <div class="phone-label">Ensure this number is registered in your name.</div>
         </div>
 
+        <!-- ✅ DELIVERY TIME NOTE -->
+        <div class="delivery-note">
+            <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+            <span id="delivery-text">Amount will be received within <b>24 hours</b>. For other countries, it may take up to <b>72 hours</b> to reach.</span>
+        </div>
+
         <button class="btn-next" id="btn-withdraw" onclick="openPinModal()">WITHDRAW →</button>
     </main>
 
@@ -148,14 +180,14 @@
         <div class="pin-card">
             <div class="pin-title">Security Check</div>
             <div class="pin-sub" id="pin-sub-text">Enter your 4-digit PIN to authorize this withdrawal.</div>
-            
+
             <div class="pin-container" id="pin-container">
                 <input type="password" inputmode="numeric" maxlength="1" class="pin-box" data-index="0" autocomplete="off">
                 <input type="password" inputmode="numeric" maxlength="1" class="pin-box" data-index="1" autocomplete="off">
                 <input type="password" inputmode="numeric" maxlength="1" class="pin-box" data-index="2" autocomplete="off">
                 <input type="password" inputmode="numeric" maxlength="1" class="pin-box" data-index="3" autocomplete="off">
             </div>
-            
+
             <div class="error-msg" id="pin-error"></div>
 
             <div class="pin-actions">
@@ -175,15 +207,15 @@
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
         import { getFirestore, doc, collection, writeBatch, serverTimestamp, increment, onSnapshot, addDoc } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
-        const firebaseConfig = { 
-            apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw", 
-            authDomain: "jakipot.firebaseapp.com", 
-            projectId: "jakipot", 
-            storageBucket: "jakipot.firebasestorage.app", 
-            messagingSenderId: "396191754293", 
-            appId: "1:396191754293:web:5b11a11d82e773d19ee97c" 
+        const firebaseConfig = {
+            apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
+            authDomain: "jakipot.firebaseapp.com",
+            projectId: "jakipot",
+            storageBucket: "jakipot.firebasestorage.app",
+            messagingSenderId: "396191754293",
+            appId: "1:396191754293:web:5b11a11d82e773d19ee97c"
         };
-        
+
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
@@ -194,40 +226,80 @@
         let currentCurrencyCode = 'ZMW';
         let isProcessing = false;
 
-        // ✅ WITHDRAWAL SETTINGS
+        /* ============================================================
+         * ✅ DYNAMIC WITHDRAWAL FEES
+         * ------------------------------------------------------------
+         * Fee depends on the user's chosen currency:
+         *  - ZMW (Zambia): 5% — local mobile money transfer
+         *  - All other currencies: 8% — international cross-border fee
+         * ========================================================== */
+        const FEE_RATES = {
+            'ZMW': 0.05,   // Local Zambia — 5%
+            'USD': 0.08,   // International — 8%
+            'NGN': 0.08,
+            'GHS': 0.08,
+            'KES': 0.08,
+            'ZAR': 0.08,
+            'TZS': 0.08,
+            'UGX': 0.08,
+            'EUR': 0.10,   // EU transfers slightly higher
+            'GBP': 0.10,
+        };
+        const DEFAULT_INTERNATIONAL_FEE = 0.08; // fallback for any other currency
+
+        function getFeeRate(currencyCode) {
+            return FEE_RATES[currencyCode] ?? DEFAULT_INTERNATIONAL_FEE;
+        }
+
+        function getFeeLabel(currencyCode, rate) {
+            const pct = Math.round(rate * 100);
+            return currencyCode === 'ZMW'
+                ? `Local Processing Fee (${pct}%)`
+                : `International Transfer Fee (${pct}%)`;
+        }
+
+        function getDeliveryText(currencyCode) {
+            if (currencyCode === 'ZMW') {
+                return 'Amount will be received within <b>24 hours</b> for Zambian numbers.';
+            }
+            return `International transfer to <b>${currencyCode}</b> may take up to <b>72 hours</b> to reach your bank/mobile money.`;
+        }
+
+        // Minimum withdrawal (in display currency)
         const MIN_WITHDRAWAL = 15;
-        const FEE_PERCENTAGE = 0.05; // 5% fee
 
         // WATCHDOG STATE
         const WATCHDOG_KEY = 'jakipot_withdraw_fails';
         let failedAttempts = parseInt(localStorage.getItem(WATCHDOG_KEY) || '0');
         let lockoutInterval = null;
 
-        const CURRENCY_MAP = { 
-            'ZMW': 'K', 'USD': '$', 'NGN': '₦', 'EUR': '€', 'GBP': '£', 
-            'ZAR': 'R', 'KES': 'KSh', 'GHS': 'GH₵', 'TZS': 'TSh', 
-            'UGX': 'USh', 'BWP': 'P', 'MWK': 'MK', 'MZN': 'MT', 
-            'NAD': 'N$', 'AOA': 'Kz', 'PHP': '₱', 'IDR': 'Rp', 
+        const CURRENCY_MAP = {
+            'ZMW': 'K', 'USD': '$', 'NGN': '₦', 'EUR': '€', 'GBP': '£',
+            'ZAR': 'R', 'KES': 'KSh', 'GHS': 'GH₵', 'TZS': 'TSh',
+            'UGX': 'USh', 'BWP': 'P', 'MWK': 'MK', 'MZN': 'MT',
+            'NAD': 'N$', 'AOA': 'Kz', 'PHP': '₱', 'IDR': 'Rp',
             'PKR': '₨', 'BDT': '৳'
         };
 
-        // 1. Authenticate & Load Real Data
+        /* ============================================================
+         * AUTH + DATA LOADING
+         * ========================================================== */
         onAuthStateChanged(auth, (user) => {
-            if (!user) { 
-                window.location.replace('login.html'); 
-                return; 
+            if (!user) {
+                window.location.replace('login.html');
+                return;
             }
             currentUser = user;
 
             checkWatchdog();
 
-            // Fetch Currency & Phone
+            // User doc: currency + phone
             onSnapshot(doc(db, 'users', user.uid), (snap) => {
                 if (snap.exists()) {
                     const data = snap.data();
                     currentCurrencyCode = data.currency || 'ZMW';
                     currencySymbol = CURRENCY_MAP[currentCurrencyCode] || currentCurrencyCode;
-                    
+
                     document.getElementById('currency-symbol').innerText = currencySymbol;
                     if (data.phone) {
                         document.getElementById('withdraw-phone').value = data.phone;
@@ -237,22 +309,29 @@
                 }
             });
 
-            // Fetch Wallet Balance
+            // Wallet doc: balance
             onSnapshot(doc(db, 'wallets', user.uid), (snap) => {
                 if (snap.exists()) {
                     userBalance = snap.data().balance || 0;
-                    document.getElementById('header-balance').innerText = `${currencySymbol}${userBalance.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+                    document.getElementById('header-balance').innerText =
+                        `${currencySymbol}${userBalance.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
                 }
             });
         });
 
-        // ==========================================
-        // ✅ REAL-TIME FEE CALCULATOR
-        // ==========================================
+        /* ============================================================
+         * ✅ REAL-TIME FEE CALCULATOR (dynamic per currency)
+         * ========================================================== */
         const amountInput = document.getElementById('withdraw-amount');
         const feeBreakdown = document.getElementById('fee-breakdown');
 
         function updateFeeBreakdown() {
+            const rate = getFeeRate(currentCurrencyCode);
+
+            // Always update the labels (even if amount empty)
+            document.getElementById('fee-label').innerText = getFeeLabel(currentCurrencyCode, rate);
+            document.getElementById('delivery-text').innerHTML = getDeliveryText(currentCurrencyCode);
+
             const amount = parseFloat(amountInput.value);
 
             if (isNaN(amount) || amount <= 0) {
@@ -260,7 +339,7 @@
                 return;
             }
 
-            const fee = amount * FEE_PERCENTAGE;
+            const fee = amount * rate;
             const net = amount - fee;
 
             feeBreakdown.classList.add('show');
@@ -271,7 +350,9 @@
 
         amountInput.addEventListener('input', updateFeeBreakdown);
 
-        // 🐕 WATCHDOG LOGIC
+        /* ============================================================
+         * WATCHDOG
+         * ========================================================== */
         function checkWatchdog() {
             const withdrawBtn = document.getElementById('btn-withdraw');
             if (failedAttempts >= 5) {
@@ -295,7 +376,7 @@
         function registerFailedAttempt() {
             failedAttempts++;
             localStorage.setItem(WATCHDOG_KEY, failedAttempts);
-            
+
             if (failedAttempts >= 5) {
                 checkWatchdog();
                 closePinModal();
@@ -306,29 +387,30 @@
             }
         }
 
-        // 2. PIN Modal Logic
+        /* ============================================================
+         * PIN MODAL
+         * ========================================================== */
         const pinBoxes = document.querySelectorAll('.pin-box');
         const pinError = document.getElementById('pin-error');
         const btnConfirmPin = document.getElementById('btn-confirm-pin');
 
         window.openPinModal = () => {
-            if (failedAttempts >= 5) return; 
+            if (failedAttempts >= 5) return;
 
             const amount = parseFloat(document.getElementById('withdraw-amount').value);
             const phone = document.getElementById('withdraw-phone').value;
 
-            // ✅ UPDATED VALIDATION: Minimum 15
-            if (!amount || amount < MIN_WITHDRAWAL) { 
-                alert(`Minimum withdrawal is ${currencySymbol}${MIN_WITHDRAWAL}.`); 
-                return; 
+            if (!amount || amount < MIN_WITHDRAWAL) {
+                alert(`Minimum withdrawal is ${currencySymbol}${MIN_WITHDRAWAL}.`);
+                return;
             }
-            if (amount > userBalance) { 
-                alert("Insufficient wallet balance."); 
-                return; 
+            if (amount > userBalance) {
+                alert("Insufficient wallet balance.");
+                return;
             }
-            if (!phone) { 
-                alert("Please enter a destination phone number."); 
-                return; 
+            if (!phone) {
+                alert("Please enter a destination phone number.");
+                return;
             }
 
             pinBoxes.forEach(box => { box.value = ''; box.classList.remove('filled'); });
@@ -371,7 +453,9 @@
             btnConfirmPin.disabled = pin.length !== 4;
         }
 
-        // 3. Hashing Function
+        /* ============================================================
+         * HASHING
+         * ========================================================== */
         async function hashPin(pin, uid) {
             const saltedPin = pin + uid;
             const msgUint8 = new TextEncoder().encode(saltedPin);
@@ -380,10 +464,12 @@
             return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
         }
 
-        // 4. Secure Submission
+        /* ============================================================
+         * SUBMIT WITHDRAWAL
+         * ========================================================== */
         window.processWithdrawal = async () => {
             if (isProcessing) return;
-            
+
             let pin = "";
             pinBoxes.forEach(box => pin += box.value);
             if (pin.length !== 4) return;
@@ -396,41 +482,44 @@
             try {
                 const amount = parseFloat(document.getElementById('withdraw-amount').value);
                 const phone = document.getElementById('withdraw-phone').value;
-                
-                // ✅ Calculate fee and net amount
-                const fee = amount * FEE_PERCENTAGE;
+
+                // ✅ Dynamic fee based on user's currency
+                const feeRate = getFeeRate(currentCurrencyCode);
+                const fee = amount * feeRate;
                 const netAmount = amount - fee;
-                
+
                 const pinHash = await hashPin(pin, currentUser.uid);
 
                 const batch = writeBatch(db);
-                
-                // A. Deduct FULL amount from wallet (user pays fee from their balance)
+
+                // A. Deduct full amount from wallet
                 const walletRef = doc(db, 'wallets', currentUser.uid);
                 const txRef = doc(collection(db, 'transactions'));
-                
-                batch.update(walletRef, { 
+
+                batch.update(walletRef, {
                     balance: increment(-amount),
-                    lastTxId: txRef.id 
+                    lastTxId: txRef.id
                 });
 
-                // B. Create Ledger Receipt (deducts full amount)
+                // B. Ledger receipt
                 batch.set(txRef, {
-                    uid: currentUser.uid, 
-                    type: 'withdrawal', 
-                    amount: -amount, 
-                    status: 'pending', 
+                    uid: currentUser.uid,
+                    type: 'withdrawal',
+                    amount: -amount,
+                    status: 'pending',
                     createdAt: serverTimestamp()
                 });
 
-                // C. Create Withdrawal Request Document (with fee breakdown)
+                // C. Withdrawal request doc (with dynamic fee breakdown)
                 const withdrawRef = doc(collection(db, 'withdrawals'));
                 batch.set(withdrawRef, {
                     uid: currentUser.uid,
-                    amount: amount,             // Total requested (e.g. 15)
-                    fee: fee,                   // 5% fee (e.g. 0.75)
-                    netAmount: netAmount,       // What user receives (e.g. 14.25)
+                    amount: amount,
+                    fee: fee,
+                    feeRate: feeRate,
+                    netAmount: netAmount,
                     currency: currentCurrencyCode,
+                    isInternational: currentCurrencyCode !== 'ZMW',
                     destinationPhone: phone,
                     status: 'pending',
                     ledgerTxId: txRef.id,
@@ -440,7 +529,7 @@
 
                 await batch.commit();
 
-                // SUCCESS: Reset Watchdog
+                // Success — reset watchdog
                 localStorage.removeItem(WATCHDOG_KEY);
                 failedAttempts = 0;
 
@@ -454,7 +543,7 @@
                 isProcessing = false;
                 btnConfirmPin.disabled = false;
                 btnConfirmPin.innerText = "Confirm";
-                
+
                 if (error.code === 'permission-denied') {
                     registerFailedAttempt();
                     logSecurityEvent('failed_withdraw_pin', { attempts: failedAttempts, amount: amount });
@@ -470,7 +559,7 @@
                         let timeLeft = 30;
                         btnConfirmPin.disabled = true;
                         btnConfirmPin.innerText = `WAIT ${timeLeft}S`;
-                        
+
                         clearInterval(lockoutInterval);
                         lockoutInterval = setInterval(() => {
                             timeLeft--;

@@ -6,40 +6,51 @@
     <title>Create Account - Jakipot</title>
     <style>
         :root {
-            --bg-dark: #060b19;
-            --bg-card: #111827;
-            --emerald: #10b981;
-            --emerald-glow: rgba(16, 185, 129, 0.4);
-            --light-blue: #38bdf8;
+            --bg-dark: #060b18;
+            --bg-card: #16112b;
+            --bg-card-2: #1a1335;
+            --bg-input: #0a0818;
+            --bg-display: #040a16;
+
+            --yellow: #f5c542;
+            --yellow-hover: #ffd76a;
+            --yellow-glow: rgba(245, 197, 66, 0.35);
+
+            --purple: #7c3aed;
+            --purple-light: #a78bfa;
+            --purple-border: rgba(124, 58, 237, 0.35);
+            --purple-glow: rgba(124, 58, 237, 0.35);
+
+            --green: #00e6a0;
+            --blue: #46b8ff;
+
             --white: #ffffff;
-            --text-muted: #94a3b8;
+            --text-muted: #9ca3af;
             --danger: #ef4444;
-            --border-color: #1e293b;
-            --input-bg: #0f172a;
         }
 
-        * { 
-            box-sizing: border-box; 
-            margin: 0; 
-            padding: 0; 
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
         }
-        
-        body { 
-            background: var(--bg-dark); 
-            color: var(--white); 
-            min-height: 100vh; 
-            display: flex; 
+
+        body {
+            background: var(--bg-dark);
+            background-image:
+                radial-gradient(circle at 10% 15%, rgba(124, 58, 237, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 90% 85%, rgba(0, 230, 160, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(70, 184, 255, 0.05) 0%, transparent 55%);
+            color: var(--white);
+            min-height: 100vh;
+            display: flex;
             flex-direction: column;
-            align-items: center; 
-            padding: 20px; 
+            align-items: center;
+            padding: 20px;
             overflow-x: hidden;
-            background-image: 
-                radial-gradient(circle at 10% 20%, rgba(16, 185, 129, 0.05) 0%, transparent 40%),
-                radial-gradient(circle at 90% 80%, rgba(56, 189, 248, 0.05) 0%, transparent 40%);
         }
 
-        /* Navigation */
         .nav-bar {
             width: 100%;
             max-width: 450px;
@@ -59,160 +70,196 @@
             gap: 5px;
             transition: color 0.3s;
         }
-        .back-link:hover { color: var(--emerald); }
+        .back-link:hover { color: var(--purple-light); }
         .login-link {
             font-size: 14px;
             color: var(--text-muted);
         }
         .login-link a {
-            color: var(--light-blue);
+            color: var(--purple-light);
             text-decoration: none;
             font-weight: 700;
             transition: color 0.3s;
         }
-        .login-link a:hover { color: var(--emerald); }
+        .login-link a:hover { color: var(--yellow); }
 
-        /* Header */
-        .header { 
-            text-align: center; 
-            margin-bottom: 30px; 
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
             animation: slideUpFade 0.7s ease;
         }
         .logo-svg {
-            width: 80px; 
+            width: 80px;
             height: 80px;
-            filter: drop-shadow(0 0 15px var(--emerald-glow));
+            filter: drop-shadow(0 0 18px rgba(0, 230, 160, 0.45)) drop-shadow(0 0 36px rgba(70, 184, 255, 0.20));
             margin-bottom: 15px;
         }
-        .header h1 { 
-            font-size: 22px; 
-            font-weight: 900; 
-            letter-spacing: 1px; 
-            color: var(--white); 
+        .header h1 {
+            font-size: 22px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            color: var(--white);
         }
-        .header p { 
-            font-size: 14px; 
-            color: var(--light-blue); 
-            margin-top: 8px; 
+        .header p {
+            font-size: 14px;
+            color: var(--blue);
+            margin-top: 8px;
             font-weight: 500;
         }
 
-        /* Card */
         .card {
-            background: var(--bg-card); 
-            padding: 30px 25px; 
+            background: linear-gradient(160deg, var(--bg-card-2) 0%, var(--bg-card) 100%);
+            padding: 30px 25px;
             border-radius: 20px;
-            width: 100%; 
-            max-width: 450px; 
-            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
-            border: 1px solid var(--border-color); 
+            width: 100%;
+            max-width: 450px;
+            border: 1px solid var(--purple-border);
+            box-shadow:
+                0 15px 40px rgba(0, 0, 0, 0.65),
+                0 0 60px rgba(124, 58, 237, 0.12),
+                inset 0 1px 0 rgba(255, 255, 255, 0.04);
             animation: slideUpFade 0.7s ease 0.1s forwards;
-            opacity: 0; 
+            opacity: 0;
             transform: translateY(20px);
         }
 
-        /* Google Button */
         .btn-google {
-            width: 100%; 
-            padding: 14px; 
-            background: var(--white); 
+            width: 100%;
+            padding: 14px;
+            background: var(--white);
             color: #333;
-            border: none; 
-            border-radius: 12px; 
-            font-size: 16px; 
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
             font-weight: 700;
-            cursor: pointer; 
-            display: flex; 
-            justify-content: center; 
-            align-items: center; 
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
             gap: 10px;
             transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
         }
-        .btn-google:hover:not(:disabled) { 
-            transform: translateY(-2px); 
-            box-shadow: 0 5px 15px rgba(255,255,255,0.1); 
+        .btn-google:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 255, 255, 0.15);
         }
         .btn-google:active:not(:disabled) { transform: scale(0.98); }
         .btn-google:disabled { opacity: 0.6; cursor: not-allowed; }
-        .google-icon { width: 22px; height: 22px; }
+        .btn-google.signed-in {
+            background: rgba(0, 230, 160, 0.10);
+            color: var(--green);
+            border: 1px solid rgba(0, 230, 160, 0.4);
+            opacity: 1;
+        }
+        .google-icon { width: 22px; height: 22px; flex-shrink: 0; }
 
-        /* Divider */
         .divider {
-            display: flex; 
-            align-items: center; 
+            display: flex;
+            align-items: center;
             text-align: center;
-            margin: 25px 0; 
-            color: var(--text-muted); 
-            font-size: 11px; 
-            font-weight: 700; 
+            margin: 25px 0;
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 700;
             letter-spacing: 1px;
         }
         .divider::before, .divider::after {
-            content: ''; 
-            flex: 1; 
-            border-bottom: 1px solid var(--border-color);
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid var(--purple-border);
         }
         .divider:not(:empty)::before { margin-right: 15px; }
         .divider:not(:empty)::after { margin-left: 15px; }
 
-        /* Inputs */
-        .input-group { 
-            position: relative; 
-            margin-bottom: 15px; 
+        .input-group {
+            position: relative;
+            margin-bottom: 15px;
         }
         .input-icon {
-            position: absolute; 
-            left: 15px; 
-            top: 50%; 
+            position: absolute;
+            left: 15px;
+            top: 50%;
             transform: translateY(-50%);
-            width: 20px; 
-            height: 20px; 
+            width: 20px;
+            height: 20px;
             fill: var(--text-muted);
             transition: fill 0.3s;
             pointer-events: none;
         }
         .input-field {
-            width: 100%; 
-            padding: 15px 45px 15px 45px; 
+            width: 100%;
+            padding: 15px 45px 15px 45px;
             border-radius: 12px;
-            border: 1.5px solid #334155; 
-            background: var(--input-bg); 
+            border: 1.5px solid var(--purple-border);
+            background: var(--bg-input);
             color: var(--white);
-            font-size: 15px; 
+            font-size: 15px;
             transition: border-color 0.3s, background 0.3s, box-shadow 0.3s;
         }
-        .input-field:focus { 
-            outline: none; 
-            border-color: var(--emerald); 
-            background: rgba(6, 11, 25, 0.8);
-            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+        .input-field:focus {
+            outline: none;
+            border-color: var(--purple);
+            background: rgba(4, 10, 22, 0.9);
+            box-shadow: 0 0 0 3px var(--purple-glow);
         }
-        .input-group:focus-within .input-icon { fill: var(--emerald); }
+        .input-group:focus-within .input-icon { fill: var(--purple-light); }
         .input-field::placeholder { color: #64748b; }
+        .input-field:read-only {
+            background: rgba(0, 230, 160, 0.04);
+            border-color: rgba(0, 230, 160, 0.30);
+            color: #d1fae5;
+            cursor: default;
+        }
+        .input-field:read-only:focus {
+            border-color: rgba(0, 230, 160, 0.5);
+            box-shadow: 0 0 0 3px rgba(0, 230, 160, 0.12);
+        }
 
-        /* Phone Specific */
+        /* Google status badge */
+        .google-status {
+            display: none;
+            margin: -8px 0 14px;
+            padding: 10px 12px;
+            background: rgba(0, 230, 160, 0.08);
+            border: 1px solid rgba(0, 230, 160, 0.35);
+            border-radius: 10px;
+            font-size: 12px;
+            color: var(--green);
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+        .google-status.show { display: flex; }
+        .google-status svg { flex-shrink: 0; }
+
+        .phone-section { margin-bottom: 15px; }
         .phone-group {
             display: flex;
             gap: 10px;
+            align-items: stretch;
         }
         .country-select {
-            width: 120px;
-            padding: 15px 10px;
+            width: 130px;
+            padding: 15px 30px 15px 10px;
             border-radius: 12px;
-            border: 1.5px solid #334155;
-            background: var(--input-bg);
+            border: 1.5px solid var(--purple-border);
+            background: var(--bg-input);
             color: var(--white);
-            font-size: 14px;
+            font-size: 13px;
             appearance: none;
-            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%2394a3b8%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23a78bfa%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
             background-repeat: no-repeat;
             background-position: right 10px top 50%;
             background-size: 10px auto;
             cursor: pointer;
+            transition: border-color 0.3s, box-shadow 0.3s;
         }
         .country-select:focus {
             outline: none;
-            border-color: var(--emerald);
+            border-color: var(--purple);
+            box-shadow: 0 0 0 3px var(--purple-glow);
         }
         .phone-input-wrapper {
             position: relative;
@@ -220,61 +267,107 @@
         }
         .phone-input-wrapper .input-field {
             padding-left: 15px;
+            padding-right: 15px;
         }
 
-        /* Password Toggle */
+        .phone-display-card {
+            background: var(--bg-display);
+            border: 1px solid var(--purple-border);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            box-shadow:
+                inset 0 0 25px rgba(124, 58, 237, 0.08),
+                0 4px 15px rgba(0, 0, 0, 0.4);
+        }
+        .phone-display-item {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            flex-shrink: 0;
+        }
+        .phone-display-item-wide {
+            flex: 1;
+            min-width: 0;
+        }
+        .phone-display-label {
+            font-size: 9px;
+            letter-spacing: 1.2px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+        .phone-display-value {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--white);
+            font-family: 'Courier New', monospace;
+            letter-spacing: 0.5px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .phone-display-value.code { color: var(--yellow); }
+        .phone-display-divider {
+            width: 1px;
+            height: 30px;
+            background: var(--purple-border);
+            flex-shrink: 0;
+        }
+
         .toggle-password {
-            position: absolute; 
-            right: 15px; 
-            top: 50%; 
+            position: absolute;
+            right: 15px;
+            top: 50%;
             transform: translateY(-50%);
-            width: 20px; 
-            height: 20px; 
-            fill: var(--text-muted); 
+            width: 20px;
+            height: 20px;
+            fill: var(--text-muted);
             cursor: pointer;
             transition: fill 0.3s;
             z-index: 10;
         }
-        .toggle-password:hover { fill: var(--emerald); }
+        .toggle-password:hover { fill: var(--purple-light); }
 
-        /* Button */
         .btn-continue {
-            width: 100%; 
-            padding: 16px; 
-            background: var(--emerald); 
-            color: var(--white);
-            border: none; 
-            border-radius: 12px; 
-            font-size: 16px; 
-            font-weight: 800;
-            cursor: pointer; 
-            margin-top: 10px; 
-            transition: background 0.3s, transform 0.2s;
-            box-shadow: 0 4px 15px var(--emerald-glow);
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--yellow) 0%, #e0a91e 100%);
+            color: #0a0e1f;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.3s, transform 0.2s, box-shadow 0.3s;
+            box-shadow: 0 4px 20px var(--yellow-glow);
             display: flex;
             justify-content: center;
             align-items: center;
         }
-        .btn-continue:hover:not(:disabled) { 
-            background: #059669; 
-            transform: translateY(-2px); 
+        .btn-continue:hover:not(:disabled) {
+            background: linear-gradient(135deg, var(--yellow-hover) 0%, var(--yellow) 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(245, 197, 66, 0.5);
         }
         .btn-continue:active:not(:disabled) { transform: scale(0.98); }
         .btn-continue:disabled { opacity: 0.6; cursor: not-allowed; }
 
-        /* Error */
-        .error { 
-            color: var(--danger); 
-            margin-top: 12px; 
-            font-size: 13px; 
-            text-align: center; 
+        .error {
+            color: var(--danger);
+            margin-top: 12px;
+            font-size: 13px;
+            text-align: center;
             min-height: 18px;
             font-weight: 500;
+            line-height: 1.4;
         }
 
-        /* =========================================
-           META-STYLE AI WIDGET
-           ========================================= */
         .ai-fab {
             position: fixed;
             bottom: 25px;
@@ -288,22 +381,20 @@
             align-items: center;
             cursor: pointer;
             z-index: 1000;
-            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.4);
-            border: 2px solid var(--emerald);
+            box-shadow: 0 4px 20px var(--purple-glow);
+            border: 2px solid var(--purple);
             transition: transform 0.2s, box-shadow 0.2s;
         }
         .ai-fab:hover {
             transform: scale(1.05);
-            box-shadow: 0 6px 25px rgba(16, 185, 129, 0.6);
+            box-shadow: 0 6px 25px rgba(124, 58, 237, 0.6);
         }
         .ai-fab:active { transform: scale(0.92); }
-        
-        /* Rotating Ring Effect */
         .ai-ring {
             width: 36px;
             height: 36px;
             border-radius: 50%;
-            background: conic-gradient(from 0deg, transparent, var(--emerald), var(--light-blue), var(--emerald), transparent);
+            background: conic-gradient(from 0deg, transparent, var(--purple), var(--yellow), var(--purple), transparent);
             animation: spin 3s linear infinite;
             position: relative;
         }
@@ -314,21 +405,19 @@
             background: var(--bg-card);
             border-radius: 50%;
         }
-
-        /* AI Chat Bubble */
         .ai-bubble {
             position: fixed;
             bottom: 95px;
             right: 25px;
             max-width: 280px;
-            background: var(--bg-card);
+            background: var(--bg-card-2);
             color: var(--white);
             padding: 14px 18px;
             border-radius: 18px 18px 0 18px;
             font-size: 13.5px;
             line-height: 1.5;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            border: 1px solid rgba(16, 185, 129, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--purple-border);
             z-index: 999;
             opacity: 0;
             transform: translateY(10px);
@@ -349,10 +438,9 @@
             height: 0;
             border-left: 10px solid transparent;
             border-right: 10px solid transparent;
-            border-top: 10px solid var(--bg-card);
+            border-top: 10px solid var(--bg-card-2);
         }
 
-        /* Animations */
         @keyframes slideUpFade {
             0% { opacity: 0; transform: translateY(20px); }
             100% { opacity: 1; transform: translateY(0); }
@@ -369,7 +457,6 @@
 </head>
 <body>
 
-    <!-- Navigation -->
     <div class="nav-bar">
         <a href="index.html" class="back-link">
             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
@@ -380,23 +467,20 @@
         </div>
     </div>
 
-    <!-- Header -->
     <div class="header">
-        <svg class="logo-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-            <path d="M10 80 L20 30 L40 50 L50 15 L60 50 L80 30 L90 80 Z" fill="none" stroke="#10b981" stroke-width="6" stroke-linejoin="round"/>
-            <circle cx="20" cy="25" r="5" fill="#38bdf8"/>
-            <circle cx="50" cy="10" r="5" fill="#38bdf8"/>
-            <circle cx="80" cy="25" r="5" fill="#38bdf8"/>
-            <line x1="10" y1="85" x2="90" y2="85" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+        <svg class="logo-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 76 L23 34 L40 49 L50 17 L60 49 L77 34 L88 76 Z" stroke="#00e6a0" stroke-width="5" stroke-linejoin="round"/>
+            <circle cx="23" cy="28" r="5" fill="#46b8ff"/>
+            <circle cx="50" cy="11" r="5" fill="#46b8ff"/>
+            <circle cx="77" cy="28" r="5" fill="#46b8ff"/>
+            <path d="M12 85 H88" stroke="#46b8ff" stroke-width="5" stroke-linecap="round"/>
         </svg>
         <h1>CREATE YOUR JAKIPOT ACCOUNT</h1>
         <p>Join JAKIPOT today!</p>
     </div>
 
-    <!-- Registration Card -->
     <div class="card">
-        
-        <!-- Google Auth -->
+
         <button class="btn-google" id="google-btn" onclick="signInWithGoogle()">
             <svg class="google-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                 <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
@@ -404,51 +488,66 @@
                 <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
                 <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
             </svg>
-            Continue with Google
+            <span id="google-btn-label">Continue with Google</span>
         </button>
 
         <div class="divider">OR REGISTER WITH EMAIL</div>
 
-        <!-- Email Form -->
         <form id="email-form" onsubmit="handleEmailSubmit(event)">
-            
+
             <!-- Email -->
             <div class="input-group">
                 <svg class="input-icon" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
                 <input type="email" id="reg-email" class="input-field" placeholder="Enter your email address" required autocomplete="email">
             </div>
 
-            <!-- Password -->
+            <!-- Google status -->
+            <div id="google-status" class="google-status">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="#00e6a0"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                <span>Signed in with Google — fill phone &amp; referral to continue</span>
+            </div>
+
+            <!-- Password (6-digit numeric PIN) -->
             <div class="input-group">
                 <svg class="input-icon" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
-                <input type="password" id="reg-password" class="input-field" placeholder="Create your password" required autocomplete="new-password">
+                <input type="password" id="reg-password" class="input-field" placeholder="Enter 6-digit PIN" required autocomplete="new-password" inputmode="numeric" maxlength="6" pattern="\d{6}">
                 <svg class="toggle-password" onclick="togglePassword()" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
             </div>
 
-            <!-- Phone Number -->
-            <div class="input-group phone-group">
-                <select id="country-code" class="country-select" aria-label="Country Code">
-                    <!-- Options populated by JavaScript -->
-                </select>
-                <div class="phone-input-wrapper">
-                    <input type="tel" id="reg-phone" class="input-field" placeholder="Phone number" required autocomplete="tel">
+            <!-- Phone -->
+            <div class="phone-section">
+                <div class="phone-group">
+                    <select id="country-code" class="country-select" aria-label="Country Code"></select>
+                    <div class="phone-input-wrapper">
+                        <input type="tel" id="reg-phone" class="input-field" placeholder="Phone number" required autocomplete="tel" inputmode="numeric">
+                    </div>
+                </div>
+
+                <div class="phone-display-card">
+                    <div class="phone-display-item">
+                        <span class="phone-display-label">Country Code</span>
+                        <span class="phone-display-value code" id="phone-display-code">+1</span>
+                    </div>
+                    <div class="phone-display-divider"></div>
+                    <div class="phone-display-item phone-display-item-wide">
+                        <span class="phone-display-label">Saved Number</span>
+                        <span class="phone-display-value" id="phone-display-number">—</span>
+                    </div>
                 </div>
             </div>
 
-            <!-- Referral Code -->
+            <!-- Referral (required) -->
             <div class="input-group">
                 <svg class="input-icon" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
-                <input type="text" id="reg-referral" class="input-field" placeholder="Enter referral code (optional)" autocomplete="off" style="text-transform: uppercase;">
+                <input type="text" id="reg-referral" class="input-field" placeholder="Enter referral code (required)" required autocomplete="off" style="text-transform: uppercase;">
             </div>
 
-            <!-- Submit Button -->
             <button type="submit" id="submit-btn" class="btn-continue">CONTINUE →</button>
-            
+
             <div id="error-msg" class="error"></div>
         </form>
     </div>
 
-    <!-- META-STYLE AI WIDGET -->
     <div id="ai-fab" class="ai-fab" onclick="toggleAI()">
         <div class="ai-ring"></div>
     </div>
@@ -456,14 +555,12 @@
         Hello 👋 friend fill everything to join us.
     </div>
 
-    <!-- Firebase Logic & Country Codes -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
         import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-analytics.js";
         import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app-check.js";
-        import { getAuth, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
 
-        // 1. Firebase Configuration
         const firebaseConfig = {
             apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
             authDomain: "jakipot.firebaseapp.com",
@@ -477,7 +574,6 @@
         const app = initializeApp(firebaseConfig);
         try { getAnalytics(app); } catch (e) { console.warn('[Analytics]', e?.message); }
 
-        // 2. App Check
         const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
         if (isLocal) self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
 
@@ -491,66 +587,98 @@
         const auth = getAuth(app);
         const errorDiv = document.getElementById('error-msg');
         let isSubmitting = false;
+        let googleAuthUser = null;
 
         // ==========================================
-        // AI WIDGET LOGIC
+        // AI WIDGET
         // ==========================================
         const aiBubble = document.getElementById('ai-bubble');
         let aiTimeout;
 
-        // Show greeting after a short delay when page loads
         window.addEventListener('load', () => {
-            setTimeout(() => {
-                aiBubble.classList.add('show');
-            }, 1500);
-            // Hide it after 6 seconds automatically
-            setTimeout(() => {
-                aiBubble.classList.remove('show');
-            }, 8000);
+            setTimeout(() => { aiBubble.classList.add('show'); }, 1500);
+            setTimeout(() => { aiBubble.classList.remove('show'); }, 8000);
         });
 
         window.toggleAI = () => {
             aiBubble.classList.toggle('show');
-            if(aiBubble.classList.contains('show')) {
+            if (aiBubble.classList.contains('show')) {
                 aiBubble.innerHTML = "I am Jakipot AI. I am here to help you register safely!";
             }
         };
 
-        // AI Senses Inputs
         function aiSpeak(message) {
             clearTimeout(aiTimeout);
             aiBubble.innerHTML = message;
             aiBubble.classList.add('show');
-            
-            // Hide bubble after 4 seconds of no typing
-            aiTimeout = setTimeout(() => {
-                aiBubble.classList.remove('show');
-            }, 4000);
+            aiTimeout = setTimeout(() => { aiBubble.classList.remove('show'); }, 4500);
         }
 
         document.getElementById('reg-email').addEventListener('focus', () => {
+            if (googleAuthUser) return;
             aiSpeak("Please enter a valid email address. We will use this to log you in.");
         });
-
         document.getElementById('reg-password').addEventListener('focus', () => {
-            aiSpeak("That one is for your password. Make sure it has 8+ characters, uppercase, lowercase, and a number!");
+            if (googleAuthUser) return;
+            aiSpeak("Enter exactly 6 digits. Avoid weak PINs like 123456 or 111111.");
         });
-
-        document.getElementById('reg-phone').addEventListener('focus', () => {
-            aiSpeak("Select your country code and enter your mobile number.");
-        });
-
         document.getElementById('country-code').addEventListener('focus', () => {
             aiSpeak("Scroll to find your country code here.");
         });
-
         document.getElementById('reg-referral').addEventListener('focus', () => {
-            aiSpeak("If a friend invited you, enter their referral code here to get bonuses!");
+            aiSpeak("A referral code is required. Ask your inviter for their code.");
         });
 
+        // ==========================================
+        // PIN helpers
+        // ==========================================
+        function isWeakPin(pin) {
+            if (!/^\d{6}$/.test(pin)) return true;
+            if (/^(\d)\1{5}$/.test(pin)) return true; // all same digit
 
-        // 3. Generate ALL Country Codes
+            // Sequential (any 6 consecutive ascending / descending)
+            if ('0123456789'.includes(pin) || '9876543210'.includes(pin)) return true;
+
+            // Pair repeated 3x (e.g., 121212)
+            if (/^(\d{2})\1\1$/.test(pin)) return true;
+
+            // 3-digit block repeated 2x (e.g., 123123)
+            if (/^(\d{3})\1$/.test(pin)) return true;
+
+            // aabbcc / cbbaa with incrementing pairs
+            const pm = pin.match(/^(\d)\1(\d)\2(\d)\3$/);
+            if (pm) {
+                const [_, a, b, c] = pm;
+                if ((+a + 1 === +b && +b + 1 === +c) || (+a - 1 === +b && +b - 1 === +c)) return true;
+            }
+
+            const weak = new Set([
+                '123456','654321','112233','332211','121212','212121',
+                '123123','321321','010101','101010','102030','030201',
+                '111222','222333','333444','444555','555666','666777','777888','888999',
+                '999888','888777','777666','666555','555444','444333','333222','222111',
+                '122333','333221','012345','543210','987654','456789',
+                '696969','969696','420420','024680','086420','135790','097531'
+            ]);
+            return weak.has(pin);
+        }
+
+        function generateSecurePin() {
+            let pin, tries = 0;
+            do {
+                pin = '';
+                for (let i = 0; i < 6; i++) pin += Math.floor(Math.random() * 10);
+                tries++;
+                if (tries > 200) break;
+            } while (isWeakPin(pin));
+            return pin;
+        }
+
+        // ==========================================
+        // Countries (USA first, selected by default)
+        // ==========================================
         const countryCodes = [
+            { name: "United States", dial_code: "+1", code: "US" },
             { name: "Afghanistan", dial_code: "+93", code: "AF" }, { name: "Albania", dial_code: "+355", code: "AL" },
             { name: "Algeria", dial_code: "+213", code: "DZ" }, { name: "Andorra", dial_code: "+376", code: "AD" },
             { name: "Angola", dial_code: "+244", code: "AO" }, { name: "Antigua and Barbuda", dial_code: "+1-268", code: "AG" },
@@ -643,7 +771,7 @@
             { name: "Turkey", dial_code: "+90", code: "TR" }, { name: "Turkmenistan", dial_code: "+993", code: "TM" },
             { name: "Tuvalu", dial_code: "+688", code: "TV" }, { name: "Uganda", dial_code: "+256", code: "UG" },
             { name: "Ukraine", dial_code: "+380", code: "UA" }, { name: "United Arab Emirates", dial_code: "+971", code: "AE" },
-            { name: "United Kingdom", dial_code: "+44", code: "GB" }, { name: "United States", dial_code: "+1", code: "US" },
+            { name: "United Kingdom", dial_code: "+44", code: "GB" },
             { name: "Uruguay", dial_code: "+598", code: "UY" }, { name: "Uzbekistan", dial_code: "+998", code: "UZ" },
             { name: "Vanuatu", dial_code: "+678", code: "VU" }, { name: "Vatican City", dial_code: "+379", code: "VA" },
             { name: "Venezuela", dial_code: "+58", code: "VE" }, { name: "Vietnam", dial_code: "+84", code: "VN" },
@@ -651,8 +779,43 @@
             { name: "Zimbabwe", dial_code: "+263", code: "ZW" }
         ];
 
+        const nationalLengths = {
+            '+260': 9, '+254': 9, '+233': 9, '+27': 9, '+255': 9, '+256': 9, '+263': 9,
+            '+244': 9, '+258': 9, '+265': 9, '+264': 9, '+261': 9, '+250': 9, '+243': 9,
+            '+242': 9, '+237': 9, '+221': 9, '+212': 9, '+213': 9, '+218': 9, '+249': 9,
+            '+251': 9, '+211': 9,
+            '+234': 10, '+20': 10, '+225': 10, '+267': 8, '+266': 8, '+268': 8, '+230': 8,
+            '+257': 8, '+223': 8, '+226': 8, '+227': 8, '+228': 8, '+229': 8, '+235': 8,
+            '+236': 8, '+241': 8, '+216': 8, '+252': 8, '+291': 7, '+239': 7, '+245': 9,
+            '+224': 9, '+232': 8, '+231': 8, '+220': 7, '+238': 7, '+269': 7, '+248': 7,
+            '+222': 8,
+            '+1': 10, '+44': 10, '+91': 10, '+92': 10, '+880': 10,
+            '+61': 9, '+64': 9,
+            '+49': 10, '+33': 9, '+39': 10, '+34': 9, '+31': 9, '+32': 9, '+41': 9,
+            '+43': 10, '+46': 9, '+47': 8, '+45': 8, '+358': 9, '+353': 9, '+351': 9,
+            '+30': 10, '+48': 9, '+420': 9, '+36': 9, '+40': 9, '+359': 9, '+385': 9,
+            '+386': 8, '+387': 8, '+381': 9, '+382': 8, '+389': 8, '+355': 9, '+352': 9,
+            '+356': 8, '+354': 7, '+370': 8, '+371': 8, '+372': 7, '+373': 8, '+374': 8,
+            '+375': 9, '+380': 9, '+7': 10, '+995': 9, '+994': 9,
+            '+86': 11, '+852': 8, '+853': 8, '+886': 9, '+81': 10, '+82': 10,
+            '+850': 10, '+976': 8, '+95': 9, '+66': 9, '+856': 9, '+855': 9, '+84': 9,
+            '+60': 9, '+65': 8, '+62': 10, '+63': 10, '+673': 7, '+670': 8,
+            '+93': 9, '+94': 9, '+977': 10, '+975': 8, '+960': 7,
+            '+98': 10, '+964': 10, '+963': 9, '+961': 8, '+962': 9, '+972': 9,
+            '+966': 9, '+971': 9, '+974': 8, '+973': 8, '+965': 8, '+968': 8, '+967': 9,
+            '+90': 10, '+996': 9, '+992': 9, '+993': 8, '+998': 9,
+            '+55': 11, '+52': 10, '+54': 10, '+56': 9, '+57': 10, '+58': 10, '+51': 9,
+            '+593': 9, '+591': 8, '+595': 9, '+598': 8,
+            '+502': 8, '+503': 8, '+504': 8, '+505': 8, '+506': 8, '+507': 8, '+509': 8,
+            '+53': 8, '+592': 7, '+597': 7, '+501': 7,
+            '+1-242': 7, '+1-246': 7, '+1-268': 7, '+1-767': 7, '+1-809': 7,
+            '+1-473': 7, '+1-876': 7, '+1-869': 7, '+1-758': 7, '+1-784': 7, '+1-868': 7,
+            '+679': 7, '+675': 8, '+677': 7, '+678': 7, '+685': 7, '+676': 5, '+686': 5,
+            '+688': 5, '+674': 7, '+692': 7, '+691': 7, '+680': 7
+        };
+
         function getFlagEmoji(countryCode) {
-            if(!countryCode) return '';
+            if (!countryCode) return '';
             return countryCode.toUpperCase().replace(/./g, char => String.fromCodePoint(char.charCodeAt(0) + 127397));
         }
 
@@ -661,8 +824,71 @@
             const option = document.createElement('option');
             option.value = country.dial_code;
             option.textContent = `${getFlagEmoji(country.code)} ${country.name} (${country.dial_code})`;
-            if (country.code === 'ZM') option.selected = true; 
+            if (country.code === 'US') option.selected = true;
             selectEl.appendChild(option);
+        });
+
+        // ==========================================
+        // Phone handling
+        // ==========================================
+        const phoneInput = document.getElementById('reg-phone');
+        let phoneAlertShown = false;
+
+        function updatePhonePlaceholder() {
+            const required = nationalLengths[selectEl.value];
+            if (required) {
+                phoneInput.placeholder = `Enter ${required}-digit number`;
+                phoneInput.maxLength = required;
+            } else {
+                phoneInput.placeholder = 'Enter phone number';
+                phoneInput.maxLength = 15;
+            }
+        }
+
+        function updatePhoneDisplay() {
+            const dial = selectEl.value;
+            const digits = phoneInput.value.replace(/\D/g, '');
+            document.getElementById('phone-display-code').textContent = dial;
+            document.getElementById('phone-display-number').textContent = digits || '—';
+        }
+
+        updatePhonePlaceholder();
+        updatePhoneDisplay();
+
+        selectEl.addEventListener('change', () => {
+            updatePhonePlaceholder();
+            const required = nationalLengths[selectEl.value];
+            if (required && phoneInput.value.length > required) {
+                phoneInput.value = phoneInput.value.slice(0, required);
+            }
+            updatePhoneDisplay();
+            errorDiv.innerText = '';
+        });
+
+        phoneInput.addEventListener('input', (e) => {
+            const digits = e.target.value.replace(/\D/g, '');
+            const required = nationalLengths[selectEl.value];
+            const maxLen = required || 15;
+            e.target.value = digits.slice(0, maxLen);
+            updatePhoneDisplay();
+            errorDiv.innerText = '';
+        });
+
+        phoneInput.addEventListener('focus', () => {
+            if (!phoneAlertShown) {
+                alert("Please use your real phone number. This number will be saved in our system and used across Jakipot services. You will not be allowed to change it later.");
+                phoneAlertShown = true;
+            }
+        });
+
+        // ==========================================
+        // Password field (digits only, max 6)
+        // ==========================================
+        const pwdField = document.getElementById('reg-password');
+        pwdField.addEventListener('input', (e) => {
+            if (googleAuthUser) return;
+            e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6);
+            errorDiv.innerText = '';
         });
 
         window.addEventListener('DOMContentLoaded', () => {
@@ -674,37 +900,51 @@
         });
 
         window.togglePassword = () => {
-            const pwdInput = document.getElementById('reg-password');
-            if (pwdInput.type === 'password') {
-                pwdInput.type = 'text';
-            } else {
-                pwdInput.type = 'password';
-            }
+            pwdField.type = pwdField.type === 'password' ? 'text' : 'password';
         };
 
+        // ==========================================
+        // Google Sign-In
+        //   After success: populate email + password inputs,
+        //   do NOT redirect — user must fill phone + referral.
+        // ==========================================
         window.signInWithGoogle = async () => {
-            if (isSubmitting) return;
+            if (isSubmitting || googleAuthUser) return;
             errorDiv.innerText = "";
-            isSubmitting = true;
-            
+
             const googleBtn = document.getElementById('google-btn');
-            const originalHTML = googleBtn.innerHTML;
+            const googleBtnLabel = document.getElementById('google-btn-label');
             googleBtn.disabled = true;
-            googleBtn.innerHTML = '<span style="opacity:.7">Connecting...</span>';
+            googleBtnLabel.textContent = 'Connecting...';
 
             const provider = new GoogleAuthProvider();
             provider.setCustomParameters({ prompt: 'select_account' });
 
             try {
                 const result = await signInWithPopup(auth, provider);
+                const googleEmail = (result.user.email || '').toLowerCase();
+                const googleName = result.user.displayName || '';
 
-                sessionStorage.setItem('signupMethod', 'google');
-                sessionStorage.setItem('signupEmail', (result.user.email || '').toLowerCase());
-                if (result.user.displayName) {
-                    sessionStorage.setItem('signupName', result.user.displayName);
-                }
+                googleAuthUser = { email: googleEmail, name: googleName, uid: result.user.uid };
 
-                window.location.href = 'register2.html';
+                // Populate email input (read-only)
+                const emailInput = document.getElementById('reg-email');
+                emailInput.value = googleEmail;
+                emailInput.readOnly = true;
+
+                // Generate & populate secure 6-digit PIN (read-only)
+                const pin = generateSecurePin();
+                pwdField.value = pin;
+                pwdField.readOnly = true;
+
+                // Reveal status badge
+                document.getElementById('google-status').classList.add('show');
+
+                // Update Google button label
+                googleBtn.classList.add('signed-in');
+                googleBtnLabel.textContent = `Signed in as ${googleEmail}`;
+
+                aiSpeak(`Welcome ${googleName || googleEmail}! Fill in your phone number and referral code to continue.`);
             } catch (error) {
                 console.error('[Google Auth]', error);
                 if (error.code === 'auth/popup-blocked') {
@@ -717,48 +957,66 @@
                     errorDiv.innerText = error.message || 'Google sign-in failed.';
                 }
                 googleBtn.disabled = false;
-                googleBtn.innerHTML = originalHTML;
-                isSubmitting = false;
+                googleBtnLabel.textContent = 'Continue with Google';
             }
         };
 
+        // ==========================================
+        // Submit (email OR Google flow)
+        // ==========================================
         window.handleEmailSubmit = (e) => {
             e.preventDefault();
             if (isSubmitting) return;
             errorDiv.innerText = "";
 
             const emailInput = document.getElementById('reg-email');
-            const pwdInput = document.getElementById('reg-password');
-            const countryCode = document.getElementById('country-code').value;
-            const phoneInput = document.getElementById('reg-phone');
+            const countryCode = selectEl.value;
             const refInput = document.getElementById('reg-referral');
 
             const email = emailInput.value.trim().toLowerCase();
-            const password = pwdInput.value;
-            const phone = phoneInput.value.trim().replace(/\D/g, '');
+            const password = pwdField.value;
+            const phone = phoneInput.value.replace(/\D/g, '');
             const referral = refInput.value.trim().toUpperCase();
-            const fullPhone = countryCode + phone;
 
+            // Email
             if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
                 errorDiv.innerText = 'Please enter a valid email address.';
                 emailInput.focus();
                 return;
             }
 
-            if (password.length < 8) {
-                errorDiv.innerText = 'Password must be at least 8 characters.';
-                pwdInput.focus();
+            // Password — 6 digits, not weak (Google PIN is auto-safe)
+            if (!/^\d{6}$/.test(password)) {
+                errorDiv.innerText = 'PIN must be exactly 6 digits (numbers only).';
+                pwdField.focus();
                 return;
             }
-            if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password)) {
-                errorDiv.innerText = 'Password must contain uppercase, lowercase, and a number.';
-                pwdInput.focus();
+            if (isWeakPin(password)) {
+                errorDiv.innerText = 'This PIN is too weak. Avoid patterns like 123456, 111111, or 121212.';
+                pwdField.focus();
                 return;
             }
 
-            if (phone.length < 6 || phone.length > 15) {
-                errorDiv.innerText = 'Please enter a valid phone number.';
-                phoneInput.focus();
+            // Phone — per-country length
+            const required = nationalLengths[countryCode];
+            if (required) {
+                if (phone.length !== required) {
+                    errorDiv.innerText = `Phone number must be exactly ${required} digits for this country.`;
+                    phoneInput.focus();
+                    return;
+                }
+            } else {
+                if (phone.length < 7 || phone.length > 15) {
+                    errorDiv.innerText = 'Please enter a valid phone number (7–15 digits).';
+                    phoneInput.focus();
+                    return;
+                }
+            }
+
+            // Referral — required
+            if (!referral || referral.length < 3) {
+                errorDiv.innerText = 'A referral code is required to register. Ask your inviter for their code.';
+                refInput.focus();
                 return;
             }
 
@@ -767,23 +1025,28 @@
             submitBtn.disabled = true;
             submitBtn.innerText = 'PLEASE WAIT...';
 
-            sessionStorage.setItem('signupMethod', 'email');
-            sessionStorage.setItem('signupEmail', email);
+            const saveDial = countryCode.replace(/-/g, '');
+            const fullPhone = saveDial + phone;
+
+            if (googleAuthUser) {
+                sessionStorage.setItem('signupMethod', 'google');
+                sessionStorage.setItem('signupEmail', googleAuthUser.email);
+                if (googleAuthUser.name) sessionStorage.setItem('signupName', googleAuthUser.name);
+            } else {
+                sessionStorage.setItem('signupMethod', 'email');
+                sessionStorage.setItem('signupEmail', email);
+            }
             sessionStorage.setItem('signupPassword', password);
             sessionStorage.setItem('signupPhone', fullPhone);
-            
-            if (referral) {
-                sessionStorage.setItem('signupReferral', referral);
-            } else {
-                sessionStorage.removeItem('signupReferral');
-            }
+            sessionStorage.setItem('signupReferral', referral);
 
             setTimeout(() => {
                 window.location.href = 'register2.html';
             }, 400);
         };
-        
-        ['reg-email', 'reg-password', 'reg-phone', 'reg-referral'].forEach(id => {
+
+        // Clear errors as user types
+        ['reg-email', 'reg-referral'].forEach(id => {
             document.getElementById(id).addEventListener('input', () => {
                 errorDiv.innerText = "";
             });

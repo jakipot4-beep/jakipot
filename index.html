@@ -1,434 +1,707 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Jakipot - Win Investment in WildWorld</title>
-    <style>
-        /* =========================================
-           1. GLOBAL & THEME VARIABLES
-           ========================================= */
-        :root {
-            --bg-dark: #060b19;
-            --emerald: #10b981;
-            --emerald-glow: rgba(16, 185, 129, 0.6);
-            --light-blue: #38bdf8;
-            --white: #ffffff;
-            --text-muted: #94a3b8;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        
-        body { 
-            background: var(--bg-dark); color: var(--white); 
-            min-height: 100vh; overflow: hidden; 
-        }
+<title>Jakipot - Cinematic Loader</title>
 
-        /* =========================================
-           2. BACKGROUND PARTICLES CANVAS
-           ========================================= */
-        #particle-canvas {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            z-index: 0;
-            pointer-events: none;
-        }
+<style>
+:root {
+    --bg: #050b12;
+    --green: #00e6a0;
+    --blue: #46b8ff;
+    --white: #ffffff;
+    --muted: #a4b5c5;
+    --gold: #f5c542;
+}
 
-        /* =========================================
-           3. SPLASH SCREEN (WELCOME)
-           ========================================= */
-        #splash-screen {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100vh;
-            display: flex; flex-direction: column; justify-content: center; align-items: center;
-            text-align: center; padding: 20px; z-index: 10;
-            transition: opacity 0.8s ease;
-            overflow: hidden;
-        }
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
 
-        .logo-container {
-            position: relative;
-            animation: logoEntrance 2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-            opacity: 0;
-            transform: scale(0.8);
-        }
+body {
+    height: 100vh;
+    height: 100dvh;
+    background: var(--bg);
+    color: var(--white);
+    overflow: hidden;
+}
 
-        .logo-svg {
-            width: 110px; height: 110px;
-            filter: drop-shadow(0 0 20px var(--emerald-glow));
-            animation: logoPulse 3s infinite alternate;
-        }
+#particle-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
 
-        .sparkle {
-            position: absolute;
-            width: 6px; height: 6px;
-            background: var(--light-blue);
-            border-radius: 50%;
-            box-shadow: 0 0 10px var(--light-blue);
-            opacity: 0;
-        }
-        .sparkle:nth-child(1) { top: 5px; left: 30px; animation: sparkleAnim 2s infinite 0.5s; }
-        .sparkle:nth-child(2) { top: -5px; left: 55px; animation: sparkleAnim 2s infinite 1.2s; }
-        .sparkle:nth-child(3) { top: 10px; right: 30px; animation: sparkleAnim 2s infinite 1.8s; }
+/* ===== CINEMATIC DARK BACKGROUND ===== */
+.cinematic-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background:
+        radial-gradient(ellipse 80% 60% at 20% 10%, rgba(0, 230, 160, 0.10) 0%, transparent 55%),
+        radial-gradient(ellipse 70% 50% at 85% 85%, rgba(70, 184, 255, 0.10) 0%, transparent 55%),
+        radial-gradient(ellipse 50% 40% at 50% 50%, rgba(245, 197, 66, 0.05) 0%, transparent 60%),
+        linear-gradient(160deg, #03070c 0%, #071018 35%, #0a1622 65%, #04090f 100%);
+}
 
-        .splash-title {
-            font-size: 38px; font-weight: 900; letter-spacing: 4px;
-            background: linear-gradient(to right, var(--emerald), var(--light-blue));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-top: 10px; margin-bottom: 5px;
-            text-shadow: 0 0 30px rgba(56, 189, 248, 0.3);
-            animation: slideUpFade 1s ease forwards 0.5s; opacity: 0;
-        }
+.cinematic-bg::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, black 20%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, black 20%, transparent 80%);
+    pointer-events: none;
+}
 
-        .mascot-container {
-            margin: 15px 0;
-            opacity: 0;
-            animation: fadeIn 1s forwards 1.2s, birdFloat 4s ease-in-out infinite 1.2s;
-        }
-        
-        .bird-svg {
-            width: 80px; height: 60px;
-            filter: drop-shadow(0 5px 10px rgba(16, 185, 129, 0.4));
-        }
+.cinematic-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    pointer-events: none;
+}
 
-        .wing {
-            transform-origin: center;
-            animation: flapWings 0.4s ease-in-out infinite alternate;
-        }
+.streak {
+    position: fixed;
+    pointer-events: none;
+    z-index: 0;
+    filter: blur(60px);
+    opacity: 0.30;
+}
 
-        .splash-text-group { margin-top: 10px; }
-        
-        .splash-subtitle { 
-            font-size: 20px; font-weight: 800; color: var(--white); 
-            letter-spacing: 1px; margin-bottom: 8px;
-            animation: slideUpFade 1s ease forwards 1.5s; opacity: 0;
-        }
-        
-        .splash-desc { 
-            font-size: 14px; color: var(--text-muted); margin-bottom: 40px; 
-            max-width: 300px; line-height: 1.6;
-            animation: slideUpFade 1s ease forwards 1.8s; opacity: 0;
-        }
+.streak-1 {
+    width: 55vw;
+    height: 220px;
+    top: 8%;
+    left: -12%;
+    background: linear-gradient(90deg, transparent, rgba(0,230,160,0.45), transparent);
+    transform: rotate(-18deg);
+    animation: drift1 18s ease-in-out infinite alternate;
+}
 
-        .btn-glow {
-            position: relative;
-            background: linear-gradient(135deg, var(--emerald), #059669);
-            color: var(--white);
-            padding: 16px 45px; border: none; border-radius: 30px;
-            font-size: 16px; font-weight: 800; cursor: pointer;
-            letter-spacing: 1px;
-            box-shadow: 0 0 20px var(--emerald-glow);
-            transition: all 0.3s ease;
-            opacity: 0;
-            animation: slideUpFade 1s ease forwards 2.1s, btnPulse 2s infinite alternate 2.1s;
-            overflow: hidden;
-        }
+.streak-2 {
+    width: 60vw;
+    height: 280px;
+    bottom: 6%;
+    right: -15%;
+    background: linear-gradient(90deg, transparent, rgba(70,184,255,0.40), transparent);
+    transform: rotate(14deg);
+    animation: drift2 22s ease-in-out infinite alternate;
+}
 
-        .btn-glow::before {
-            content: '';
-            position: absolute;
-            top: 0; left: -100%; width: 100%; height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
-            transition: 0.5s;
-        }
+.streak-3 {
+    width: 40vw;
+    height: 180px;
+    top: 45%;
+    left: 30%;
+    background: linear-gradient(90deg, transparent, rgba(245,197,66,0.25), transparent);
+    transform: rotate(-6deg);
+    animation: drift3 26s ease-in-out infinite alternate;
+}
 
-        .btn-glow:hover::before { left: 100%; }
+@keyframes drift1 { from { transform: rotate(-18deg) translateX(-4%); } to { transform: rotate(-14deg) translateX(4%); } }
+@keyframes drift2 { from { transform: rotate(14deg) translateX(4%); } to { transform: rotate(10deg) translateX(-4%); } }
+@keyframes drift3 { from { transform: rotate(-6deg) translateY(-3%); } to { transform: rotate(-2deg) translateY(3%); } }
 
-        .btn-glow:active {
-            transform: scale(0.95);
-            box-shadow: 0 0 30px var(--emerald);
-        }
-        
-        /* 🛑 VISUAL VERSION TAG */
-        .version-tag {
-            position: fixed; bottom: 10px; right: 10px;
-            font-size: 10px; color: #10b981; font-weight: bold; opacity: 0.5;
-        }
+.orb {
+    position: fixed;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+    filter: blur(2px);
+    animation: orbFloat 12s ease-in-out infinite;
+}
 
-        /* =========================================
-           4. TRANSITION & LOADING SCREEN
-           ========================================= */
-        #transition-screen {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100vh;
-            background: var(--bg-dark);
-            display: flex; flex-direction: column; justify-content: center; align-items: center;
-            z-index: 20; opacity: 0; visibility: hidden;
-            transition: opacity 0.5s ease, visibility 0.5s;
-        }
+.orb-1 { width: 8px; height: 8px; background: rgba(0,230,160,0.5); top: 22%; left: 12%; box-shadow: 0 0 18px 6px rgba(0,230,160,0.25); }
+.orb-2 { width: 6px; height: 6px; background: rgba(70,184,255,0.5); top: 68%; left: 82%; box-shadow: 0 0 16px 5px rgba(70,184,255,0.25); animation-delay: -3s; }
+.orb-3 { width: 5px; height: 5px; background: rgba(245,197,66,0.45); top: 35%; left: 88%; box-shadow: 0 0 14px 5px rgba(245,197,66,0.20); animation-delay: -6s; }
+.orb-4 { width: 7px; height: 7px; background: rgba(0,230,160,0.4); top: 78%; left: 18%; box-shadow: 0 0 18px 6px rgba(0,230,160,0.20); animation-delay: -9s; }
 
-        .flying-bird {
-            position: absolute;
-            top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
-            font-size: 60px;
-            opacity: 0;
-        }
+@keyframes orbFloat {
+    0%, 100% { transform: translateY(0) scale(1); opacity: 0.7; }
+    50% { transform: translateY(-24px) scale(1.15); opacity: 1; }
+}
 
-        .flying-bird.fly-away {
-            animation: birdFlyAway 1.5s cubic-bezier(0.5, 0, 1, 1) forwards;
-        }
+/* ===== FULL-SCREEN CINEMATIC JAKIPOT LOADER ===== */
+#splash-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+    transition: opacity 0.8s ease;
+    overflow: hidden;
+}
 
-        .loading-container {
-            text-align: center;
-            margin-top: 120px;
-            opacity: 0;
-            transition: opacity 0.5s ease 0.5s;
-        }
+/* ===== REAL LION PHOTO MASCOT ===== */
+.mascot-wrap {
+    position: relative;
+    width: min(46vw, 250px);
+    max-width: 250px;
+    margin-bottom: 22px;
+    animation: mascotBob 4.5s ease-in-out infinite;
+}
 
-        .loading-container.show { opacity: 1; }
+/* Golden halo glow behind the lion */
+.mascot-wrap::before {
+    content: '';
+    position: absolute;
+    inset: -30px;
+    background: radial-gradient(ellipse, rgba(245, 197, 66, 0.35) 0%, rgba(245, 197, 66, 0.10) 45%, transparent 70%);
+    filter: blur(20px);
+    border-radius: 50%;
+    z-index: -1;
+    animation: haloPulse 3.5s ease-in-out infinite;
+}
 
-        .progress-bar-bg {
-            width: 250px; height: 6px;
-            background: #1e293b; border-radius: 10px;
-            margin: 0 auto 15px auto;
-            overflow: hidden;
-        }
+/* Soft floor glow beneath */
+.mascot-wrap::after {
+    content: '';
+    position: absolute;
+    bottom: -22px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 75%;
+    height: 34px;
+    background: radial-gradient(ellipse, rgba(0,230,160,0.40), transparent 70%);
+    filter: blur(14px);
+    border-radius: 50%;
+    z-index: -1;
+}
 
-        .progress-bar-fill {
-            width: 0%; height: 100%;
-            background: linear-gradient(90deg, var(--emerald), var(--light-blue));
-            border-radius: 10px;
-            box-shadow: 0 0 10px var(--emerald);
-        }
+@keyframes haloPulse {
+    0%, 100% { opacity: 0.6; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.08); }
+}
 
-        .progress-bar-fill.animate {
-            animation: fillProgress 2.5s ease-in-out forwards;
-        }
+@keyframes mascotBob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+}
 
-        .transition-text { 
-            font-size: 15px; color: var(--light-blue); font-weight: bold;
-            animation: blink 1.5s infinite;
-        }
+/* Circular premium photo frame */
+.lion-photo-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2.5px solid rgba(245, 197, 66, 0.55);
+    box-shadow:
+        0 0 0 4px rgba(5, 11, 18, 0.9),
+        0 0 0 5px rgba(0, 230, 160, 0.25),
+        0 0 45px rgba(245, 197, 66, 0.35),
+        0 0 90px rgba(0, 230, 160, 0.15),
+        inset 0 0 40px rgba(0, 0, 0, 0.55);
+    animation: frameGlow 4s ease-in-out infinite;
+}
 
-        /* =========================================
-           5. KEYFRAMES
-           ========================================= */
-        @keyframes logoEntrance {
-            0% { opacity: 0; transform: scale(0.5) translateY(20px); filter: blur(10px); }
-            100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
-        }
+@keyframes frameGlow {
+    0%, 100% { box-shadow:
+        0 0 0 4px rgba(5, 11, 18, 0.9),
+        0 0 0 5px rgba(0, 230, 160, 0.25),
+        0 0 45px rgba(245, 197, 66, 0.35),
+        0 0 90px rgba(0, 230, 160, 0.15),
+        inset 0 0 40px rgba(0, 0, 0, 0.55); }
+    50% { box-shadow:
+        0 0 0 4px rgba(5, 11, 18, 0.9),
+        0 0 0 5px rgba(0, 230, 160, 0.45),
+        0 0 60px rgba(245, 197, 66, 0.55),
+        0 0 120px rgba(0, 230, 160, 0.25),
+        inset 0 0 40px rgba(0, 0, 0, 0.55); }
+}
 
-        @keyframes logoPulse {
-            0% { filter: drop-shadow(0 0 15px rgba(16, 185, 129, 0.4)); }
-            100% { filter: drop-shadow(0 0 30px rgba(56, 189, 248, 0.8)); }
-        }
+/* The real lion photograph */
+.lion-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 20%;
+    display: block;
+    filter: contrast(1.08) saturate(1.18) brightness(1.02);
+    transform: scale(1.02);
+    transition: transform 0.6s ease;
+}
 
-        @keyframes sparkleAnim {
-            0%, 100% { opacity: 0; transform: scale(0); }
-            50% { opacity: 1; transform: scale(1.5); }
-        }
+/* Cinematic vignette + color grade overlay */
+.lion-photo-frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 50% 35%, transparent 40%, rgba(5, 11, 18, 0.55) 100%),
+        linear-gradient(180deg, rgba(0, 230, 160, 0.06) 0%, transparent 40%, rgba(245, 197, 66, 0.05) 100%);
+    pointer-events: none;
+    z-index: 2;
+}
 
-        @keyframes slideUpFade {
-            0% { opacity: 0; transform: translateY(30px); }
-            100% { opacity: 1; transform: translateY(0); }
-        }
+/* Inner golden ring accent */
+.lion-photo-frame::before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    border: 1px solid rgba(245, 197, 66, 0.35);
+    pointer-events: none;
+    z-index: 3;
+}
 
-        @keyframes fadeIn {
-            0% { opacity: 0; }
-            100% { opacity: 1; }
-        }
+/* Logo + branding foreground */
+.foreground {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
 
-        @keyframes birdFloat {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-15px); }
-        }
+.logo-glow-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4px;
+}
 
-        @keyframes flapWings {
-            0% { transform: scaleY(1); }
-            100% { transform: scaleY(0.3); }
-        }
+.logo-glow-wrap::before {
+    content: '';
+    position: absolute;
+    inset: -40px;
+    background: radial-gradient(ellipse, rgba(0,230,160,0.22), transparent 70%);
+    filter: blur(24px);
+    border-radius: 50%;
+    animation: glowPulse 3.5s ease-in-out infinite;
+    z-index: -1;
+}
 
-        @keyframes btnPulse {
-            0% { box-shadow: 0 0 15px var(--emerald-glow); }
-            100% { box-shadow: 0 0 30px var(--emerald), 0 0 15px var(--light-blue); }
-        }
+@keyframes glowPulse {
+    0%, 100% { opacity: 0.55; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.12); }
+}
 
-        @keyframes birdFlyAway {
-            0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-            30% { opacity: 1; transform: translate(10%, -100%) scale(1.2); }
-            100% { opacity: 0; transform: translate(150%, -200%) scale(0.5); }
-        }
+.logo-svg-main {
+    width: clamp(56px, 12vw, 84px);
+    height: clamp(56px, 12vw, 84px);
+    filter: drop-shadow(0 0 18px rgba(0,230,160,0.55)) drop-shadow(0 0 36px rgba(70,184,255,0.25));
+}
 
-        @keyframes fillProgress {
-            0% { width: 0%; }
-            50% { width: 70%; }
-            100% { width: 100%; }
-        }
+.brand {
+    font-size: clamp(34px, 9vw, 58px);
+    font-weight: 900;
+    letter-spacing: clamp(4px, 1.4vw, 10px);
+    line-height: 1;
+    background: linear-gradient(180deg, #ffffff 20%, #b9f5e2 60%, #46b8ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 40px rgba(0,230,160,0.25);
+    margin-top: 2px;
+}
 
-        @keyframes blink {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
-        }
-    </style>
+.brand-underline {
+    width: clamp(60px, 16vw, 110px);
+    height: 3px;
+    margin: 14px auto 22px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, transparent, var(--green), var(--blue), transparent);
+    box-shadow: 0 0 22px rgba(0,230,160,0.65);
+    animation: underlineShimmer 3s ease-in-out infinite;
+}
+
+@keyframes underlineShimmer {
+    0%, 100% { opacity: 0.7; transform: scaleX(0.85); }
+    50% { opacity: 1; transform: scaleX(1.1); }
+}
+
+.welcome-tagline {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 2px;
+}
+
+.line-1 {
+    font-size: clamp(15px, 3.8vw, 21px);
+    font-weight: 700;
+    letter-spacing: clamp(3px, 0.9vw, 6px);
+    color: #eaf6ff;
+    text-shadow: 0 0 26px rgba(70,184,255,0.35);
+}
+
+.line-2 {
+    font-size: clamp(11px, 2.8vw, 15px);
+    font-weight: 500;
+    letter-spacing: clamp(4px, 1.1vw, 8px);
+    color: var(--green);
+    text-shadow: 0 0 18px rgba(0,230,160,0.45);
+    opacity: 0.92;
+}
+
+.cinematic-loader {
+    position: relative;
+    width: min(70vw, 320px);
+    height: 2px;
+    margin-top: 38px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.08);
+    overflow: hidden;
+}
+
+.cinematic-loader::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, transparent, var(--green), var(--blue), transparent);
+    animation: loaderScan 2.6s ease-in-out infinite;
+    box-shadow: 0 0 16px rgba(0,230,160,0.6);
+}
+
+@keyframes loaderScan {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(350%); }
+}
+
+.version-tag {
+    position: fixed;
+    bottom: 12px;
+    right: 14px;
+    color: var(--green);
+    opacity: 0.35;
+    font-size: 10px;
+    letter-spacing: 1px;
+    z-index: 15;
+    pointer-events: none;
+}
+
+@media (max-height: 700px) {
+    .mascot-wrap {
+        width: min(40vw, 180px);
+        margin-bottom: 12px;
+    }
+    .brand-underline {
+        margin: 10px auto 16px;
+    }
+    .cinematic-loader {
+        margin-top: 26px;
+    }
+}
+
+@media (max-height: 560px) {
+    .mascot-wrap {
+        width: min(32vw, 140px);
+    }
+    .line-1 { font-size: 14px; }
+    .line-2 { font-size: 10px; }
+    .brand { font-size: clamp(28px, 8vw, 40px); }
+}
+
+/* ===== TRANSITION SCREEN (preserved) ===== */
+#transition-screen {
+    position: fixed;
+    inset: 0;
+    background: #050b12;
+    z-index: 20;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.5s ease;
+}
+
+.loader-logo {
+    width: 80px;
+    height: 80px;
+    border-radius: 24px;
+    border: 1px solid rgba(0,230,160,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0c1b25;
+    margin-bottom: 25px;
+    animation: logoFloat 2s infinite;
+}
+
+.loader-logo svg {
+    width: 55px;
+}
+
+.loading-container {
+    width: 80%;
+    max-width: 280px;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.5s;
+}
+
+.loading-container.show {
+    opacity: 1;
+}
+
+.progress-bar-bg {
+    height: 5px;
+    width: 100%;
+    border-radius: 20px;
+    background: #182533;
+    overflow: hidden;
+    margin-bottom: 16px;
+}
+
+.progress-bar-fill {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, var(--green), var(--blue));
+    box-shadow: 0 0 12px var(--green);
+}
+
+.progress-bar-fill.animate {
+    animation: fillProgress 2.5s ease forwards;
+}
+
+.transition-text {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+@keyframes fillProgress {
+    0% { width: 0; }
+    60% { width: 75%; }
+    100% { width: 100%; }
+}
+
+@keyframes logoFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-7px); }
+}
+</style>
 </head>
+
 <body>
 
-    <!-- BACKGROUND PARTICLES -->
-    <canvas id="particle-canvas"></canvas>
+<!-- CINEMATIC BACKGROUND LAYERS -->
+<div class="cinematic-bg"></div>
+<div class="streak streak-1"></div>
+<div class="streak streak-2"></div>
+<div class="streak streak-3"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+<div class="orb orb-4"></div>
 
-    <!-- 1. SPLASH SCREEN -->
-    <div id="splash-screen">
-        <div class="logo-container">
-            <!-- Custom SVG Crown Logo -->
-            <svg class="logo-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                <path d="M10 80 L20 30 L40 50 L50 15 L60 50 L80 30 L90 80 Z" fill="none" stroke="#10b981" stroke-width="6" stroke-linejoin="round"/>
-                <circle cx="20" cy="25" r="5" fill="#38bdf8"/>
-                <circle cx="50" cy="10" r="5" fill="#38bdf8"/>
-                <circle cx="80" cy="25" r="5" fill="#38bdf8"/>
-                <line x1="10" y1="85" x2="90" y2="85" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
-            </svg>
-            <!-- Sparkles -->
-            <div class="sparkle"></div>
-            <div class="sparkle"></div>
-            <div class="sparkle"></div>
-        </div>
-        
-        <h1 class="splash-title">JAKIPOT</h1>
-        
-        <!-- Bird Mascot -->
-        <div class="mascot-container">
-            <svg class="bird-svg" viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg">
-                <path d="M 20 50 Q 50 30 80 50 Q 50 80 20 50" fill="#10b981"/>
-                <path class="wing" d="M 50 45 Q 30 20 10 30 Q 30 50 50 45" fill="#38bdf8"/>
-                <circle cx="70" cy="48" r="3" fill="#fff"/>
-                <circle cx="71" cy="48" r="1.5" fill="#060b19"/>
-                <path d="M 80 50 L 90 45 L 80 55 Z" fill="#f59e0b"/>
-            </svg>
-        </div>
+<canvas id="particle-canvas"></canvas>
 
-        <div class="splash-text-group">
-            <h2 class="splash-subtitle">WELCOME TO JAKIPOT</h2>
-            <p class="splash-subtitle" style="font-size: 14px; color: var(--light-blue);">WIN INVESTMENT IN WILDWORLD</p>
-            <p class="splash-desc">Join us today and be part of our growing community!</p>
-        </div>
+<!-- FULL-SCREEN CINEMATIC JAKIPOT LOADER -->
+<div id="splash-screen">
 
-        <button class="btn-glow" onclick="startTransition()">JOIN US TODAY</button>
-    </div>
-
-    <!-- 2. TRANSITION SCREEN -->
-    <div id="transition-screen">
-        <div id="flying-bird" class="flying-bird">🐦</div>
-        <div id="loading-container" class="loading-container">
-            <div class="progress-bar-bg">
-                <div id="progress-bar" class="progress-bar-fill"></div>
-            </div>
-            <p class="transition-text">Wait... 🐦 As we take you to the sign-up page.</p>
+    <!-- REAL PHOTOGRAPHIC LION MASCOT -->
+    <div class="mascot-wrap">
+        <div class="lion-photo-frame">
+            <img 
+                src="https://images.unsplash.com/photo-1614027164847-1b28cfe1df60?w=600&q=85&fit=crop&auto=format" 
+                alt="Lion mascot"
+                class="lion-photo"
+                onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1546182990-dffeafbe841d?w=600&q=85&fit=crop&auto=format';"
+            />
         </div>
     </div>
-    
-    <!-- 🛑 VISUAL VERSION TAG -->
-    <div class="version-tag">Index v5.0</div>
 
-    <!-- FIREBASE & LOGIC -->
-    <script type="module">
-        // 🛑 FIXED: Changed to 10.8.0 so the script actually loads
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app-check.js";
+    <!-- Foreground: logo + exact text -->
+    <div class="foreground">
+        <div class="logo-glow-wrap">
+            <svg class="logo-svg-main" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 76 L23 34 L40 49 L50 17 L60 49 L77 34 L88 76 Z"
+                      stroke="#00e6a0" stroke-width="5"
+                      stroke-linejoin="round"/>
+                <circle cx="23" cy="28" r="5" fill="#46b8ff"/>
+                <circle cx="50" cy="11" r="5" fill="#46b8ff"/>
+                <circle cx="77" cy="28" r="5" fill="#46b8ff"/>
+                <path d="M12 85 H88" stroke="#46b8ff"
+                      stroke-width="5" stroke-linecap="round"/>
+            </svg>
+        </div>
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
-            authDomain: "jakipot.firebaseapp.com",
-            projectId: "jakipot",
-            storageBucket: "jakipot.firebasestorage.app",
-            messagingSenderId: "396191754293",
-            appId: "1:396191754293:web:5b11a11d82e773d19ee97c",
-            measurementId: "G-L1CLB5TDHV"
-        };
+        <h1 class="brand">JAKIPOT</h1>
+        <div class="brand-underline"></div>
 
-        const app = initializeApp(firebaseConfig);
+        <div class="welcome-tagline">
+            <span class="line-1">WELCOME TO JAKIPOT</span>
+            <span class="line-2">YOUR WORLD OF OPPORTUNITIES</span>
+        </div>
 
-        initializeAppCheck(app, {
-            provider: new ReCaptchaV3Provider('6LdTwQsuAAAAAITxU1ur4P5_lw3Qg3pltPqO3D3H'),
-            isTokenAutoRefreshEnabled: true
+        <div class="cinematic-loader"></div>
+    </div>
+
+</div>
+
+<!-- TRANSITION / LOADER -->
+<div id="transition-screen">
+
+    <div class="loader-logo">
+        <svg viewBox="0 0 100 100" fill="none">
+            <path d="M12 76 L23 34 L40 49 L50 17 L60 49 L77 34 L88 76 Z"
+                  stroke="#00e6a0" stroke-width="5"
+                  stroke-linejoin="round"/>
+            <circle cx="23" cy="28" r="5" fill="#46b8ff"/>
+            <circle cx="50" cy="11" r="5" fill="#46b8ff"/>
+            <circle cx="77" cy="28" r="5" fill="#46b8ff"/>
+            <path d="M12 85 H88" stroke="#46b8ff"
+                  stroke-width="5" stroke-linecap="round"/>
+        </svg>
+    </div>
+
+    <div id="loading-container" class="loading-container">
+        <div class="progress-bar-bg">
+            <div id="progress-bar" class="progress-bar-fill"></div>
+        </div>
+        <p class="transition-text">Preparing your experience...</p>
+    </div>
+</div>
+
+<div class="version-tag">Index v6.0</div>
+
+<!-- FIREBASE + TRANSITION + PARTICLES -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app-check.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
+    authDomain: "jakipot.firebaseapp.com",
+    projectId: "jakipot",
+    storageBucket: "jakipot.firebasestorage.app",
+    messagingSenderId: "396191754293",
+    appId: "1:396191754293:web:5b11a11d82e773d19ee97c",
+    measurementId: "G-L1CLB5TDHV"
+};
+
+const app = initializeApp(firebaseConfig);
+
+initializeAppCheck(app, {
+    provider: new ReCaptchaV3Provider(
+        '6LdTwQsuAAAAAITxU1ur4P5_lw3Qg3pltPqO3D3H'
+    ),
+    isTokenAutoRefreshEnabled: true
+});
+
+window.startTransition = () => {
+    const splash = document.getElementById('splash-screen');
+    const transition = document.getElementById('transition-screen');
+    const loadingContainer = document.getElementById('loading-container');
+    const progressBar = document.getElementById('progress-bar');
+
+    splash.style.opacity = '0';
+
+    setTimeout(() => {
+        splash.style.display = 'none';
+        transition.style.opacity = '1';
+        transition.style.visibility = 'visible';
+
+        setTimeout(() => {
+            loadingContainer.classList.add('show');
+            progressBar.classList.add('animate');
+        }, 200);
+
+        setTimeout(() => {
+            window.location.href = 'register.html';
+        }, 3000);
+
+    }, 500);
+};
+
+const canvas = document.getElementById('particle-canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+class Particle {
+    constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 2 + 0.4;
+        this.speedX = Math.random() * 0.4 - 0.2;
+        this.speedY = Math.random() * -0.35 - 0.08;
+        this.color = Math.random() > 0.6
+            ? 'rgba(0,230,160,0.55)'
+            : (Math.random() > 0.5 ? 'rgba(70,184,255,0.55)' : 'rgba(245,197,66,0.35)');
+        this.glow = Math.random() * 6 + 2;
+    }
+
+    update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+
+        if (this.y < -10) {
+            this.y = canvas.height + 10;
+            this.x = Math.random() * canvas.width;
+        }
+        if (this.x < -10) this.x = canvas.width + 10;
+        if (this.x > canvas.width + 10) this.x = -10;
+    }
+
+    draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.shadowBlur = this.glow;
+        ctx.shadowColor = this.color;
+        ctx.fill();
+    }
+}
+
+for (let i = 0; i < 40; i++) {
+    particles.push(new Particle());
+}
+
+function animateParticles() {
+    const splash = document.getElementById('splash-screen');
+
+    if (splash && splash.style.display !== 'none') {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+            p.update();
+            p.draw();
         });
+        requestAnimationFrame(animateParticles);
+    }
+}
 
-        // --- UI/UX TRANSITION LOGIC ---
-        window.startTransition = () => {
-            const splash = document.getElementById('splash-screen');
-            const transition = document.getElementById('transition-screen');
-            const flyingBird = document.getElementById('flying-bird');
-            const loadingContainer = document.getElementById('loading-container');
-            const progressBar = document.getElementById('progress-bar');
-            
-            // 1. Fade out splash
-            splash.style.opacity = '0';
-            
-            setTimeout(() => {
-                splash.style.display = 'none';
-                transition.style.opacity = '1';
-                transition.style.visibility = 'visible';
-                
-                // 2. Fly bird away
-                flyingBird.classList.add('fly-away');
-                
-                // 3. Show loading bar after bird starts flying
-                setTimeout(() => {
-                    loadingContainer.classList.add('show');
-                    progressBar.classList.add('animate');
-                }, 500);
+animateParticles();
 
-                // 4. Redirect to register.html after animation completes
-                setTimeout(() => {
-                    window.location.href = 'register.html';
-                }, 3500);
+setTimeout(() => {
+    const splash = document.getElementById('splash-screen');
+    if (splash && splash.style.display !== 'none' && splash.style.opacity !== '0') {
+        window.startTransition();
+    }
+}, 4200);
+</script>
 
-            }, 500);
-        };
-
-        // --- OPTIMIZED CANVAS PARTICLES ---
-        const canvas = document.getElementById('particle-canvas');
-        const ctx = canvas.getContext('2d');
-        let particles = [];
-        
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
-
-        class Particle {
-            constructor() {
-                this.x = Math.random() * canvas.width;
-                this.y = Math.random() * canvas.height;
-                this.size = Math.random() * 2.5 + 0.5;
-                this.speedX = Math.random() * 0.5 - 0.25;
-                this.speedY = Math.random() * -0.5 - 0.1; 
-                this.color = Math.random() > 0.5 ? 'rgba(16, 185, 129, 0.6)' : 'rgba(56, 189, 248, 0.6)'; 
-                this.glow = Math.random() * 5 + 2;
-            }
-            update() {
-                this.x += this.speedX;
-                this.y += this.speedY;
-                if (this.y < -10) {
-                    this.y = canvas.height + 10;
-                    this.x = Math.random() * canvas.width;
-                }
-            }
-            draw() {
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                ctx.fillStyle = this.color;
-                ctx.shadowBlur = this.glow;
-                ctx.shadowColor = this.color;
-                ctx.fill();
-            }
-        }
-
-        for (let i = 0; i < 40; i++) { particles.push(new Particle()); }
-
-        function animateParticles() {
-            // Stop animation if the splash screen is hidden to save battery
-            const splash = document.getElementById('splash-screen');
-            if (splash && splash.style.display !== 'none') {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                particles.forEach(p => { p.update(); p.draw(); });
-                requestAnimationFrame(animateParticles);
-            }
-        }
-        animateParticles();
-    </script>
 </body>
 </html>

@@ -3,80 +3,463 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>JAKIPOT - Deposit Amount</title>
+    <title>ECARD Deposit - JAKIPOT</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-deep: #040b16; --bg-card: #0f172a; --bg-elevated: #1e293b;
-            --cyan: #00D9FF; --emerald: #10b981; --gold: #fbbf24; --danger: #ef4444;
-            --text-white: #ffffff; --text-muted: #8b9bb4; --border-light: rgba(255, 255, 255, 0.08);
+            --bg-deep: #1a0a02;
+            --bg-card: #2d1408;
+            --bg-elevated: #3d1f10;
+            --bg-input: #241007;
+
+            --ecard: #FF6B00;
+            --ecard-dark: #CC4A00;
+            --ecard-light: #FFB380;
+            --ecard-glow: rgba(255, 107, 0, 0.4);
+
+            --mtn-yellow: #FFCB05;
+            --airtel-red: #E31B23;
+
+            --accent-warm: #FFB380;
+            --gold: #FFB800;
+            --danger: #ef4444;
+            --text-white: #ffffff;
+            --text-muted: #d4b89a;
+            --border-light: rgba(255, 140, 60, 0.20);
         }
+
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
-        body { background: var(--bg-deep); color: var(--text-white); min-height: 100vh; display: flex; flex-direction: column; background-image: radial-gradient(circle at 50% 0%, rgba(0, 217, 255, 0.05) 0%, transparent 50%); }
-        
-        .top-header { display: flex; align-items: center; justify-content: space-between; padding: 15px 20px; background: var(--bg-card); border-bottom: 1px solid var(--border-light); }
-        .back-btn { background: transparent; border: none; cursor: pointer; color: var(--cyan); padding: 4px; }
+
+        body {
+            background: var(--bg-deep);
+            color: var(--text-white);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(255, 107, 0, 0.20) 0%, transparent 55%),
+                radial-gradient(circle at 50% 100%, rgba(255, 107, 0, 0.12) 0%, transparent 55%);
+            background-attachment: fixed;
+            overflow-y: auto;
+        }
+
+        /* =========================================
+           ECARD BOOT LOADER
+           ========================================= */
+        #ecard-loader {
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at 50% 30%, rgba(255, 107, 0, 0.20) 0%, transparent 60%),
+                radial-gradient(circle at 50% 70%, rgba(204, 74, 0, 0.15) 0%, transparent 60%),
+                linear-gradient(180deg, #1a0a02 0%, #2d1408 50%, #1a0a02 100%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.6s ease;
+        }
+        #ecard-loader.hidden { opacity: 0; pointer-events: none; }
+        .ecard-symbol-wrap { width: 140px; height: 140px; animation: ecardFloat 2.5s ease-in-out infinite; }
+        .ecard-symbol-svg { width: 100%; height: 100%; filter: drop-shadow(0 0 30px rgba(255, 107, 0, 0.8)); }
+        .ecard-name-row { display: flex; align-items: center; gap: 16px; margin-top: 28px; }
+        .ecard-line-side {
+            width: 42px; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--ecard), transparent);
+            box-shadow: 0 0 14px var(--ecard);
+            animation: ecardLinePulse 1.5s ease-in-out infinite;
+        }
+        .ecard-name {
+            font-size: 34px; font-weight: 900; letter-spacing: 10px;
+            color: var(--ecard); padding-left: 10px;
+            text-shadow: 0 0 30px rgba(255, 107, 0, 0.9);
+            animation: ecardTextGlow 2s ease-in-out infinite;
+        }
+        .loader-dots { display: flex; gap: 10px; margin-top: 26px; }
+        .loader-dots span {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: var(--ecard);
+            box-shadow: 0 0 14px rgba(255, 107, 0, 1);
+            animation: dotPulse 1.4s ease-in-out infinite;
+        }
+        .loader-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .loader-dots span:nth-child(3) { animation-delay: 0.4s; }
+        .ecard-line-bottom {
+            width: 140px; height: 2px; margin-top: 22px;
+            background: linear-gradient(90deg, transparent, var(--ecard), transparent);
+            box-shadow: 0 0 14px var(--ecard);
+            animation: ecardLinePulse 1.5s ease-in-out infinite 0.3s;
+        }
+
+        @keyframes ecardFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        @keyframes ecardTextGlow {
+            0%,100% { text-shadow: 0 0 20px rgba(255,107,0,0.6); }
+            50% { text-shadow: 0 0 45px rgba(255,107,0,1); }
+        }
+        @keyframes ecardLinePulse {
+            0%,100% { opacity: 0.6; transform: scaleX(0.9); }
+            50% { opacity: 1; transform: scaleX(1.05); }
+        }
+        @keyframes dotPulse {
+            0%,100% { opacity: 0.4; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* =========================================
+           NETWORK TRANSITION LOADER
+           ========================================= */
+        #network-loader {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        #network-loader.active { display: flex; opacity: 1; }
+        #network-loader.mtn-theme {
+            background:
+                radial-gradient(circle at 50% 40%, rgba(255, 203, 5, 0.20) 0%, transparent 65%),
+                linear-gradient(180deg, #1a1400 0%, #2a2008 50%, #1a1400 100%);
+        }
+        #network-loader.airtel-theme {
+            background:
+                radial-gradient(circle at 50% 40%, rgba(227, 27, 35, 0.22) 0%, transparent 65%),
+                linear-gradient(180deg, #1a0505 0%, #2a0a0a 50%, #1a0505 100%);
+        }
+
+        .net-logo-wrap {
+            width: 160px;
+            height: 160px;
+            display: grid;
+            place-items: center;
+            margin-bottom: 30px;
+            position: relative;
+            animation: logoFloat 2.5s ease-in-out infinite;
+        }
+        .net-logo-wrap::before {
+            content: '';
+            position: absolute;
+            inset: -30px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--net-glow, rgba(255,203,5,0.6)) 0%, transparent 70%);
+            filter: blur(25px);
+            animation: haloPulse 1.8s ease-in-out infinite;
+        }
+        .net-logo-wrap::after {
+            content: '';
+            position: absolute;
+            inset: -15px;
+            border-radius: 50%;
+            border: 2px dashed var(--net-accent, #FFCB05);
+            opacity: 0.5;
+            animation: spinSlow 6s linear infinite;
+        }
+        .net-logo-svg { width: 100%; height: 100%; filter: drop-shadow(0 0 20px var(--net-glow, rgba(255,203,5,0.7))); }
+
+        .net-loader-name {
+            font-size: 26px;
+            font-weight: 900;
+            letter-spacing: 4px;
+            color: var(--net-accent, #FFCB05);
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            text-shadow: 0 0 25px var(--net-glow, rgba(255,203,5,0.7));
+            animation: textPulse 2s ease-in-out infinite;
+        }
+        .net-loader-country {
+            font-size: 14px;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.75);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        .net-loader-status {
+            font-size: 12px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.5);
+            letter-spacing: 1.5px;
+            margin-top: 18px;
+            text-transform: uppercase;
+        }
+        .net-loader-dots { display: flex; gap: 10px; margin-top: 26px; }
+        .net-loader-dots span {
+            width: 10px; height: 10px; border-radius: 50%;
+            background: var(--net-accent, #FFCB05);
+            box-shadow: 0 0 15px var(--net-glow, rgba(255,203,5,0.8));
+            animation: dotPulse 1.4s ease-in-out infinite;
+        }
+        .net-loader-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .net-loader-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes logoFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        @keyframes haloPulse { 0%,100% { opacity: 0.6; transform: scale(1); } 50% { opacity: 1; transform: scale(1.15); } }
+        @keyframes spinSlow { to { transform: rotate(360deg); } }
+        @keyframes textPulse { 0%,100% { opacity: 0.85; } 50% { opacity: 1; } }
+
+        /* =========================================
+           HEADER
+           ========================================= */
+        .top-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 20px;
+            background: linear-gradient(180deg, #2d1408 0%, #241007 100%);
+            border-bottom: 1px solid rgba(255, 140, 60, 0.30);
+            box-shadow: 0 4px 15px rgba(255, 107, 0, 0.12);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .back-btn { background: transparent; border: none; cursor: pointer; color: var(--ecard); padding: 4px; }
         .back-btn svg { width: 24px; height: 24px; fill: currentColor; }
-        .header-title { font-size: 16px; font-weight: 900; text-transform: uppercase; }
+        .header-title {
+            font-size: 16px; font-weight: 900; text-transform: uppercase;
+            color: var(--text-white); letter-spacing: 2px;
+        }
+        .header-brand { display: flex; align-items: center; gap: 8px; }
+        .header-brand-text { font-size: 11px; color: var(--ecard); font-weight: 900; letter-spacing: 1.5px; }
+        .header-brand-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: var(--ecard); box-shadow: 0 0 12px var(--ecard);
+            animation: dotPulse 1.4s ease-in-out infinite;
+        }
 
-        .content-area { flex: 1; padding: 30px 20px; display: flex; flex-direction: column; }
-        .section-label { font-size: 13px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-bottom: 10px; margin-top: 20px; letter-spacing: 1px; }
-        
-        .input-box { background: var(--bg-card); border: 2px solid var(--border-light); border-radius: 16px; padding: 20px; transition: border-color 0.3s; }
-        .input-box:focus-within { border-color: var(--cyan); box-shadow: 0 0 15px rgba(0, 217, 255, 0.2); }
-        
+        /* =========================================
+           FORM
+           ========================================= */
+        .content-area {
+            flex: 1;
+            padding: 25px 20px 40px 20px;
+            display: flex; flex-direction: column;
+            max-width: 500px; margin: 0 auto; width: 100%;
+        }
+
+        .section-label {
+            font-size: 12px; font-weight: 800; color: var(--text-muted);
+            text-transform: uppercase; margin-bottom: 10px; margin-top: 18px;
+            letter-spacing: 1.2px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .section-label .num {
+            width: 20px; height: 20px; border-radius: 50%;
+            background: rgba(255, 107, 0, 0.20);
+            border: 1px solid rgba(255, 107, 0, 0.55);
+            color: var(--ecard);
+            display: inline-grid; place-items: center;
+            font-size: 10px; font-weight: 900; flex-shrink: 0;
+        }
+        .section-label:first-of-type { margin-top: 0; }
+
+        .input-box {
+            background: linear-gradient(135deg, #2d1408 0%, #241007 100%);
+            border: 2px solid var(--border-light);
+            border-radius: 16px;
+            padding: 15px 18px;
+            transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+            box-shadow: inset 0 1px 0 rgba(255, 140, 60, 0.08);
+        }
+        .input-box:focus-within {
+            border-color: var(--ecard);
+            background: linear-gradient(135deg, #3d1f10 0%, #2d1408 100%);
+            box-shadow: 0 0 20px rgba(255, 107, 0, 0.30), inset 0 1px 0 rgba(255, 140, 60, 0.15);
+        }
+
         .amount-input-wrap { display: flex; align-items: center; justify-content: center; gap: 10px; }
-        .currency-symbol { font-size: 32px; font-weight: 800; color: var(--gold); }
-        .main-input { background: transparent; border: none; color: var(--white); font-size: 40px; font-weight: 900; width: 100%; text-align: center; outline: none; }
-        
-        .phone-input { background: transparent; border: none; color: var(--white); font-size: 20px; font-weight: 800; width: 100%; text-align: center; outline: none; }
-        .phone-label { font-size: 12px; color: var(--emerald); text-align: center; margin-top: 5px; font-weight: 700; }
+        .currency-symbol {
+            font-size: 32px; font-weight: 800;
+            color: var(--gold);
+            text-shadow: 0 0 18px rgba(255, 184, 0, 0.5);
+        }
+        .main-input {
+            background: transparent; border: none;
+            color: var(--text-white);
+            font-size: 40px; font-weight: 900;
+            width: 100%; text-align: center; outline: none;
+        }
+        .main-input::placeholder { color: #6b4d33; }
 
-        .btn-next { width: 100%; padding: 18px; border-radius: 14px; border: none; background: var(--cyan); color: #000; font-size: 16px; font-weight: 900; text-transform: uppercase; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 20px rgba(0, 217, 255, 0.3); margin-top: auto; }
+        .select-box { padding: 0; overflow: hidden; position: relative; }
+        .select-box::after {
+            content: '▾';
+            position: absolute; right: 18px; top: 50%;
+            transform: translateY(-50%);
+            color: var(--ecard); font-size: 18px; pointer-events: none;
+        }
+        .select-field {
+            width: 100%; background: transparent; border: none;
+            color: var(--text-white);
+            font-size: 15px; font-weight: 700;
+            padding: 16px 18px; outline: none;
+            appearance: none; -webkit-appearance: none; cursor: pointer;
+        }
+        .select-field:invalid { color: var(--text-muted); }
+        .select-field option { background: #2d1408; color: var(--text-white); font-weight: 600; }
+
+        .provider-preview {
+            display: none; align-items: center; justify-content: center;
+            gap: 12px; margin-top: 12px; padding: 14px 18px;
+            background: linear-gradient(135deg, rgba(255, 107, 0, 0.20), rgba(204, 74, 0, 0.10));
+            border: 1px solid rgba(255, 107, 0, 0.45);
+            border-radius: 14px;
+            animation: fadeIn 0.3s ease;
+            box-shadow: 0 0 20px rgba(255, 107, 0, 0.15);
+        }
+        .provider-preview.show { display: flex; }
+        .provider-preview .net-badge {
+            padding: 6px 14px; border-radius: 6px;
+            font-size: 11px; font-weight: 900; letter-spacing: 0.5px;
+            color: #000;
+        }
+        .provider-preview .net-badge.mtn { background: var(--mtn-yellow); }
+        .provider-preview .net-badge.airtel { background: var(--airtel-red); color: #fff; }
+        .provider-preview .provider-name {
+            font-size: 14px; font-weight: 800; color: var(--text-white);
+        }
+        .provider-preview .provider-name .flag { margin-right: 6px; font-size: 16px; }
+
+        .phone-input {
+            background: transparent; border: none;
+            color: var(--text-white);
+            font-size: 20px; font-weight: 800;
+            width: 100%; text-align: center; outline: none;
+        }
+        .phone-label {
+            font-size: 12px; color: var(--accent-warm);
+            text-align: center; margin-top: 5px; font-weight: 700;
+        }
+
+        .btn-next {
+            width: 100%; padding: 18px; border-radius: 14px; border: none;
+            background: linear-gradient(135deg, var(--ecard), var(--ecard-dark));
+            color: #fff; font-size: 16px; font-weight: 900;
+            text-transform: uppercase; letter-spacing: 1px;
+            cursor: pointer; transition: 0.2s;
+            box-shadow: 0 4px 25px rgba(255, 107, 0, 0.55);
+            margin-top: 30px;
+        }
         .btn-next:active { transform: scale(0.98); }
-        .btn-next:disabled { background: #334155; color: var(--text-muted); cursor: not-allowed; box-shadow: none; }
+        .btn-next:disabled { background: #4a2818; color: #b58f6f; cursor: not-allowed; box-shadow: none; }
 
-        /* --- WORLD FINANCIAL GATEWAY LOADER --- */
-        #gateway-loader { position: fixed; inset: 0; background: rgba(4, 11, 22, 0.98); z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; backdrop-filter: blur(10px); transition: opacity 0.5s ease; text-align: center; padding: 20px; }
-        #gateway-loader.hidden { opacity: 0; pointer-events: none; }
-        
-        .radar-spinner { width: 80px; height: 80px; border-radius: 50%; border: 2px solid rgba(0, 217, 255, 0.1); position: relative; margin-bottom: 25px; display: flex; justify-content: center; align-items: center; }
-        .radar-spinner::before { content: ''; position: absolute; width: 100%; height: 100%; border-radius: 50%; border: 2px solid transparent; border-top-color: var(--cyan); border-right-color: var(--emerald); animation: spinRadar 1.5s linear infinite; }
-        .radar-spinner::after { content: '🌍'; font-size: 32px; animation: pulse 1.5s infinite; }
-        
-        .loader-title { font-size: 18px; font-weight: 900; color: var(--white); margin-bottom: 10px; letter-spacing: 1px; }
-        .loader-text { font-size: 13px; color: var(--cyan); font-weight: 700; animation: blink 1.5s infinite; }
+        .field-hint {
+            font-size: 11px; color: var(--text-muted);
+            margin-top: 6px; font-weight: 600; letter-spacing: 0.3px;
+        }
 
-        @keyframes spinRadar { to { transform: rotate(360deg); } }
-        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
-        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
     </style>
 </head>
 <body>
 
-    <!-- GATEWAY LOADER -->
-    <div id="gateway-loader">
-        <div class="radar-spinner"></div>
-        <div class="loader-title">Connecting to World Financial Gateway</div>
-        <div class="loader-text">Preparing your secure payment gateway...</div>
+    <!-- =========================================
+         ECARD BOOT LOADER
+         ========================================= -->
+    <div id="ecard-loader">
+        <div class="ecard-symbol-wrap">
+            <svg class="ecard-symbol-svg" viewBox="0 0 140 140">
+                <defs>
+                    <linearGradient id="ecardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#FFB380"/>
+                        <stop offset="50%" stop-color="#FF6B00"/>
+                        <stop offset="100%" stop-color="#CC4A00"/>
+                    </linearGradient>
+                    <filter id="ecardGlowFilter" x="-50%" y="-50%" width="200%" height="200%">
+                        <feGaussianBlur stdDeviation="4" result="blur"/>
+                        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                    </filter>
+                </defs>
+                <polygon points="70,10 125,40 125,100 70,130 15,100 15,40"
+                         fill="none" stroke="url(#ecardGrad)" stroke-width="2.5" stroke-linejoin="round"
+                         filter="url(#ecardGlowFilter)"/>
+                <polygon points="70,25 113,48 113,92 70,115 27,92 27,48"
+                         fill="none" stroke="#FF6B00" stroke-width="1" opacity="0.5"/>
+                <text x="70" y="90" text-anchor="middle"
+                      font-family="Inter, sans-serif" font-size="54" font-weight="900"
+                      fill="url(#ecardGrad)" filter="url(#ecardGlowFilter)">E</text>
+            </svg>
+        </div>
+        <div class="ecard-name-row">
+            <div class="ecard-line-side"></div>
+            <div class="ecard-name">ECARD</div>
+            <div class="ecard-line-side"></div>
+        </div>
+        <div class="loader-dots"><span></span><span></span><span></span></div>
+        <div class="ecard-line-bottom"></div>
     </div>
 
+    <!-- =========================================
+         NETWORK LOADER (appears after NEXT)
+         ========================================= -->
+    <div id="network-loader">
+        <div class="net-logo-wrap">
+            <div class="net-logo-svg" id="net-logo"></div>
+        </div>
+        <div class="net-loader-name" id="net-loader-name">MTN MOMO</div>
+        <div class="net-loader-country" id="net-loader-country">🇿🇲 MTN Zambia</div>
+        <div class="net-loader-status">Connecting to Secure Gateway</div>
+        <div class="net-loader-dots"><span></span><span></span><span></span></div>
+    </div>
+
+    <!-- =========================================
+         HEADER
+         ========================================= -->
     <header class="top-header">
-        <button class="back-btn" onclick="window.location.href='wallet.html'"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button>
+        <button class="back-btn" onclick="window.location.href='wallet.html'">
+            <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        </button>
         <div class="header-title">Deposit</div>
-        <div style="width:24px;"></div>
+        <div class="header-brand">
+            <span class="header-brand-text">ECARD</span>
+            <span class="header-brand-dot"></span>
+        </div>
     </header>
 
+    <!-- =========================================
+         FORM
+         ========================================= -->
     <main class="content-area">
-        <div class="section-label">Enter Amount to Deposit</div>
+
+        <div class="section-label"><span class="num">1</span> Select Network</div>
+        <div class="input-box select-box">
+            <select id="network-select" class="select-field">
+                <option value="">-- Choose Network --</option>
+                <option value="MTN">MTN</option>
+                <option value="AIRTEL">AIRTEL</option>
+            </select>
+        </div>
+
+        <div class="section-label"><span class="num">2</span> Select Country</div>
+        <div class="input-box select-box">
+            <select id="country-select" class="select-field">
+                <option value="">-- Choose Country --</option>
+            </select>
+        </div>
+
+        <div class="provider-preview" id="provider-preview">
+            <span class="net-badge mtn" id="preview-net-badge">MTN</span>
+            <span class="provider-name">
+                <span class="flag" id="preview-flag">🇿🇲</span>
+                <span id="preview-provider">MTN Zambia</span>
+            </span>
+        </div>
+
+        <div class="section-label"><span class="num">3</span> Enter Amount to Deposit</div>
         <div class="input-box">
             <div class="amount-input-wrap">
                 <span class="currency-symbol" id="currency-symbol">K</span>
                 <input type="number" id="deposit-amount" class="main-input" placeholder="0.00" min="10">
             </div>
         </div>
+        <div class="field-hint">Minimum deposit: 10</div>
 
-        <div class="section-label">Your Registered Phone Number</div>
+        <div class="section-label"><span class="num">4</span> Your Registered Phone Number</div>
         <div class="input-box">
             <input type="tel" id="deposit-phone" class="phone-input" placeholder="097..." readonly>
             <div class="phone-label">This is the number linked to your account.</div>
@@ -86,110 +469,279 @@
     </main>
 
     <script type="module">
-        // LOCKED TO 13.1.0 AS REQUESTED
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
         import { getFirestore, doc, getDoc, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
-        const firebaseConfig = { apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw", authDomain: "jakipot.firebaseapp.com", projectId: "jakipot", storageBucket: "jakipot.firebasestorage.app", messagingSenderId: "396191754293", appId: "1:396191754293:web:5b11a11d82e773d19ee97c" };
+        const firebaseConfig = {
+            apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
+            authDomain: "jakipot.firebaseapp.com",
+            projectId: "jakipot",
+            storageBucket: "jakipot.firebasestorage.app",
+            messagingSenderId: "396191754293",
+            appId: "1:396191754293:web:5b11a11d82e773d19ee97c"
+        };
+
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
 
         let currentUser = null;
-        let originalPhone = ""; // Used for Watchdog 1
-        let lastClickTime = 0;  // Used for Watchdog 2
+        let originalPhone = "";
+        let lastClickTime = 0;
+        let userCurrencyCode = 'ZMW';
+        let userCurrencySymbol = 'K';
 
-        const CURRENCY_MAP = { 
-            'ZMW': 'K', 'USD': '$', 'NGN': '₦', 'EUR': '€', 'GBP': '£', 
-            'ZAR': 'R', 'KES': 'KSh', 'GHS': 'GH₵', 'TZS': 'TSh', 
-            'UGX': 'USh', 'BWP': 'P', 'MWK': 'MK', 'MZN': 'MT', 
-            'NAD': 'N$', 'AOA': 'Kz', 'PHP': '₱', 'IDR': 'Rp', 
+        const PROVIDER_DATA = {
+            'ZM': { name: 'Zambia',       flag: '🇿🇲', networks: ['MTN', 'AIRTEL'] },
+            'CD': { name: 'DR Congo',     flag: '🇨🇩', networks: ['MTN', 'AIRTEL'] },
+            'NG': { name: 'Nigeria',      flag: '🇳🇬', networks: ['MTN'] },
+            'GH': { name: 'Ghana',        flag: '🇬🇭', networks: ['MTN'] },
+            'UG': { name: 'Uganda',       flag: '🇺🇬', networks: ['MTN'] },
+            'TZ': { name: 'Tanzania',     flag: '🇹🇿', networks: ['AIRTEL'] },
+            'RW': { name: 'Rwanda',       flag: '🇷🇼', networks: ['MTN', 'AIRTEL'] },
+            'CM': { name: 'Cameroon',     flag: '🇨🇲', networks: ['MTN'] },
+            'ZA': { name: 'South Africa', flag: '🇿🇦', networks: ['MTN'] }
+        };
+
+        const CURRENCY_MAP = {
+            'ZMW': 'K', 'USD': '$', 'NGN': '₦', 'EUR': '€', 'GBP': '£',
+            'ZAR': 'R', 'KES': 'KSh', 'GHS': 'GH₵', 'TZS': 'TSh',
+            'UGX': 'USh', 'BWP': 'P', 'MWK': 'MK', 'MZN': 'MT',
+            'NAD': 'N$', 'AOA': 'Kz', 'PHP': '₱', 'IDR': 'Rp',
             'PKR': '₨', 'BDT': '৳'
         };
+
+        /* Real MTN logo — yellow oval with black MTN text */
+        const MTN_LOGO_SVG = `
+            <svg viewBox="0 0 160 160">
+                <ellipse cx="80" cy="80" rx="72" ry="46" fill="#FFCB05" stroke="#000" stroke-width="3"/>
+                <ellipse cx="80" cy="80" rx="72" ry="46" fill="none" stroke="#000" stroke-width="2" opacity="0.15"/>
+                <text x="80" y="96" text-anchor="middle"
+                      font-family="Inter, sans-serif" font-size="42" font-weight="900"
+                      fill="#000" letter-spacing="2">MTN</text>
+            </svg>
+        `;
+
+        /* Real Airtel logo — red background with white airtel text */
+        const AIRTEL_LOGO_SVG = `
+            <svg viewBox="0 0 160 160">
+                <circle cx="80" cy="80" r="72" fill="#E31B23"/>
+                <circle cx="80" cy="80" r="72" fill="none" stroke="#fff" stroke-width="2" opacity="0.15"/>
+                <text x="80" y="98" text-anchor="middle"
+                      font-family="Inter, sans-serif" font-size="40" font-weight="900"
+                      font-style="italic" fill="#fff" letter-spacing="-1">airtel</text>
+            </svg>
+        `;
+
+        function populateCountries() {
+            const countrySelect = document.getElementById('country-select');
+            countrySelect.innerHTML = '<option value="">-- Choose Country --</option>';
+            Object.entries(PROVIDER_DATA).forEach(([code, data]) => {
+                const opt = document.createElement('option');
+                opt.value = code;
+                opt.textContent = `${data.flag} ${data.name}`;
+                countrySelect.appendChild(opt);
+            });
+        }
+
+        function updateNetworkOptionsForCountry(countryCode) {
+            const networkSelect = document.getElementById('network-select');
+            const currentValue = networkSelect.value;
+
+            if (!countryCode || !PROVIDER_DATA[countryCode]) {
+                networkSelect.innerHTML = `
+                    <option value="">-- Choose Network --</option>
+                    <option value="MTN">MTN</option>
+                    <option value="AIRTEL">AIRTEL</option>
+                `;
+                networkSelect.value = currentValue;
+                return;
+            }
+
+            const available = PROVIDER_DATA[countryCode].networks;
+            networkSelect.innerHTML = '<option value="">-- Choose Network --</option>';
+            available.forEach(net => {
+                const opt = document.createElement('option');
+                opt.value = net;
+                opt.textContent = net;
+                networkSelect.appendChild(opt);
+            });
+
+            if (currentValue && !available.includes(currentValue)) {
+                networkSelect.value = '';
+            } else if (currentValue) {
+                networkSelect.value = currentValue;
+            }
+        }
+
+        function updateProviderPreview() {
+            const countryCode = document.getElementById('country-select').value;
+            const network = document.getElementById('network-select').value;
+            const preview = document.getElementById('provider-preview');
+
+            if (!countryCode || !network || !PROVIDER_DATA[countryCode]) {
+                preview.classList.remove('show');
+                return;
+            }
+
+            const countryInfo = PROVIDER_DATA[countryCode];
+            if (!countryInfo.networks.includes(network)) {
+                preview.classList.remove('show');
+                return;
+            }
+
+            const combinedName = `${network} ${countryInfo.name}`;
+            const badge = document.getElementById('preview-net-badge');
+            badge.textContent = network;
+            badge.className = `net-badge ${network === 'MTN' ? 'mtn' : 'airtel'}`;
+
+            document.getElementById('preview-flag').textContent = countryInfo.flag;
+            document.getElementById('preview-provider').textContent = combinedName;
+
+            preview.classList.add('show');
+        }
+
+        document.getElementById('country-select').addEventListener('change', (e) => {
+            updateNetworkOptionsForCountry(e.target.value);
+            updateProviderPreview();
+        });
+
+        document.getElementById('network-select').addEventListener('change', () => {
+            updateProviderPreview();
+        });
 
         onAuthStateChanged(auth, async (user) => {
             if (!user) { window.location.replace('login.html'); return; }
             currentUser = user;
-            
-            const snap = await getDoc(doc(db, 'users', user.uid));
-            if (snap.exists()) {
-                const data = snap.data();
-                document.getElementById('currency-symbol').innerText = CURRENCY_MAP[data.currency] || 'K';
-                
-                if (data.phone) {
-                    originalPhone = data.phone;
-                    document.getElementById('deposit-phone').value = originalPhone;
-                }
-            }
+            populateCountries();
 
-            // Simulate Gateway Connection (Show loader for 2.5 seconds)
+            try {
+                const snap = await getDoc(doc(db, 'users', user.uid));
+                if (snap.exists()) {
+                    const data = snap.data();
+                    userCurrencyCode = data.currency || 'ZMW';
+                    userCurrencySymbol = CURRENCY_MAP[userCurrencyCode] || 'K';
+                    document.getElementById('currency-symbol').innerText = userCurrencySymbol;
+
+                    if (data.phone) {
+                        originalPhone = data.phone;
+                        document.getElementById('deposit-phone').value = originalPhone;
+                    }
+                }
+            } catch (err) { console.warn('Failed to load user data:', err); }
+
             setTimeout(() => {
-                const loader = document.getElementById('gateway-loader');
+                const loader = document.getElementById('ecard-loader');
                 loader.classList.add('hidden');
-                setTimeout(() => loader.style.display = 'none', 500);
-            }, 2500);
+                setTimeout(() => loader.style.display = 'none', 600);
+            }, 2200);
         });
 
-        // Watchdog: Log security events to Firestore
         async function logSecurityEvent(event, details = {}) {
             try {
                 await addDoc(collection(db, 'security_logs'), {
-                    event: event,
-                    uid: currentUser?.uid || 'unknown',
-                    page: 'deposit.html',
-                    timestamp: serverTimestamp(),
-                    ...details
+                    event, uid: currentUser?.uid || 'unknown',
+                    page: 'deposit.html', timestamp: serverTimestamp(), ...details
                 });
-            } catch (e) { console.warn('Guardian log failed', e); }
+            } catch (e) { console.warn('Security log failed', e); }
         }
 
+        /* ============================================================
+         * NEXT → Show network loader → redirect to deposit2.html
+         * ========================================================== */
         window.goToNext = () => {
             const btn = document.getElementById('btn-next');
+            const network = document.getElementById('network-select').value;
+            const countryCode = document.getElementById('country-select').value;
             const amount = parseFloat(document.getElementById('deposit-amount').value);
             const phone = document.getElementById('deposit-phone').value;
 
-            // 🐕 WATCHDOG 2: Spam Click Detection (Prevents double clicking)
             const now = Date.now();
-            if (now - lastClickTime < 800) { 
-                logSecurityEvent('spam_click_deposit', { amount: amount });
+            if (now - lastClickTime < 800) {
+                logSecurityEvent('spam_click_deposit', { amount });
                 btn.disabled = true;
                 btn.innerText = "PLEASE WAIT...";
-                setTimeout(() => {
-                    btn.disabled = false;
-                    btn.innerText = "NEXT →";
-                }, 2000);
+                setTimeout(() => { btn.disabled = false; btn.innerText = "NEXT →"; }, 2000);
                 return;
             }
             lastClickTime = now;
 
-            // 🐕 WATCHDOG 1: Phone Number Tampering Detection
-            // If a hacker removes 'readonly' in inspect element and changes the phone number
             if (phone !== originalPhone) {
                 alert("Security Error: Phone number tampering detected. Action blocked.");
                 logSecurityEvent('tampered_phone_deposit', { original: originalPhone, attempted: phone });
                 return;
             }
 
-            // 🐕 WATCHDOG 3: Invalid Inputs
-            if (!amount || isNaN(amount) || amount < 10) { alert("Minimum deposit is 10."); return; }
-            if (amount > 1000000) { 
-                alert("Maximum deposit limit exceeded. Please contact support for large deposits.");
-                logSecurityEvent('high_deposit_attempt', { amount: amount });
+            if (!network) { alert("Please select a network."); return; }
+            if (!countryCode) { alert("Please select a country."); return; }
+
+            const countryInfo = PROVIDER_DATA[countryCode];
+            if (!countryInfo || !countryInfo.networks.includes(network)) {
+                alert("Selected network is not available in the chosen country.");
+                logSecurityEvent('invalid_network_country_combination', { network, countryCode });
                 return;
             }
 
-            // Clean data
+            if (!amount || isNaN(amount) || amount < 10) { alert("Minimum deposit is 10."); return; }
+            if (amount > 1000000) {
+                alert("Maximum deposit limit exceeded. Please contact support for large deposits.");
+                logSecurityEvent('high_deposit_attempt', { amount });
+                return;
+            }
+
+            const combinedProvider = `${network} ${countryInfo.name}`;
+            const normalizedNetwork = network === 'AIRTEL' ? 'Airtel' : network;
+
             sessionStorage.setItem('dep_amount', amount);
             sessionStorage.setItem('dep_phone', phone);
-            sessionStorage.setItem('dep_currency', document.getElementById('currency-symbol').innerText);
+            sessionStorage.setItem('dep_currency', userCurrencySymbol);
+            sessionStorage.setItem('dep_currency_code', userCurrencyCode);
+            sessionStorage.setItem('dep_network', network);
+            sessionStorage.setItem('dep_method', normalizedNetwork);
+            sessionStorage.setItem('dep_country', countryCode);
+            sessionStorage.setItem('dep_country_name', countryInfo.name);
+            sessionStorage.setItem('dep_country_flag', countryInfo.flag);
+            sessionStorage.setItem('dep_provider', combinedProvider);
 
-            btn.innerText = "CONNECTING...";
+            logSecurityEvent('deposit_initiated', {
+                network, countryCode,
+                countryName: countryInfo.name,
+                provider: combinedProvider,
+                amount, currency: userCurrencyCode
+            });
+
+            /* Show the network loader */
+            const loader = document.getElementById('network-loader');
+            const logoEl = document.getElementById('net-logo');
+            const nameEl = document.getElementById('net-loader-name');
+            const countryEl = document.getElementById('net-loader-country');
+
+            if (normalizedNetwork === 'MTN') {
+                loader.className = 'active mtn-theme';
+                logoEl.innerHTML = MTN_LOGO_SVG;
+                nameEl.textContent = 'MTN MOMO';
+                nameEl.style.setProperty('--net-accent', '#FFCB05');
+                nameEl.style.setProperty('--net-glow', 'rgba(255,203,5,0.7)');
+                loader.style.setProperty('--net-accent', '#FFCB05');
+                loader.style.setProperty('--net-glow', 'rgba(255,203,5,0.7)');
+            } else {
+                loader.className = 'active airtel-theme';
+                logoEl.innerHTML = AIRTEL_LOGO_SVG;
+                nameEl.textContent = 'AIRTEL MONEY';
+                nameEl.style.setProperty('--net-accent', '#E31B23');
+                nameEl.style.setProperty('--net-glow', 'rgba(227,27,35,0.7)');
+                loader.style.setProperty('--net-accent', '#E31B23');
+                loader.style.setProperty('--net-glow', 'rgba(227,27,35,0.7)');
+            }
+            countryEl.textContent = `${countryInfo.flag} ${combinedProvider}`;
+
             btn.disabled = true;
 
+            /* Redirect to deposit2.html after 2 seconds */
             setTimeout(() => {
                 window.location.href = 'deposit2.html';
-            }, 500);
+            }, 2000);
         };
     </script>
 </body>

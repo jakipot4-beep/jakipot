@@ -62,7 +62,6 @@
         .promo-badge.live { background: #ef4444; color: #fff; animation: promo-pulse 1.5s infinite; }
         .promo-badge.plans { background: #fbbf24; color: #000; }
         .promo-badge.machine { background: #10b981; color: #fff; }
-        .promo-badge.bonus { background: #ec4899; color: #fff; }
         @keyframes promo-pulse { 0%, 100% { opacity: 1; box-shadow: 0 0 8px rgba(239, 68, 68, 0.6); } 50% { opacity: 0.7; box-shadow: 0 0 12px rgba(239, 68, 68, 0.9); } }
 
         /* HEADER */
@@ -252,7 +251,7 @@
         </a>
     </div>
 
-    <!-- PROMO BANNER -->
+    <!-- PROMO BANNER — Investment-only (game slides removed) -->
     <div class="promo-banner" id="promo-banner">
         <div class="promo-slider" id="promo-slider">
             <a href="trending-machine.html" class="promo-slide">
@@ -275,13 +274,6 @@
                 </div>
                 <div class="promo-text"><div class="promo-title">JAKIPOT MACHINE</div><div class="promo-sub">Choose a market</div></div>
                 <span class="promo-badge machine">MACHINE</span>
-            </a>
-            <a href="fruit.html" class="promo-slide">
-                <div class="promo-icon" style="background: linear-gradient(135deg, #ec4899, #be185d);">
-                    <svg viewBox="0 0 24 24"><g fill="#fff"><circle cx="8" cy="15" r="4"/><circle cx="16" cy="15" r="4"/></g><path d="M8 11c2-4 5-6 8-6" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
-                </div>
-                <div class="promo-text"><div class="promo-title">FRUIT SPIN BONUS</div><div class="promo-sub">Discover bonuses</div></div>
-                <span class="promo-badge bonus">BONUS</span>
             </a>
         </div>
     </div>
@@ -317,7 +309,6 @@
             <a href="deposit.html" class="menu-link"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg> Deposit</a>
             <a href="withdraw.html" class="menu-link"><svg viewBox="0 0 24 24"><path d="M19 13H5v-2h14v2z"/></svg> Withdraw</a>
             <a href="history.html" class="menu-link"><svg viewBox="0 0 24 24"><path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg> History</a>
-            <a href="chat-rooms.html" class="menu-link"><svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/></svg> Community Chat</a>
             <a href="#" class="menu-link danger" onclick="logout()"><svg viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg> Logout</a>
         </div>
     </aside>
@@ -852,13 +843,20 @@
             widgetInterval = setInterval(swapWidget, 10000); 
         });
 
+        /* PROMO BANNER ROTATOR — 3 slides (investment only) */
         (function() {
             const slider = document.getElementById('promo-slider');
             const banner = document.getElementById('promo-banner');
             if (!slider || !banner) return;
-            const totalSlides = 4; const slideHeight = 52; const rotateIntervalMs = 4000;
-            let currentSlide = 0; let autoInterval;
-            function nextSlide() { currentSlide = (currentSlide + 1) % totalSlides; slider.style.transform = `translateY(-${currentSlide * slideHeight}px)`; }
+            const totalSlides = 3;                  // ← updated: was 4, now 3
+            const slideHeight = 52;
+            const rotateIntervalMs = 4000;
+            let currentSlide = 0;
+            let autoInterval;
+            function nextSlide() {
+                currentSlide = (currentSlide + 1) % totalSlides;
+                slider.style.transform = `translateY(-${currentSlide * slideHeight}px)`;
+            }
             function startAuto() { stopAuto(); autoInterval = setInterval(nextSlide, rotateIntervalMs); }
             function stopAuto() { if (autoInterval) { clearInterval(autoInterval); autoInterval = null; } }
             banner.addEventListener('mouseenter', stopAuto);
