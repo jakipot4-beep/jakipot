@@ -32,9 +32,7 @@ body{
 }
 a{color:inherit;text-decoration:none;}
 
-/* ============================================================
-   TOP HEADER
-   ============================================================ */
+/* TOP HEADER */
 .top-header{
   position:fixed;top:0;left:0;right:0;height:var(--header-h);
   display:flex;align-items:center;gap:12px;
@@ -57,9 +55,7 @@ a{color:inherit;text-decoration:none;}
 .efl-logo .E{font-size:20px;color:var(--primary);letter-spacing:-1px;}
 .efl-logo .FLICKS{font-size:12px;color:var(--text);letter-spacing:1px;}
 
-/* ============================================================
-   MAIN CONTENT
-   ============================================================ */
+/* MAIN CONTENT */
 main{
   padding-top:calc(var(--header-h) + 10px);
   max-width:600px;
@@ -67,9 +63,24 @@ main{
   width:100%;
 }
 
-/* ============================================================
-   TABS
-   ============================================================ */
+/* ACTIVE PACKAGE SUMMARY */
+.active-summary{
+  margin:0 16px 16px;
+  background:linear-gradient(135deg, rgba(37,99,235,0.15), rgba(32,201,135,0.1));
+  border:1px solid rgba(37,99,235,0.4);
+  border-radius:16px;
+  padding:16px;
+  display:none;
+}
+.active-summary.show{display:block;}
+.as-label{font-size:10px;font-weight:800;color:var(--blue-hi);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+.as-title{font-size:16px;font-weight:900;color:var(--text);margin-bottom:4px;}
+.as-stats{display:flex;gap:16px;margin-top:10px;}
+.as-stat{flex:1;}
+.as-stat-lbl{font-size:9px;font-weight:800;color:var(--muted);text-transform:uppercase;}
+.as-stat-val{font-size:14px;font-weight:900;color:var(--primary-hi);}
+
+/* TABS */
 .tabs-container{
   display:flex;
   gap:8px;
@@ -97,9 +108,7 @@ main{
   color:var(--primary-hi);
 }
 
-/* ============================================================
-   HISTORY LIST
-   ============================================================ */
+/* HISTORY LIST */
 .history-list{
   padding:0 16px;
   display:flex;
@@ -107,7 +116,6 @@ main{
   gap:12px;
 }
 
-/* Transaction Card */
 .tx-card{
   background:var(--bg-card);
   border:1px solid var(--border);
@@ -177,9 +185,7 @@ main{
 .tx-status.completed{ background:rgba(32,201,135,0.15); color:var(--primary-hi); }
 .tx-status.pending{ background:rgba(214,177,94,0.15); color:var(--gold); }
 
-/* ============================================================
-   EMPTY & LOADING STATES
-   ============================================================ */
+/* EMPTY & LOADING STATES */
 .empty-state{
   display:none;
   flex-direction:column;align-items:center;justify-content:center;
@@ -192,7 +198,6 @@ main{
 .empty-title{font-size:18px;font-weight:900;margin-bottom:8px;}
 .empty-desc{font-size:13px;color:var(--muted);line-height:1.4;}
 
-/* Skeleton Loader */
 .skeleton-card{
   background:linear-gradient(90deg, #111B2C 0%, #1a2740 50%, #111B2C 100%);
   background-size:200% 100%;
@@ -207,7 +212,6 @@ main{
 </head>
 <body>
 
-<!-- HEADER -->
 <header class="top-header">
   <button class="back-btn" onclick="window.location.href='eflicks2.html'">
     <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
@@ -218,8 +222,28 @@ main{
   </div>
 </header>
 
-<!-- MAIN CONTENT -->
 <main>
+
+  <!--  ACTIVE PACKAGE SUMMARY  -->
+  <div class="active-summary" id="activeSummary">
+    <div class="as-label">Active Package</div>
+    <div class="as-title" id="asTitle">-</div>
+    <div class="as-stats">
+      <div class="as-stat">
+        <div class="as-stat-lbl">Day</div>
+        <div class="as-stat-val" id="asDay">-</div>
+      </div>
+      <div class="as-stat">
+        <div class="as-stat-lbl">Videos / Day</div>
+        <div class="as-stat-val" id="asVideos">-</div>
+      </div>
+      <div class="as-stat">
+        <div class="as-stat-lbl">Status</div>
+        <div class="as-stat-val" id="asStatus">-</div>
+      </div>
+    </div>
+  </div>
+
   <!-- Filter Tabs -->
   <div class="tabs-container">
     <button class="tab-btn active" onclick="filterTab('all', this)">All</button>
@@ -247,7 +271,9 @@ main{
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
 import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app-check.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
-import { getFirestore, collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+import { 
+  getFirestore, collection, query, where, onSnapshot, doc, getDoc, getDocs, limit 
+} from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
@@ -265,45 +291,196 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 let currentUser = null;
-let allTransactions = [];
 let currentFilter = 'all';
-let unsubscribeSnapshot = null;
+
+// Data sources
+let watchTxList = [];        // From watch_transactions (rewards, claims)
+let regularTxList = [];      // From transactions (package purchases)
+let mergedList = [];         // Combined and sorted
+
+// Active package
+let activeInvestments = [];
+
+// Subscriptions
+let unsubWatchTx = null;
+let unsubRegularTx = null;
+let unsubInvestments = null;
 
 onAuthStateChanged(auth, (user) => {
   if (!user) { window.location.replace('login.html'); return; }
   currentUser = user;
-  listenToHistory();
+  
+  listenToActiveInvestments();
+  listenToWatchTransactions();
+  listenToRegularTransactions();
 });
 
-function listenToHistory() {
-  if (unsubscribeSnapshot) unsubscribeSnapshot();
+/* ============================================================
+   ACTIVE PACKAGE LISTENER
+   ============================================================ */
+function listenToActiveInvestments() {
+  if (unsubInvestments) unsubInvestments();
+  
+  const q = query(
+    collection(db, 'watch_investments'),
+    where('uid', '==', currentUser.uid)
+  );
+  
+  unsubInvestments = onSnapshot(q, async (snap) => {
+    const investments = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    
+    // Filter for active status
+    const active = investments.filter(inv => 
+      inv.status === 'active' && inv.daysCompleted < inv.durationDays
+    );
+    
+    activeInvestments = active;
+    renderActiveSummary();
+    
+    //  If active investments exist but no purchase transaction, add synthetic entry
+    if (active.length > 0) {
+      const hasPurchaseTx = regularTxList.some(tx => 
+        tx.type === 'watch_investment' || tx.type === 'investment'
+      );
+      
+      if (!hasPurchaseTx) {
+        // Add synthetic purchase entries from investments
+        active.forEach(inv => {
+          mergedList.push({
+            id: inv.id,
+            type: 'watch_investment',
+            amount: inv.amountPaid || 0,
+            description: `Purchased ${inv.packageTitle || 'Movie Package'}`,
+            status: 'completed',
+            createdAt: inv.createdAt || inv.startDate,
+            _synthetic: true
+          });
+        });
+        mergeAndRender();
+      }
+    }
+  }, (err) => {
+    console.warn('Investments listener error:', err);
+  });
+}
 
-  // Fetch ONLY E-FLICKS related transactions
-  // REMOVED the orderBy('createdAt') to prevent the "requires index" error.
-  // We will sort the array locally in the browser instead.
+function renderActiveSummary() {
+  const summary = document.getElementById('activeSummary');
+  
+  if (activeInvestments.length === 0) {
+    summary.classList.remove('show');
+    return;
+  }
+  
+  const inv = activeInvestments[0]; // Show first active
+  const daysDone = inv.daysCompleted || 0;
+  const totalDays = inv.durationDays || 0;
+  
+  summary.classList.add('show');
+  document.getElementById('asTitle').textContent = inv.packageTitle || 'Active Package';
+  document.getElementById('asDay').textContent = `${daysDone}/${totalDays}`;
+  document.getElementById('asVideos').textContent = inv.videosPerDay || 4;
+  document.getElementById('asStatus').textContent = 'ACTIVE';
+}
+
+/* ============================================================
+   WATCH TRANSACTIONS LISTENER (rewards, claims)
+   ============================================================ */
+function listenToWatchTransactions() {
+  if (unsubWatchTx) unsubWatchTx();
+  
   const q = query(
     collection(db, 'watch_transactions'),
     where('uid', '==', currentUser.uid)
   );
-
-  unsubscribeSnapshot = onSnapshot(q, (snapshot) => {
-    allTransactions = [];
-    snapshot.forEach(doc => {
-      allTransactions.push({ id: doc.id, ...doc.data() });
-    });
-    
-    // Sort locally (newest first)
-    allTransactions.sort((a, b) => {
-      const timeA = a.createdAt ? a.createdAt.toMillis() : 0;
-      const timeB = b.createdAt ? b.createdAt.toMillis() : 0;
-      return timeB - timeA;
-    });
-    
-    renderHistory();
-  }, (error) => {
-    console.error("Error fetching history:", error);
-    document.getElementById('historyList').innerHTML = `<div class="empty-desc" style="color:var(--danger); text-align:center; padding:20px;">Failed to load history: ${error.message}</div>`;
+  
+  unsubWatchTx = onSnapshot(q, (snap) => {
+    watchTxList = snap.docs.map(d => ({ id: d.id, ...d.data(), _source: 'watch' }));
+    mergeAndRender();
+  }, (err) => {
+    console.warn('watch_transactions listener error:', err);
+    watchTxList = [];
+    mergeAndRender();
   });
+}
+
+/* ============================================================
+   REGULAR TRANSACTIONS LISTENER (package purchases)
+   ============================================================ */
+function listenToRegularTransactions() {
+  if (unsubRegularTx) unsubRegularTx();
+  
+  const q = query(
+    collection(db, 'transactions'),
+    where('uid', '==', currentUser.uid)
+  );
+  
+  unsubRegularTx = onSnapshot(q, (snap) => {
+    // Filter for package purchase types only
+    regularTxList = snap.docs
+      .map(d => ({ id: d.id, ...d.data(), _source: 'regular' }))
+      .filter(tx => 
+        tx.type === 'watch_investment' || 
+        tx.type === 'investment' ||
+        tx.type === 'watch_withdrawal'
+      );
+    
+    mergeAndRender();
+  }, (err) => {
+    console.warn('transactions listener error:', err);
+    regularTxList = [];
+    mergeAndRender();
+  });
+}
+
+/* ============================================================
+   MERGE & RENDER
+   ============================================================ */
+function mergeAndRender() {
+  // Combine both lists, deduplicate by ID
+  const seen = new Set();
+  const combined = [];
+  
+  [...regularTxList, ...watchTxList].forEach(tx => {
+    const key = tx.id || `${tx.type}_${tx.createdAt?.toMillis?.() || 0}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      combined.push(tx);
+    }
+  });
+  
+  // Add synthetic entries from investments (if not already present)
+  activeInvestments.forEach(inv => {
+    const invKey = `inv_${inv.id}`;
+    if (!seen.has(invKey) && !combined.some(tx => tx.id === inv.id)) {
+      // Only add if we don't have a corresponding transaction
+      const hasCorresponding = combined.some(tx => 
+        (tx.type === 'watch_investment' || tx.type === 'investment') &&
+        tx.amount === -(inv.amountPaid || 0)
+      );
+      if (!hasCorresponding) {
+        combined.push({
+          id: inv.id,
+          type: 'watch_investment',
+          amount: -(inv.amountPaid || 0),
+          description: `Purchased ${inv.packageTitle || 'Movie Package'}`,
+          status: 'completed',
+          createdAt: inv.createdAt || inv.startDate,
+          _synthetic: true
+        });
+      }
+    }
+  });
+  
+  // Sort newest first
+  combined.sort((a, b) => {
+    const tA = a.createdAt?.toMillis?.() || 0;
+    const tB = b.createdAt?.toMillis?.() || 0;
+    return tB - tA;
+  });
+  
+  mergedList = combined;
+  renderHistory();
 }
 
 /* ============================================================
@@ -318,9 +495,9 @@ window.filterTab = (filter, btnElement) => {
 };
 
 function getFilteredData() {
-  if (currentFilter === 'all') return allTransactions;
+  if (currentFilter === 'all') return mergedList;
 
-  return allTransactions.filter(tx => {
+  return mergedList.filter(tx => {
     if (currentFilter === 'purchases') {
       return tx.type === 'watch_investment' || tx.type === 'investment';
     }
@@ -328,14 +505,14 @@ function getFilteredData() {
       return tx.type === 'video_reward_claim' || tx.type === 'daily_reward';
     }
     if (currentFilter === 'claims') {
-      return tx.type === 'wallet_withdrawal' || tx.type === 'claim_to_wallet';
+      return tx.type === 'wallet_withdrawal' || tx.type === 'claim_to_wallet' || tx.type === 'watch_withdrawal';
     }
     return false;
   });
 }
 
 /* ============================================================
-   RENDER LOGIC
+   RENDER HISTORY
    ============================================================ */
 function renderHistory() {
   const list = document.getElementById('historyList');
@@ -376,7 +553,7 @@ function renderHistory() {
       amountSign = '+';
       displayAmount = Math.abs(displayAmount);
     } 
-    else if (tx.type === 'wallet_withdrawal' || tx.type === 'claim_to_wallet') {
+    else if (tx.type === 'wallet_withdrawal' || tx.type === 'claim_to_wallet' || tx.type === 'watch_withdrawal') {
       icon = '';
       iconClass = 'claim';
       title = 'Claimed to Wallet';
@@ -387,15 +564,20 @@ function renderHistory() {
 
     let dateStr = 'Just now';
     if (tx.createdAt) {
-      const date = tx.createdAt.toDate();
-      dateStr = date.toLocaleString('en-GB', { 
-        day: '2-digit', month: 'short', year: 'numeric', 
-        hour: '2-digit', minute: '2-digit' 
-      });
+      try {
+        const date = tx.createdAt.toDate ? tx.createdAt.toDate() : new Date(tx.createdAt);
+        dateStr = date.toLocaleString('en-GB', { 
+          day: '2-digit', month: 'short', year: 'numeric', 
+          hour: '2-digit', minute: '2-digit' 
+        });
+      } catch (e) {
+        dateStr = 'Recent';
+      }
     }
 
     const amountStr = `K${displayAmount.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
     const statusClass = tx.status === 'pending' ? 'pending' : 'completed';
+    const txId = (tx.id || '').slice(-8).toUpperCase() || 'UNKNOWN';
 
     const card = document.createElement('div');
     card.className = 'tx-card';
@@ -407,7 +589,7 @@ function renderHistory() {
         <div class="tx-title">${title}</div>
         <div class="tx-desc">${tx.description || 'E-FLICKS Activity'}</div>
         <div class="tx-date">${dateStr}</div>
-        <div class="tx-id">ID: ${tx.id.slice(-8).toUpperCase()}</div>
+        <div class="tx-id">ID: ${txId}</div>
       </div>
       <div class="tx-amount-wrap">
         <div class="tx-amount ${amountClass}">${amountSign}${amountStr}</div>
