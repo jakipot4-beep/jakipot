@@ -3,19 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#070B14">
+<meta name="theme-color" content="#080808">
 <title>E-FLICKS — Watch and Earn</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg-deep:#0B0F19; 
-  --bg-card:#182130;
-  --primary:#20C987;
-  --primary-hi:#39E6A0;
+  /* E-FLICKS PREMIUM BLACK & GOLD */
+  --bg-deep:#080808;
+  --bg-secondary:#111111;
+  --bg-card:#181818;
+  --gold:#D4AF37;
+  --gold-bright:#F5D76E;
+  --gold-deep:#A87918;
+  --primary:#D4AF37; /* alias — replaces old green everywhere */
+  --primary-hi:#F5D76E;
   --text:#FFFFFF;
-  --muted:#8A98AC;
-  --border:rgba(255,255,255,0.08);
-  --header-h:110px; 
+  --muted:#A5A5A5;
+  --border:rgba(212,175,55,0.16);
+  --free:#2ECC71;
+  --header-h:110px;
   --nav-h:64px;
 }
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Inter',sans-serif;-webkit-tap-highlight-color:transparent;}
@@ -33,22 +39,23 @@ a{color:inherit;text-decoration:none;}
 /* TOP HEADER & SEARCH */
 .top-header{
   position:fixed;top:0;left:0;right:0;
-  background:linear-gradient(180deg, rgba(11,15,25,0.98) 0%, rgba(11,15,25,0.95) 100%);
+  background:linear-gradient(180deg, rgba(8,8,8,0.98) 0%, rgba(8,8,8,0.95) 100%);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
   z-index:100;
   padding-top:env(safe-area-inset-top, 10px);
-  border-bottom:1px solid rgba(255,255,255,0.05);
+  border-bottom:1px solid var(--border);
 }
 .search-bar{ padding:10px 16px; }
 .search-input-wrap{
   display:flex;align-items:center;gap:10px;
-  background:rgba(255,255,255,0.1);
-  border-radius:10px;padding:10px 14px;
+  background:var(--bg-secondary);
+  border:1px solid var(--border);
+  border-radius:12px;padding:10px 14px;
 }
-.search-input-wrap svg{width:18px;height:18px;fill:var(--muted);}
+.search-input-wrap svg{width:18px;height:18px;fill:var(--gold);flex-shrink:0;}
 .search-input-wrap input{
   background:transparent;border:none;outline:none;
-  color:var(--text);font-size:15px;font-weight:500;flex:1;
+  color:var(--text);font-size:15px;font-weight:500;flex:1;min-width:0;
 }
 .search-input-wrap input::placeholder{color:var(--muted);}
 
@@ -61,12 +68,13 @@ a{color:inherit;text-decoration:none;}
 .cat-tab{
   font-size:15px;font-weight:600;color:var(--muted);
   white-space:nowrap;cursor:pointer;position:relative;
-  padding-bottom:6px;
+  padding-bottom:6px;transition:color .2s;
 }
-.cat-tab.active{color:var(--text);font-weight:800;}
+.cat-tab.active{color:var(--gold);font-weight:800;}
 .cat-tab.active::after{
   content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);
-  width:16px;height:3px;border-radius:2px;background:var(--primary);
+  width:20px;height:3px;border-radius:2px;
+  background:linear-gradient(90deg,var(--gold-deep),var(--gold-bright));
 }
 
 /* MAIN */
@@ -76,49 +84,63 @@ main{padding-top:var(--header-h);min-height:100vh;}
 .hero-banner{
   position:relative;height:300px;
   margin-bottom:20px;
-  display: none;
+  display:none;
 }
-.hero-banner.show { display: block; }
+.hero-banner.show{display:block;}
 .hero-bg{
   position:absolute;inset:0;
+  background-color:var(--bg-secondary);
   background-size:cover;background-position:top center;
   -webkit-mask-image:linear-gradient(to bottom, black 50%, transparent 100%);
   mask-image:linear-gradient(to bottom, black 50%, transparent 100%);
-  transition: background-image 0.5s ease-in-out;
+  transition:background-image .5s ease-in-out;
 }
 .hero-overlay{
   position:absolute;inset:0;
-  background:linear-gradient(to right, rgba(11,15,25,0.9) 0%, rgba(11,15,25,0.2) 60%, transparent 100%),
-             linear-gradient(to top, var(--bg-deep) 0%, transparent 40%);
+  background:linear-gradient(to right, rgba(8,8,8,0.92) 0%, rgba(8,8,8,0.25) 60%, transparent 100%),
+             linear-gradient(to top, var(--bg-deep) 0%, transparent 45%);
 }
 .hero-content{
-  position:absolute;bottom:20px;left:16px;right:16px;
-  display:flex;align-items:flex-end;justify-content:space-between;
+  position:absolute;bottom:24px;left:16px;right:16px;
+  display:flex;align-items:flex-end;justify-content:space-between;gap:12px;
+}
+.hero-info{max-width:60%;min-width:0;}
+.hero-category{
+  font-size:11px;font-weight:700;letter-spacing:1.5px;
+  color:var(--gold);margin-bottom:6px;text-transform:uppercase;
+  text-shadow:0 1px 4px rgba(0,0,0,0.9);
 }
 .hero-title{
-  font-size:26px;font-weight:900;line-height:1.1;
-  text-shadow:0 2px 10px rgba(0,0,0,0.8);
-  max-width:60%;
+  font-size:24px;font-weight:900;line-height:1.1;
+  text-shadow:0 2px 10px rgba(0,0,0,0.85);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
 }
 .hero-play{
-  background:linear-gradient(90deg, #0052FF, #00D26A);
-  color:#fff;border:none;border-radius:8px;
-  padding:10px 24px;font-size:15px;font-weight:800;
+  background:linear-gradient(135deg,var(--gold-deep),var(--gold) 50%,var(--gold-bright));
+  color:#1a1200;border:none;border-radius:10px;
+  padding:11px 22px;font-size:14px;font-weight:900;
   display:flex;align-items:center;gap:8px;cursor:pointer;
-  box-shadow:0 4px 15px rgba(0,210,106,0.3);
-  flex-shrink:0;
+  box-shadow:0 4px 18px rgba(212,175,55,0.35);
+  flex-shrink:0;letter-spacing:.3px;
+  transition:transform .15s;
 }
-.hero-play svg{width:16px;height:16px;fill:#fff;}
+.hero-play:active{transform:scale(.95);}
+.hero-play svg{width:16px;height:16px;fill:#1a1200;}
 .hero-dots{
-  position:absolute;bottom:0px;left:16px;
-  display:flex;gap:4px;
+  position:absolute;bottom:4px;left:16px;
+  display:flex;gap:5px;
 }
-.hero-dots .dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.3);}
-.hero-dots .dot.active{background:var(--text);}
+.hero-dots .dot{
+  width:6px;height:6px;border-radius:50%;
+  background:rgba(212,175,55,0.3);cursor:pointer;transition:all .3s;
+}
+.hero-dots .dot.active{
+  background:var(--gold-bright);width:16px;border-radius:3px;
+}
 
 /* MOVIE ROWS */
-.movie-row{margin-bottom:28px; display: none;}
-.movie-row.show { display: block; }
+.movie-row{margin-bottom:28px;display:none;}
+.movie-row.show{display:block;}
 .row-header{
   display:flex;align-items:center;justify-content:space-between;
   padding:0 16px;margin-bottom:12px;
@@ -126,11 +148,6 @@ main{padding-top:var(--header-h);min-height:100vh;}
 .row-title{
   font-size:19px;font-weight:800;color:var(--text);letter-spacing:-0.5px;
 }
-.row-more{
-  font-size:14px;font-weight:600;color:var(--muted);
-  display:flex;align-items:center;gap:2px;cursor:pointer;
-}
-.row-more svg{width:16px;height:16px;fill:var(--muted);}
 .row-scroll{
   display:flex;gap:12px;overflow-x:auto;
   padding:0 16px 8px;scrollbar-width:none;scroll-behavior:smooth;
@@ -139,47 +156,67 @@ main{padding-top:var(--header-h);min-height:100vh;}
 
 /* MOVIE CARDS */
 .movie-card{
-  flex:0 0 auto;width:110px;
+  flex:0 0 auto;width:118px;
   cursor:pointer;transition:transform .2s;
 }
 .movie-card:active{transform:scale(.95);}
 .movie-poster{
   position:relative;width:100%;aspect-ratio:2/3;
-  border-radius:8px;overflow:hidden;
+  border-radius:10px;overflow:hidden;
   background:var(--bg-card);
-  box-shadow:0 4px 12px rgba(0,0,0,0.4);
+  box-shadow:0 4px 14px rgba(0,0,0,0.55), 0 0 0 1px rgba(212,175,55,0.06);
   margin-bottom:8px;
 }
-.movie-poster img{ width:100%;height:100%;object-fit:cover; }
+.movie-poster img{
+  width:100%;height:100%;object-fit:cover;display:block;
+}
 .poster-badge{
-  position:absolute;top:0;left:0;width:100%;
-  background:rgba(0,0,0,0.6);color:#fff;
-  font-size:8px;font-weight:800;text-align:center;
-  padding:4px;letter-spacing:0.5px;text-transform:uppercase;
+  position:absolute;top:8px;left:8px;
+  font-size:8px;font-weight:900;letter-spacing:.6px;
+  padding:3px 7px;border-radius:4px;
+  display:flex;align-items:center;gap:3px;
+  text-transform:uppercase;line-height:1;
+  box-shadow:0 2px 6px rgba(0,0,0,.5);
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
 }
-.poster-badge.mix{background:rgba(214,177,94,0.9);color:#000;}
-.poster-badge.free{background:rgba(32,201,135,0.9);color:#000;}
+.poster-badge svg{width:9px;height:9px;fill:currentColor;}
+.poster-badge.free{
+  background:rgba(46,204,113,0.92);color:#041a0c;
+}
+.poster-badge.upgrade{
+  background:linear-gradient(135deg,var(--gold-deep),var(--gold));
+  color:#1a1200;
+}
 .poster-title{
-  font-size:13px;font-weight:600;line-height:1.2;color:var(--text);
-  display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;
+  font-size:12.5px;font-weight:600;line-height:1.25;color:var(--text);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  min-height:2.5em;
 }
 
-/* SEARCH RESULTS AREA */
-.search-results-container {
-  display: none;
-  padding: 0 16px;
-  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-  gap: 12px;
+/* SEARCH RESULTS */
+.search-results-container{
+  display:none;
+  padding:0 16px;
+  grid-template-columns:repeat(auto-fill, minmax(105px,1fr));
+  gap:14px 12px;
 }
-.search-results-container.show { display: grid; }
-.search-results-container .movie-card { width: 100%; }
+.search-results-container.show{display:grid;}
+.search-results-container .movie-card{width:100%;}
+.search-empty{
+  grid-column:1/-1;text-align:center;padding:48px 20px;color:var(--muted);
+}
+.search-empty h3{color:var(--text);font-size:16px;margin-bottom:6px;}
 
-/* BOTTOM NAVIGATION */
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:48px 24px;color:var(--muted);}
+.empty-state h3{color:var(--text);font-size:18px;margin-bottom:8px;}
+
+/* BOTTOM NAV */
 .bottom-nav{
   position:fixed;bottom:0;left:0;right:0;height:var(--nav-h);
   padding-bottom:env(safe-area-inset-bottom,0px);
-  background:rgba(11,15,25,0.98);backdrop-filter:blur(14px);
-  border-top:1px solid rgba(255,255,255,0.05);
+  background:rgba(8,8,8,0.98);backdrop-filter:blur(14px);
+  border-top:1px solid var(--border);
   display:flex;justify-content:space-around;align-items:center;z-index:200;
 }
 .nav-item{
@@ -190,21 +227,103 @@ main{padding-top:var(--header-h);min-height:100vh;}
 .nav-item .label{font-size:10px;font-weight:600;}
 .nav-item.active{color:var(--primary);}
 
-/* Skeleton & Loading */
+/* SKELETON */
 .skeleton-row{display:flex;gap:12px;padding:0 16px;}
-.skel-card{flex:0 0 auto;width:110px;}
-.skel-poster{width:100%;aspect-ratio:2/3;border-radius:8px;background:linear-gradient(90deg, #182130 0%, #202a3d 50%, #182130 100%);background-size:200% 100%;animation:shimmer 1.6s infinite;margin-bottom:8px;}
-.skel-line{height:12px;border-radius:4px;background:linear-gradient(90deg, #182130 0%, #202a3d 50%, #182130 100%);background-size:200% 100%;animation:shimmer 1.6s infinite;}
+.skel-card{flex:0 0 auto;width:118px;}
+.skel-poster{
+  width:100%;aspect-ratio:2/3;border-radius:10px;
+  background:linear-gradient(90deg,#141414 0%,#1e1e1e 50%,#141414 100%);
+  background-size:200% 100%;animation:shimmer 1.6s infinite;margin-bottom:8px;
+}
+.skel-line{
+  height:12px;border-radius:4px;
+  background:linear-gradient(90deg,#141414 0%,#1e1e1e 50%,#141414 100%);
+  background-size:200% 100%;animation:shimmer 1.6s infinite;
+}
 @keyframes shimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
 
-/* Toast */
+/* PREMIUM ACCESS MODAL */
+.access-modal{
+  position:fixed;inset:0;z-index:500;
+  background:rgba(0,0,0,0.85);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  display:none;align-items:center;justify-content:center;
+  padding:24px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+}
+.access-modal.show{display:flex;}
+.access-modal-card{
+  width:100%;max-width:360px;
+  background:linear-gradient(160deg,#0e0e0e,#181818);
+  border:1px solid var(--gold);
+  border-radius:18px;
+  padding:28px 22px 22px;
+  text-align:center;
+  box-shadow:0 20px 60px rgba(0,0,0,.8), 0 0 40px rgba(212,175,55,.12);
+  animation:popIn .3s ease-out;
+}
+@keyframes popIn{
+  from{transform:scale(.88);opacity:0;}
+  to{transform:scale(1);opacity:1;}
+}
+.access-icon{
+  width:62px;height:62px;margin:0 auto 16px;
+  border-radius:50%;
+  background:linear-gradient(135deg,var(--gold-deep),var(--gold-bright));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 24px rgba(212,175,55,.4);
+}
+.access-icon svg{width:30px;height:30px;fill:#1a1200;}
+.access-title{
+  font-size:18px;font-weight:900;color:var(--gold-bright);
+  letter-spacing:.5px;margin-bottom:4px;
+}
+.access-subtitle{
+  font-size:13px;font-weight:700;color:var(--text);
+  margin-bottom:14px;
+}
+.access-msg{
+  font-size:13px;color:var(--muted);line-height:1.5;
+  margin-bottom:22px;
+}
+.access-msg strong{color:var(--gold);font-weight:700;}
+.access-btn{
+  width:100%;padding:14px;border:none;border-radius:11px;
+  font-size:13px;font-weight:900;cursor:pointer;
+  letter-spacing:.4px;transition:transform .15s;
+  min-height:48px;
+}
+.access-btn:active{transform:scale(.97);}
+.access-btn.primary{
+  background:linear-gradient(135deg,var(--gold-deep),var(--gold) 50%,var(--gold-bright));
+  color:#1a1200;margin-bottom:10px;
+  box-shadow:0 6px 20px rgba(212,175,55,.35);
+}
+.access-btn.secondary{
+  background:transparent;color:var(--muted);
+  border:1px solid rgba(255,255,255,0.12);
+}
+
+/* TOAST */
 .toast{
   position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);
-  background:var(--bg-card);border:1px solid var(--border);border-left:3px solid var(--primary);
-  padding:12px 20px;border-radius:10px;font-size:13px;font-weight:700;color:var(--text);
-  box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:1000;opacity:0;pointer-events:none;transition:all .3s;
+  background:var(--bg-card);border:1px solid var(--border);
+  border-left:3px solid var(--gold);
+  padding:12px 20px;border-radius:10px;
+  font-size:13px;font-weight:700;color:var(--text);
+  box-shadow:0 10px 30px rgba(0,0,0,.6);z-index:1100;
+  opacity:0;pointer-events:none;transition:all .3s;max-width:90vw;
 }
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* SMALL PHONES */
+@media (max-width:360px){
+  .hero-title{font-size:20px;}
+  .hero-play{padding:10px 16px;font-size:13px;}
+  .movie-card{width:104px;}
+  .access-modal-card{padding:22px 16px 16px;}
+  .access-title{font-size:16px;}
+  .access-msg{font-size:12px;}
+}
 </style>
 </head>
 <body>
@@ -217,11 +336,11 @@ main{padding-top:var(--header-h);min-height:100vh;}
       <input type="text" id="searchInput" placeholder="Search movies..." autocomplete="off">
     </div>
   </div>
-  <div class="category-tabs">
-    <div class="cat-tab active">Trending</div>
-    <div class="cat-tab">TV</div>
-    <div class="cat-tab">Movie</div>
-    <div class="cat-tab">Anime</div>
+  <div class="category-tabs" id="categoryTabs">
+    <div class="cat-tab active" data-cat="trending">Trending</div>
+    <div class="cat-tab" data-cat="tv">TV</div>
+    <div class="cat-tab" data-cat="movie">Movie</div>
+    <div class="cat-tab" data-cat="anime">Anime</div>
   </div>
 </header>
 
@@ -232,7 +351,10 @@ main{padding-top:var(--header-h);min-height:100vh;}
     <div class="hero-bg" id="heroBg"></div>
     <div class="hero-overlay"></div>
     <div class="hero-content">
-      <div class="hero-title" id="heroTitle">Movie Title</div>
+      <div class="hero-info">
+        <div class="hero-category" id="heroCategory">FEATURED</div>
+        <div class="hero-title" id="heroTitle">Movie Title</div>
+      </div>
       <button class="hero-play" id="heroPlayBtn">
         <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
         Play
@@ -253,12 +375,28 @@ main{padding-top:var(--header-h);min-height:100vh;}
     </div>
   </div>
 
-  <!-- DYNAMIC ROWS CONTAINER -->
+  <!-- DYNAMIC ROWS -->
   <div id="sectionsContainer"></div>
-  
-  <!-- SEARCH RESULTS CONTAINER -->
+
+  <!-- SEARCH RESULTS -->
   <div class="search-results-container" id="searchResultsContainer"></div>
 </main>
+
+<!-- PREMIUM ACCESS MODAL -->
+<div class="access-modal" id="accessModal" role="dialog" aria-modal="true" aria-labelledby="accessTitle">
+  <div class="access-modal-card">
+    <div class="access-icon">
+      <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/></svg>
+    </div>
+    <div class="access-title" id="accessTitle">PREMIUM ACCESS REQUIRED</div>
+    <div class="access-subtitle">Unlock This Movie</div>
+    <div class="access-msg" id="accessMsg">
+      Your current package does not include this movie. Choose an eligible package to unlock access.
+    </div>
+    <button class="access-btn primary" id="viewPackagesBtn">VIEW AVAILABLE PACKAGES</button>
+    <button class="access-btn secondary" id="maybeLaterBtn">MAYBE LATER</button>
+  </div>
+</div>
 
 <!-- BOTTOM NAV -->
 <nav class="bottom-nav">
@@ -288,6 +426,36 @@ import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
 import { getFirestore, collection, query, where, getDocs, limit } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
+/* ================================================================
+ * CONFIG — confirmed from tasks.html / admin dashboard inspection
+ * ================================================================ */
+const PACKAGES_PURCHASE_URL = 'packages.html'; // 👈 your package purchase page
+
+/* Confirmed shape of every `watch_investments` doc (from tasks.html):
+ *   { uid, packageId, status: 'active'|'expired'|'completed',
+ *     createdAt: Timestamp, durationDays, videosPerDay, dailyReward,
+ *     packageTitle, anchorImage, ... }
+ *
+ * NOTE: There is no explicit expiresAt field in this project. Package
+ * expiry is driven by `status` being set to 'expired' by an admin/scheduled
+ * job. We still compute createdAt + durationDays as defence-in-depth so
+ * a package whose duration is over but whose status hasn't yet been
+ * flipped to 'expired' can't slip through.
+ */
+const PACKAGE_FIELDS = {
+  packageId: 'packageId',
+  startedAt: 'createdAt',
+  duration:  'durationDays',
+  status:    'status',
+  activeStatusValues: ['active'],
+  // Optional: if you ever add an explicit expiry field, add it here and
+  // it will take priority over the computed expiry.
+  explicitExpiryCandidates: ['expiresAt', 'expiryDate', 'endAt', 'expiryAt']
+};
+
+/* ================================================================
+ * FIREBASE INIT
+ * ================================================================ */
 const firebaseConfig = {
   apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
   authDomain: "jakipot.firebaseapp.com",
@@ -303,13 +471,29 @@ initializeAppCheck(app, { provider: new ReCaptchaV3Provider('6LdTwQsuAAAAAITxU1u
 const auth = getAuth(app);
 const db = getFirestore(app);
 
+/* ================================================================
+ * STATE
+ * ================================================================ */
 let currentUser = null;
 let allMovies = [];
 let heroMovies = [];
 let heroIndex = 0;
 let heroInterval = null;
+let activeCategory = 'trending';
 
-// --- Daily Seeded Shuffle Logic ---
+/** Set of package doc IDs the current member owns AND is active AND unexpired. */
+let myActivePackageIds = new Set();
+let packagesLoaded = false;
+
+/** Guard against double-clicks during access check. */
+let isCheckingAccess = false;
+
+/** Movie currently shown in the access modal (for "VIEW PACKAGES" URL). */
+let modalMovie = null;
+
+/* ================================================================
+ * HELPERS
+ * ================================================================ */
 function getDailySeed() {
   const now = new Date();
   return `${now.getUTCFullYear()}-${String(now.getUTCMonth()+1).padStart(2,'0')}-${String(now.getUTCDate()).padStart(2,'0')}`;
@@ -319,26 +503,214 @@ function getDailyHeroMovies(movies) {
   let seed = getDailySeed();
   let hash = 0;
   for (let i = 0; i < seed.length; i++) hash = Math.imul(31, hash) + seed.charCodeAt(i) | 0;
-  
-  // Simple seeded random
   let rand = function() {
     var t = hash += 0x6D2B79F5;
     t = Math.imul(t ^ t >>> 15, t | 1);
     t ^= t + Math.imul(t ^ t >>> 7, t | 61);
     return ((t ^ t >>> 14) >>> 0) / 4294967296;
   };
-
   let shuffled = [...movies];
   for (let i = shuffled.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
-  return shuffled.slice(0, 5); // Pick 5
+  return shuffled.slice(0, 5);
 }
 
+/**
+ * Determine access type. Missing accessType = legacy = FREE (migration safety).
+ * Spec: "Do not automatically lock existing published movies."
+ */
+function getAccessType(movie) {
+  if (movie.accessType === 'free') return 'free';
+  if (movie.accessType === 'upgrade') return 'upgrade';
+  return 'free'; // legacy / not-yet-migrated
+}
+
+/** Does the member own AT LEAST ONE of the required package IDs? */
+function userHasAnyRequiredPackage(requiredIds) {
+  if (!Array.isArray(requiredIds) || requiredIds.length === 0) return false;
+  for (const id of requiredIds) {
+    if (myActivePackageIds.has(id)) return true; // OR access
+  }
+  return false;
+}
+
+/* ================================================================
+ * PACKAGE OWNERSHIP LOADER — uses confirmed field names
+ * ================================================================ */
+function _toMillis(v) {
+  if (!v) return Infinity;
+  if (typeof v.toMillis === 'function') return v.toMillis();
+  if (typeof v.seconds === 'number') return v.seconds * 1000;
+  if (typeof v === 'number') return v;
+  const t = new Date(v).getTime();
+  return Number.isFinite(t) ? t : Infinity;
+}
+
+async function loadMyActivePackages() {
+  myActivePackageIds = new Set();
+  packagesLoaded = false;
+
+  if (!currentUser) return;
+
+  try {
+    const snap = await getDocs(
+      query(collection(db, 'watch_investments'), where('uid', '==', currentUser.uid))
+    );
+
+    const now = Date.now();
+    let scanned = 0;
+    let added = 0;
+
+    snap.forEach(docSnap => {
+      scanned++;
+      const v = docSnap.data();
+
+      // 1. Package ID (confirmed field name)
+      const pkgId = v[PACKAGE_FIELDS.packageId];
+      if (!pkgId) return;
+
+      // 2. Status gate — primary expiry signal in this project
+      const status = v[PACKAGE_FIELDS.status];
+      if (!PACKAGE_FIELDS.activeStatusValues.includes(status)) return;
+
+      // 3. Defence-in-depth — compute expiry from createdAt + durationDays.
+      //    If an explicit expiry field is ever added, it takes priority.
+      let expMs = Infinity;
+      let explicitExpiry;
+      for (const key of PACKAGE_FIELDS.explicitExpiryCandidates) {
+        if (v[key] !== undefined && v[key] !== null) { explicitExpiry = v[key]; break; }
+      }
+      if (explicitExpiry !== undefined) {
+        expMs = _toMillis(explicitExpiry);
+      } else if (v[PACKAGE_FIELDS.startedAt] && typeof v[PACKAGE_FIELDS.duration] === 'number') {
+        const startMs = _toMillis(v[PACKAGE_FIELDS.startedAt]);
+        const days = v[PACKAGE_FIELDS.duration];
+        if (Number.isFinite(startMs) && days > 0) {
+          expMs = startMs + days * 24 * 60 * 60 * 1000;
+        }
+      }
+
+      // If we could compute an expiry and it's already past, skip.
+      // If we could NOT compute it, we trust the status gate above.
+      if (Number.isFinite(expMs) && expMs <= now) return;
+
+      myActivePackageIds.add(pkgId);
+      added++;
+    });
+
+    console.log(
+      `[E-FLICKS] Loaded investments: scanned=${scanned}, ` +
+      `active packages=${added} ` +
+      `(${Array.from(myActivePackageIds).join(', ') || 'none'})`
+    );
+
+    packagesLoaded = true;
+  } catch (e) {
+    console.error('[E-FLICKS] Failed to load package ownership:', e);
+    myActivePackageIds = new Set();
+    packagesLoaded = true; // don't block UI, just stay locked on upgrades
+  }
+}
+
+/* ================================================================
+ * MOVIE CLICK — SINGLE SOURCE OF TRUTH
+ * ================================================================ */
+async function handleMovieClick(movie) {
+  if (isCheckingAccess) return;
+  isCheckingAccess = true;
+
+  try {
+    const at = getAccessType(movie);
+
+    if (at === 'free') {
+      window.location.href = `movie-player.html?movieId=${encodeURIComponent(movie.id)}`;
+      return;
+    }
+
+    // UPGRADE
+    const required = Array.isArray(movie.requiredPackageIds) ? movie.requiredPackageIds : [];
+
+    if (required.length === 0) {
+      // Misconfigured UPGRADE movie — still show modal (never silently allow)
+      console.warn('[E-FLICKS] UPGRADE movie has no requiredPackageIds:', movie.id);
+      showAccessModal(movie);
+      return;
+    }
+
+    if (userHasAnyRequiredPackage(required)) {
+      window.location.href = `movie-player.html?movieId=${encodeURIComponent(movie.id)}`;
+    } else {
+      showAccessModal(movie);
+    }
+  } finally {
+    isCheckingAccess = false;
+  }
+}
+
+/* ================================================================
+ * ACCESS MODAL
+ * ================================================================ */
+const accessModalEl = document.getElementById('accessModal');
+const accessMsgEl = document.getElementById('accessMsg');
+const viewPackagesBtn = document.getElementById('viewPackagesBtn');
+const maybeLaterBtn = document.getElementById('maybeLaterBtn');
+
+function showAccessModal(movie) {
+  modalMovie = movie;
+  const required = Array.isArray(movie.requiredPackageIds) ? movie.requiredPackageIds : [];
+  if (required.length > 0) {
+    accessMsgEl.innerHTML =
+      `"<strong>${escapeHtml(movie.title || 'This movie')}</strong>" is part of our premium collection. ` +
+      `Your current package does not include it. Choose an eligible package to unlock access.`;
+  } else {
+    accessMsgEl.innerHTML =
+      `"<strong>${escapeHtml(movie.title || 'This movie')}</strong>" is part of our premium collection. ` +
+      `Upgrade your package to unlock it.`;
+  }
+  accessModalEl.classList.add('show');
+}
+
+function hideAccessModal() {
+  accessModalEl.classList.remove('show');
+  modalMovie = null;
+}
+
+maybeLaterBtn.addEventListener('click', hideAccessModal);
+accessModalEl.addEventListener('click', (e) => {
+  if (e.target === accessModalEl) hideAccessModal();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && accessModalEl.classList.contains('show')) hideAccessModal();
+});
+
+viewPackagesBtn.addEventListener('click', () => {
+  const required = modalMovie && Array.isArray(modalMovie.requiredPackageIds)
+    ? modalMovie.requiredPackageIds : [];
+  let url = PACKAGES_PURCHASE_URL;
+  if (required.length > 0) {
+    const sep = url.includes('?') ? '&' : '?';
+    url += `${sep}highlight=${encodeURIComponent(required.join(','))}`;
+  }
+  window.location.href = url;
+});
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+/* ================================================================
+ * AUTH + INITIAL LOAD
+ * ================================================================ */
 onAuthStateChanged(auth, async (user) => {
   if (!user) { window.location.replace('login.html'); return; }
   currentUser = user;
+
+  // Load packages in parallel with movies
+  const packagesPromise = loadMyActivePackages();
 
   try {
     const q = query(
@@ -347,17 +719,19 @@ onAuthStateChanged(auth, async (user) => {
       limit(150)
     );
     const snap = await getDocs(q);
-    
-    let fetchedMovies = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    
-    // 1. FILTER: Do not show 'anchor' or 'packageId' movies here. Only show 'mix' or 'free'/'trailer'
-    allMovies = fetchedMovies.filter(m => {
+    const fetched = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+    // Hide anchor/package-holding movies (same rule as before)
+    allMovies = fetched.filter(m => {
       const isAnchor = m.type === 'anchor' || m.packageId;
-      return !isAnchor; 
+      return !isAnchor;
     });
 
-    // Sort newest first locally
-    allMovies.sort((a, b) => (b.createdAt?.toMillis() || 0) - (a.createdAt?.toMillis() || 0));
+    allMovies.sort((a, b) =>
+      (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0)
+    );
+
+    await packagesPromise; // don't render until package state is known
 
     document.getElementById('skeletonContainer').style.display = 'none';
 
@@ -366,44 +740,66 @@ onAuthStateChanged(auth, async (user) => {
       renderAllSections();
     } else {
       document.getElementById('sectionsContainer').innerHTML = `
-        <div style="text-align:center; padding: 40px 20px; color: var(--muted);">
-          <h3 style="color:#fff; font-size:18px; margin-bottom:8px;">No movies yet</h3>
+        <div class="empty-state">
+          <h3>No movies yet</h3>
           <p style="font-size:14px;">Check back soon for new releases!</p>
-        </div>
-      `;
+        </div>`;
     }
   } catch (err) {
     console.error(err);
     document.getElementById('skeletonContainer').style.display = 'none';
+    document.getElementById('sectionsContainer').innerHTML = `
+      <div class="empty-state">
+        <h3>Could not load movies</h3>
+        <p style="font-size:14px;">Please refresh the page.</p>
+      </div>`;
   }
 });
 
-/* =========================================
-   HERO BANNER
-   ========================================= */
+// Refresh package state when user returns to this tab (e.g. after buying a package)
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && currentUser && packagesLoaded) {
+    loadMyActivePackages().catch(e => console.warn('[E-FLICKS] Package refresh failed:', e));
+  }
+});
+
+// Periodic refresh (5 min) so expired packages lock out during long sessions
+setInterval(() => {
+  if (currentUser && !document.hidden) {
+    loadMyActivePackages().catch(() => {});
+  }
+}, 5 * 60 * 1000);
+
+/* ================================================================
+ * HERO
+ * ================================================================ */
 function renderHero() {
-  // Use seeded shuffle for daily rotation
   heroMovies = getDailyHeroMovies(allMovies);
-  
+  if (heroMovies.length === 0) return;
+
   const banner = document.getElementById('heroBanner');
   const bg = document.getElementById('heroBg');
-  const title = document.getElementById('heroTitle');
+  const titleEl = document.getElementById('heroTitle');
+  const categoryEl = document.getElementById('heroCategory');
   const playBtn = document.getElementById('heroPlayBtn');
   const dots = document.getElementById('heroDots');
 
   banner.classList.add('show');
   dots.innerHTML = '';
 
-  function updateHero(index) {
-    const movie = heroMovies[index];
-    bg.style.backgroundImage = `url('${movie.thumbnail}')`;
-    title.textContent = movie.title;
-    playBtn.onclick = () => { window.location.href = `movie-player.html?movieId=${movie.id}`; };
-    
-    // Update dots
-    Array.from(dots.children).forEach((dot, i) => {
-      dot.classList.toggle('active', i === index);
-    });
+  function updateHero(i) {
+    const movie = heroMovies[i];
+    bg.style.backgroundImage = movie.thumbnail ? `url('${movie.thumbnail}')` : 'none';
+    titleEl.textContent = movie.title || 'Untitled';
+    const cat = (movie.category || (movie.type === 'series' ? 'Series' : 'Featured')).toString();
+    categoryEl.textContent = cat.toUpperCase();
+    playBtn.onclick = (ev) => {
+      ev.stopPropagation();
+      handleMovieClick(movie);
+    };
+    Array.from(dots.children).forEach((d, k) =>
+      d.classList.toggle('active', k === i)
+    );
   }
 
   heroMovies.forEach((_, i) => {
@@ -427,28 +823,53 @@ function renderHero() {
   resetHeroTimer();
 }
 
-/* =========================================
-   MOVIE ROWS
-   ========================================= */
+/* ================================================================
+ * SECTIONS
+ * ================================================================ */
 const SECTIONS = [
-  { title: 'Popular Series', filter: (m) => true }, 
-  { title: 'Popular Movie', filter: (m) => true },  
-  { title: 'Action & Thriller', filter: (m) => (m.category || '').toLowerCase().includes('action') },
-  { title: 'Comedy', filter: (m) => (m.category || '').toLowerCase().includes('comedy') },
-  { title: 'New Releases', filter: (m) => true }    
+  {
+    title: 'Popular Series',
+    filter: m => /series|tv|show/i.test(`${m.category||''} ${m.type||''}`) || m.type === 'series'
+  },
+  {
+    title: 'Popular Movies',
+    filter: m => /movie|film|cinema/i.test(`${m.category||''} ${m.type||''}`) || m.type === 'movie'
+  },
+  {
+    title: 'Action & Thriller',
+    filter: m => /action|thriller|adventure|drama/i.test(m.category||'')
+  },
+  {
+    title: 'Comedy',
+    filter: m => /comedy|funny|humor/i.test(m.category||'')
+  },
+  {
+    title: 'New Releases',
+    filter: () => true,
+    sorted: true,
+    maxItems: 15
+  }
 ];
 
 function renderAllSections() {
   const container = document.getElementById('sectionsContainer');
   container.innerHTML = '';
 
-  SECTIONS.forEach((sec, idx) => {
+  let anyRendered = false;
+
+  SECTIONS.forEach(sec => {
     let movies = allMovies.filter(sec.filter);
-    
-    if (movies.length === 0 && idx > 1) return; // Skip empty categories
-    
-    // Shuffle slightly to make rows look different, limit to 15
-    let displayMovies = movies.sort(() => 0.5 - Math.random()).slice(0, 15);
+
+    if (sec.sorted) {
+      // already sorted newest-first in allMovies
+      movies = movies.slice(0, sec.maxItems || 15);
+    } else {
+      // Random shuffle so each visit is a bit different, capped at 15
+      movies = [...movies].sort(() => 0.5 - Math.random()).slice(0, sec.maxItems || 15);
+    }
+
+    if (movies.length === 0) return; // skip empty
+    anyRendered = true;
 
     const row = document.createElement('section');
     row.className = 'movie-row show';
@@ -456,85 +877,155 @@ function renderAllSections() {
       <div class="row-header">
         <div class="row-title">${sec.title}</div>
       </div>
-      <div class="row-scroll"></div>
-    `;
-
-    const scrollArea = row.querySelector('.row-scroll');
-    displayMovies.forEach(m => {
-      scrollArea.appendChild(buildCard(m));
-    });
-
+      <div class="row-scroll"></div>`;
+    const scroll = row.querySelector('.row-scroll');
+    movies.forEach(m => scroll.appendChild(buildCard(m)));
     container.appendChild(row);
   });
+
+  if (!anyRendered) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <h3>No movies yet</h3>
+        <p style="font-size:14px;">Check back soon for new releases!</p>
+      </div>`;
+  }
 }
 
+/* ================================================================
+ * CARD
+ * ================================================================ */
 function buildCard(movie) {
   const card = document.createElement('div');
   card.className = 'movie-card';
-  
-  // Determine badge (No INVEST badge, since package movies are hidden)
-  let badge = '';
-  if (movie.type === 'mix') {
-    badge = `<div class="poster-badge mix">PRIME</div>`;
-  } else if (movie.type === 'trailer' || movie.type === 'free') {
+
+  const at = getAccessType(movie);
+  let badge;
+  if (at === 'free') {
     badge = `<div class="poster-badge free">FREE</div>`;
+  } else {
+    badge = `<div class="poster-badge upgrade">
+      <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6z"/></svg>
+      UPGRADE</div>`;
   }
+
+  const thumb = movie.thumbnail || '';
+  const titleText = movie.title || 'Untitled';
 
   card.innerHTML = `
     <div class="movie-poster">
       ${badge}
-      <img src="${movie.thumbnail || ''}" alt="${movie.title || ''}" loading="lazy">
+      ${thumb
+        ? `<img src="${thumb}" alt="${escapeHtml(titleText)}" loading="lazy" onerror="this.style.display='none'">`
+        : ''}
     </div>
-    <div class="poster-title">${movie.title || 'Untitled'}</div>
-  `;
+    <div class="poster-title">${escapeHtml(titleText)}</div>`;
 
-  card.addEventListener('click', () => {
-    window.location.href = `movie-player.html?movieId=${movie.id}`;
-  });
-  
+  card.addEventListener('click', () => handleMovieClick(movie));
   return card;
 }
 
-/* =========================================
-   SEARCH FUNCTIONALITY
-   ========================================= */
+/* ================================================================
+ * SEARCH
+ * ================================================================ */
 const searchInput = document.getElementById('searchInput');
 const searchResultsContainer = document.getElementById('searchResultsContainer');
 const sectionsContainer = document.getElementById('sectionsContainer');
-const heroBanner = document.getElementById('heroBanner');
+const heroBannerEl = document.getElementById('heroBanner');
 
 searchInput.addEventListener('input', (e) => {
-  const query = e.target.value.toLowerCase().trim();
+  const q = e.target.value.toLowerCase().trim();
 
-  if (query === '') {
-    // Restore Home Page
-    heroBanner.classList.add('show');
+  if (q === '') {
+    heroBannerEl.classList.add('show');
     sectionsContainer.style.display = 'block';
     searchResultsContainer.classList.remove('show');
+    searchResultsContainer.innerHTML = '';
     return;
   }
 
-  // Show Search Results
-  heroBanner.classList.remove('show');
+  heroBannerEl.classList.remove('show');
   sectionsContainer.style.display = 'none';
   searchResultsContainer.classList.add('show');
   searchResultsContainer.innerHTML = '';
 
-  const results = allMovies.filter(m => 
-    (m.title || '').toLowerCase().includes(query) || 
-    (m.category || '').toLowerCase().includes(query)
+  const results = allMovies.filter(m =>
+    (m.title || '').toLowerCase().includes(q) ||
+    (m.category || '').toLowerCase().includes(q) ||
+    (m.description || '').toLowerCase().includes(q)
   );
 
   if (results.length === 0) {
-    searchResultsContainer.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:40px 0; color:var(--muted);">No movies found for "${query}"</div>`;
+    searchResultsContainer.innerHTML =
+      `<div class="search-empty"><h3>No results</h3><p style="font-size:13px;">Nothing matched "${escapeHtml(q)}"</p></div>`;
     return;
   }
 
-  results.forEach(m => {
-    searchResultsContainer.appendChild(buildCard(m));
-  });
+  results.forEach(m => searchResultsContainer.appendChild(buildCard(m)));
 });
 
+/* ================================================================
+ * CATEGORY TABS (functional)
+ * ================================================================ */
+const CATEGORY_MATCHERS = {
+  trending: () => true,
+  tv:     m => /tv|series|show/i.test(`${m.category||''} ${m.type||''}`),
+  movie:  m => /movie|film|cinema/i.test(`${m.category||''} ${m.type||''}`),
+  anime:  m => /anime|animation|animated/i.test(`${m.category||''} ${m.type||''}`)
+};
+
+document.getElementById('categoryTabs').addEventListener('click', (e) => {
+  const tab = e.target.closest('.cat-tab');
+  if (!tab) return;
+
+  document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  activeCategory = tab.dataset.cat;
+
+  // Clear search
+  searchInput.value = '';
+  searchResultsContainer.classList.remove('show');
+  searchResultsContainer.innerHTML = '';
+
+  if (activeCategory === 'trending') {
+    heroBannerEl.classList.add('show');
+    sectionsContainer.style.display = 'block';
+    renderAllSections();
+    return;
+  }
+
+  // Non-trending: one flat row
+  const matcher = CATEGORY_MATCHERS[activeCategory] || (() => true);
+  const filtered = allMovies.filter(matcher);
+
+  heroBannerEl.classList.remove('show');
+  sectionsContainer.style.display = 'block';
+  sectionsContainer.innerHTML = '';
+
+  if (filtered.length === 0) {
+    sectionsContainer.innerHTML = `
+      <div class="empty-state">
+        <h3>Nothing here yet</h3>
+        <p style="font-size:14px;">No ${tab.textContent} content published.</p>
+      </div>`;
+    return;
+  }
+
+  const row = document.createElement('section');
+  row.className = 'movie-row show';
+  row.innerHTML = `
+    <div class="row-header">
+      <div class="row-title">${tab.textContent} · ${filtered.length} title${filtered.length === 1 ? '' : 's'}</div>
+    </div>
+    <div class="row-scroll"></div>`;
+  const scroll = row.querySelector('.row-scroll');
+  filtered.forEach(m => scroll.appendChild(buildCard(m)));
+  sectionsContainer.appendChild(row);
+});
+
+/* ================================================================
+ * TOAST
+ * ================================================================ */
 window.toast = function (msg) {
   const el = document.getElementById('toastEl');
   el.textContent = msg;

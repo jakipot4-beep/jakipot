@@ -555,7 +555,39 @@
                     <textarea id="mix-desc" rows="3" placeholder="Short description..."></textarea>
                 </div>
 
-                <button class="btn btn-approve" style="width: 100%; padding: 16px; font-size: 16px; margin-top: 15px;" onclick="createMixMovie()">ADD TO MIX LIBRARY</button>
+                <!-- ⭐ NEW: MOVIE ACCESS SETTINGS -->
+                <div style="margin-top: 15px; padding: 15px; border: 1px solid rgba(251, 191, 36, 0.35); border-radius: 12px; background: rgba(251, 191, 36, 0.03);">
+                    <h3 style="margin-bottom: 12px; color: var(--gold); font-size: 13px; font-weight: 900; letter-spacing: 0.5px;">🔐 MOVIE ACCESS SETTINGS</h3>
+                    
+                    <div style="margin-bottom: 12px;">
+                        <label style="font-size: 12px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; display: block; margin-bottom: 8px;">Access Type</label>
+                        <div style="display: flex; gap: 18px; padding: 6px 0;">
+                            <label style="display: flex; align-items: center; gap: 8px; color: var(--text-white); cursor: pointer; font-size: 14px; font-weight: 700;">
+                                <input type="radio" name="mix-access-type" value="free" checked onchange="updateMixAccessUI()"> 🆓 FREE
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 8px; color: var(--text-white); cursor: pointer; font-size: 14px; font-weight: 700;">
+                                <input type="radio" name="mix-access-type" value="upgrade" onchange="updateMixAccessUI()"> 👑 UPGRADE
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="mix-package-selector" style="display: none;">
+                        <label style="font-size: 12px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; display: block; margin-bottom: 8px;">Eligible Packages (any one grants access)</label>
+                        <div id="mix-package-list" style="display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; margin-top: 8px; padding-right: 4px;">
+                            <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 10px;">Loading packages...</div>
+                        </div>
+                        <div id="mix-package-err" style="display: none; color: var(--danger); font-size: 12px; font-weight: 700; margin-top: 8px;">⚠️ Select at least one package for UPGRADE movies.</div>
+                    </div>
+                </div>
+
+                <div id="mix-edit-indicator" style="display: none; margin-top: 15px; padding: 10px; background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.3); border-radius: 8px; color: var(--gold); font-size: 13px; font-weight: 700; text-align: center;">
+                    ✏️ Editing mode — updating existing movie
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                    <button id="mix-cancel-edit-btn" class="btn btn-neutral" style="display: none; flex: 1; padding: 16px; font-size: 14px;" onclick="cancelMixEdit()">✖ Cancel Edit</button>
+                    <button id="mix-submit-btn" class="btn btn-approve" style="flex: 2; padding: 16px; font-size: 16px;" onclick="saveMixMovie()">ADD TO MIX LIBRARY</button>
+                </div>
             </div>
 
             <div class="page-title" style="margin-top: 30px;">Movie Mix Library</div>
@@ -879,6 +911,11 @@
         let uploadedMixCoverUrl = '';
         let uploadedMixVideoUrl = '';
         let uploadedMixVideoDuration = 0;
+
+        // ⭐ NEW: Movie access + edit state for Mix tab
+        let editingMixMovieId = null;
+        let allPackagesCache = [];
+        let selectedRequiredPackageIds = new Set();
         
         const userCache = {};
         let lastChatGroupsSnapshot = null;
@@ -928,6 +965,7 @@
                 loadUpdates();
                 loadNotifications();
                 loadPackages();
+                loadPackagesForSelector(); // ⭐ NEW
                 loadMixLibrary();
             } else {
                 alert("Access Denied. You are not an Admin.");
@@ -3288,87 +3326,202 @@
             }
         };
 
-        window.createMixMovie = async () => {
+        // ============================================================
+        // ⭐ NEW: MOVIE ACCESS — PACKAGES SELECTOR + EDIT FUNCTIONS
+        // ============================================================
+
+        // Cache packages for the mix-tab selector
+        function loadPackagesForSelector() {
+            onSnapshot(collection(db, 'watch_packages'), (snap) => {
+                allPackagesCache = [];
+                snap.forEach(d => allPackagesCache.push({ id: d.id, ...d.data() }));
+                renderMixPackageSelector();
+            });
+        }
+
+        function getPackageTitle(packageId) {
+            const p = allPackagesCache.find(x => x.id === packageId);
+            return p ? (p.title || 'Untitled Package') : packageId;
+        }
+
+        function renderMixPackageSelector() {
+            const box = document.getElementById('mix-package-list');
+            if (!box) return;
+            box.innerHTML = '';
+            if (allPackagesCache.length === 0) {
+                box.innerHTML = '<div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 10px;">No packages created yet. Create a package first.</div>';
+                return;
+            }
+            allPackagesCache.forEach(p => {
+                const checked = selectedRequiredPackageIds.has(p.id) ? 'checked' : '';
+                const label = document.createElement('label');
+                label.style.cssText = 'display: flex; align-items: center; gap: 8px; color: var(--text-white); cursor: pointer; font-size: 13px; padding: 8px 10px; background: var(--bg-elevated); border-radius: 8px; border: 1px solid var(--border-light);';
+                label.innerHTML = `
+                    <input type="checkbox" data-pkgid="${p.id}" ${checked} style="cursor: pointer;">
+                    <span style="flex: 1; font-weight: 700;">${p.title || 'Untitled Package'}</span>
+                    <span style="color: var(--gold); font-size: 12px; font-weight: 800;">K${p.investmentAmount || 0}</span>
+                `;
+                label.querySelector('input').addEventListener('change', (e) => {
+                    if (e.target.checked) selectedRequiredPackageIds.add(p.id);
+                    else selectedRequiredPackageIds.delete(p.id);
+                    updateMixAccessUI();
+                });
+                box.appendChild(label);
+            });
+        }
+
+        window.updateMixAccessUI = function() {
+            const checked = document.querySelector('input[name="mix-access-type"]:checked');
+            const isUpgrade = checked && checked.value === 'upgrade';
+            const selector = document.getElementById('mix-package-selector');
+            const err = document.getElementById('mix-package-err');
+            if (selector) selector.style.display = isUpgrade ? 'block' : 'none';
+            if (err) {
+                if (isUpgrade && selectedRequiredPackageIds.size === 0) err.style.display = 'block';
+                else err.style.display = 'none';
+            }
+        };
+
+        function resetMixForm() {
+            editingMixMovieId = null;
+            document.getElementById('mix-title').value = '';
+            document.getElementById('mix-desc').value = '';
+            document.getElementById('mix-category').value = 'Adventure';
+            document.getElementById('mix-cover-preview').classList.remove('show');
+            document.getElementById('mix-video-preview').classList.remove('show');
+            document.getElementById('mix-cover-preview-tag').src = '';
+            document.getElementById('mix-video-preview-tag').src = '';
+            document.getElementById('mix-cover-btn').innerText = '📁 Upload Cover';
+            document.getElementById('mix-video-btn').innerText = '📁 Upload Movie (< 4 min)';
+            uploadedMixCoverUrl = '';
+            uploadedMixVideoUrl = '';
+            uploadedMixVideoDuration = 0;
+            selectedRequiredPackageIds = new Set();
+            const freeRadio = document.querySelector('input[name="mix-access-type"][value="free"]');
+            if (freeRadio) freeRadio.checked = true;
+            const cancelBtn = document.getElementById('mix-cancel-edit-btn');
+            const submitBtn = document.getElementById('mix-submit-btn');
+            const indicator = document.getElementById('mix-edit-indicator');
+            if (cancelBtn) cancelBtn.style.display = 'none';
+            if (submitBtn) submitBtn.innerText = 'ADD TO MIX LIBRARY';
+            if (indicator) indicator.style.display = 'none';
+            renderMixPackageSelector();
+            updateMixAccessUI();
+        }
+
+        window.cancelMixEdit = function() {
+            resetMixForm();
+        };
+
+        window.saveMixMovie = async function() {
             const title = document.getElementById('mix-title').value.trim();
             const description = document.getElementById('mix-desc').value.trim();
             const category = document.getElementById('mix-category').value.trim() || 'Adventure';
+            const checkedRadio = document.querySelector('input[name="mix-access-type"]:checked');
+            const accessType = checkedRadio ? checkedRadio.value : 'free';
+            const requiredPackageIds = accessType === 'upgrade' ? Array.from(selectedRequiredPackageIds) : [];
 
             if (!title) { alert('Please enter a movie title.'); return; }
-            if (!uploadedMixCoverUrl) { alert('Please upload a movie cover.'); return; }
-            if (!uploadedMixVideoUrl) { alert('Please upload the movie.'); return; }
+
+            const isEditing = !!editingMixMovieId;
+
+            if (!isEditing) {
+                if (!uploadedMixCoverUrl) { alert('Please upload a movie cover.'); return; }
+                if (!uploadedMixVideoUrl) { alert('Please upload the movie.'); return; }
+            }
+
+            if (accessType === 'upgrade' && requiredPackageIds.length === 0) {
+                alert('Please select at least one package for UPGRADE movies.');
+                return;
+            }
 
             try {
-                await addDoc(collection(db, 'watch_movies'), {
-                    title: title,
-                    description: description,
-                    thumbnail: uploadedMixCoverUrl,
-                    videoUrl: uploadedMixVideoUrl,
-                    category: category,
-                    duration: uploadedMixVideoDuration,
-                    defaultRequiredWatchTime: Math.min(uploadedMixVideoDuration, 45),
-                    type: 'mix',
-                    status: 'published',
-                    createdAt: serverTimestamp()
-                });
+                if (isEditing) {
+                    const updateData = {
+                        title: title,
+                        description: description,
+                        category: category,
+                        accessType: accessType,
+                        requiredPackageIds: requiredPackageIds,
+                        updatedAt: serverTimestamp()
+                    };
+                    if (uploadedMixCoverUrl) updateData.thumbnail = uploadedMixCoverUrl;
+                    if (uploadedMixVideoUrl) {
+                        updateData.videoUrl = uploadedMixVideoUrl;
+                        updateData.duration = uploadedMixVideoDuration;
+                        updateData.defaultRequiredWatchTime = Math.min(uploadedMixVideoDuration, 45);
+                    }
+                    await updateDoc(doc(db, 'watch_movies', editingMixMovieId), updateData);
+                    alert('✅ Movie updated successfully!');
+                } else {
+                    await addDoc(collection(db, 'watch_movies'), {
+                        title: title,
+                        description: description,
+                        thumbnail: uploadedMixCoverUrl,
+                        videoUrl: uploadedMixVideoUrl,
+                        category: category,
+                        duration: uploadedMixVideoDuration,
+                        defaultRequiredWatchTime: Math.min(uploadedMixVideoDuration, 45),
+                        type: 'mix',
+                        accessType: accessType,
+                        requiredPackageIds: requiredPackageIds,
+                        status: 'published',
+                        createdAt: serverTimestamp()
+                    });
+                    alert('✅ Mix movie added successfully!');
+                }
+                resetMixForm();
+            } catch (err) {
+                console.error(err);
+                alert('Failed to save movie: ' + err.message);
+            }
+        };
 
-                alert('✅ Mix movie added successfully!');
+        window.editMixMovie = async function(movieId) {
+            try {
+                const snap = await getDoc(doc(db, 'watch_movies', movieId));
+                if (!snap.exists()) { alert('Movie not found.'); return; }
+                const d = snap.data();
 
-                document.getElementById('mix-title').value = '';
-                document.getElementById('mix-desc').value = '';
-                document.getElementById('mix-cover-preview').classList.remove('show');
-                document.getElementById('mix-video-preview').classList.remove('show');
-                document.getElementById('mix-cover-preview-tag').src = '';
-                document.getElementById('mix-video-preview-tag').src = '';
-                document.getElementById('mix-cover-btn').innerText = '📁 Upload Cover';
-                document.getElementById('mix-video-btn').innerText = '📁 Upload Movie (< 4 min)';
+                editingMixMovieId = movieId;
+                document.getElementById('mix-title').value = d.title || '';
+                document.getElementById('mix-desc').value = d.description || '';
+                document.getElementById('mix-category').value = d.category || 'Adventure';
+
+                const at = d.accessType === 'upgrade' ? 'upgrade' : 'free';
+                const radio = document.querySelector(`input[name="mix-access-type"][value="${at}"]`);
+                if (radio) radio.checked = true;
+
+                selectedRequiredPackageIds = new Set(Array.isArray(d.requiredPackageIds) ? d.requiredPackageIds : []);
+
+                if (d.thumbnail) {
+                    document.getElementById('mix-cover-preview-tag').src = d.thumbnail;
+                    document.getElementById('mix-cover-preview').classList.add('show');
+                    document.getElementById('mix-cover-btn').innerText = 'Change Cover (optional)';
+                }
+                if (d.videoUrl) {
+                    document.getElementById('mix-video-preview-tag').src = d.videoUrl;
+                    document.getElementById('mix-video-preview').classList.add('show');
+                    document.getElementById('mix-video-btn').innerText = 'Change Movie (optional)';
+                }
+
                 uploadedMixCoverUrl = '';
                 uploadedMixVideoUrl = '';
                 uploadedMixVideoDuration = 0;
 
-            } catch (err) {
-                console.error(err);
-                alert('Failed to add mix movie: ' + err.message);
+                document.getElementById('mix-cancel-edit-btn').style.display = 'block';
+                document.getElementById('mix-submit-btn').innerText = '💾 UPDATE MOVIE';
+                document.getElementById('mix-edit-indicator').style.display = 'block';
+
+                renderMixPackageSelector();
+                updateMixAccessUI();
+
+                document.getElementById('tab-mix').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } catch (e) {
+                console.error(e);
+                alert('Failed to load movie: ' + e.message);
             }
         };
-
-        function loadPackages() {
-            onSnapshot(
-                query(collection(db, 'watch_packages'), orderBy('createdAt', 'desc')),
-                (snap) => {
-                    const list = document.getElementById('packages-list');
-                    if (!list) return;
-                    list.innerHTML = '';
-
-                    if (snap.empty) {
-                        list.innerHTML = '<div style="color: var(--text-muted); text-align: center; padding: 20px;">No packages created yet.</div>';
-                        return;
-                    }
-
-                    snap.forEach(doc => {
-                        const d = doc.data();
-                        const statusColor = d.status === 'active' ? 'var(--emerald)'
-                                          : d.status === 'disabled' ? 'var(--danger)'
-                                          : 'var(--gold)';
-                        list.innerHTML += `
-                            <div class="row-card">
-                                <div style="display: flex; align-items: center; gap: 15px; flex: 1; min-width: 0;">
-                                    <img src="${d.thumbnail || ''}" style="height: 80px; width: 60px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border-light);">
-                                    <div class="row-info">
-                                        <div class="row-title">${d.title || 'Untitled'}</div>
-                                        <div class="row-sub">Invest: <span style="color: var(--emerald);">K${d.investmentAmount}</span> &middot; Days: <span>${d.durationDays}</span> &middot; Daily: <span style="color: var(--gold);">K${d.dailyReward}</span></div>
-                                        <div class="row-sub">Total Return: <span>K${d.totalReturn}</span> &middot; Videos/Day: <span>${d.videosPerDay}</span></div>
-                                        <div class="row-sub">Status: <span style="color: ${statusColor}; font-weight: 900; text-transform: uppercase;">${d.status}</span></div>
-                                    </div>
-                                </div>
-                                <div class="row-actions">
-                                    <button class="btn btn-reject" onclick="deletePackage('${doc.id}', '${d.anchorMovieId || ''}')">🗑️ Delete</button>
-                                </div>
-                            </div>
-                        `;
-                    });
-                }
-            );
-        }
 
         function loadMixLibrary() {
             onSnapshot(
@@ -3399,18 +3552,33 @@
 
                     snap.forEach(doc => {
                         const d = doc.data();
+                        const at = d.accessType === 'upgrade' ? 'upgrade' : 'free';
+                        const accessBadge = at === 'free'
+                            ? '<span class="badge badge-active" style="margin-left: 8px;">🆓 FREE</span>'
+                            : '<span class="badge badge-pending" style="margin-left: 8px;">👑 UPGRADE</span>';
+
+                        let requiredLine = '';
+                        if (at === 'upgrade' && Array.isArray(d.requiredPackageIds) && d.requiredPackageIds.length > 0) {
+                            const names = d.requiredPackageIds.map(id => getPackageTitle(id)).join(', ');
+                            requiredLine = `<div class="row-sub">Required: <span style="color: var(--gold);">${names}</span></div>`;
+                        } else if (at === 'upgrade') {
+                            requiredLine = `<div class="row-sub" style="color: var(--danger);">⚠️ No packages assigned — locked to everyone.</div>`;
+                        }
+
                         const div = document.createElement('div');
                         div.className = 'row-card';
                         div.innerHTML = `
                             <div style="display: flex; align-items: center; gap: 15px; flex: 1; min-width: 0;">
                                 <img src="${d.thumbnail || ''}" style="height: 80px; width: 60px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border-light);">
                                 <div class="row-info">
-                                    <div class="row-title">${d.title || 'Untitled'}</div>
+                                    <div class="row-title">${d.title || 'Untitled'} ${accessBadge}</div>
                                     <div class="row-sub">Category: <span>${d.category || 'N/A'}</span> &middot; Duration: <span>${d.duration || 0}s</span></div>
                                     <div class="row-sub">${d.description || 'No description'}</div>
+                                    ${requiredLine}
                                 </div>
                             </div>
                             <div class="row-actions">
+                                <button class="btn btn-neutral" onclick="editMixMovie('${doc.id}')">✏️ Edit</button>
                                 <button class="btn btn-reject" onclick="deleteMixMovie('${doc.id}')">🗑️ Delete</button>
                             </div>
                         `;

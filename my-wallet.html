@@ -3,23 +3,30 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#070B14">
+<meta name="theme-color" content="#080808">
 <title>E-FLICKS — My Wallet</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg-deep:#070B14;
-  --bg-sec:#0D1422;
-  --bg-card:#111B2C;
-  --primary:#20C987;
-  --primary-hi:#39E6A0;
+  --bg-deep:#080808;
+  --bg-sec:#0e0e0e;
+  --bg-card:#151515;
+  --bg-elevated:#1c1c1c;
+  --gold:#D6B15E;
+  --gold-hi:#F5D98A;
+  --gold-deep:#A87918;
+  --primary:#D6B15E;
+  --primary-hi:#F5D98A;
   --blue:#2563EB;
   --blue-hi:#3B82F6;
+  --diamond-hi:#60A5FA;
+  --green:#2ECC71;
+  --green-hi:#4ADE80;
   --text:#FFFFFF;
-  --muted:#A3AEC0;
-  --border:#202C40;
-  --gold:#D6B15E;
-  --danger:#ef4444;
+  --muted:#A5A5A5;
+  --border:rgba(214,177,94,0.18);
+  --border-strong:rgba(214,177,94,0.4);
+  --danger:#EF4444;
   --header-h:60px;
   --nav-h:64px;
 }
@@ -39,7 +46,7 @@ a{color:inherit;text-decoration:none;}
   position:fixed;top:0;left:0;right:0;height:var(--header-h);
   display:flex;align-items:center;gap:12px;
   padding:0 16px;
-  background:linear-gradient(180deg, rgba(7,11,20,.98) 0%, rgba(7,11,20,.85) 100%);
+  background:linear-gradient(180deg, rgba(8,8,8,.98) 0%, rgba(8,8,8,.88) 100%);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
   z-index:100;
   border-bottom:1px solid var(--border);
@@ -49,12 +56,12 @@ a{color:inherit;text-decoration:none;}
   display:grid;place-items:center;width:32px;height:32px;
 }
 .back-btn svg{width:24px;height:24px;fill:var(--text);}
-.header-title{font-size:18px;font-weight:900;}
+.header-title{font-size:18px;font-weight:900;color:var(--text);}
 .efl-logo{
   margin-left:auto;
   display:flex;align-items:baseline;gap:2px;font-weight:900;line-height:1;
 }
-.efl-logo .E{font-size:20px;color:var(--primary);letter-spacing:-1px;}
+.efl-logo .E{font-size:20px;color:var(--gold);letter-spacing:-1px;}
 .efl-logo .FLICKS{font-size:12px;color:var(--text);letter-spacing:1px;}
 
 /* MAIN */
@@ -66,127 +73,272 @@ main{
   width:100%;
 }
 
+.intro-note{
+  padding:0 16px 12px;
+  font-size:12px;color:var(--muted);font-weight:600;line-height:1.4;
+}
+
 .section-title{
   font-size:15px;font-weight:900;color:var(--text);
-  padding:0 16px;margin:20px 0 10px;
+  padding:0 16px;margin:24px 0 10px;
   display:flex;align-items:center;justify-content:space-between;
 }
-.section-title span{font-size:11px;color:var(--muted);font-weight:600;}
+.section-title span{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.3px;}
 
 /* WALLET CARDS */
 .wallet-card{
   margin:0 16px 16px;
   background:var(--bg-card);
   border:1px solid var(--border);
-  border-radius:16px;
+  border-radius:18px;
   padding:20px;
   position:relative;
   overflow:hidden;
-  box-shadow:0 10px 30px rgba(0,0,0,0.3);
+  box-shadow:0 10px 30px rgba(0,0,0,0.4);
 }
 .wallet-card::before{
   content:'';position:absolute;top:-50px;right:-50px;
   width:150px;height:150px;
-  background:radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%);
   border-radius:50%;
+  pointer-events:none;
 }
-.wallet-label{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
-.wallet-amount{font-size:36px;font-weight:900;display:flex;align-items:baseline;gap:4px;}
-.wallet-amount .currency{font-size:18px;font-weight:800;color:var(--muted);}
+.wallet-label{
+  font-size:11px;font-weight:800;
+  color:var(--muted);
+  text-transform:uppercase;letter-spacing:1px;
+  margin-bottom:8px;
+}
+.wallet-amount{
+  font-size:36px;font-weight:900;
+  display:flex;align-items:baseline;gap:4px;
+  font-variant-numeric:tabular-nums;
+  line-height:1.05;
+}
+.wallet-amount .currency{
+  font-size:18px;font-weight:800;color:var(--muted);
+}
 .wallet-status{
-  display:inline-block;margin-top:8px;
-  padding:4px 8px;border-radius:6px;
-  font-size:10px;font-weight:900;letter-spacing:0.5px;
+  display:inline-block;margin-top:10px;
+  padding:4px 9px;border-radius:6px;
+  font-size:9.5px;font-weight:900;letter-spacing:0.6px;
+  text-transform:uppercase;
 }
 
-/* Real Wallet */
-.real-wallet .wallet-amount{color:var(--primary);}
-.real-wallet .wallet-status{background:rgba(32,201,135,0.15);color:var(--primary-hi);}
+/* Real wallet */
+.real-wallet{
+  border-color:var(--border-strong);
+  box-shadow:0 10px 30px rgba(0,0,0,0.4), 0 0 30px rgba(214,177,94,0.06);
+}
+.real-wallet::before{
+  background:radial-gradient(circle, rgba(214,177,94,0.18) 0%, transparent 70%);
+}
+.real-wallet .wallet-amount{color:var(--gold-hi);}
+.real-wallet .wallet-status{
+  background:rgba(214,177,94,0.12);
+  color:var(--gold-hi);
+  border:1px solid var(--border);
+}
 .btn-link-wallet{
-  display:block;margin-top:16px;padding:10px;
-  background:rgba(32,201,135,0.1);border:1px solid rgba(32,201,135,0.3);
-  border-radius:10px;color:var(--primary);font-size:12px;font-weight:800;
+  display:block;margin-top:16px;padding:11px;
+  background:linear-gradient(135deg, var(--gold-deep), var(--gold) 55%, var(--gold-hi));
+  border-radius:10px;
+  color:#1a1200;
+  font-size:12px;font-weight:900;
   text-align:center;text-decoration:none;
+  letter-spacing:.4px;
+  box-shadow:0 4px 16px rgba(214,177,94,0.28);
+  transition:transform .15s;
+}
+.btn-link-wallet:active{transform:scale(.97);}
+
+/* Movies wallet */
+.movies-wallet{border-color:var(--border);}
+.movies-wallet::before{
+  background:radial-gradient(circle, rgba(214,177,94,0.1) 0%, transparent 70%);
+}
+.movies-wallet .wallet-amount{color:var(--gold);}
+.movies-wallet .wallet-status{
+  background:rgba(214,177,94,0.08);
+  color:var(--gold);
+  border:1px solid var(--border);
 }
 
-/* Movies & Diamonds Wallet */
-.movies-wallet{border-color:rgba(37,99,235,0.3);}
-.movies-wallet::before{background:radial-gradient(circle, rgba(37,99,235,0.15) 0%, transparent 70%);}
-.movies-wallet .wallet-amount{color:var(--blue-hi);}
-.movies-wallet .wallet-status{background:rgba(37,99,235,0.15);color:var(--blue-hi);}
-
-.movies-stats{
-  display:flex;gap:10px;margin-top:16px;
-}
+.movies-stats{display:flex;gap:10px;margin-top:16px;}
 .m-stat{
-  flex:1;background:rgba(255,255,255,0.03);border:1px solid var(--border);
-  padding:10px;border-radius:10px;text-align:center;
+  flex:1;
+  background:var(--bg-elevated);
+  border:1px solid var(--border);
+  padding:10px;
+  border-radius:10px;
+  text-align:center;
 }
-.m-stat-val{font-size:16px;font-weight:900;color:var(--text);}
-.m-stat-label{font-size:9px;font-weight:800;color:var(--muted);text-transform:uppercase;margin-top:2px;}
+.m-stat-val{font-size:17px;font-weight:900;color:var(--text);}
+.m-stat-label{
+  font-size:9px;font-weight:800;
+  color:var(--muted);
+  text-transform:uppercase;
+  margin-top:3px;letter-spacing:.4px;
+}
 
-/* Diamonds Wallet */
-.diamond-wallet{border-color:rgba(59,130,246,0.4);}
-.diamond-wallet .wallet-amount{color:#60A5FA;} /* Lighter blue for diamond */
-.diamond-wallet .wallet-status{background:rgba(96,165,250,0.15);color:#60A5FA;}
+/* Diamonds wallet */
+.diamond-wallet{border-color:rgba(96,165,250,0.35);}
+.diamond-wallet::before{
+  background:radial-gradient(circle, rgba(96,165,250,0.15) 0%, transparent 70%);
+}
+.diamond-wallet .wallet-amount{color:var(--diamond-hi);}
+.diamond-wallet .wallet-status{
+  background:rgba(96,165,250,0.12);
+  color:var(--diamond-hi);
+  border:1px solid rgba(96,165,250,0.3);
+}
+.diamond-hint{
+  margin-top:12px;
+  font-size:11px;color:var(--muted);
+  font-weight:600;line-height:1.5;
+}
 
 /* PACKAGE RECORDS */
 .package-list{padding:0 16px;}
 .package-card{
-  background:var(--bg-card);border:1px solid var(--border);border-radius:12px;
-  padding:12px;display:flex;gap:12px;margin-bottom:12px;align-items:center;
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:14px;
+  display:flex;gap:12px;
+  margin-bottom:12px;
+  align-items:center;
 }
-.pkg-img{ width:80px;height:60px;border-radius:8px;object-fit:cover;background:#000;flex-shrink:0; }
+.pkg-img{
+  width:80px;height:60px;
+  border-radius:8px;
+  object-fit:cover;
+  background:#000;
+  flex-shrink:0;
+  border:1px solid var(--border);
+}
 .pkg-details{flex:1;min-width:0;}
-.pkg-title{font-size:14px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.pkg-dates{font-size:10px;color:var(--muted);font-weight:600;margin-top:2px;}
-.pkg-progress-wrap{display:flex;align-items:center;gap:8px;margin-top:8px;}
-.pkg-bar{flex:1;height:4px;background:rgba(255,255,255,0.1);border-radius:2px;overflow:hidden;}
-.pkg-fill{height:100%;background:var(--primary);width:0%;}
-.pkg-status{font-size:9px;font-weight:900;padding:2px 6px;border-radius:4px;text-transform:uppercase;white-space:nowrap;}
-.pkg-status.active{background:rgba(37,99,235,0.15);color:var(--blue-hi);}
-.pkg-status.completed{background:rgba(32,201,135,0.15);color:var(--primary-hi);}
-.pkg-status.expired{background:rgba(239,68,68,0.15);color:var(--danger);}
+.pkg-title{
+  font-size:13.5px;font-weight:800;color:var(--text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.pkg-dates{
+  font-size:10.5px;color:var(--muted);font-weight:600;
+  margin-top:3px;
+}
+.pkg-progress-wrap{display:flex;align-items:center;gap:8px;margin-top:10px;}
+.pkg-bar{
+  flex:1;height:5px;
+  background:rgba(255,255,255,0.06);
+  border-radius:3px;overflow:hidden;
+}
+.pkg-fill{
+  height:100%;
+  background:linear-gradient(90deg, var(--gold-deep), var(--gold-hi));
+  width:0%;
+  border-radius:3px;
+  transition:width .5s ease;
+  box-shadow:0 0 8px rgba(214,177,94,0.35);
+}
+.pkg-status{
+  font-size:9px;font-weight:900;
+  padding:3px 7px;border-radius:5px;
+  text-transform:uppercase;
+  white-space:nowrap;
+  letter-spacing:.4px;
+}
+.pkg-status.active{
+  background:rgba(46,204,113,0.14);
+  color:var(--green-hi);
+  border:1px solid rgba(46,204,113,0.3);
+}
+.pkg-status.completed{
+  background:rgba(214,177,94,0.14);
+  color:var(--gold-hi);
+  border:1px solid var(--border-strong);
+}
+.pkg-status.expired{
+  background:rgba(239,68,68,0.14);
+  color:#FCA5A5;
+  border:1px solid rgba(239,68,68,0.3);
+}
 
 /* VIEWING HISTORY */
 .history-list{padding:0 16px;}
 .history-item{
   display:flex;justify-content:space-between;align-items:center;
-  padding:12px 0;border-bottom:1px solid var(--border);
+  padding:14px 0;
+  border-bottom:1px solid var(--border);
 }
 .history-item:last-child{border-bottom:none;}
-.h-left{display:flex;flex-direction:column;gap:2px;}
-.h-title{font-size:13px;font-weight:700;color:var(--text);}
+.h-left{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1;padding-right:12px;}
+.h-title{
+  font-size:13px;font-weight:700;color:var(--text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
 .h-date{font-size:11px;color:var(--muted);font-weight:600;}
-.h-right{text-align:right;}
-.h-days{font-size:14px;font-weight:900;color:var(--primary-hi);}
-.h-label{font-size:9px;color:var(--muted);text-transform:uppercase;font-weight:800;}
+.h-right{text-align:right;flex-shrink:0;}
+.h-days{font-size:14px;font-weight:900;color:var(--gold-hi);font-variant-numeric:tabular-nums;}
+.h-label{
+  font-size:9px;color:var(--muted);
+  text-transform:uppercase;font-weight:800;
+  letter-spacing:.4px;margin-top:2px;
+}
 
-/* Empty States & Skeleton */
-.empty-state{text-align:center;padding:30px 20px;background:var(--bg-card);border:1px dashed var(--border);border-radius:12px;margin:0 16px;}
-.empty-state svg{width:32px;height:32px;fill:var(--muted);margin-bottom:8px;}
-.empty-state p{font-size:12px;color:var(--muted);font-weight:600;}
-.skeleton-box{background:linear-gradient(90deg, #182130 0%, #202a3d 50%, #182130 100%);background-size:200% 100%;animation:shimmer 1.6s infinite;border-radius:12px;}
+/* EMPTY & SKELETON */
+.empty-state{
+  text-align:center;
+  padding:30px 20px;
+  background:var(--bg-card);
+  border:1px dashed var(--border);
+  border-radius:14px;
+  margin:0;
+}
+.empty-state svg{
+  width:32px;height:32px;fill:var(--muted);
+  margin-bottom:10px;
+}
+.empty-state p{
+  font-size:12px;color:var(--muted);font-weight:600;line-height:1.4;
+}
+.skeleton-box{
+  background:linear-gradient(90deg,#151515 0%,#1e1e1e 50%,#151515 100%);
+  background-size:200% 100%;
+  animation:shimmer 1.6s infinite;
+  border-radius:12px;
+}
 @keyframes shimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
 
 /* BOTTOM NAV */
 .bottom-nav{
   position:fixed;bottom:0;left:0;right:0;height:var(--nav-h);
   padding-bottom:env(safe-area-inset-bottom,0px);
-  background:rgba(7,11,20,.98);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  background:rgba(8,8,8,.98);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   border-top:1px solid var(--border);
-  display:flex;justify-content:space-around;align-items:center;z-index:200;
+  display:flex;justify-content:space-around;align-items:center;
+  z-index:200;
 }
 .nav-item{
   flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
-  padding:6px 0;cursor:pointer;color:var(--muted);transition:color .2s;position:relative;
+  padding:6px 0;cursor:pointer;
+  color:var(--muted);transition:color .2s;
+  position:relative;
 }
 .nav-item svg{width:22px;height:22px;fill:currentColor;}
 .nav-item .label{font-size:9.5px;font-weight:800;}
-.nav-item.active{color:var(--primary);}
+.nav-item.active{color:var(--gold);}
 .nav-item.active::before{
   content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
-  width:26px;height:2.5px;border-radius:0 0 3px 3px;background:var(--primary);
+  width:26px;height:2.5px;border-radius:0 0 3px 3px;
+  background:var(--gold);
+}
+
+/* SMALL PHONES */
+@media (max-width:360px){
+  .wallet-amount{font-size:30px;}
+  .pkg-img{width:64px;height:48px;}
+  .pkg-title{font-size:12.5px;}
+  .h-title{font-size:12px;}
 }
 </style>
 </head>
@@ -205,7 +357,7 @@ main{
 
 <!-- MAIN CONTENT -->
 <main>
-  <div style="padding:0 16px 10px;font-size:12px;color:var(--muted);font-weight:600;">
+  <div class="intro-note">
     Manage your movie viewing records and wallet information.
   </div>
 
@@ -224,11 +376,11 @@ main{
   <div class="wallet-card movies-wallet">
     <div class="wallet-label">E-FLICKS Movies Balance</div>
     <div class="wallet-amount">
-      <span class="currency">K</span>
+      <span class="currency" id="moviesCurrency">K</span>
       <span id="moviesBalance">0.00</span>
     </div>
     <div class="wallet-status">NON-CASH DEMONSTRATION</div>
-    
+
     <div class="movies-stats">
       <div class="m-stat">
         <div class="m-stat-val" id="completedPkgCount">0</div>
@@ -244,11 +396,11 @@ main{
   <!-- 3. DIAMOND BALANCE -->
   <div class="wallet-card diamond-wallet">
     <div class="wallet-label">E-FLICKS Diamonds 💎</div>
-    <div class="wallet-amount" style="color:#60A5FA;">
+    <div class="wallet-amount">
       <span id="diamondBalance">0</span>
     </div>
     <div class="wallet-status">EARNED FROM FREE MOVIES</div>
-    <div style="margin-top:12px; font-size:11px; color:var(--muted); font-weight:600; line-height:1.4;">
+    <div class="diamond-hint">
       Use your diamonds in the upcoming spin wheel to convert them into real wallet cash!
     </div>
   </div>
@@ -258,8 +410,8 @@ main{
     Package Records <span>Independent Tracking</span>
   </div>
   <div class="package-list" id="packageList">
-    <div class="skeleton-box" style="height:80px;margin-bottom:10px;"></div>
-    <div class="skeleton-box" style="height:80px;margin-bottom:10px;"></div>
+    <div class="skeleton-box" style="height:86px;margin-bottom:10px;"></div>
+    <div class="skeleton-box" style="height:86px;margin-bottom:10px;"></div>
   </div>
 
   <!-- 5. VIEWING HISTORY -->
@@ -267,8 +419,8 @@ main{
     Viewing History <span>Recent Activity</span>
   </div>
   <div class="history-list" id="historyList">
-    <div class="skeleton-box" style="height:50px;margin-bottom:8px;"></div>
-    <div class="skeleton-box" style="height:50px;margin-bottom:8px;"></div>
+    <div class="skeleton-box" style="height:52px;margin-bottom:8px;"></div>
+    <div class="skeleton-box" style="height:52px;margin-bottom:8px;"></div>
   </div>
 </main>
 
@@ -296,8 +448,15 @@ main{
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
 import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app-check.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, collection, query, where, orderBy, getDocs } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
+/* ⭐ CURRENCY MODULE — one source of truth for all money display ⭐ */
+import { formatZMWPrice, getCurrency, getCurrencyMeta, warmupCurrency } from "./currency.js";
+warmupCurrency(); // pre-fetch rates in background
+
+/* ================================================================
+ * FIREBASE INIT (unchanged)
+ * ================================================================ */
 const firebaseConfig = {
   apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
   authDomain: "jakipot.firebaseapp.com",
@@ -309,109 +468,233 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-initializeAppCheck(app, { provider: new ReCaptchaV3Provider('6LdTwQsuAAAAAITxU1ur4P5_lw3Qg3pltPqO3D3H'), isTokenAutoRefreshEnabled: true });
+initializeAppCheck(app, {
+  provider: new ReCaptchaV3Provider('6LdTwQsuAAAAAITxU1ur4P5_lw3Qg3pltPqO3D3H'),
+  isTokenAutoRefreshEnabled: true
+});
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-let currentUser = null;
-const CURRENCY_MAP = { 'ZMW': 'K', 'USD': '$', 'NGN': '₦', 'EUR': '€', 'GBP': '£', 'ZAR': 'R', 'KES': 'KSh' };
-let currentCurrencySymbol = 'K';
+/* ================================================================
+ * STATE & CONSTANTS
+ * ================================================================ */
+const LUSAKA_TZ = 'Africa/Lusaka';
+const DAY_MS = 24 * 60 * 60 * 1000;
+const FALLBACK_THUMB = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect fill="%23151515" width="100" height="100"/><text x="50%25" y="50%25" fill="%23D6B15E" font-size="28" text-anchor="middle" dominant-baseline="middle">🎬</text></svg>';
 
+let currentUser = null;
+
+/* ================================================================
+ * HELPERS
+ * ================================================================ */
+function formatDateLusaka(d) {
+  if (!d) return 'N/A';
+  try {
+    return new Date(d).toLocaleDateString('en-GB', {
+      timeZone: LUSAKA_TZ,
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric'
+    });
+  } catch {
+    return 'N/A';
+  }
+}
+
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+function escapeAttr(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+/* ================================================================
+ * AUTH BOOT
+ * ================================================================ */
 onAuthStateChanged(auth, async (user) => {
   if (!user) { window.location.replace('login.html'); return; }
   currentUser = user;
 
   try {
-    await loadUserAndCurrency();
-    await loadWallets();
-    await loadInvestmentsAndHistory();
+    // Display currency symbol first so header is correct immediately
+    const code = getCurrency();
+    const meta = getCurrencyMeta(code);
+    document.getElementById('realCurrency').textContent = meta.symbol;
+    document.getElementById('moviesCurrency').textContent = meta.symbol;
+
+    // Load wallets + investments in parallel
+    await Promise.all([
+      loadWallets(),
+      loadInvestmentsAndHistory()
+    ]);
   } catch (err) {
     console.error("Error loading wallet data:", err);
   }
 });
 
-async function loadUserAndCurrency() {
-  const snap = await getDoc(doc(db, 'users', currentUser.uid));
-  if (snap.exists()) {
-    const data = snap.data();
-    const code = data.currency || 'ZMW';
-    currentCurrencySymbol = CURRENCY_MAP[code] || code;
-    document.getElementById('realCurrency').textContent = currentCurrencySymbol;
-  }
-}
-
+/* ================================================================
+ * WALLETS — real + demo + diamonds
+ * ================================================================ */
 async function loadWallets() {
-  // Real JAKIPOT Wallet
+  const code = getCurrency();
+
+  // --- 1. Real JAKIPOT wallet (stored in ZMW internally) ---
+  let realBalZMW = 0;
   try {
     const realSnap = await getDoc(doc(db, 'wallets', currentUser.uid));
     if (realSnap.exists()) {
-      const bal = realSnap.data().balance || 0;
-      document.getElementById('realBalance').textContent = bal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      realBalZMW = Number(realSnap.data().balance || 0);
     }
-  } catch (e) { console.warn("Real wallet read failed:", e); }
+  } catch (e) { console.warn('[E-FLICKS] Real wallet read failed:', e); }
 
-  // E-FLICKS Demonstration Wallet (Money & Diamonds)
+  // --- 2. E-FLICKS watch wallet (money + diamonds) ---
+  let moviesBalZMW = 0;
+  let diamonds = 0;
   try {
     const moviesSnap = await getDoc(doc(db, 'watch_wallet', currentUser.uid));
     if (moviesSnap.exists()) {
-      const bal = moviesSnap.data().balance || 0;
-      document.getElementById('moviesBalance').textContent = bal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      
-      // DIAMONDS FETCH
-      const diamonds = moviesSnap.data().diamonds || 0;
-      document.getElementById('diamondBalance').textContent = diamonds;
+      moviesBalZMW = Number(moviesSnap.data().balance || 0);
+      diamonds = Number(moviesSnap.data().diamonds || 0);
     }
-  } catch (e) { console.warn("Movies wallet read failed:", e); }
-}
+  } catch (e) { console.warn('[E-FLICKS] Watch wallet read failed:', e); }
 
-async function loadInvestmentsAndHistory() {
-  const q = query(collection(db, 'watch_investments'), where('uid', '==', currentUser.uid), orderBy('createdAt', 'desc'));
-  let invSnap;
-  try { invSnap = await getDocs(q); } 
-  catch (e) {
-    // Fallback if index is missing
-    const q2 = query(collection(db, 'watch_investments'), where('uid', '==', currentUser.uid));
-    invSnap = await getDocs(q2);
+  // --- 3. Format both money values using currency.js ---
+  // withSymbol: false — we have a separate <span class="currency"> for the symbol
+  try {
+    const realDisplay = await formatZMWPrice(realBalZMW, code, { withSymbol: false });
+    document.getElementById('realBalance').textContent = realDisplay;
+  } catch (e) {
+    document.getElementById('realBalance').textContent =
+      realBalZMW.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
-  const investments = [];
-  invSnap.forEach(d => investments.push({ id: d.id, ...d.data() }));
+  try {
+    const moviesDisplay = await formatZMWPrice(moviesBalZMW, code, { withSymbol: false });
+    document.getElementById('moviesBalance').textContent = moviesDisplay;
+  } catch (e) {
+    document.getElementById('moviesBalance').textContent =
+      moviesBalZMW.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
 
-  const packageListEl = document.getElementById('packageList');
-  const historyListEl = document.getElementById('historyList');
-  packageListEl.innerHTML = '';
-  historyListEl.innerHTML = '';
+  // --- 4. Diamonds (not currency, raw integer) ---
+  document.getElementById('diamondBalance').textContent = diamonds.toLocaleString();
+}
 
-  if (investments.length === 0) {
-    packageListEl.innerHTML = `<div class="empty-state"><svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg><p>No package records found.</p></div>`;
-    historyListEl.innerHTML = `<div class="empty-state"><p>No viewing history yet.</p></div>`;
+/* ================================================================
+ * INVESTMENTS + HISTORY
+ * ================================================================ */
+async function loadInvestmentsAndHistory() {
+  // --- 1. Fetch investments (no orderBy — avoids composite index) ---
+  let invSnap;
+  try {
+    invSnap = await getDocs(
+      query(collection(db, 'watch_investments'), where('uid', '==', currentUser.uid))
+    );
+  } catch (e) {
+    console.error('[E-FLICKS] Investment query failed:', e);
+    showRecordsError();
     return;
   }
 
+  const investments = invSnap.docs
+    .map(d => ({ id: d.id, ...d.data() }))
+    .sort((a, b) => {
+      const aT = a.createdAt?.toMillis?.() || 0;
+      const bT = b.createdAt?.toMillis?.() || 0;
+      return bT - aT; // newest first
+    });
+
+  const packageListEl = document.getElementById('packageList');
+  const historyListEl = document.getElementById('historyList');
+
+  if (investments.length === 0) {
+    packageListEl.innerHTML = `
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+        <p>No package records found.</p>
+      </div>`;
+    historyListEl.innerHTML = `
+      <div class="empty-state">
+        <p>No viewing history yet.</p>
+      </div>`;
+    document.getElementById('completedPkgCount').textContent = '0';
+    document.getElementById('pendingPkgCount').textContent = '0';
+    return;
+  }
+
+  // --- 2. Batch-load packages (max 30 per `in`) ---
+  const pkgIds = [...new Set(investments.map(i => i.packageId).filter(Boolean))];
+  const pkgMap = {};
+  for (let i = 0; i < pkgIds.length; i += 30) {
+    const chunk = pkgIds.slice(i, i + 30);
+    try {
+      const pq = query(collection(db, 'watch_packages'), where('__name__', 'in', chunk));
+      const ps = await getDocs(pq);
+      ps.forEach(d => { pkgMap[d.id] = d.data(); });
+    } catch (e) { console.warn('[E-FLICKS] Package batch load failed:', e); }
+  }
+
+  // --- 3. Batch-load daily_tasks (max 30 investments per `in`) ---
+  const invIds = investments.map(i => i.id);
+  const tasksByInv = {};
+  for (let i = 0; i < invIds.length; i += 30) {
+    const chunk = invIds.slice(i, i + 30);
+    try {
+      const tq = query(collection(db, 'daily_tasks'), where('investmentId', 'in', chunk));
+      const ts = await getDocs(tq);
+      ts.forEach(d => {
+        const t = { id: d.id, ...d.data() };
+        const iid = t.investmentId;
+        if (!iid) return;
+        if (!tasksByInv[iid]) tasksByInv[iid] = [];
+        tasksByInv[iid].push(t);
+      });
+    } catch (e) { console.warn('[E-FLICKS] Tasks batch load failed:', e); }
+  }
+
+  // --- 4. Render each investment ---
+  packageListEl.innerHTML = '';
+  historyListEl.innerHTML = '';
+
+  const code = getCurrency();
   let completedCount = 0;
   let pendingCount = 0;
 
   for (const inv of investments) {
-    let pkgTitle = inv.packageTitle || 'Movie Package';
-    let pkgCover = inv.anchorImage || '';
-    
-    if (inv.packageId) {
-      try {
-        const pSnap = await getDoc(doc(db, 'watch_packages', inv.packageId));
-        if (pSnap.exists()) {
-          pkgTitle = pSnap.data().title || pkgTitle;
-          pkgCover = pSnap.data().thumbnail || pkgCover;
-        }
-      } catch (err) {}
-    }
+    const pkg = pkgMap[inv.packageId] || {};
+    const pkgTitle = pkg.title || inv.packageTitle || 'Movie Package';
+    const pkgCover = pkg.thumbnail || inv.anchorImage || '';
+    const pkgDailyReward = Number(pkg.dailyReward || 0);
+    const pkgVideosPerDay = Number(pkg.videosPerDay || inv.videosPerDay || 4);
 
+    // Count completed days from daily_tasks
+    const tasks = tasksByInv[inv.id] || [];
+    let completedDays = 0;
+    tasks.forEach(t => {
+      const req = Number(t.videosRequired || pkgVideosPerDay);
+      const claimed = Number(t.videosClaimed || 0);
+      if (t.status === 'claimed' || claimed >= req) completedDays++;
+    });
+
+    // Duration + dates (Africa/Lusaka)
+    const totalDays = Number(inv.durationDays || pkg.durationDays || 0);
+    const startMs = inv.createdAt?.toMillis?.() || null;
+    const endMs = startMs && totalDays ? startMs + totalDays * DAY_MS : null;
+    const startStr = startMs ? formatDateLusaka(new Date(startMs)) : 'N/A';
+    const endStr = endMs ? formatDateLusaka(new Date(endMs)) : 'N/A';
+
+    // Status
     let statusLabel = 'IN PROGRESS';
     let statusClass = 'active';
-    if (inv.status === 'completed' || inv.daysCompleted >= inv.durationDays) {
+    if (inv.status === 'completed' || (totalDays > 0 && completedDays >= totalDays)) {
       statusLabel = 'COMPLETED';
       statusClass = 'completed';
       completedCount++;
-    } else if (inv.status === 'expired') {
+    } else if (inv.status === 'expired' || (endMs && Date.now() > endMs)) {
       statusLabel = 'EXPIRED';
       statusClass = 'expired';
       pendingCount++;
@@ -419,38 +702,44 @@ async function loadInvestmentsAndHistory() {
       pendingCount++;
     }
 
-    const daysDone = inv.daysCompleted || 0;
-    const totalDays = inv.durationDays || 1;
-    const pct = Math.min((daysDone / totalDays) * 100, 100);
+    // Progress
+    const pct = totalDays > 0 ? Math.min((completedDays / totalDays) * 100, 100) : 0;
 
-    const startDate = inv.startDate?.toDate() ? inv.startDate.toDate().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'N/A';
-    const endDate = inv.endDate?.toDate() ? inv.endDate.toDate().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'N/A';
-
+    // --- Package card ---
     packageListEl.insertAdjacentHTML('beforeend', `
       <div class="package-card">
-        <img class="pkg-img" src="${pkgCover || 'data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect fill=%22%23111B2C%22 width=%22100%22 height=%22100%22/></svg>'}" alt="Cover">
+        <img class="pkg-img" src="${escapeAttr(pkgCover || FALLBACK_THUMB)}" alt="" loading="lazy" onerror="this.src='${FALLBACK_THUMB}'">
         <div class="pkg-details">
-          <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-            <div class="pkg-title">${pkgTitle}</div>
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <div class="pkg-title">${escapeHtml(pkgTitle)}</div>
             <div class="pkg-status ${statusClass}">${statusLabel}</div>
           </div>
-          <div class="pkg-dates">${startDate} - ${endDate}</div>
+          <div class="pkg-dates">${escapeHtml(startStr)} → ${escapeHtml(endStr)}</div>
           <div class="pkg-progress-wrap">
-            <div class="pkg-bar"><div class="pkg-fill" style="width:${pct}%"></div></div>
-            <span style="font-size:10px;font-weight:800;color:var(--muted);">${daysDone}/${totalDays}d</span>
+            <div class="pkg-bar"><div class="pkg-fill" style="width:${pct.toFixed(1)}%"></div></div>
+            <span style="font-size:10px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;">${completedDays}/${totalDays || '?'}d</span>
           </div>
         </div>
       </div>
     `);
 
+    // --- History entry: demo earned = dailyReward × completedDays, converted ---
+    const demoEarnedZMW = pkgDailyReward * completedDays;
+    let demoEarnedDisplay;
+    try {
+      demoEarnedDisplay = await formatZMWPrice(demoEarnedZMW, code);
+    } catch {
+      demoEarnedDisplay = demoEarnedZMW.toFixed(2);
+    }
+
     historyListEl.insertAdjacentHTML('beforeend', `
       <div class="history-item">
         <div class="h-left">
-          <div class="h-title">${pkgTitle}</div>
-          <div class="h-date">Watched ${daysDone} of ${totalDays} days</div>
+          <div class="h-title">${escapeHtml(pkgTitle)}</div>
+          <div class="h-date">Watched ${completedDays} of ${totalDays || '?'} days</div>
         </div>
         <div class="h-right">
-          <div class="h-days">${inv.totalClaimed || 0} K</div>
+          <div class="h-days">${escapeHtml(demoEarnedDisplay)}</div>
           <div class="h-label">Demo Earned</div>
         </div>
       </div>
@@ -459,6 +748,18 @@ async function loadInvestmentsAndHistory() {
 
   document.getElementById('completedPkgCount').textContent = completedCount;
   document.getElementById('pendingPkgCount').textContent = pendingCount;
+}
+
+/* ================================================================
+ * ERROR STATE
+ * ================================================================ */
+function showRecordsError() {
+  document.getElementById('packageList').innerHTML = `
+    <div class="empty-state">
+      <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+      <p>Could not load package records. Please refresh the page.</p>
+    </div>`;
+  document.getElementById('historyList').innerHTML = '';
 }
 </script>
 </body>
