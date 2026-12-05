@@ -8,7 +8,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  /* E-FLICKS PREMIUM BLACK & GOLD */
   --bg-deep:#080808;
   --bg-card:#181818;
   --bg-elevated:#111111;
@@ -29,9 +28,7 @@ html,body{height:100%;}
 body{ background:var(--bg-deep); color:var(--text); overflow-x:hidden; min-height:100vh; padding-bottom:40px; }
 .movie-info { -webkit-user-select: none; user-select: none; }
 
-/* ============================================
-   TOP HEADER
-   ============================================ */
+/* HEADER */
 .top-header{
   position:relative; height:var(--header-h);
   display:flex; align-items:center; justify-content:space-between;
@@ -64,9 +61,7 @@ body{ background:var(--bg-deep); color:var(--text); overflow-x:hidden; min-heigh
   border:1px solid rgba(37,99,235,0.35);
 }
 
-/* ============================================
-   MAIN / PLAYER
-   ============================================ */
+/* PLAYER */
 main{ min-height:100vh; padding-top:0; }
 
 .player-wrapper{
@@ -74,6 +69,7 @@ main{ min-height:100vh; padding-top:0; }
   background:#000; z-index:10;
   animation:efPlayerGlow 5s ease-in-out infinite;
   will-change:box-shadow;
+  -webkit-user-select:none; user-select:none;
 }
 @keyframes efPlayerGlow {
   0%, 100% { box-shadow: 0 0 20px rgba(212,175,55,0.06); }
@@ -83,11 +79,11 @@ main{ min-height:100vh; padding-top:0; }
   .player-wrapper { animation:none; box-shadow:0 0 20px rgba(212,175,55,0.08); }
 }
 
-video{ width:100%; height:100%; object-fit:contain; display:block; }
+video{
+  width:100%; height:100%; object-fit:contain; display:block;
+  pointer-events:none;
+}
 
-/* ============================================
-   ANIMATED E-FLICKS WATERMARK (premium branding)
-   ============================================ */
 .eflicks-watermark{
   position:absolute; top:12px; right:12px;
   display:inline-flex; align-items:center; gap:6px;
@@ -95,8 +91,7 @@ video{ width:100%; height:100%; object-fit:contain; display:block; }
   padding:4px 8px;
   background:rgba(0,0,0,0.35);
   border-radius:8px;
-  backdrop-filter:blur(2px);
-  -webkit-backdrop-filter:blur(2px);
+  backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
 }
 .eflicks-symbol{
   width:16px; height:16px; flex-shrink:0;
@@ -111,14 +106,11 @@ video{ width:100%; height:100%; object-fit:contain; display:block; }
 .eflicks-wordmark{
   font-size:12px; font-weight:900; letter-spacing:1.2px;
   background: linear-gradient(90deg,
-      #A87918 0%, #D4AF37 20%, #F5D76E 40%,
-      #FFFFFF 50%,
+      #A87918 0%, #D4AF37 20%, #F5D76E 40%, #FFFFFF 50%,
       #F5D76E 60%, #D4AF37 80%, #A87918 100%);
   background-size:200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
   animation:efWordShimmer 5s ease-in-out infinite;
   will-change:background-position;
 }
@@ -131,15 +123,12 @@ video{ width:100%; height:100%; object-fit:contain; display:block; }
   .eflicks-wordmark {
     animation:none;
     background: linear-gradient(90deg, #D4AF37, #F5D76E);
-    -webkit-background-clip: text;
-    background-clip: text;
+    -webkit-background-clip: text; background-clip: text;
     -webkit-text-fill-color: transparent;
   }
 }
 
-/* ============================================
-   PRE-PLAY OVERLAY
-   ============================================ */
+/* PRE-PLAY */
 .pre-play-overlay{
   position:absolute; inset:0; background-size:cover; background-position:center;
   display:flex; flex-direction:column; align-items:center; justify-content:center;
@@ -165,9 +154,7 @@ video{ width:100%; height:100%; object-fit:contain; display:block; }
 }
 .pre-play-duration{ margin-top:4px; font-size:13px; font-weight:600; color:#ddd; }
 
-/* ============================================
-   CUSTOM CONTROLS
-   ============================================ */
+/* CONTROLS */
 .custom-controls{
   position:absolute; bottom:0; left:0; right:0;
   background:linear-gradient(0deg, rgba(0,0,0,0.92) 0%, transparent 100%);
@@ -180,6 +167,7 @@ video{ width:100%; height:100%; object-fit:contain; display:block; }
 input[type="range"].timeline{
   -webkit-appearance:none; width:100%; height:4px;
   background:rgba(255,255,255,0.2); border-radius:2px; outline:none;
+  pointer-events: none;
 }
 input[type="range"].timeline::-webkit-slider-thumb{
   -webkit-appearance:none; width:12px; height:12px;
@@ -200,17 +188,8 @@ input[type="range"].timeline::-webkit-slider-thumb{
 }
 .ctrl-btn svg{width:20px;height:20px;fill:#fff;}
 .time-display{ font-size:12px; font-weight:600; color:#ddd; font-variant-numeric:tabular-nums; }
-.speed-btn{
-  background:rgba(212,175,55,0.2);
-  border:1px solid rgba(212,175,55,0.4);
-  border-radius:4px; color:var(--gold-bright);
-  font-size:12px; font-weight:800; padding:4px 8px;
-  cursor:pointer;
-}
 
-/* ============================================
-   SPINNER, UP NEXT, ERROR
-   ============================================ */
+/* SPINNER, UP NEXT, ERROR, COMPLETE */
 .spinner{
   position:absolute; top:50%; left:50%;
   transform:translate(-50%,-50%);
@@ -259,9 +238,7 @@ input[type="range"].timeline::-webkit-slider-thumb{
 .error-overlay h3{color:#ef4444;margin-bottom:8px;}
 .error-overlay p{color:var(--muted);font-size:13px;}
 
-/* ============================================
-   MOVIE INFO SECTION
-   ============================================ */
+/* MOVIE INFO */
 .movie-info{ padding:20px 16px; }
 
 .live-balances{ display:flex; gap:12px; margin-bottom:16px; }
@@ -308,13 +285,12 @@ input[type="range"].timeline::-webkit-slider-thumb{
 .info-title{
   font-size:22px; font-weight:900; line-height:1.2; margin-bottom:8px;
   background: linear-gradient(90deg, #FFFFFF, #F5D76E);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
 }
 .info-desc{ font-size:14px; line-height:1.5; color:var(--muted); margin-bottom:16px; }
 
+/* FREE-MODE PROGRESS CARD */
 .progress-card{
   background:var(--bg-card);
   border:1px solid var(--border);
@@ -344,6 +320,37 @@ input[type="range"].timeline::-webkit-slider-thumb{
 .btn-claim:active{transform:scale(.97);}
 .btn-claim:disabled{opacity:0.5;cursor:not-allowed;}
 
+/* TASK MODE INFO CARD (info only, no counter) */
+.task-info-card{
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:12px; padding:14px 16px;
+  display:flex; align-items:center; gap:12px;
+}
+.task-info-icon{
+  width:38px; height:38px; border-radius:10px;
+  background:linear-gradient(135deg,var(--gold-deep),var(--gold-bright));
+  display:grid; place-items:center; flex-shrink:0;
+  color:#1a1200; font-size:18px; font-weight:900;
+}
+.task-info-text{ flex:1; }
+.task-info-title{ font-size:13px; font-weight:800; color:var(--gold-bright); margin-bottom:2px; }
+.task-info-sub{ font-size:11.5px; color:var(--muted); line-height:1.4; }
+
+/* REDIRECT CARD (upgrade opened without taskId) */
+.task-redirect-card{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:12px;padding:24px 16px;text-align:center;
+}
+.task-redirect-card h3{font-size:16px;font-weight:800;color:var(--gold-bright);margin-bottom:8px;}
+.task-redirect-card p{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:20px;}
+.task-redirect-btn{
+  display:inline-block;padding:14px 24px;border-radius:10px;
+  background:linear-gradient(135deg,var(--gold-deep),var(--gold) 50%,var(--gold-bright));
+  color:#1a1200;font-size:13px;font-weight:900;text-decoration:none;
+  letter-spacing:.4px;box-shadow:0 4px 18px rgba(212,175,55,0.35);
+}
+
 @media (max-width:360px){
   .wallet-pill{padding:5px 9px;font-size:12px;}
   .eflicks-wordmark{font-size:11px;letter-spacing:1px;}
@@ -354,7 +361,6 @@ input[type="range"].timeline::-webkit-slider-thumb{
 </head>
 <body>
 
-<!-- Hidden SVG gradient defs used by the animated logo symbol -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
     <linearGradient id="efGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -371,23 +377,27 @@ input[type="range"].timeline::-webkit-slider-thumb{
     Back
   </button>
   <div class="header-wallet">
-    <div class="wallet-pill money" id="headerMoneyPill"><span id="headerMoney">K0.00</span></div>
+    <div class="wallet-pill money"><span id="headerMoney">$0.00</span></div>
     <div class="wallet-pill diamond"><span>💎</span> <span id="headerDiamond">0</span></div>
   </div>
 </header>
 
 <main>
-  <div class="player-wrapper" id="playerWrapper">
+  <div class="player-wrapper" id="playerWrapper" oncontextmenu="return false;">
     <div class="error-overlay" id="errorOverlay">
       <h3>Video Unavailable</h3>
       <p>The video URL is missing or invalid.</p>
     </div>
 
-    <!-- Native download/context-menu restrictions removed as requested.
-         Custom controls still drive playback. -->
-    <video id="videoElement" playsinline preload="metadata"></video>
+    <video
+      id="videoElement"
+      playsinline
+      preload="metadata"
+      disablePictureInPicture
+      controlsList="nodownload noplaybackrate"
+      oncontextmenu="return false;"
+      draggable="false"></video>
 
-    <!-- ⭐ PREMIUM ANIMATED E-FLICKS WATERMARK ⭐ -->
     <div class="eflicks-watermark" aria-label="E-FLICKS">
       <svg class="eflicks-symbol" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z"/>
@@ -417,7 +427,7 @@ input[type="range"].timeline::-webkit-slider-thumb{
     <div class="custom-controls" id="customControls">
       <div class="timeline-wrap">
         <div class="timeline-progress" id="timelineProgress"></div>
-        <input type="range" class="timeline" id="timeline" min="0" max="100" value="0" step="0.1">
+        <input type="range" class="timeline" id="timeline" min="0" max="100" value="0" step="0.1" disabled>
       </div>
       <div class="controls-row">
         <div class="controls-left">
@@ -428,7 +438,6 @@ input[type="range"].timeline::-webkit-slider-thumb{
           <span class="time-display" id="timeDisplay">0:00 / 0:00</span>
         </div>
         <div class="controls-right">
-          <button class="speed-btn" id="speedBtn" onclick="cycleSpeed()">1x</button>
           <button class="ctrl-btn" id="downloadBtn" onclick="downloadVideo()" title="Download video" aria-label="Download video">
             <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
           </button>
@@ -445,7 +454,7 @@ input[type="range"].timeline::-webkit-slider-thumb{
       <div class="live-balance-card money" id="moneyCard">
         <div>
           <div class="lb-label">Wallet Money</div>
-          <div class="lb-val" id="walletMoneyVal">K0.00</div>
+          <div class="lb-val" id="walletMoneyVal">$0.00</div>
         </div>
         <div class="lb-icon">💰</div>
       </div>
@@ -466,12 +475,29 @@ input[type="range"].timeline::-webkit-slider-thumb{
     <h1 class="info-title" id="infoTitle">Loading...</h1>
     <p class="info-desc" id="infoDesc"></p>
 
+    <!-- FREE MODE: progress card (0/2 + claim) -->
     <div class="progress-card" id="progressCard">
       <div class="progress-text" id="progressText">Loading...</div>
       <div class="progress-bar-wrap">
         <div class="progress-bar-fill" id="progressBarFill" style="width: 0%;"></div>
       </div>
       <button class="btn-claim" id="btnClaim" onclick="claimRewards()">CLAIM REWARDS</button>
+    </div>
+
+    <!-- TASK MODE: info card (no counter, uses tasks.html for 4/4) -->
+    <div class="task-info-card" id="taskInfoCard" style="display:none;">
+      <div class="task-info-icon">▶</div>
+      <div class="task-info-text">
+        <div class="task-info-title">Daily Task Video</div>
+        <div class="task-info-sub">Finish watching to count this video. Return to Tasks to see your package progress and claim rewards.</div>
+      </div>
+    </div>
+
+    <!-- REDIRECT CARD: upgrade without taskId -->
+    <div class="task-redirect-card" id="taskRedirectCard" style="display:none;">
+      <h3>Watch From Tasks Page</h3>
+      <p>This movie is part of your package tasks. Open your Tasks page to watch your assigned daily videos.</p>
+      <a href="tasks.html" class="task-redirect-btn">GO TO TASKS</a>
     </div>
   </div>
 </main>
@@ -480,13 +506,14 @@ input[type="range"].timeline::-webkit-slider-thumb{
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
 import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app-check.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, collection, query, where, getDocs, limit, addDoc, updateDoc, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, collection, query, where, getDocs, limit, addDoc, updateDoc, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
-/* ⭐ CURRENCY — imported once, used everywhere a money value is shown ⭐ */
+/* ⭐ Currency — force USD everywhere on this page ⭐ */
 import { formatZMWPrice, warmupCurrency } from "./currency.js";
 
-/* Warm rates in background so first formatted display is fast. */
 warmupCurrency();
+
+const DISPLAY_CURRENCY = 'USD';
 
 const firebaseConfig = {
   apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
@@ -503,6 +530,7 @@ initializeAppCheck(app, { provider: new ReCaptchaV3Provider('6LdTwQsuAAAAAITxU1u
 const auth = getAuth(app);
 const db = getFirestore(app);
 
+/* =============== DOM refs =============== */
 const video = document.getElementById('videoElement');
 const spinner = document.getElementById('spinner');
 const prePlayOverlay = document.getElementById('prePlayOverlay');
@@ -515,173 +543,68 @@ const timeDisplay = document.getElementById('timeDisplay');
 const playIcon = document.getElementById('playIcon');
 const pauseIcon = document.getElementById('pauseIcon');
 const errorOverlay = document.getElementById('errorOverlay');
+const upNextOverlay = document.getElementById('upNextOverlay');
 
+/* =============== URL params =============== */
+const urlParams = new URLSearchParams(window.location.search);
+const taskId = urlParams.get('taskId') || null;
+const investmentId = urlParams.get('investmentId') || null;
+const isTaskMode = !!(taskId && investmentId);
+
+/* =============== STATE =============== */
 let currentUser = null;
 let currentMovie = null;
-let isPackage = false;
 let nextVideoData = null;
-let isDragging = false;
-let hideControlsTimer = null;
 
+/* Balances */
 let currentMoneyBalance = 0;
 let currentDiamondBalance = 0;
-let activePackage = null;
 
+/* Free-mode counters */
+const FREE_VIDEOS_PER_DAY = 2;
+const FREE_DIAMONDS_PER_VIDEO = 5;       // 5 per video × 2 = 10 total
+const FREE_DIAMONDS_ON_CLAIM = 10;       // 10 when claim pressed
 let videosWatchedToday = 0;
-let requiredVideos = 2;
-let accumulatedDiamonds = 0;
-let accumulatedMoney = 0;
+let sessionKey = null;
+let firestoreLimitHit = false;
+let freeUnclaimedInFirestore = 0;
 
+/* Task-mode reward per video */
+let taskRewardMoney = 0;
+
+/* Seek-prevention state */
+let maxWatchedTime = 0;
+let videoEnded = false;
+
+/* Up-next countdown */
 let nextVideoTriggered = false;
 let countdownTriggered = false;
 let countdownTimer = null;
 
-const SPEEDS = [1, 1.25, 1.5, 2];
-let speedIndex = 0;
-
-let sessionKey = null;
+/* Controls */
+let hideControlsTimer = null;
 
 /* ==========================================
-   MONEY DISPLAY — uses currency.js
+   MONEY DISPLAY — always USD
    ========================================== */
 async function refreshMoneyDisplays() {
-  // Immediately show ZMW-style baseline so there's no empty flash
-  document.getElementById('headerMoney').textContent = 'K' + currentMoneyBalance.toFixed(2);
-  document.getElementById('walletMoneyVal').textContent = 'K' + currentMoneyBalance.toFixed(2);
+  document.getElementById('headerMoney').textContent = '$0.00';
+  document.getElementById('walletMoneyVal').textContent = '$0.00';
 
   try {
-    const display = await formatZMWPrice(currentMoneyBalance);
+    const display = await formatZMWPrice(currentMoneyBalance, DISPLAY_CURRENCY);
     document.getElementById('headerMoney').textContent = display;
     document.getElementById('walletMoneyVal').textContent = display;
   } catch (e) {
-    // formatZMWPrice has internal fallback — this catch is defensive only
-    console.warn('[E-FLICKS] Currency format failed:', e);
+    console.warn('[E-FLICKS] USD format failed:', e);
+    const fb = '$' + currentMoneyBalance.toFixed(2);
+    document.getElementById('headerMoney').textContent = fb;
+    document.getElementById('walletMoneyVal').textContent = fb;
   }
 }
 
 /* ==========================================
-   AUTH
-   ========================================== */
-onAuthStateChanged(auth, async (user) => {
-  if (!user) { window.location.replace('login.html'); return; }
-  currentUser = user;
-
-  try {
-    const wSnap = await getDoc(doc(db, 'watch_wallet', currentUser.uid));
-    if (wSnap.exists()) {
-      currentMoneyBalance = wSnap.data().balance || 0;
-      currentDiamondBalance = wSnap.data().diamonds || 0;
-    }
-    document.getElementById('headerDiamond').textContent = currentDiamondBalance;
-    document.getElementById('walletDiamondVal').textContent = currentDiamondBalance;
-    refreshMoneyDisplays();
-
-    // Check active package (existing behavior preserved)
-    try {
-      const invQ = query(
-        collection(db, 'watch_investments'),
-        where('uid', '==', currentUser.uid),
-        where('status', '==', 'active'),
-        limit(1)
-      );
-      const invSnap = await getDocs(invQ);
-      if (!invSnap.empty) { activePackage = invSnap.docs[0].data(); }
-    } catch (pkgErr) {
-      console.warn("Could not verify active package:", pkgErr);
-    }
-  } catch (e) { console.warn("Data fetch error:", e); }
-
-  initPlayer();
-});
-
-/* ==========================================
-   PLAYER INIT — existing logic preserved
-   ========================================== */
-async function initPlayer() {
-  const urlParams = new URLSearchParams(window.location.search);
-  let movieId = urlParams.get('movieId');
-
-  if (!movieId) {
-    try {
-      const q = query(collection(db, 'watch_movies'), where('status', '==', 'published'), limit(1));
-      const snap = await getDocs(q);
-      if (!snap.empty) movieId = snap.docs[0].id;
-    } catch (e) {}
-  }
-
-  if (!movieId) { showError('No movies available.'); return; }
-
-  try {
-    const movieSnap = await getDoc(doc(db, 'watch_movies', movieId));
-    if (!movieSnap.exists()) { showError('Movie not found.'); return; }
-
-    currentMovie = { id: movieSnap.id, ...movieSnap.data() };
-
-    const isAnchor = currentMovie.type === 'anchor';
-    const hasPackageAccess = activePackage && (currentMovie.type === 'mix' || currentMovie.packageId);
-    isPackage = isAnchor || hasPackageAccess;
-
-    sessionKey = `eflicks_session_${currentUser.uid}_${isPackage ? 'pkg' : 'free'}`;
-    requiredVideos = isPackage ? 4 : 2;
-
-    const sessionData = getSessionData();
-    videosWatchedToday = sessionData.count;
-    accumulatedDiamonds = isPackage ? 20 : 10;
-    accumulatedMoney = isPackage ? (activePackage ? activePackage.dailyReward : 14) : 0;
-
-    let firestoreLimitHit = false;
-    let unclaimedCount = 0;
-    if (!isPackage) {
-      try {
-        const time24hAgo = new Date(Date.now() - 86400000);
-        const historyQ = query(
-          collection(db, 'watch_history'),
-          where('uid', '==', currentUser.uid),
-          where('createdAt', '>=', time24hAgo)
-        );
-        const historySnap = await getDocs(historyQ);
-        const freeWatches = historySnap.docs.filter(d => d.data().isPackage === false);
-        const unclaimed = freeWatches.filter(d => !d.data().claimed);
-
-        unclaimedCount = unclaimed.length;
-        if (freeWatches.length >= 2 && unclaimed.length === 0) {
-          firestoreLimitHit = true;
-        }
-      } catch (limitErr) {
-        console.warn("24h check failed:", limitErr);
-      }
-    }
-
-    videosWatchedToday = Math.max(videosWatchedToday, unclaimedCount);
-
-    if (!currentMovie.videoUrl) { showError('Video URL is missing.'); return; }
-
-    video.src = currentMovie.videoUrl;
-    prePlayOverlay.style.backgroundImage = `url('${currentMovie.thumbnail || ''}')`;
-    prePlayTitle.textContent = currentMovie.title || 'Untitled';
-
-    loadMovieInfoUI();
-
-    nextVideoData = await getRandomMovie(isPackage ? 'anchor' : 'trailer', currentMovie.id);
-
-    if (firestoreLimitHit) {
-      document.getElementById('bigPlayBtn').style.display = 'none';
-      document.getElementById('downloadBtn').style.display = 'none';
-      prePlayTitle.textContent = 'Daily Limit Reached';
-    } else if (videosWatchedToday >= requiredVideos) {
-      document.getElementById('bigPlayBtn').style.display = 'none';
-      prePlayTitle.textContent = 'Ready to Claim';
-    }
-
-    updateProgressUI();
-  } catch (err) {
-    console.error(err);
-    showError('Error: ' + (err.message || 'Failed to load movie.'));
-  }
-}
-
-/* ==========================================
-   SESSION STORAGE (unchanged)
+   SESSION STORAGE — free mode only
    ========================================== */
 function getSessionData() {
   const today = new Date().toDateString();
@@ -707,61 +630,196 @@ function markVideoWatched(movieId) {
 }
 
 /* ==========================================
-   INFO UI (now uses currency.js for money)
+   AUTH
    ========================================== */
-function loadMovieInfoUI() {
-  document.getElementById('infoTitle').textContent = currentMovie.title || 'Untitled';
-  document.getElementById('infoDesc').textContent = currentMovie.description || 'No description available.';
-  document.getElementById('catBadge').textContent = (currentMovie.category || 'General').toUpperCase();
+onAuthStateChanged(auth, async (user) => {
+  if (!user) { window.location.replace('login.html'); return; }
+  currentUser = user;
 
-  const typeBadge = document.getElementById('typeBadge');
-  const moneyCard = document.getElementById('moneyCard');
+  sessionKey = `eflicks_session_${currentUser.uid}_free`;
 
-  if (isPackage) {
-    typeBadge.textContent = 'PACKAGE';
-    typeBadge.className = 'badge pkg';
-    moneyCard.style.display = 'flex';
-  } else {
-    typeBadge.textContent = 'FREE';
-    typeBadge.className = 'badge free';
-    moneyCard.style.display = 'none';
+  try {
+    const wSnap = await getDoc(doc(db, 'watch_wallet', currentUser.uid));
+    if (wSnap.exists()) {
+      currentMoneyBalance = Number(wSnap.data().balance || 0);
+      currentDiamondBalance = Number(wSnap.data().diamonds || 0);
+    }
+    document.getElementById('headerDiamond').textContent = currentDiamondBalance;
+    document.getElementById('walletDiamondVal').textContent = currentDiamondBalance;
+    refreshMoneyDisplays();
+  } catch (e) { console.warn("Wallet fetch error:", e); }
+
+  initPlayer();
+});
+
+/* ==========================================
+   INIT
+   ========================================== */
+async function initPlayer() {
+  let movieId = urlParams.get('movieId');
+
+  if (!movieId) {
+    try {
+      const q = query(collection(db, 'watch_movies'), where('status', '==', 'published'), limit(1));
+      const snap = await getDocs(q);
+      if (!snap.empty) movieId = snap.docs[0].id;
+    } catch (e) {}
   }
 
-  video.addEventListener('loadedmetadata', () => {
-    prePlayDuration.textContent = formatTime(video.duration);
-    document.getElementById('timeDisplay').textContent = `0:00 / ${formatTime(video.duration)}`;
-  });
-}
+  if (!movieId) { showError('No movies available.'); return; }
 
-function updateProgressUI() {
-  const pct = Math.min((videosWatchedToday / requiredVideos) * 100, 100);
-  document.getElementById('progressBarFill').style.width = pct + '%';
+  try {
+    const movieSnap = await getDoc(doc(db, 'watch_movies', movieId));
+    if (!movieSnap.exists()) { showError('Movie not found.'); return; }
 
-  if (videosWatchedToday >= requiredVideos) {
-    document.getElementById('btnClaim').classList.add('show');
-    document.getElementById('progressText').textContent = 'All tasks completed! Claim now.';
-  } else {
-    document.getElementById('btnClaim').classList.remove('show');
-    document.getElementById('progressText').textContent = `Video ${videosWatchedToday + 1} of ${requiredVideos}`;
+    currentMovie = { id: movieSnap.id, ...movieSnap.data() };
+
+    const accessType = currentMovie.accessType === 'upgrade' ? 'upgrade' : 'free';
+
+    /* ─── Upgrade movie opened without taskId → redirect card ─── */
+    if (!isTaskMode && accessType === 'upgrade') {
+      prePlayOverlay.classList.add('hide');
+      document.getElementById('bigPlayBtn').style.display = 'none';
+      document.getElementById('taskRedirectCard').style.display = 'block';
+      document.getElementById('progressCard').style.display = 'none';
+      prePlayTitle.textContent = currentMovie.title || 'Movie';
+      document.getElementById('infoTitle').textContent = currentMovie.title || 'Movie';
+      document.getElementById('infoDesc').textContent = currentMovie.description || '';
+      document.getElementById('typeBadge').textContent = 'UPGRADE';
+      document.getElementById('typeBadge').className = 'badge pkg';
+      document.getElementById('catBadge').textContent = (currentMovie.category || 'General').toUpperCase();
+      return;
+    }
+
+    /* ─── Task mode setup ─── */
+    if (isTaskMode) {
+      document.getElementById('progressCard').style.display = 'none';
+      document.getElementById('taskInfoCard').style.display = 'flex';
+      document.getElementById('typeBadge').textContent = 'TASK';
+      document.getElementById('typeBadge').className = 'badge pkg';
+
+      try {
+        const taskSnap = await getDoc(doc(db, 'daily_tasks', taskId));
+        if (taskSnap.exists()) {
+          const t = taskSnap.data();
+          const req = typeof t.videosRequired === 'number' ? t.videosRequired : 4;
+          if (investmentId) {
+            const invSnap = await getDoc(doc(db, 'watch_investments', investmentId));
+            if (invSnap.exists()) {
+              const inv = invSnap.data();
+              if (inv.packageId) {
+                const pkgSnap = await getDoc(doc(db, 'watch_packages', inv.packageId));
+                if (pkgSnap.exists()) {
+                  const p = pkgSnap.data();
+                  taskRewardMoney = Number(p.dailyReward || 0) / req;
+                }
+              }
+            }
+          }
+        }
+      } catch (e) { console.warn('Task load:', e); }
+    } else {
+      /* ─── Free mode setup ─── */
+      document.getElementById('typeBadge').textContent = 'FREE';
+      document.getElementById('typeBadge').className = 'badge free';
+
+      /* Read session count */
+      const sessionData = getSessionData();
+      videosWatchedToday = sessionData.count;
+
+      /* Check Firestore 24h limit */
+      try {
+        const time24hAgo = new Date(Date.now() - 86400000);
+        const hq = query(
+          collection(db, 'watch_history'),
+          where('uid', '==', currentUser.uid),
+          where('createdAt', '>=', time24hAgo)
+        );
+        const hs = await getDocs(hq);
+        const freeWatches = hs.docs.filter(d => d.data().isPackage === false);
+        const unclaimed = freeWatches.filter(d => !d.data().claimed);
+
+        freeUnclaimedInFirestore = unclaimed.length;
+
+        if (freeWatches.length >= FREE_VIDEOS_PER_DAY && unclaimed.length === 0) {
+          firestoreLimitHit = true;
+        }
+
+        /* Reconcile: use the max of session and unclaimed-in-firestore */
+        videosWatchedToday = Math.max(videosWatchedToday, unclaimed.length);
+      } catch (e) {
+        console.warn("24h check failed:", e);
+      }
+
+      /* Find next free video for auto-chain */
+      nextVideoData = await getRandomFreeMovie(currentMovie.id);
+    }
+
+    if (!currentMovie.videoUrl) { showError('Video URL is missing.'); return; }
+
+    video.src = currentMovie.videoUrl;
+    prePlayOverlay.style.backgroundImage = `url('${currentMovie.thumbnail || ''}')`;
+    prePlayTitle.textContent = currentMovie.title || 'Untitled';
+
+    document.getElementById('infoTitle').textContent = currentMovie.title || 'Untitled';
+    document.getElementById('infoDesc').textContent = currentMovie.description || 'No description available.';
+    document.getElementById('catBadge').textContent = (currentMovie.category || 'General').toUpperCase();
+
+    video.addEventListener('loadedmetadata', () => {
+      prePlayDuration.textContent = formatTime(video.duration);
+      document.getElementById('timeDisplay').textContent = `0:00 / ${formatTime(video.duration)}`;
+    });
+
+    /* Free mode: apply limit UI */
+    if (!isTaskMode) {
+      if (firestoreLimitHit) {
+        document.getElementById('bigPlayBtn').style.display = 'none';
+        document.getElementById('downloadBtn').style.display = 'none';
+        prePlayTitle.textContent = 'Daily Limit Reached';
+        prePlayDuration.textContent = 'Come back tomorrow for more free movies.';
+      } else if (videosWatchedToday >= FREE_VIDEOS_PER_DAY) {
+        document.getElementById('bigPlayBtn').style.display = 'none';
+        prePlayTitle.textContent = 'Ready to Claim';
+      }
+      updateProgressUI();
+    }
+
+  } catch (err) {
+    console.error(err);
+    showError('Error: ' + (err.message || 'Failed to load movie.'));
   }
-}
-
-function showError(msg) {
-  prePlayOverlay.classList.add('hide');
-  errorOverlay.classList.add('show');
-  errorOverlay.querySelector('p').textContent = msg;
 }
 
 /* ==========================================
-   PLAYBACK (unchanged)
+   FREE MODE — Progress + Claim UI
+   ========================================== */
+function updateProgressUI() {
+  const pct = Math.min((videosWatchedToday / FREE_VIDEOS_PER_DAY) * 100, 100);
+  document.getElementById('progressBarFill').style.width = pct + '%';
+
+  if (firestoreLimitHit) {
+    document.getElementById('btnClaim').classList.remove('show');
+    document.getElementById('progressText').textContent = 'Daily limit completed. Come back tomorrow!';
+  } else if (videosWatchedToday >= FREE_VIDEOS_PER_DAY) {
+    document.getElementById('btnClaim').classList.add('show');
+    document.getElementById('progressText').textContent = 'All free videos completed! Claim your diamonds.';
+  } else {
+    document.getElementById('btnClaim').classList.remove('show');
+    document.getElementById('progressText').textContent = `Free Video ${videosWatchedToday + 1} of ${FREE_VIDEOS_PER_DAY}`;
+  }
+}
+
+/* ==========================================
+   PLAYBACK
    ========================================== */
 window.startPlayback = () => {
   prePlayOverlay.classList.add('hide');
-  video.play().catch(e => { showError("Tap again to play."); });
+  video.play().catch(() => showError("Tap again to play."));
   showControls();
 };
 
 window.togglePlay = () => {
+  if (videoEnded) return;
   if (video.paused) {
     video.play();
     playIcon.style.display = 'none';
@@ -781,28 +839,35 @@ function formatTime(secs) {
   return `${m}:${s < 10 ? '0' : ''}${s}`;
 }
 
+/* ==========================================
+   SEEK PREVENTION — no skipping forward
+   ========================================== */
 video.addEventListener('timeupdate', () => {
-  if (!isDragging && video.duration) {
+  if (video.currentTime > maxWatchedTime) {
+    maxWatchedTime = video.currentTime;
+  }
+
+  if (video.duration) {
     const pct = (video.currentTime / video.duration) * 100;
     timeline.value = pct;
     timelineProgress.style.width = pct + '%';
     timeDisplay.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
 
-    const timeRemaining = video.duration - video.currentTime;
+    /* Up-next + countdown (free mode only) */
+    if (!isTaskMode && !firestoreLimitHit && videosWatchedToday < FREE_VIDEOS_PER_DAY && nextVideoData) {
+      const timeRemaining = video.duration - video.currentTime;
 
-    if (videosWatchedToday < requiredVideos) {
-      if (timeRemaining <= 30 && !nextVideoTriggered && nextVideoData) {
+      if (timeRemaining <= 30 && !nextVideoTriggered) {
         nextVideoTriggered = true;
         document.getElementById('upNextThumb').src = nextVideoData.thumbnail || '';
         document.getElementById('upNextTitle').textContent = nextVideoData.title || 'Next Video';
-        document.getElementById('upNextOverlay').classList.add('show');
+        upNextOverlay.classList.add('show');
       }
 
-      if (timeRemaining <= 8 && !countdownTriggered && nextVideoData) {
+      if (timeRemaining <= 8 && !countdownTriggered) {
         countdownTriggered = true;
         let count = 8;
         document.getElementById('upNextTimer').textContent = `${count}s`;
-
         countdownTimer = setInterval(() => {
           count--;
           if (count > 0) {
@@ -817,63 +882,45 @@ video.addEventListener('timeupdate', () => {
   }
 });
 
-timeline.addEventListener('input', () => { isDragging = true; timelineProgress.style.width = timeline.value + '%'; });
-timeline.addEventListener('change', () => { if (video.duration) video.currentTime = (timeline.value / 100) * video.duration; isDragging = false; });
+video.addEventListener('seeking', () => {
+  if (!videoEnded && video.currentTime > maxWatchedTime + 1) {
+    video.currentTime = maxWatchedTime;
+  }
+});
 
-window.cycleSpeed = () => {
-  speedIndex = (speedIndex + 1) % SPEEDS.length;
-  video.playbackRate = SPEEDS[speedIndex];
-  document.getElementById('speedBtn').textContent = SPEEDS[speedIndex] + 'x';
-};
+video.addEventListener('ratechange', () => {
+  if (video.playbackRate !== 1) video.playbackRate = 1;
+});
 
-window.toggleFullscreen = () => {
-  if (!document.fullscreenElement) document.getElementById('playerWrapper').requestFullscreen().catch(() => {});
-  else document.exitFullscreen();
-};
+document.addEventListener('keydown', (e) => {
+  if (document.activeElement === video || e.target === video) {
+    const blockedKeys = ['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'];
+    if (blockedKeys.includes(e.key)) e.preventDefault();
+  }
+});
 
 /* ==========================================
-   DOWNLOAD SUPPORT
-   ==========================================
-   Tries blob download first (works when the
-   host serves CORS headers, e.g. Cloudinary
-   default). Falls back to opening the raw URL
-   in a new tab — user saves via browser.
-   Never blocks if the host disables download.
-*/
+   DOWNLOAD
+   ========================================== */
 window.downloadVideo = async () => {
-  if (!currentMovie || !currentMovie.videoUrl) {
-    alert('No video available to download.');
-    return;
-  }
-
+  if (!currentMovie || !currentMovie.videoUrl) { alert('No video available.'); return; }
   const url = currentMovie.videoUrl;
-  const safeName = (currentMovie.title || 'E-FLICKS-video')
-    .replace(/[^\w\-]+/g, '_')
-    .slice(0, 60);
+  const safeName = (currentMovie.title || 'E-FLICKS-video').replace(/[^\w\-]+/g, '_').slice(0, 60);
   const filename = `${safeName}.mp4`;
-
   const btn = document.getElementById('downloadBtn');
   const originalHTML = btn.innerHTML;
   btn.innerHTML = '<svg viewBox="0 0 24 24" style="fill:#F5D76E;"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>';
-
   try {
     const res = await fetch(url, { mode: 'cors' });
     if (!res.ok) throw new Error('Fetch failed');
     const blob = await res.blob();
     if (!blob || blob.size < 1000) throw new Error('Empty blob');
-
     const blobUrl = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = blobUrl;
-    a.download = filename;
-    a.style.display = 'none';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    a.href = blobUrl; a.download = filename; a.style.display = 'none';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
   } catch (e) {
-    // CORS blocked or host disallows — open the raw URL.
-    // User saves via the browser's own download option.
     window.open(url, '_blank', 'noopener');
   } finally {
     btn.innerHTML = originalHTML;
@@ -886,7 +933,7 @@ window.downloadVideo = async () => {
 function showControls() {
   customControls.classList.remove('hide');
   clearTimeout(hideControlsTimer);
-  if (!video.paused) hideControlsTimer = setTimeout(() => { customControls.classList.add('hide'); }, 3000);
+  if (!video.paused) hideControlsTimer = setTimeout(() => customControls.classList.add('hide'), 3000);
 }
 document.getElementById('playerWrapper').addEventListener('mousemove', showControls);
 document.getElementById('playerWrapper').addEventListener('touchstart', showControls);
@@ -904,13 +951,64 @@ video.addEventListener('pause', () => {
   customControls.classList.remove('hide');
 });
 
+window.toggleFullscreen = () => {
+  if (!document.fullscreenElement) document.getElementById('playerWrapper').requestFullscreen().catch(() => {});
+  else document.exitFullscreen();
+};
+
 /* ==========================================
-   VIDEO END — count, log, advance (unchanged)
+   VIDEO END — count once, log, chain or prompt claim
+   ==========================================
+   Task mode: log history, increment videosClaimed, return to tasks
+   Free mode: log history, increment counter, auto-chain next
+              video — stop when 2/2 reached
    ========================================== */
 video.addEventListener('ended', async () => {
+  videoEnded = true;
+  maxWatchedTime = video.duration;
   spinner.classList.remove('show');
   customControls.classList.add('hide');
 
+  /* ─────── TASK MODE ─────── */
+  if (isTaskMode) {
+    try {
+      /* Dedup: only count if no existing record for (uid, taskId, movieId) */
+      const existingQ = query(
+        collection(db, 'watch_history'),
+        where('uid', '==', currentUser.uid),
+        where('dailyTaskId', '==', taskId),
+        where('movieId', '==', currentMovie.id)
+      );
+      const existing = await getDocs(existingQ);
+
+      if (existing.empty) {
+        await addDoc(collection(db, 'watch_history'), {
+          uid: currentUser.uid,
+          movieId: currentMovie.id,
+          investmentId: investmentId,
+          dailyTaskId: taskId,
+          isPackage: true,
+          status: 'completed',
+          earnedDiamonds: 20,
+          earnedMoney: taskRewardMoney,
+          claimed: false,
+          createdAt: serverTimestamp()
+        });
+
+        const taskRef = doc(db, 'daily_tasks', taskId);
+        const taskSnap = await getDoc(taskRef);
+        if (taskSnap.exists()) {
+          const current = Number(taskSnap.data().videosClaimed || 0);
+          await updateDoc(taskRef, { videosClaimed: current + 1 });
+        }
+      }
+    } catch (e) { console.warn('Task log failed:', e); }
+
+    window.location.href = 'tasks.html';
+    return;
+  }
+
+  /* ─────── FREE MODE ─────── */
   const sessionData = getSessionData();
   const alreadyWatched = sessionData.movieIds.includes(currentMovie.id);
 
@@ -919,40 +1017,49 @@ video.addEventListener('ended', async () => {
       await addDoc(collection(db, 'watch_history'), {
         uid: currentUser.uid,
         movieId: currentMovie.id,
-        isPackage: isPackage,
-        earnedDiamonds: isPackage ? 20 : 5,
-        earnedMoney: isPackage ? (accumulatedMoney / 4) : 0,
+        isPackage: false,
+        status: 'completed',
+        earnedDiamonds: FREE_DIAMONDS_PER_VIDEO,
+        earnedMoney: 0,
         claimed: false,
         createdAt: serverTimestamp()
       });
-    } catch (e) { console.warn("History log failed:", e); }
+    } catch (e) { console.warn('History log failed:', e); }
 
     markVideoWatched(currentMovie.id);
     videosWatchedToday++;
     updateProgressUI();
   }
 
-  if (videosWatchedToday >= requiredVideos) {
-    document.getElementById('upNextOverlay').classList.remove('show');
+  if (videosWatchedToday >= FREE_VIDEOS_PER_DAY) {
+    upNextOverlay.classList.remove('show');
     if (countdownTimer) clearInterval(countdownTimer);
+    /* Show claim button */
+    document.getElementById('btnClaim').classList.add('show');
+    document.getElementById('progressText').textContent = 'All free videos completed! Claim your diamonds.';
     return;
   }
 
+  /* Not at limit yet → chain next free video */
   playNextVideo();
 });
 
+/* ==========================================
+   AUTO-CHAIN (free mode)
+   ========================================== */
 window.playNextVideo = () => {
   if (countdownTimer) clearInterval(countdownTimer);
 
   if (nextVideoData) {
     window.location.href = `movie-player.html?movieId=${nextVideoData.id}`;
   } else {
+    /* No more free videos — go home */
     window.location.href = 'eflicks2.html';
   }
 };
 
 /* ==========================================
-   CLAIM REWARDS — now uses currency.js in alert
+   CLAIM REWARDS (free mode)
    ========================================== */
 window.claimRewards = async () => {
   const btn = document.getElementById('btnClaim');
@@ -960,36 +1067,30 @@ window.claimRewards = async () => {
   btn.textContent = 'Claiming...';
 
   try {
+    /* 1. Credit wallet — 10 diamonds total, no money for free */
     const walletRef = doc(db, 'watch_wallet', currentUser.uid);
     const walletSnap = await getDoc(walletRef);
 
     if (!walletSnap.exists()) {
-      await updateDoc(walletRef, {
-        diamonds: accumulatedDiamonds,
-        balance: accumulatedMoney,
+      await setDoc(walletRef, {
+        balance: 0,
+        diamonds: FREE_DIAMONDS_ON_CLAIM,
         updatedAt: serverTimestamp()
-      }).catch(async () => {
-        const { setDoc } = await import("https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js");
-        await setDoc(walletRef, {
-          balance: accumulatedMoney,
-          diamonds: accumulatedDiamonds,
-          updatedAt: serverTimestamp()
-        });
       });
     } else {
       await updateDoc(walletRef, {
-        diamonds: increment(accumulatedDiamonds),
-        balance: increment(accumulatedMoney),
+        diamonds: increment(FREE_DIAMONDS_ON_CLAIM),
         updatedAt: serverTimestamp()
       });
     }
 
+    /* 2. Mark this user's free history entries as claimed */
     try {
       const time24hAgo = new Date(Date.now() - 86400000);
       const unclaimedQ = query(
         collection(db, 'watch_history'),
         where('uid', '==', currentUser.uid),
-        where('isPackage', '==', isPackage),
+        where('isPackage', '==', false),
         where('claimed', '==', false),
         where('createdAt', '>=', time24hAgo)
       );
@@ -999,32 +1100,25 @@ window.claimRewards = async () => {
       }
     } catch (e) { console.warn('Claim marking failed:', e); }
 
+    /* 3. Log transaction */
     try {
       await addDoc(collection(db, 'watch_transactions'), {
         uid: currentUser.uid,
-        type: 'daily_reward',
-        amount: accumulatedMoney,
-        description: `Claimed rewards for ${requiredVideos} videos (${accumulatedDiamonds} diamonds)`,
+        type: 'free_daily_reward',
+        amount: 0,
+        diamonds: FREE_DIAMONDS_ON_CLAIM,
+        description: `Free daily videos reward (${FREE_DIAMONDS_ON_CLAIM} diamonds)`,
         status: 'completed',
         createdAt: serverTimestamp()
       });
-    } catch (e) { console.warn('Transaction log failed:', e); }
+    } catch (e) { console.warn('Tx log failed:', e); }
 
+    /* 4. Clear session */
     try { sessionStorage.removeItem(sessionKey); } catch {}
 
-    // Show amount in user's chosen currency
-    let moneyPart = '';
-    if (accumulatedMoney > 0) {
-      try {
-        const moneyStr = await formatZMWPrice(accumulatedMoney);
-        moneyPart = ` and ${moneyStr}`;
-      } catch {
-        moneyPart = ` and K${accumulatedMoney.toFixed(2)}`;
-      }
-    }
-    alert(`Successfully claimed! You earned ${accumulatedDiamonds} Diamonds${moneyPart}.`);
-
+    alert(`🎉 Successfully claimed! You earned ${FREE_DIAMONDS_ON_CLAIM} Diamonds.`);
     window.location.href = 'eflicks2.html';
+
   } catch (e) {
     console.error(e);
     alert("Failed to claim: " + (e.message || 'Please try again.'));
@@ -1033,40 +1127,40 @@ window.claimRewards = async () => {
   }
 };
 
+/* ==========================================
+   EXIT
+   ========================================== */
 window.exitPlayer = () => {
   if (countdownTimer) clearInterval(countdownTimer);
   video.pause();
   video.src = '';
-  window.history.length > 1 ? window.history.back() : window.location.href = 'eflicks2.html';
+  if (isTaskMode) window.location.href = 'tasks.html';
+  else window.history.length > 1 ? window.history.back() : (window.location.href = 'eflicks2.html');
 };
 
 /* ==========================================
-   GET RANDOM MOVIE (unchanged)
+   RANDOM FREE MOVIE (for auto-chain)
    ========================================== */
-async function getRandomMovie(type, excludeId) {
+async function getRandomFreeMovie(excludeId) {
   try {
     const q = query(collection(db, 'watch_movies'), where('status', '==', 'published'), limit(50));
     const snap = await getDocs(q);
-
-    let pool = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(m => m.id !== excludeId);
+    let pool = snap.docs
+      .map(d => ({ id: d.id, ...d.data() }))
+      .filter(m => m.id !== excludeId)
+      .filter(m => {
+        const at = m.accessType === 'upgrade' ? 'upgrade' : 'free';
+        return at === 'free';
+      });
 
     const sessionData = getSessionData();
     const unwatched = pool.filter(m => !sessionData.movieIds.includes(m.id));
     pool = unwatched.length > 0 ? unwatched : pool;
 
     if (pool.length === 0) return null;
-
-    let preferred = [];
-    if (type === 'trailer') {
-      preferred = pool.filter(m => m.type === 'trailer' || m.type === 'free');
-    } else {
-      preferred = pool.filter(m => m.type === 'anchor' || m.type === 'mix' || m.packageId);
-    }
-
-    const finalPool = preferred.length > 0 ? preferred : pool;
-    return finalPool[Math.floor(Math.random() * finalPool.length)];
+    return pool[Math.floor(Math.random() * pool.length)];
   } catch (err) {
-    console.error('getRandomMovie error:', err);
+    console.error('getRandomFreeMovie error:', err);
     return null;
   }
 }

@@ -8,14 +8,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  /* E-FLICKS PREMIUM BLACK & GOLD */
   --bg-deep:#080808;
   --bg-secondary:#111111;
   --bg-card:#181818;
   --gold:#D4AF37;
   --gold-bright:#F5D76E;
   --gold-deep:#A87918;
-  --primary:#D4AF37; /* alias — replaces old green everywhere */
+  --primary:#D4AF37;
   --primary-hi:#F5D76E;
   --text:#FFFFFF;
   --muted:#A5A5A5;
@@ -242,67 +241,6 @@ main{padding-top:var(--header-h);min-height:100vh;}
 }
 @keyframes shimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
 
-/* PREMIUM ACCESS MODAL */
-.access-modal{
-  position:fixed;inset:0;z-index:500;
-  background:rgba(0,0,0,0.85);
-  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-  display:none;align-items:center;justify-content:center;
-  padding:24px 20px calc(24px + env(safe-area-inset-bottom, 0px));
-}
-.access-modal.show{display:flex;}
-.access-modal-card{
-  width:100%;max-width:360px;
-  background:linear-gradient(160deg,#0e0e0e,#181818);
-  border:1px solid var(--gold);
-  border-radius:18px;
-  padding:28px 22px 22px;
-  text-align:center;
-  box-shadow:0 20px 60px rgba(0,0,0,.8), 0 0 40px rgba(212,175,55,.12);
-  animation:popIn .3s ease-out;
-}
-@keyframes popIn{
-  from{transform:scale(.88);opacity:0;}
-  to{transform:scale(1);opacity:1;}
-}
-.access-icon{
-  width:62px;height:62px;margin:0 auto 16px;
-  border-radius:50%;
-  background:linear-gradient(135deg,var(--gold-deep),var(--gold-bright));
-  display:flex;align-items:center;justify-content:center;
-  box-shadow:0 6px 24px rgba(212,175,55,.4);
-}
-.access-icon svg{width:30px;height:30px;fill:#1a1200;}
-.access-title{
-  font-size:18px;font-weight:900;color:var(--gold-bright);
-  letter-spacing:.5px;margin-bottom:4px;
-}
-.access-subtitle{
-  font-size:13px;font-weight:700;color:var(--text);
-  margin-bottom:14px;
-}
-.access-msg{
-  font-size:13px;color:var(--muted);line-height:1.5;
-  margin-bottom:22px;
-}
-.access-msg strong{color:var(--gold);font-weight:700;}
-.access-btn{
-  width:100%;padding:14px;border:none;border-radius:11px;
-  font-size:13px;font-weight:900;cursor:pointer;
-  letter-spacing:.4px;transition:transform .15s;
-  min-height:48px;
-}
-.access-btn:active{transform:scale(.97);}
-.access-btn.primary{
-  background:linear-gradient(135deg,var(--gold-deep),var(--gold) 50%,var(--gold-bright));
-  color:#1a1200;margin-bottom:10px;
-  box-shadow:0 6px 20px rgba(212,175,55,.35);
-}
-.access-btn.secondary{
-  background:transparent;color:var(--muted);
-  border:1px solid rgba(255,255,255,0.12);
-}
-
 /* TOAST */
 .toast{
   position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);
@@ -320,9 +258,6 @@ main{padding-top:var(--header-h);min-height:100vh;}
   .hero-title{font-size:20px;}
   .hero-play{padding:10px 16px;font-size:13px;}
   .movie-card{width:104px;}
-  .access-modal-card{padding:22px 16px 16px;}
-  .access-title{font-size:16px;}
-  .access-msg{font-size:12px;}
 }
 </style>
 </head>
@@ -382,22 +317,6 @@ main{padding-top:var(--header-h);min-height:100vh;}
   <div class="search-results-container" id="searchResultsContainer"></div>
 </main>
 
-<!-- PREMIUM ACCESS MODAL -->
-<div class="access-modal" id="accessModal" role="dialog" aria-modal="true" aria-labelledby="accessTitle">
-  <div class="access-modal-card">
-    <div class="access-icon">
-      <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/></svg>
-    </div>
-    <div class="access-title" id="accessTitle">PREMIUM ACCESS REQUIRED</div>
-    <div class="access-subtitle">Unlock This Movie</div>
-    <div class="access-msg" id="accessMsg">
-      Your current package does not include this movie. Choose an eligible package to unlock access.
-    </div>
-    <button class="access-btn primary" id="viewPackagesBtn">VIEW AVAILABLE PACKAGES</button>
-    <button class="access-btn secondary" id="maybeLaterBtn">MAYBE LATER</button>
-  </div>
-</div>
-
 <!-- BOTTOM NAV -->
 <nav class="bottom-nav">
   <a class="nav-item active" href="eflicks2.html">
@@ -427,33 +346,6 @@ import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/
 import { getFirestore, collection, query, where, getDocs, limit } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
 /* ================================================================
- * CONFIG — confirmed from tasks.html / admin dashboard inspection
- * ================================================================ */
-const PACKAGES_PURCHASE_URL = 'packages.html'; // 👈 your package purchase page
-
-/* Confirmed shape of every `watch_investments` doc (from tasks.html):
- *   { uid, packageId, status: 'active'|'expired'|'completed',
- *     createdAt: Timestamp, durationDays, videosPerDay, dailyReward,
- *     packageTitle, anchorImage, ... }
- *
- * NOTE: There is no explicit expiresAt field in this project. Package
- * expiry is driven by `status` being set to 'expired' by an admin/scheduled
- * job. We still compute createdAt + durationDays as defence-in-depth so
- * a package whose duration is over but whose status hasn't yet been
- * flipped to 'expired' can't slip through.
- */
-const PACKAGE_FIELDS = {
-  packageId: 'packageId',
-  startedAt: 'createdAt',
-  duration:  'durationDays',
-  status:    'status',
-  activeStatusValues: ['active'],
-  // Optional: if you ever add an explicit expiry field, add it here and
-  // it will take priority over the computed expiry.
-  explicitExpiryCandidates: ['expiresAt', 'expiryDate', 'endAt', 'expiryAt']
-};
-
-/* ================================================================
  * FIREBASE INIT
  * ================================================================ */
 const firebaseConfig = {
@@ -480,16 +372,6 @@ let heroMovies = [];
 let heroIndex = 0;
 let heroInterval = null;
 let activeCategory = 'trending';
-
-/** Set of package doc IDs the current member owns AND is active AND unexpired. */
-let myActivePackageIds = new Set();
-let packagesLoaded = false;
-
-/** Guard against double-clicks during access check. */
-let isCheckingAccess = false;
-
-/** Movie currently shown in the access modal (for "VIEW PACKAGES" URL). */
-let modalMovie = null;
 
 /* ================================================================
  * HELPERS
@@ -518,183 +400,33 @@ function getDailyHeroMovies(movies) {
 }
 
 /**
- * Determine access type. Missing accessType = legacy = FREE (migration safety).
- * Spec: "Do not automatically lock existing published movies."
+ * Determine access type. Missing accessType = legacy = FREE.
  */
 function getAccessType(movie) {
   if (movie.accessType === 'free') return 'free';
   if (movie.accessType === 'upgrade') return 'upgrade';
-  return 'free'; // legacy / not-yet-migrated
-}
-
-/** Does the member own AT LEAST ONE of the required package IDs? */
-function userHasAnyRequiredPackage(requiredIds) {
-  if (!Array.isArray(requiredIds) || requiredIds.length === 0) return false;
-  for (const id of requiredIds) {
-    if (myActivePackageIds.has(id)) return true; // OR access
-  }
-  return false;
+  return 'free';
 }
 
 /* ================================================================
- * PACKAGE OWNERSHIP LOADER — uses confirmed field names
+ * MOVIE CLICK — ROUTING ONLY
+ * ================================================================
+ * Free movies    → movie-player.html (0/2 counter runs there)
+ * Upgrade movies → tasks.html (0/4 counter, WATCH buttons, package
+ *                  access check all live there)
+ *
+ * No modal. No package ownership check on this page. tasks.html
+ * owns all upgrade/package logic.
  * ================================================================ */
-function _toMillis(v) {
-  if (!v) return Infinity;
-  if (typeof v.toMillis === 'function') return v.toMillis();
-  if (typeof v.seconds === 'number') return v.seconds * 1000;
-  if (typeof v === 'number') return v;
-  const t = new Date(v).getTime();
-  return Number.isFinite(t) ? t : Infinity;
-}
+function handleMovieClick(movie) {
+  const at = getAccessType(movie);
 
-async function loadMyActivePackages() {
-  myActivePackageIds = new Set();
-  packagesLoaded = false;
-
-  if (!currentUser) return;
-
-  try {
-    const snap = await getDocs(
-      query(collection(db, 'watch_investments'), where('uid', '==', currentUser.uid))
-    );
-
-    const now = Date.now();
-    let scanned = 0;
-    let added = 0;
-
-    snap.forEach(docSnap => {
-      scanned++;
-      const v = docSnap.data();
-
-      // 1. Package ID (confirmed field name)
-      const pkgId = v[PACKAGE_FIELDS.packageId];
-      if (!pkgId) return;
-
-      // 2. Status gate — primary expiry signal in this project
-      const status = v[PACKAGE_FIELDS.status];
-      if (!PACKAGE_FIELDS.activeStatusValues.includes(status)) return;
-
-      // 3. Defence-in-depth — compute expiry from createdAt + durationDays.
-      //    If an explicit expiry field is ever added, it takes priority.
-      let expMs = Infinity;
-      let explicitExpiry;
-      for (const key of PACKAGE_FIELDS.explicitExpiryCandidates) {
-        if (v[key] !== undefined && v[key] !== null) { explicitExpiry = v[key]; break; }
-      }
-      if (explicitExpiry !== undefined) {
-        expMs = _toMillis(explicitExpiry);
-      } else if (v[PACKAGE_FIELDS.startedAt] && typeof v[PACKAGE_FIELDS.duration] === 'number') {
-        const startMs = _toMillis(v[PACKAGE_FIELDS.startedAt]);
-        const days = v[PACKAGE_FIELDS.duration];
-        if (Number.isFinite(startMs) && days > 0) {
-          expMs = startMs + days * 24 * 60 * 60 * 1000;
-        }
-      }
-
-      // If we could compute an expiry and it's already past, skip.
-      // If we could NOT compute it, we trust the status gate above.
-      if (Number.isFinite(expMs) && expMs <= now) return;
-
-      myActivePackageIds.add(pkgId);
-      added++;
-    });
-
-    console.log(
-      `[E-FLICKS] Loaded investments: scanned=${scanned}, ` +
-      `active packages=${added} ` +
-      `(${Array.from(myActivePackageIds).join(', ') || 'none'})`
-    );
-
-    packagesLoaded = true;
-  } catch (e) {
-    console.error('[E-FLICKS] Failed to load package ownership:', e);
-    myActivePackageIds = new Set();
-    packagesLoaded = true; // don't block UI, just stay locked on upgrades
-  }
-}
-
-/* ================================================================
- * MOVIE CLICK — SINGLE SOURCE OF TRUTH
- * ================================================================ */
-async function handleMovieClick(movie) {
-  if (isCheckingAccess) return;
-  isCheckingAccess = true;
-
-  try {
-    const at = getAccessType(movie);
-
-    if (at === 'free') {
-      window.location.href = `movie-player.html?movieId=${encodeURIComponent(movie.id)}`;
-      return;
-    }
-
-    // UPGRADE
-    const required = Array.isArray(movie.requiredPackageIds) ? movie.requiredPackageIds : [];
-
-    if (required.length === 0) {
-      // Misconfigured UPGRADE movie — still show modal (never silently allow)
-      console.warn('[E-FLICKS] UPGRADE movie has no requiredPackageIds:', movie.id);
-      showAccessModal(movie);
-      return;
-    }
-
-    if (userHasAnyRequiredPackage(required)) {
-      window.location.href = `movie-player.html?movieId=${encodeURIComponent(movie.id)}`;
-    } else {
-      showAccessModal(movie);
-    }
-  } finally {
-    isCheckingAccess = false;
-  }
-}
-
-/* ================================================================
- * ACCESS MODAL
- * ================================================================ */
-const accessModalEl = document.getElementById('accessModal');
-const accessMsgEl = document.getElementById('accessMsg');
-const viewPackagesBtn = document.getElementById('viewPackagesBtn');
-const maybeLaterBtn = document.getElementById('maybeLaterBtn');
-
-function showAccessModal(movie) {
-  modalMovie = movie;
-  const required = Array.isArray(movie.requiredPackageIds) ? movie.requiredPackageIds : [];
-  if (required.length > 0) {
-    accessMsgEl.innerHTML =
-      `"<strong>${escapeHtml(movie.title || 'This movie')}</strong>" is part of our premium collection. ` +
-      `Your current package does not include it. Choose an eligible package to unlock access.`;
+  if (at === 'free') {
+    window.location.href = `movie-player.html?movieId=${encodeURIComponent(movie.id)}`;
   } else {
-    accessMsgEl.innerHTML =
-      `"<strong>${escapeHtml(movie.title || 'This movie')}</strong>" is part of our premium collection. ` +
-      `Upgrade your package to unlock it.`;
+    window.location.href = 'tasks.html';
   }
-  accessModalEl.classList.add('show');
 }
-
-function hideAccessModal() {
-  accessModalEl.classList.remove('show');
-  modalMovie = null;
-}
-
-maybeLaterBtn.addEventListener('click', hideAccessModal);
-accessModalEl.addEventListener('click', (e) => {
-  if (e.target === accessModalEl) hideAccessModal();
-});
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && accessModalEl.classList.contains('show')) hideAccessModal();
-});
-
-viewPackagesBtn.addEventListener('click', () => {
-  const required = modalMovie && Array.isArray(modalMovie.requiredPackageIds)
-    ? modalMovie.requiredPackageIds : [];
-  let url = PACKAGES_PURCHASE_URL;
-  if (required.length > 0) {
-    const sep = url.includes('?') ? '&' : '?';
-    url += `${sep}highlight=${encodeURIComponent(required.join(','))}`;
-  }
-  window.location.href = url;
-});
 
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({
@@ -709,9 +441,6 @@ onAuthStateChanged(auth, async (user) => {
   if (!user) { window.location.replace('login.html'); return; }
   currentUser = user;
 
-  // Load packages in parallel with movies
-  const packagesPromise = loadMyActivePackages();
-
   try {
     const q = query(
       collection(db, 'watch_movies'),
@@ -721,7 +450,7 @@ onAuthStateChanged(auth, async (user) => {
     const snap = await getDocs(q);
     const fetched = snap.docs.map(d => ({ id: d.id, ...d.data() }));
 
-    // Hide anchor/package-holding movies (same rule as before)
+    // Hide anchor/package-holding movies
     allMovies = fetched.filter(m => {
       const isAnchor = m.type === 'anchor' || m.packageId;
       return !isAnchor;
@@ -730,8 +459,6 @@ onAuthStateChanged(auth, async (user) => {
     allMovies.sort((a, b) =>
       (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0)
     );
-
-    await packagesPromise; // don't render until package state is known
 
     document.getElementById('skeletonContainer').style.display = 'none';
 
@@ -755,20 +482,6 @@ onAuthStateChanged(auth, async (user) => {
       </div>`;
   }
 });
-
-// Refresh package state when user returns to this tab (e.g. after buying a package)
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && currentUser && packagesLoaded) {
-    loadMyActivePackages().catch(e => console.warn('[E-FLICKS] Package refresh failed:', e));
-  }
-});
-
-// Periodic refresh (5 min) so expired packages lock out during long sessions
-setInterval(() => {
-  if (currentUser && !document.hidden) {
-    loadMyActivePackages().catch(() => {});
-  }
-}, 5 * 60 * 1000);
 
 /* ================================================================
  * HERO
@@ -861,14 +574,12 @@ function renderAllSections() {
     let movies = allMovies.filter(sec.filter);
 
     if (sec.sorted) {
-      // already sorted newest-first in allMovies
       movies = movies.slice(0, sec.maxItems || 15);
     } else {
-      // Random shuffle so each visit is a bit different, capped at 15
       movies = [...movies].sort(() => 0.5 - Math.random()).slice(0, sec.maxItems || 15);
     }
 
-    if (movies.length === 0) return; // skip empty
+    if (movies.length === 0) return;
     anyRendered = true;
 
     const row = document.createElement('section');
@@ -965,7 +676,7 @@ searchInput.addEventListener('input', (e) => {
 });
 
 /* ================================================================
- * CATEGORY TABS (functional)
+ * CATEGORY TABS
  * ================================================================ */
 const CATEGORY_MATCHERS = {
   trending: () => true,
@@ -982,7 +693,6 @@ document.getElementById('categoryTabs').addEventListener('click', (e) => {
   tab.classList.add('active');
   activeCategory = tab.dataset.cat;
 
-  // Clear search
   searchInput.value = '';
   searchResultsContainer.classList.remove('show');
   searchResultsContainer.innerHTML = '';
@@ -994,7 +704,6 @@ document.getElementById('categoryTabs').addEventListener('click', (e) => {
     return;
   }
 
-  // Non-trending: one flat row
   const matcher = CATEGORY_MATCHERS[activeCategory] || (() => true);
   const filtered = allMovies.filter(matcher);
 

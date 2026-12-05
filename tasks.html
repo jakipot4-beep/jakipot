@@ -12,13 +12,13 @@
   --bg-sec:#0e0e0e;
   --bg-card:#151515;
   --bg-elevated:#1c1c1c;
-  --gold:#D6B15E;
-  --gold-hi:#F5D98A;
+  --gold:#D4AF37;
+  --gold-hi:#F5D76E;
   --gold-deep:#A87918;
   --text:#FFFFFF;
   --muted:#A5A5A5;
-  --border:rgba(214,177,94,0.18);
-  --border-strong:rgba(214,177,94,0.4);
+  --border:rgba(212,175,55,0.18);
+  --border-strong:rgba(212,175,55,0.4);
   --green:#2ECC71;
   --green-hi:#4ADE80;
   --red:#EF4444;
@@ -37,7 +37,6 @@ body{
 a{color:inherit;text-decoration:none;}
 button{font-family:inherit;}
 
-/* TOP HEADER */
 .top-header{
   position:fixed;top:0;left:0;right:0;height:var(--header-h);
   display:flex;align-items:center;gap:12px;
@@ -56,18 +55,17 @@ button{font-family:inherit;}
 .header-sub{font-size:11px;color:var(--muted);font-weight:600;margin-top:2px;}
 .header-right{margin-left:auto;display:flex;align-items:center;gap:12px;}
 .history-btn{
-  background:rgba(214,177,94,0.08);border:1px solid var(--border);
+  background:rgba(212,175,55,0.08);border:1px solid var(--border);
   border-radius:50%;width:34px;height:34px;
   display:grid;place-items:center;cursor:pointer;
   transition:background .2s;
 }
-.history-btn:hover{background:rgba(214,177,94,0.15);}
+.history-btn:hover{background:rgba(212,175,55,0.15);}
 .history-btn svg{width:16px;height:16px;fill:var(--gold);}
 .efl-logo{display:flex;align-items:baseline;gap:2px;font-weight:900;line-height:1;}
 .efl-logo .E{font-size:20px;color:var(--gold);letter-spacing:-1px;}
 .efl-logo .FLICKS{font-size:12px;color:var(--text);letter-spacing:1px;}
 
-/* MAIN */
 main{
   padding-top:calc(var(--header-h) + 16px);
   padding-bottom:40px;
@@ -76,7 +74,6 @@ main{
   width:100%;
 }
 
-/* LOADING SKELETONS */
 .skeleton-box{
   background:linear-gradient(90deg,#151515 0%,#1e1e1e 50%,#151515 100%);
   background-size:200% 100%;
@@ -100,10 +97,9 @@ main{
 }
 .pkg-block.expanded{
   border-color:var(--border-strong);
-  box-shadow:0 10px 40px rgba(0,0,0,0.55), 0 0 30px rgba(214,177,94,0.06);
+  box-shadow:0 10px 40px rgba(0,0,0,0.55), 0 0 30px rgba(212,175,55,0.06);
 }
 
-/* Header row of package card */
 .pkg-header{
   display:flex;align-items:center;gap:12px;
   padding:14px;
@@ -157,69 +153,52 @@ main{
 }
 .pkg-block.expanded .expand-icon{transform:rotate(180deg);}
 
-/* Body (expand/collapse) */
 .pkg-body{
   display:grid;
   grid-template-rows:0fr;
   transition:grid-template-rows .35s ease;
 }
-.pkg-body-inner{
-  overflow:hidden;
-  min-height:0;
-}
-.pkg-block.expanded .pkg-body{
-  grid-template-rows:1fr;
-}
+.pkg-body-inner{overflow:hidden;min-height:0;}
+.pkg-block.expanded .pkg-body{grid-template-rows:1fr;}
 
-/* Details panel */
 .pkg-details{
   padding:0 14px 14px;
   border-bottom:1px solid var(--border);
   margin-bottom:14px;
 }
-.detail-row{
-  display:flex;gap:12px;
-  margin-bottom:12px;
-}
+.detail-row{display:flex;gap:12px;margin-bottom:12px;}
 .detail-col{
   flex:1;
   background:var(--bg-elevated);
   border:1px solid var(--border);
   border-radius:10px;
-  padding:10px;
-  text-align:center;
+  padding:10px;text-align:center;
 }
 .detail-label{
   font-size:9px;font-weight:800;letter-spacing:.6px;
   color:var(--muted);text-transform:uppercase;
   margin-bottom:4px;
 }
-.detail-value{
-  font-size:12.5px;font-weight:800;
-  color:var(--text);
-}
+.detail-value{font-size:12.5px;font-weight:800;color:var(--text);}
 .pkg-progress-wrap{margin-top:4px;}
 .pkg-progress-label{
   display:flex;justify-content:space-between;
   font-size:10.5px;font-weight:700;
-  color:var(--muted);
-  margin-bottom:6px;
+  color:var(--muted);margin-bottom:6px;
 }
 .pkg-progress-bar{
   height:6px;
   background:rgba(255,255,255,0.06);
-  border-radius:3px;
-  overflow:hidden;
+  border-radius:3px;overflow:hidden;
 }
 .pkg-progress-fill{
   height:100%;
   background:linear-gradient(90deg,var(--gold-deep),var(--gold-hi));
   border-radius:3px;
   transition:width .5s ease;
-  box-shadow:0 0 10px rgba(214,177,94,0.4);
+  box-shadow:0 0 10px rgba(212,175,55,0.4);
 }
 
-/* Daily limit banner */
 .daily-banner{
   margin:0 14px 14px;
   padding:12px 14px;
@@ -232,8 +211,13 @@ main{
   border:1px solid rgba(46,204,113,0.25);
   color:var(--green-hi);
 }
+.daily-banner.ready{
+  background:rgba(212,175,55,0.1);
+  border:1px solid var(--border-strong);
+  color:var(--gold-hi);
+}
 .daily-banner.locked{
-  background:rgba(214,177,94,0.06);
+  background:rgba(212,175,55,0.06);
   border:1px solid var(--border);
   color:var(--gold-hi);
 }
@@ -244,14 +228,12 @@ main{
 }
 .daily-banner-icon{font-size:15px;line-height:1;flex-shrink:0;}
 
-/* Schedule */
 .schedule-title{
   font-size:12px;font-weight:900;
   color:var(--gold);letter-spacing:1px;text-transform:uppercase;
   padding:0 14px;margin-bottom:12px;
 }
 
-/* Day card */
 .day-card{
   margin:0 14px 12px;
   background:var(--bg-elevated);
@@ -261,11 +243,9 @@ main{
 }
 .day-card.today{
   border-color:var(--border-strong);
-  box-shadow:0 0 20px rgba(214,177,94,0.1);
+  box-shadow:0 0 20px rgba(212,175,55,0.1);
 }
-.day-card.locked{
-  opacity:0.55;
-}
+.day-card.locked{opacity:0.55;}
 .day-header{
   display:flex;align-items:center;justify-content:space-between;
   padding:10px 12px;
@@ -280,7 +260,7 @@ main{
   font-size:9.5px;font-weight:900;letter-spacing:.4px;text-transform:uppercase;
 }
 .day-badge.today{
-  background:rgba(214,177,94,0.18);
+  background:rgba(212,175,55,0.18);
   color:var(--gold-hi);
   border:1px solid var(--border-strong);
 }
@@ -288,6 +268,21 @@ main{
   background:rgba(46,204,113,0.14);
   color:var(--green-hi);
   border:1px solid rgba(46,204,113,0.3);
+}
+.day-badge.ready{
+  background:rgba(212,175,55,0.22);
+  color:var(--gold-hi);
+  border:1px solid rgba(212,175,55,0.5);
+  animation:pulseGlow 2s infinite;
+}
+@keyframes pulseGlow{
+  0%,100%{box-shadow:0 0 0 rgba(212,175,55,0);}
+  50%{box-shadow:0 0 12px rgba(212,175,55,0.4);}
+}
+.day-badge.claimed{
+  background:rgba(46,204,113,0.18);
+  color:var(--green-hi);
+  border:1px solid rgba(46,204,113,0.4);
 }
 .day-badge.locked{
   background:rgba(255,255,255,0.04);
@@ -307,7 +302,6 @@ main{
 }
 .day-movies-scroll::-webkit-scrollbar{display:none;}
 
-/* Movie card */
 .movie-card{
   flex:0 0 auto;
   width:126px;
@@ -338,7 +332,6 @@ main{
   min-height:14px;
 }
 
-/* Action button */
 .btn-action{
   width:100%;
   padding:8px 0;
@@ -355,7 +348,7 @@ main{
 .btn-watch{
   background:linear-gradient(135deg,var(--gold-deep),var(--gold) 55%,var(--gold-hi));
   color:#1a1200;
-  box-shadow:0 3px 12px rgba(214,177,94,0.3);
+  box-shadow:0 3px 12px rgba(212,175,55,0.3);
 }
 .btn-watched{
   background:rgba(46,204,113,0.14);
@@ -372,7 +365,26 @@ main{
 }
 .btn-locked svg{width:10px;height:10px;fill:var(--muted);}
 
-/* EMPTY & ERROR STATES */
+/* CLAIM BUTTON per day */
+.btn-claim-task{
+  display:block;
+  width:calc(100% - 24px);
+  margin:0 12px 12px;
+  padding:12px;
+  border-radius:10px;
+  border:none;
+  background:linear-gradient(135deg,var(--gold-deep),var(--gold) 55%,var(--gold-hi));
+  color:#1a1200;
+  font-size:13px;
+  font-weight:900;
+  cursor:pointer;
+  letter-spacing:.4px;
+  box-shadow:0 4px 16px rgba(212,175,55,0.35);
+  transition:transform .15s;
+}
+.btn-claim-task:active{transform:scale(.97);}
+.btn-claim-task:disabled{opacity:.55;cursor:not-allowed;}
+
 .empty-state{
   margin:0 16px 20px;
   padding:48px 24px;
@@ -385,20 +397,13 @@ main{
   width:64px;height:64px;
   margin:0 auto 16px;
   border-radius:50%;
-  background:rgba(214,177,94,0.08);
+  background:rgba(212,175,55,0.08);
   border:1px solid var(--border);
   display:grid;place-items:center;
 }
 .empty-state .icon svg{width:30px;height:30px;fill:var(--gold);}
-.empty-state h3{
-  font-size:17px;font-weight:900;color:var(--text);
-  margin-bottom:8px;
-}
-.empty-state p{
-  font-size:13px;color:var(--muted);
-  line-height:1.5;
-  margin-bottom:20px;
-}
+.empty-state h3{font-size:17px;font-weight:900;color:var(--text);margin-bottom:8px;}
+.empty-state p{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:20px;}
 .btn-explore{
   display:inline-block;
   padding:12px 24px;
@@ -407,12 +412,11 @@ main{
   color:#1a1200;
   font-size:13px;font-weight:900;
   letter-spacing:.4px;
-  box-shadow:0 4px 16px rgba(214,177,94,0.3);
+  box-shadow:0 4px 16px rgba(212,175,55,0.3);
   transition:transform .15s;
 }
 .btn-explore:active{transform:scale(.96);}
 
-/* BOTTOM NAV */
 .bottom-nav{
   position:fixed;bottom:0;left:0;right:0;height:var(--nav-h);
   padding-bottom:env(safe-area-inset-bottom,0px);
@@ -437,7 +441,6 @@ main{
   background:var(--gold);
 }
 
-/* Small phones */
 @media (max-width:360px){
   .movie-card{width:112px;}
   .detail-value{font-size:11.5px;}
@@ -466,13 +469,11 @@ main{
 </header>
 
 <main>
-  <!-- Loading skeletons -->
   <div id="loadingSkeletons" class="loading-wrap">
     <div class="skeleton-box loading-card"></div>
     <div class="skeleton-box loading-card-sm"></div>
   </div>
 
-  <!-- Main content -->
   <div id="dynamicContent" style="display:none;">
     <div id="packagesContainer"></div>
   </div>
@@ -502,11 +503,15 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebas
 import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app-check.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
 import {
-  getFirestore, doc, getDoc, collection, query, where, getDocs
+  getFirestore, doc, getDoc, setDoc, collection, query, where, getDocs,
+  updateDoc, addDoc, increment, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
+import { formatZMWPrice, warmupCurrency } from "./currency.js";
+warmupCurrency();
+
 /* ================================================================
- * FIREBASE INIT (unchanged)
+ * FIREBASE INIT
  * ================================================================ */
 const firebaseConfig = {
   apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
@@ -527,21 +532,25 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 /* ================================================================
- * CONSTANTS & STATE
+ * CONSTANTS
  * ================================================================ */
 const LUSAKA_TZ = 'Africa/Lusaka';
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DEFAULT_VIDEOS_PER_DAY = 4;
-const FALLBACK_THUMB = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect fill="%23151515" width="200" height="200"/><text x="50%25" y="50%25" fill="%23D6B15E" font-size="42" text-anchor="middle" dominant-baseline="middle">🎬</text></svg>';
-
-let currentUser = null;
-let allPackages = [];           // [{ investment, package, tasks }]
-let historyCache = {};          // "taskId_movieId" -> true
-let moviesCache = {};           // movieId -> movie data
-let expandedPackages = new Set();
+const FALLBACK_THUMB = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect fill="%23151515" width="200" height="200"/><text x="50%25" y="50%25" fill="%23D4AF37" font-size="42" text-anchor="middle" dominant-baseline="middle">🎬</text></svg>';
 
 /* ================================================================
- * HELPERS — dates & timezone
+ * STATE
+ * ================================================================ */
+let currentUser = null;
+let allPackages = [];
+let historyCache = {};
+let moviesCache = {};
+let expandedPackages = new Set();
+let claimingTaskId = null;
+
+/* ================================================================
+ * HELPERS — dates
  * ================================================================ */
 function tsToDate(ts) {
   if (!ts) return null;
@@ -558,7 +567,6 @@ function tsMillis(ts) {
 function lusakaDateKey(d) {
   const date = d instanceof Date ? d : new Date(d);
   try {
-    // 'en-CA' → YYYY-MM-DD
     return date.toLocaleDateString('en-CA', { timeZone: LUSAKA_TZ });
   } catch {
     return date.toISOString().slice(0, 10);
@@ -570,11 +578,7 @@ function formatDateLusaka(d, opts = {}) {
   const date = d instanceof Date ? d : new Date(d);
   try {
     return date.toLocaleDateString('en-GB', {
-      timeZone: LUSAKA_TZ,
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-      ...opts
+      timeZone: LUSAKA_TZ, day: 'numeric', month: 'short', year: 'numeric', ...opts
     });
   } catch {
     return date.toDateString();
@@ -607,7 +611,6 @@ function getInvestmentDurationDays(inv, pkg) {
 }
 
 function getInvestmentExpiryMs(inv, pkg) {
-  // Prefer an explicit expiry field if it ever gets added
   const explicit = tsMillis(inv.expiresAt) || tsMillis(inv.expiryDate) || tsMillis(inv.endAt);
   if (explicit) return explicit;
   const start = getInvestmentCreatedMs(inv);
@@ -623,53 +626,66 @@ function isInvestmentExpired(inv, pkg) {
   return false;
 }
 
-function isInvestmentActive(inv) {
-  return inv.status === 'active' || (!inv.status);
-}
-
 function getTaskVideosRequired(task, inv) {
   if (typeof task.videosRequired === 'number' && task.videosRequired > 0) return task.videosRequired;
   if (inv && typeof inv.videosPerDay === 'number' && inv.videosPerDay > 0) return inv.videosPerDay;
   return DEFAULT_VIDEOS_PER_DAY;
 }
 
+/**
+ * Count completed videos for a task.
+ * Uses max(videosClaimed on task doc, count from historyCache)
+ * because the player increments videosClaimed directly.
+ */
 function countTaskCompleted(task) {
-  let count = 0;
+  let fromHistory = 0;
   const order = Array.isArray(task.videoOrder) ? task.videoOrder : [];
   order.forEach(v => {
     if (!v || !v.movieId) return;
-    if (historyCache[`${task.id}_${v.movieId}`]) count++;
+    if (historyCache[`${task.id}_${v.movieId}`]) fromHistory++;
   });
-  return count;
+
+  const fromTask = Number(task.videosClaimed || 0);
+
+  return Math.max(fromHistory, fromTask);
 }
 
 /**
- * Per-package "today" status. Determines the current active task or the next
- * locked task, and communicates to the renderer what banner (if any) to show.
+ * Determine package today's status — considers claim-ready states.
+ * Returns one of:
+ *   { status: 'expired' }
+ *   { status: 'in_progress', currentTask, progressDone, progressTotal }
+ *   { status: 'ready_to_claim', task }
+ *   { status: 'daily_done', nextUnlockMs, nextUnlockDate }
+ *   { status: 'all_done' }
  */
 function getPackageTodayStatus(tasks, inv, pkg) {
   const now = Date.now();
   const expired = isInvestmentExpired(inv, pkg);
 
-  if (expired) {
-    return { status: 'expired' };
-  }
+  if (expired) return { status: 'expired' };
 
   const sorted = [...tasks].sort((a, b) => (a.dayNumber || 0) - (b.dayNumber || 0));
 
-  let currentTask = null;    // first incomplete, available-now
-  let nextLockedTask = null; // first incomplete, future
-  let lastAvailableCompleted = null;
+  let currentTask = null;
+  let readyToClaimTask = null;
+  let nextLockedTask = null;
 
   for (const t of sorted) {
     const req = getTaskVideosRequired(t, inv);
     const done = countTaskCompleted(t);
-    if (done >= req) continue; // fully complete — skip
+    const isClaimed = t.status === 'claimed';
+
+    if (done >= req) {
+      if (!isClaimed && !readyToClaimTask) {
+        readyToClaimTask = t;
+      }
+      continue;
+    }
 
     const availMs = tsMillis(t.availableAt) ?? now;
     if (availMs <= now) {
       if (!currentTask) currentTask = t;
-      if (!lastAvailableCompleted) lastAvailableCompleted = t;
     } else {
       if (!nextLockedTask) nextLockedTask = t;
     }
@@ -678,12 +694,11 @@ function getPackageTodayStatus(tasks, inv, pkg) {
   if (currentTask) {
     const req = getTaskVideosRequired(currentTask, inv);
     const done = countTaskCompleted(currentTask);
-    return {
-      status: 'in_progress',
-      currentTask,
-      progressDone: done,
-      progressTotal: req
-    };
+    return { status: 'in_progress', currentTask, progressDone: done, progressTotal: req };
+  }
+
+  if (readyToClaimTask) {
+    return { status: 'ready_to_claim', task: readyToClaimTask };
   }
 
   if (nextLockedTask) {
@@ -698,18 +713,14 @@ function getPackageTodayStatus(tasks, inv, pkg) {
 }
 
 /* ================================================================
- * HTML ESCAPING
+ * ESCAPING
  * ================================================================ */
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   }[c]));
 }
-function escAttr(s) {
-  return String(s ?? '').replace(/[&<>"']/g, c => ({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  }[c]));
-}
+function escAttr(s) { return esc(s); }
 
 function fmtDuration(secs) {
   if (!secs || secs < 1) return '';
@@ -719,7 +730,7 @@ function fmtDuration(secs) {
 }
 
 /* ================================================================
- * AUTH + BOOTSTRAP
+ * BOOTSTRAP
  * ================================================================ */
 onAuthStateChanged(auth, async (user) => {
   if (!user) { window.location.replace('login.html'); return; }
@@ -738,7 +749,6 @@ onAuthStateChanged(auth, async (user) => {
  * DATA LOADING
  * ================================================================ */
 async function loadData() {
-  // 1. All investments for user (no composite index needed)
   let invSnap;
   try {
     invSnap = await getDocs(
@@ -756,8 +766,6 @@ async function loadData() {
   }
   window._hadAnyInvestment = true;
 
-  // 2. Filter to investments that are active-status (not already flagged expired/completed).
-  //    Computed-expired investments will still appear with EXPIRED badge.
   const investments = invSnap.docs
     .map(d => ({ id: d.id, ...d.data() }))
     .filter(inv => inv.status !== 'expired' && inv.status !== 'completed')
@@ -772,7 +780,7 @@ async function loadData() {
     return;
   }
 
-  // 3. Load package docs (parallel)
+  /* Load packages */
   const pkgIds = [...new Set(investments.map(i => i.packageId).filter(Boolean))];
   const pkgMap = {};
   await Promise.all(pkgIds.map(async pid => {
@@ -782,7 +790,7 @@ async function loadData() {
     } catch (e) { console.warn('Package load failed:', pid, e); }
   }));
 
-  // 4. Load daily_tasks for all active investments (batched by `in` ≤ 30)
+  /* Load tasks (batched) */
   const tasksByInv = {};
   const invIds = investments.map(i => i.id);
   for (let i = 0; i < invIds.length; i += 30) {
@@ -803,34 +811,21 @@ async function loadData() {
     arr.sort((a, b) => (a.dayNumber || 0) - (b.dayNumber || 0))
   );
 
-  // 5. Watch history for user (single query)
+  /* Load watch history */
   historyCache = {};
-  let historyDocs = [];
   try {
     const hq = query(collection(db, 'watch_history'), where('uid', '==', currentUser.uid));
     const hs = await getDocs(hq);
-    historyDocs = hs.docs.map(d => ({ id: d.id, ...d.data() }));
+    hs.forEach(d => {
+      const h = d.data();
+      if (!h.movieId) return;
+      if (h.status === 'completed' && h.dailyTaskId) {
+        historyCache[`${h.dailyTaskId}_${h.movieId}`] = true;
+      }
+    });
   } catch (e) { console.warn('History load failed:', e); }
 
-  let matchedCompleted = 0;
-  historyDocs.forEach(h => {
-    if (!h.movieId) return;
-    if (h.status === 'completed' && h.dailyTaskId) {
-      historyCache[`${h.dailyTaskId}_${h.movieId}`] = true;
-      matchedCompleted++;
-    }
-  });
-
-  // Diagnostic: history exists but not properly shaped
-  if (historyDocs.length > 0 && matchedCompleted === 0) {
-    console.warn(
-      '[E-FLICKS] %d watch_history records found but none have both "status: completed" and "dailyTaskId". ' +
-      'WATCHED state will not display until the player or /api/play endpoint writes those fields. ' +
-      'Sample:', historyDocs[0]
-    );
-  }
-
-  // 6. Movie metadata (batched)
+  /* Load movie metadata (batched) */
   const movieIds = new Set();
   Object.values(tasksByInv).forEach(tasks => {
     tasks.forEach(t => {
@@ -852,7 +847,7 @@ async function loadData() {
     } catch (e) { console.warn('Movies batch load failed:', e); }
   }
 
-  // 7. Assemble packages
+  /* Assemble */
   allPackages = investments.map(inv => ({
     investment: inv,
     package: pkgMap[inv.packageId] || {
@@ -861,17 +856,17 @@ async function loadData() {
       description: 'Package details unavailable.',
       thumbnail: inv.anchorImage || '',
       durationDays: inv.durationDays || 0,
-      videosPerDay: inv.videosPerDay || DEFAULT_VIDEOS_PER_DAY
+      videosPerDay: inv.videosPerDay || DEFAULT_VIDEOS_PER_DAY,
+      dailyReward: inv.dailyReward || 0
     },
     tasks: tasksByInv[inv.id] || []
   }));
 
-  // Default expand all
   expandedPackages = new Set(allPackages.map(p => p.investment.id));
 }
 
 /* ================================================================
- * RENDER — top level
+ * RENDER
  * ================================================================ */
 function renderUI() {
   document.getElementById('loadingSkeletons').style.display = 'none';
@@ -890,7 +885,7 @@ function renderUI() {
     return;
   }
 
-  allPackages.forEach((entry, idx) => {
+  allPackages.forEach(entry => {
     const block = buildPackageCard(entry);
     container.appendChild(block);
   });
@@ -933,9 +928,6 @@ function renderEmptyState(kind) {
     </div>`;
 }
 
-/* ================================================================
- * RENDER — package card
- * ================================================================ */
 function buildPackageCard({ investment, package: pkg, tasks }) {
   const invId = investment.id;
   const expired = isInvestmentExpired(investment, pkg);
@@ -954,7 +946,7 @@ function buildPackageCard({ investment, package: pkg, tasks }) {
 
   const coverUrl = pkg.thumbnail || investment.anchorImage || '';
 
-  // --- HEADER ---
+  /* Header */
   const header = document.createElement('div');
   header.className = 'pkg-header';
   header.innerHTML = `
@@ -973,13 +965,12 @@ function buildPackageCard({ investment, package: pkg, tasks }) {
   header.addEventListener('click', () => togglePackage(invId, wrapper));
   wrapper.appendChild(header);
 
-  // --- BODY ---
+  /* Body */
   const body = document.createElement('div');
   body.className = 'pkg-body';
   const inner = document.createElement('div');
   inner.className = 'pkg-body-inner';
 
-  // Details panel
   const createdMs = getInvestmentCreatedMs(investment);
   const expiryMs = getInvestmentExpiryMs(investment, pkg);
   const videosPerDay = investment.videosPerDay || pkg.videosPerDay || DEFAULT_VIDEOS_PER_DAY;
@@ -1013,18 +1004,15 @@ function buildPackageCard({ investment, package: pkg, tasks }) {
     </div>
   `;
 
-  // Daily limit banner
   const status = getPackageTodayStatus(tasks, investment, pkg);
   const banner = buildDailyBanner(status);
   if (banner) inner.appendChild(banner);
 
-  // Schedule title
   const title = document.createElement('div');
   title.className = 'schedule-title';
   title.textContent = 'Your Schedule';
   inner.appendChild(title);
 
-  // Days list (or "tasks being prepared" if empty)
   if (tasks.length === 0) {
     const empty = document.createElement('div');
     empty.style.cssText = 'margin:0 14px 14px;padding:30px 20px;background:var(--bg-elevated);border:1px dashed var(--border);border-radius:12px;text-align:center;';
@@ -1037,7 +1025,7 @@ function buildPackageCard({ investment, package: pkg, tasks }) {
   } else {
     const todayTaskId = status.currentTask ? status.currentTask.id : null;
     tasks.forEach(task => {
-      const dayEl = buildDayCard(task, investment, expired, todayTaskId);
+      const dayEl = buildDayCard(task, investment, pkg, expired, todayTaskId);
       inner.appendChild(dayEl);
     });
   }
@@ -1049,6 +1037,7 @@ function buildPackageCard({ investment, package: pkg, tasks }) {
 
 function buildDailyBanner(status) {
   const el = document.createElement('div');
+
   if (status.status === 'expired') {
     el.className = 'daily-banner expired';
     el.innerHTML = `
@@ -1057,6 +1046,16 @@ function buildDailyBanner(status) {
     `;
     return el;
   }
+
+  if (status.status === 'ready_to_claim') {
+    el.className = 'daily-banner ready';
+    el.innerHTML = `
+      <span class="daily-banner-icon">🎉</span>
+      <span>All videos complete! Tap <strong>CLAIM REWARD</strong> below to receive your earnings.</span>
+    `;
+    return el;
+  }
+
   if (status.status === 'daily_done') {
     const when = status.nextUnlockDate
       ? `${formatDayLabel(status.nextUnlockDate)}, ${formatDateLusaka(status.nextUnlockDate, { year: undefined })}`
@@ -1068,6 +1067,7 @@ function buildDailyBanner(status) {
     `;
     return el;
   }
+
   if (status.status === 'all_done') {
     el.className = 'daily-banner done';
     el.innerHTML = `
@@ -1076,16 +1076,15 @@ function buildDailyBanner(status) {
     `;
     return el;
   }
-  return null; // in_progress → no banner needed
+
+  return null;
 }
 
-/* ================================================================
- * RENDER — day card
- * ================================================================ */
-function buildDayCard(task, inv, packageExpired, todayTaskId) {
+function buildDayCard(task, inv, pkg, packageExpired, todayTaskId) {
   const req = getTaskVideosRequired(task, inv);
   const done = countTaskCompleted(task);
   const isComplete = done >= req;
+  const isClaimed = task.status === 'claimed';
   const isToday = task.id === todayTaskId;
 
   const availMs = tsMillis(task.availableAt) ?? Date.now();
@@ -1094,10 +1093,12 @@ function buildDayCard(task, inv, packageExpired, todayTaskId) {
   const dayEl = document.createElement('div');
   dayEl.className = 'day-card' + (isToday ? ' today' : '') + ((isLocked || (packageExpired && !isComplete)) ? ' locked' : '');
 
-  // Badge
+  /* Badge */
   let badgeHtml;
-  if (isComplete) {
-    badgeHtml = `<span class="day-badge completed">COMPLETED</span>`;
+  if (isClaimed) {
+    badgeHtml = `<span class="day-badge claimed">CLAIMED ✓</span>`;
+  } else if (isComplete) {
+    badgeHtml = `<span class="day-badge ready">READY TO CLAIM</span>`;
   } else if (packageExpired) {
     badgeHtml = `<span class="day-badge locked">EXPIRED</span>`;
   } else if (isLocked) {
@@ -1121,7 +1122,7 @@ function buildDayCard(task, inv, packageExpired, todayTaskId) {
   `;
   dayEl.appendChild(header);
 
-  // Movie scroll
+  /* Movies */
   const scroll = document.createElement('div');
   scroll.className = 'day-movies-scroll';
 
@@ -1141,6 +1142,8 @@ function buildDayCard(task, inv, packageExpired, todayTaskId) {
     let btnHtml;
     if (isWatched) {
       btnHtml = `<button class="btn-action btn-watched" disabled>✓ WATCHED</button>`;
+    } else if (isClaimed) {
+      btnHtml = `<button class="btn-action btn-watched" disabled>✓ DONE</button>`;
     } else if (packageExpired || isLocked) {
       btnHtml = `<button class="btn-action btn-locked" disabled>
         <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6z"/></svg>
@@ -1177,12 +1180,20 @@ function buildDayCard(task, inv, packageExpired, todayTaskId) {
   }
 
   dayEl.appendChild(scroll);
+
+  /* CLAIM button when ready */
+  if (isComplete && !isClaimed) {
+    const claimBtn = document.createElement('button');
+    claimBtn.className = 'btn-claim-task';
+    claimBtn.textContent = 'CLAIM REWARD';
+    claimBtn.dataset.taskId = task.id;
+    claimBtn.addEventListener('click', () => claimTask(task, inv, pkg, claimBtn));
+    dayEl.appendChild(claimBtn);
+  }
+
   return dayEl;
 }
 
-/* ================================================================
- * EXPAND / COLLAPSE
- * ================================================================ */
 function togglePackage(invId, wrapperEl) {
   const isExpanded = wrapperEl.classList.contains('expanded');
   if (isExpanded) {
@@ -1195,7 +1206,118 @@ function togglePackage(invId, wrapperEl) {
 }
 
 /* ================================================================
- * NAVIGATION TO PLAYER (existing signature preserved)
+ * CLAIM TASK — credit wallet, mark task claimed
+ * ================================================================ */
+async function claimTask(task, inv, pkg, btn) {
+  if (claimingTaskId === task.id) return;
+  claimingTaskId = task.id;
+
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Claiming...';
+  }
+
+  try {
+    /* 1. Sum unclaimed rewards from watch_history for this task */
+    let totalDiamonds = 0;
+    let totalMoney = 0;
+
+    try {
+      const hq = query(
+        collection(db, 'watch_history'),
+        where('uid', '==', currentUser.uid),
+        where('dailyTaskId', '==', task.id),
+        where('claimed', '==', false)
+      );
+      const hs = await getDocs(hq);
+      hs.forEach(d => {
+        const h = d.data();
+        totalDiamonds += Number(h.earnedDiamonds || 0);
+        totalMoney += Number(h.earnedMoney || 0);
+      });
+
+      /* Mark all those history entries as claimed */
+      for (const d of hs.docs) {
+        await updateDoc(d.ref, { claimed: true, claimedAt: serverTimestamp() });
+      }
+    } catch (e) { console.warn('History sum failed:', e); }
+
+    /* 2. Fallback to package daily reward if no history found */
+    if (totalMoney === 0 && pkg && typeof pkg.dailyReward === 'number' && pkg.dailyReward > 0) {
+      totalMoney = Number(pkg.dailyReward);
+    }
+    /* Fallback diamonds: 20 if nothing else */
+    if (totalDiamonds === 0) {
+      totalDiamonds = 20;
+    }
+
+    /* 3. Credit watch_wallet */
+    const walletRef = doc(db, 'watch_wallet', currentUser.uid);
+    const walletSnap = await getDoc(walletRef);
+
+    if (!walletSnap.exists()) {
+      await setDoc(walletRef, {
+        balance: totalMoney,
+        diamonds: totalDiamonds,
+        updatedAt: serverTimestamp()
+      });
+    } else {
+      await updateDoc(walletRef, {
+        balance: increment(totalMoney),
+        diamonds: increment(totalDiamonds),
+        updatedAt: serverTimestamp()
+      });
+    }
+
+    /* 4. Mark task as claimed */
+    await updateDoc(doc(db, 'daily_tasks', task.id), {
+      status: 'claimed',
+      claimedAt: serverTimestamp()
+    });
+
+    /* 5. Log transaction */
+    try {
+      await addDoc(collection(db, 'watch_transactions'), {
+        uid: currentUser.uid,
+        type: 'task_claim',
+        amount: totalMoney,
+        diamonds: totalDiamonds,
+        investmentId: inv.id,
+        taskId: task.id,
+        description: `Claimed Day ${task.dayNumber || '?'} rewards`,
+        status: 'completed',
+        createdAt: serverTimestamp()
+      });
+    } catch (e) { console.warn('Tx log failed:', e); }
+
+    /* 6. Show success */
+    let moneyStr = '';
+    if (totalMoney > 0) {
+      try {
+        moneyStr = ' + ' + await formatZMWPrice(totalMoney);
+      } catch {
+        moneyStr = ' + K' + totalMoney.toFixed(2);
+      }
+    }
+    alert(`🎉 Claimed! +${totalDiamonds} 💎${moneyStr}`);
+
+    /* 7. Reload page to reflect claimed state */
+    window.location.reload();
+
+  } catch (e) {
+    console.error('[E-FLICKS] Claim failed:', e);
+    alert('Failed to claim: ' + (e.message || 'Please try again.'));
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'CLAIM REWARD';
+    }
+  } finally {
+    claimingTaskId = null;
+  }
+}
+
+/* ================================================================
+ * NAV TO PLAYER
  * ================================================================ */
 window.goToPlayer = (movieId, investmentId, taskId) => {
   const params = new URLSearchParams({
