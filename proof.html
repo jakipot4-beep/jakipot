@@ -407,7 +407,8 @@
 <body>
 
     <div class="nav-bar">
-        <a href="register2.html" class="back-link">
+        <!-- CHANGED: Back link now goes to password-set-up.html (previous step) -->
+        <a href="password-set-up.html" class="back-link">
             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
             Back
         </a>
@@ -738,7 +739,8 @@
                 if (kycDoc.exists()) {
                     const status = kycDoc.data().status;
                     if (status === 'pending_review' || status === 'approved') {
-                        window.location.replace('password-set-up.html');
+                        /* CHANGED: was password-set-up.html — now goes to pay.html since proof comes before pay in the new flow */
+                        window.location.replace('pay.html');
                         return;
                     }
                 }
@@ -1011,8 +1013,9 @@
                 document.getElementById('loading-overlay').classList.remove('show');
                 document.getElementById('success-overlay').classList.add('show');
 
+                /* CHANGED: was password-set-up.html — now goes to pay.html */
                 setTimeout(() => {
-                    window.location.replace('password-set-up.html');
+                    window.location.replace('pay.html');
                 }, 2500);
 
             } catch (err) {

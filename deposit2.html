@@ -183,6 +183,11 @@
             transition: color 0.4s ease;
             position: relative;
             z-index: 1;
+            /* allow manual long-press selection as a fallback */
+            -webkit-user-select: all;
+            user-select: all;
+            -webkit-touch-callout: default;
+            cursor: text;
         }
         .agent-country {
             font-size: 11px;
@@ -363,6 +368,35 @@
         }
 
         /* =========================================
+           COPY TOAST
+           ========================================= */
+        #copy-toast {
+            position: fixed;
+            left: 50%;
+            bottom: 28px;
+            transform: translateX(-50%) translateY(14px);
+            background: rgba(20, 16, 10, 0.96);
+            border: 1.5px solid var(--theme-primary);
+            color: var(--theme-primary);
+            font-size: 12.5px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            padding: 11px 18px;
+            border-radius: 11px;
+            z-index: 10000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            max-width: 88vw;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+        }
+        #copy-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* =========================================
            PROCESSING LOADER
            ========================================= */
         #processing-loader {
@@ -429,6 +463,9 @@
         <div class="loading-text" id="loader-text">Uploading to encrypted server...</div>
     </div>
 
+    <!-- Copy feedback toast -->
+    <div id="copy-toast" role="status" aria-live="polite"></div>
+
     <!-- Header -->
     <header class="top-header">
         <button class="back-btn" onclick="window.location.href='deposit.html'">
@@ -459,7 +496,7 @@
                     <div class="agent-network-logo" id="agent-network-logo"></div>
                     <span id="agent-network-text">MTN MOMO</span>
                 </div>
-                <button class="copy-btn" onclick="copyNumber()">COPY</button>
+                <button class="copy-btn" type="button" onclick="copyNumber()">COPY</button>
             </div>
             <div class="agent-name" id="agent-name">JOHN KABWE</div>
             <div class="agent-number" id="agent-number">0963070992</div>
@@ -503,6 +540,125 @@
 
         <button class="btn-submit" id="btn-submit" onclick="submitDeposit()" disabled>SUBMIT PROOF</button>
     </main>
+
+    <!-- ============================================================
+         COPY HELPERS — plain script so it works even if the
+         Firebase module fails to load.
+         ============================================================ -->
+    <script>
+        (function () {
+            var toastTimer = null;
+
+            function showToast(message) {
+                var toast = document.getElementById('copy-toast');
+                if (!toast) return;
+                toast.textContent = message;
+                toast.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () {
+                    toast.classList.remove('show');
+                }, 2200);
+            }
+            window.showCopyToast = showToast;
+
+            /* Synchronous legacy copy — works on http:// and most
+               mobile / in-app browsers that lack the Clipboard API. */
+            function legacyCopy(text) {
+                var ta = document.createElement('textarea');
+                ta.value = text;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.top = '0';
+                ta.style.left = '0';
+                ta.style.width = '1px';
+                ta.style.height = '1px';
+                ta.style.padding = '0';
+                ta.style.margin = '0';
+                ta.style.border = '0';
+                ta.style.outline = '0';
+                ta.style.boxShadow = 'none';
+                ta.style.background = 'transparent';
+                ta.style.opacity = '0';
+                ta.style.fontSize = '16px'; /* stops iOS zoom-on-focus */
+                document.body.appendChild(ta);
+
+                var sel = window.getSelection ? window.getSelection() : null;
+                var savedRange = (sel && sel.rangeCount > 0) ? sel.getRangeAt(0) : null;
+
+                var ok = false;
+                try {
+                    ta.focus({ preventScroll: true });
+                } catch (e) {
+                    ta.focus();
+                }
+                ta.select();
+                try { ta.setSelectionRange(0, ta.value.length); } catch (e) {}
+
+                try {
+                    ok = document.execCommand('copy');
+                } catch (e) {
+                    ok = false;
+                }
+
+                document.body.removeChild(ta);
+
+                if (savedRange && sel) {
+                    try {
+                        sel.removeAllRanges();
+                        sel.addRange(savedRange);
+                    } catch (e) {}
+                }
+                return ok;
+            }
+
+            /* Tries legacy first (stays inside the user gesture),
+               then the async Clipboard API. */
+            function copyTextToClipboard(text) {
+                if (legacyCopy(text)) return Promise.resolve(true);
+
+                if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                    return navigator.clipboard.writeText(text)
+                        .then(function () { return true; })
+                        .catch(function () { return false; });
+                }
+                return Promise.resolve(false);
+            }
+
+            /* Reads straight from the DOM so it works even before
+               Firebase auth / populateUI has finished. */
+            window.copyNumber = function () {
+                var numberEl = document.getElementById('agent-number');
+                var number = numberEl ? numberEl.textContent.trim() : '';
+                if (!number) return;
+
+                var btn = document.querySelector('.copy-btn');
+                var originalLabel = btn ? btn.textContent : 'COPY';
+
+                copyTextToClipboard(number).then(function (ok) {
+                    if (ok) {
+                        if (btn) {
+                            btn.textContent = 'COPIED ✓';
+                            setTimeout(function () {
+                                btn.textContent = originalLabel;
+                            }, 2000);
+                        }
+                        showToast('Agent number copied');
+                    } else {
+                        /* Last resort: select the number so the user can
+                           long-press → Copy manually. */
+                        try {
+                            var range = document.createRange();
+                            range.selectNodeContents(numberEl);
+                            var sel = window.getSelection();
+                            sel.removeAllRanges();
+                            sel.addRange(range);
+                        } catch (e) {}
+                        showToast('Copy blocked — long-press the number to copy');
+                    }
+                });
+            };
+        })();
+    </script>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
@@ -679,19 +835,6 @@
             document.getElementById('agent-network-logo').innerHTML = theme.logo;
             document.getElementById('agent-country').innerText = `${depositCountryFlag} ${depositCountry}`;
         }
-
-        /* ============================================================
-         * COPY NUMBER
-         * ========================================================== */
-        window.copyNumber = () => {
-            if (!selectedAgent) return;
-            navigator.clipboard.writeText(selectedAgent.number).then(() => {
-                const btn = document.querySelector('.copy-btn');
-                const original = btn.innerText;
-                btn.innerText = 'COPIED ✓';
-                setTimeout(() => btn.innerText = original, 2000);
-            });
-        };
 
         /* ============================================================
          * AUTH + INIT
