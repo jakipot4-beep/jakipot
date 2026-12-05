@@ -1821,7 +1821,7 @@
                         lastMessageTime: serverTimestamp()
                     });
                 }
-                
+
                 await addDoc(collection(db, 'chat_messages'), {
                     groupId: privateChatId,
                     uid: currentAdmin.uid,
@@ -3330,6 +3330,74 @@
         // ⭐ NEW: MOVIE ACCESS — PACKAGES SELECTOR + EDIT FUNCTIONS
         // ============================================================
 
+        // ============================================================
+        // ⭐ FIX: loadPackages() was called but never defined.
+        // This renders the "Existing Packages" list under tab-packages.
+        // No orderBy() on purpose — old docs may not have createdAt.
+        // ============================================================
+        function loadPackages() {
+            try {
+                onSnapshot(collection(db, 'watch_packages'), (snap) => {
+                    const list = document.getElementById('packages-list');
+                    if (!list) return;
+
+                    if (snap.empty) {
+                        list.innerHTML = '<div style="color: var(--text-muted); text-align: center; padding: 20px;">No packages created yet.</div>';
+                        return;
+                    }
+
+                    // Sort client-side (newest first, undated at the bottom) so old docs still appear
+                    const packages = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    packages.sort((a, b) => {
+                        const ta = a.createdAt?.toMillis?.() || 0;
+                        const tb = b.createdAt?.toMillis?.() || 0;
+                        return tb - ta;
+                    });
+
+                    list.innerHTML = '';
+
+                    packages.forEach(p => {
+                        let statusBadge;
+                        if (p.status === 'active') {
+                            statusBadge = '<span class="badge badge-active">ACTIVE</span>';
+                        } else if (p.status === 'draft') {
+                            statusBadge = '<span class="badge badge-pending">DRAFT</span>';
+                        } else if (p.status === 'disabled') {
+                            statusBadge = '<span class="badge badge-blocked">DISABLED</span>';
+                        } else {
+                            statusBadge = '<span class="badge badge-active">ACTIVE</span>';
+                        }
+
+                        const div = document.createElement('div');
+                        div.className = 'row-card';
+                        div.innerHTML = `
+                            <div style="display: flex; align-items: center; gap: 15px; flex: 1; min-width: 0;">
+                                ${p.thumbnail ? `<img src="${p.thumbnail}" style="height: 80px; width: 60px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border-light);">` : ''}
+                                <div class="row-info">
+                                    <div class="row-title">${p.title || 'Untitled'} ${statusBadge}</div>
+                                    <div class="row-sub">Invest: <span style="color: var(--cyan);">K${p.investmentAmount || 0}</span> &middot; Daily: <span style="color: var(--emerald);">K${p.dailyReward || 0}</span> &middot; Days: <span>${p.durationDays || 0}</span></div>
+                                    <div class="row-sub">Total Return: <span style="color: var(--gold);">K${p.totalReturn || 0}</span> &middot; Videos/Day: <span>${p.videosPerDay || 0}</span></div>
+                                    <div class="row-sub">${p.description || 'No description'}</div>
+                                </div>
+                            </div>
+                            <div class="row-actions">
+                                <button class="btn btn-reject" onclick="deletePackage('${p.id}', '${p.anchorMovieId || ''}')">🗑️ Delete</button>
+                            </div>
+                        `;
+                        list.appendChild(div);
+                    });
+                }, (err) => {
+                    console.error('loadPackages snapshot error:', err);
+                    const list = document.getElementById('packages-list');
+                    if (list) list.innerHTML = `<div style="color: var(--danger); text-align: center; padding: 20px;">Failed to load packages: ${err.message}</div>`;
+                });
+            } catch (e) {
+                console.error('loadPackages error:', e);
+                const list = document.getElementById('packages-list');
+                if (list) list.innerHTML = `<div style="color: var(--danger); text-align: center; padding: 20px;">Failed to load packages: ${e.message}</div>`;
+            }
+        }
+
         // Cache packages for the mix-tab selector
         function loadPackagesForSelector() {
             onSnapshot(collection(db, 'watch_packages'), (snap) => {
@@ -3524,25 +3592,44 @@
         };
 
         function loadMixLibrary() {
-            onSnapshot(
-                query(
-                    collection(db, 'watch_movies'),
-                    where('type', '==', 'mix'),
-                    where('status', '==', 'published')
-                ),
-                (snap) => {
+            try {
+                // No orderBy / composite where — we sort + filter in JS so old docs
+                // that predate the access-settings feature (no status, no type) still appear.
+                onSnapshot(collection(db, 'watch_movies'), (snap) => {
                     const list = document.getElementById('mix-list');
                     if (!list) return;
+
+                    // Filter in JS with backward compatibility
+                    const mixes = snap.docs
+                        .map(d => ({ id: d.id, ...d.data() }))
+                        .filter(m => {
+                            // Exclude explicit anchor movies
+                            if (m.type === 'anchor') return false;
+                            // Exclude explicitly non-published / non-mix movies
+                            if (m.status === 'draft' || m.status === 'disabled' || m.status === 'archived') return false;
+                            // A real movie must have a video file
+                            if (!m.videoUrl) return false;
+                            // Old docs without type/status: treat as published mix
+                            return true;
+                        });
+
+                    // Sort newest first, undated at the bottom
+                    mixes.sort((a, b) => {
+                        const ta = a.createdAt?.toMillis?.() || 0;
+                        const tb = b.createdAt?.toMillis?.() || 0;
+                        return tb - ta;
+                    });
+
                     list.innerHTML = '';
 
-                    if (snap.size < 4) {
+                    if (mixes.length < 4) {
                         const warn = document.createElement('div');
                         warn.style.cssText = 'padding: 15px; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); border-radius: 12px; color: var(--danger); font-size: 13px; font-weight: 700; margin-bottom: 12px;';
-                        warn.innerText = `⚠️ Only ${snap.size} mix videos available. Need at least 4 for packages to function properly.`;
+                        warn.innerText = `⚠️ Only ${mixes.length} mix videos available. Need at least 4 for packages to function properly.`;
                         list.appendChild(warn);
                     }
 
-                    if (snap.empty) {
+                    if (mixes.length === 0) {
                         const empty = document.createElement('div');
                         empty.style.cssText = 'color: var(--text-muted); text-align: center; padding: 20px;';
                         empty.innerText = 'No mix videos yet. Add at least 4 videos so packages can work.';
@@ -3550,8 +3637,7 @@
                         return;
                     }
 
-                    snap.forEach(doc => {
-                        const d = doc.data();
+                    mixes.forEach(d => {
                         const at = d.accessType === 'upgrade' ? 'upgrade' : 'free';
                         const accessBadge = at === 'free'
                             ? '<span class="badge badge-active" style="margin-left: 8px;">🆓 FREE</span>'
@@ -3578,14 +3664,22 @@
                                 </div>
                             </div>
                             <div class="row-actions">
-                                <button class="btn btn-neutral" onclick="editMixMovie('${doc.id}')">✏️ Edit</button>
-                                <button class="btn btn-reject" onclick="deleteMixMovie('${doc.id}')">🗑️ Delete</button>
+                                <button class="btn btn-neutral" onclick="editMixMovie('${d.id}')">✏️ Edit</button>
+                                <button class="btn btn-reject" onclick="deleteMixMovie('${d.id}')">🗑️ Delete</button>
                             </div>
                         `;
                         list.appendChild(div);
                     });
-                }
-            );
+                }, (err) => {
+                    console.error('loadMixLibrary snapshot error:', err);
+                    const list = document.getElementById('mix-list');
+                    if (list) list.innerHTML = `<div style="color: var(--danger); text-align: center; padding: 20px;">Failed to load mix library: ${err.message}</div>`;
+                });
+            } catch (e) {
+                console.error('loadMixLibrary error:', e);
+                const list = document.getElementById('mix-list');
+                if (list) list.innerHTML = `<div style="color: var(--danger); text-align: center; padding: 20px;">Failed to load mix library: ${e.message}</div>`;
+            }
         }
 
         window.deletePackage = async (packageId, anchorMovieId) => {
