@@ -203,29 +203,32 @@ input[type="range"].timeline::-webkit-slider-thumb{
 .spinner.show{display:block;}
 @keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg);}}
 
+/* ⭐ NEW UP NEXT CARD LOCATION STYLES */
 .up-next-overlay{
-  position:absolute; bottom:70px; right:16px;
-  background:rgba(8,8,8,0.92);
+  background:var(--bg-card);
   border:1px solid var(--border);
-  border-radius:12px; padding:12px;
-  display:none; align-items:center; gap:12px; z-index:25;
+  border-radius:12px; padding:12px 16px;
+  display:none; align-items:center; gap:14px; z-index:25;
   box-shadow:0 4px 20px rgba(0,0,0,0.6), 0 0 20px rgba(212,175,55,0.1);
-  max-width:280px;
+  width: 100%;
+  margin-bottom: 16px;
+  cursor:pointer;
+  transition: transform 0.2s;
 }
-.up-next-overlay.show{display:flex; cursor:pointer;}
+.up-next-overlay.show{display:flex;}
 .up-next-overlay:active{transform:scale(0.98);}
-.un-thumb{ width:80px; height:45px; border-radius:6px; object-fit:cover; background:#000; }
+.un-thumb{ width:90px; height:51px; border-radius:6px; object-fit:cover; background:#000; }
 .un-info{ flex:1; min-width:0; }
 .un-label{
   font-size:10px; font-weight:800;
   color:var(--gold); text-transform:uppercase; letter-spacing:.6px;
 }
 .un-title{
-  font-size:13px; font-weight:700; color:#fff; margin-top:2px;
+  font-size:14px; font-weight:700; color:#fff; margin-top:2px;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
 .un-timer{
-  font-size:16px; font-weight:900;
+  font-size:18px; font-weight:900;
   color:var(--gold-bright); margin-left:8px;
   font-variant-numeric:tabular-nums;
 }
@@ -470,15 +473,6 @@ input[type="range"].timeline::-webkit-slider-thumb{
 
     <div class="spinner" id="spinner"></div>
 
-    <div class="up-next-overlay" id="upNextOverlay" onclick="playNextVideo()">
-      <img class="un-thumb" id="upNextThumb" src="" alt="">
-      <div class="un-info">
-        <div class="un-label">Up Next</div>
-        <div class="un-title" id="upNextTitle"></div>
-      </div>
-      <div class="un-timer" id="upNextTimer"></div>
-    </div>
-
     <div class="pre-play-overlay" id="prePlayOverlay">
       <button class="big-play-btn" id="bigPlayBtn" onclick="startPlayback()">
         <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
@@ -513,6 +507,17 @@ input[type="range"].timeline::-webkit-slider-thumb{
   </div>
 
   <div class="movie-info" id="movieInfoBlock">
+    
+    <!-- ⭐ SWAPPED: Up Next card is now placed here, above the balance cards -->
+    <div class="up-next-overlay" id="upNextOverlay" onclick="playNextVideo()">
+      <img class="un-thumb" id="upNextThumb" src="" alt="">
+      <div class="un-info">
+        <div class="un-label" id="upNextLabel">Up Next</div>
+        <div class="un-title" id="upNextTitle"></div>
+      </div>
+      <div class="un-timer" id="upNextTimer"></div>
+    </div>
+
     <div class="live-balances">
       <div class="live-balance-card money" id="moneyCard">
         <div>
@@ -616,7 +621,7 @@ let nextVideoData = null;
 /* Balances */
 let currentMoneyBalance = 0;
 let currentDiamondBalance = 0;
-let userCurrency = 'ZMW'; // Default, overridden by Firestore
+let userCurrency = 'ZMW';
 
 /* Free-mode counters */
 const FREE_VIDEOS_PER_DAY = 2;
@@ -629,6 +634,7 @@ let freeUnclaimedInFirestore = 0;
 /* Task-mode reward per video */
 let taskRewardMoney = 0;
 let taskVideosRequired = 4;
+let currentTaskVideoIndex = 0;
 
 /* Seek-prevention state */
 let maxWatchedTime = 0;
@@ -646,9 +652,6 @@ let countdownTimer = null;
 /* Controls */
 let hideControlsTimer = null;
 
-/* ==========================================
-   SHOW ERROR FUNCTION
-   ========================================== */
 function showError(msg) {
   spinner.classList.remove('show');
   prePlayOverlay.classList.add('hide');
@@ -657,13 +660,9 @@ function showError(msg) {
   errorOverlay.querySelector('p').textContent = msg;
 }
 
-/* ==========================================
-   MONEY DISPLAY — reads user's actual currency
-   ========================================== */
 async function refreshMoneyDisplays() {
   document.getElementById('headerMoney').textContent = '$0.00';
   document.getElementById('walletMoneyVal').textContent = '$0.00';
-
   try {
     const display = await formatZMWPrice(currentMoneyBalance, userCurrency);
     document.getElementById('headerMoney').textContent = display;
@@ -675,9 +674,6 @@ async function refreshMoneyDisplays() {
   }
 }
 
-/* ==========================================
-   SESSION STORAGE — free mode only
-   ========================================== */
 function getSessionData() {
   const today = new Date().toDateString();
   try {
@@ -701,13 +697,9 @@ function markVideoWatched(movieId) {
   return data.count;
 }
 
-/* ==========================================
-   AUTH
-   ========================================== */
 onAuthStateChanged(auth, async (user) => {
   if (!user) { window.location.replace('login.html'); return; }
   currentUser = user;
-
   sessionKey = `eflicks_session_${currentUser.uid}_free`;
 
   try {
@@ -730,14 +722,10 @@ onAuthStateChanged(auth, async (user) => {
   initPlayer();
 });
 
-/* ==========================================
-   INIT
-   ========================================== */
 async function initPlayer() {
   try {
     let movieId = urlParams.get('movieId');
 
-    // Use valid query to fetch published movies and find a random one
     if (!movieId) {
       try {
         const q = query(collection(db, 'watch_movies'), where('status', '==', 'published'), limit(150));
@@ -751,7 +739,6 @@ async function initPlayer() {
           });
 
         if (isTaskMode && currentUser) {
-          // Exclude movies already watched for this specific task
           const hq = query(
             collection(db, 'watch_history'), 
             where('uid', '==', currentUser.uid),
@@ -779,7 +766,6 @@ async function initPlayer() {
     if (!movieSnap.exists()) { showError('Movie not found.'); return; }
 
     currentMovie = { id: movieSnap.id, ...movieSnap.data() };
-
     const accessType = currentMovie.accessType === 'upgrade' ? 'upgrade' : 'free';
 
     if (!isTaskMode && accessType === 'upgrade') {
@@ -816,15 +802,15 @@ async function initPlayer() {
             where('dailyTaskId', '==', taskId)
           );
           const hs = await getDocs(hq);
-          const watchedCount = hs.docs.length;
+          currentTaskVideoIndex = hs.docs.length;
 
-          if (watchedCount >= taskVideosRequired) {
+          if (currentTaskVideoIndex >= taskVideosRequired) {
             alert("You have completed all videos for this task. Return to tasks to claim your reward.");
             window.location.href = 'tasks.html';
             return;
           }
 
-          // ⭐ Fetch next video for the "Up Next" overlay in Task Mode
+          // Fetch next video for the "Up Next" overlay in Task Mode
           nextVideoData = await getRandomFreeMovie(currentMovie.id);
 
           if (investmentId) {
@@ -867,9 +853,7 @@ async function initPlayer() {
           firestoreLimitHit = true;
         }
         videosWatchedToday = Math.max(videosWatchedToday, unclaimed.length);
-      } catch (e) {
-        console.warn("24h check failed:", e);
-      }
+      } catch (e) { console.warn("24h check failed:", e); }
 
       nextVideoData = await getRandomFreeMovie(currentMovie.id);
     }
@@ -913,9 +897,6 @@ async function initPlayer() {
   }
 }
 
-/* ==========================================
-   FREE MODE — Progress + Claim UI
-   ========================================== */
 function updateProgressUI() {
   const pct = Math.min((videosWatchedToday / FREE_VIDEOS_PER_DAY) * 100, 100);
   document.getElementById('progressBarFill').style.width = pct + '%';
@@ -932,37 +913,26 @@ function updateProgressUI() {
   }
 }
 
-/* ==========================================
-   SINGLE SOURCE OF TRUTH FOR COUNTING
-   ========================================== */
 async function logTaskVideoCompletion() {
   if (!isTaskMode) return;
   if (currentVideoCounted) return;
   currentVideoCounted = true;
 
   try {
-    const existingQ = query(
-      collection(db, 'watch_history'),
-      where('uid', '==', currentUser.uid),
-      where('dailyTaskId', '==', taskId),
-      where('movieId', '==', currentMovie.id)
-    );
-    const existing = await getDocs(existingQ);
-
-    if (existing.empty) {
-      await addDoc(collection(db, 'watch_history'), {
-        uid: currentUser.uid,
-        movieId: currentMovie.id,
-        investmentId: investmentId,
-        dailyTaskId: taskId,
-        isPackage: true,
-        status: 'completed',
-        earnedDiamonds: 5, // ⭐ Fixed to 5 diamonds
-        earnedMoney: taskRewardMoney,
-        claimed: false,
-        createdAt: serverTimestamp()
-      });
-    }
+    // ⭐ FIXED: Removed 'existing.empty' check. Every time a video ends, it counts!
+    await addDoc(collection(db, 'watch_history'), {
+      uid: currentUser.uid,
+      movieId: currentMovie.id,
+      investmentId: investmentId,
+      dailyTaskId: taskId,
+      isPackage: true,
+      status: 'completed',
+      earnedDiamonds: 5,
+      earnedMoney: taskRewardMoney,
+      claimed: false,
+      createdAt: serverTimestamp()
+    });
+    currentTaskVideoIndex++;
   } catch(e) {
       console.warn('Task log failed:', e);
   }
@@ -1001,9 +971,6 @@ async function countFreeVideoIfNeeded() {
   updateProgressUI();
 }
 
-/* ==========================================
-   PLAYBACK
-   ========================================== */
 window.startPlayback = () => {
   prePlayOverlay.classList.add('hide');
   video.play().catch(() => showError("Tap again to play."));
@@ -1031,9 +998,6 @@ function formatTime(secs) {
   return `${m}:${s < 10 ? '0' : ''}${s}`;
 }
 
-/* ==========================================
-   SEEK PREVENTION — no skipping forward
-   ========================================== */
 video.addEventListener('timeupdate', () => {
   if (video.currentTime > maxWatchedTime) {
     maxWatchedTime = video.currentTime;
@@ -1045,8 +1009,10 @@ video.addEventListener('timeupdate', () => {
     timelineProgress.style.width = pct + '%';
     timeDisplay.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
 
-    // ⭐ Unified condition to show Up Next for BOTH Task Mode and Free Mode
-    const shouldShowUpNext = nextVideoData && (
+    // ⭐ Don't show "Up Next" if this is the last task video
+    const isLastTaskVideo = isTaskMode && (currentTaskVideoIndex >= taskVideosRequired - 1);
+    
+    const shouldShowUpNext = nextVideoData && !isLastTaskVideo && (
         (isTaskMode) || 
         (!firestoreLimitHit && videosWatchedToday < FREE_VIDEOS_PER_DAY)
     );
@@ -1058,6 +1024,14 @@ video.addEventListener('timeupdate', () => {
         nextVideoTriggered = true;
         document.getElementById('upNextThumb').src = nextVideoData.thumbnail || '';
         document.getElementById('upNextTitle').textContent = nextVideoData.title || 'Next Video';
+        
+        // ⭐ Update label to show task progress
+        if (isTaskMode) {
+           document.getElementById('upNextLabel').textContent = `TASK VIDEO ${currentTaskVideoIndex + 2} OF ${taskVideosRequired}`;
+        } else {
+           document.getElementById('upNextLabel').textContent = `Up Next`;
+        }
+        
         upNextOverlay.classList.add('show');
       }
 
@@ -1096,9 +1070,6 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-/* ==========================================
-   DOWNLOAD
-   ========================================== */
 window.downloadVideo = async () => {
   if (!currentMovie || !currentMovie.videoUrl) { alert('No video available.'); return; }
   const url = currentMovie.videoUrl;
@@ -1124,9 +1095,6 @@ window.downloadVideo = async () => {
   }
 };
 
-/* ==========================================
-   CONTROLS VISIBILITY
-   ========================================== */
 function showControls() {
   customControls.classList.remove('hide');
   clearTimeout(hideControlsTimer);
@@ -1153,24 +1121,17 @@ window.toggleFullscreen = () => {
   else document.exitFullscreen();
 };
 
-/* ==========================================
-   VIDEO END
-   ========================================== */
 video.addEventListener('ended', async () => {
   videoEnded = true;
   maxWatchedTime = video.duration;
   spinner.classList.remove('show');
   customControls.classList.add('hide');
   
-  // If the countdown already triggered the next video, ignore the natural end event
   if (currentVideoCounted) return;
   
   await playNextVideo();
 });
 
-/* ==========================================
-   LOAD VIDEO IN PLACE (Smooth Auto-Play)
-   ========================================== */
 function loadNextVideoInPlace(movie) {
   currentMovie = movie;
   currentVideoCounted = false;
@@ -1204,7 +1165,6 @@ function loadNextVideoInPlace(movie) {
     prePlayOverlay.classList.remove('hide');
   });
 
-  // ⭐ Fetch the next video for both Task Mode and Free Mode to ensure the "Up Next" card works everywhere
   getRandomFreeMovie(currentMovie.id).then(next => {
     nextVideoData = next;
   });
@@ -1214,9 +1174,6 @@ function loadNextVideoInPlace(movie) {
   }
 }
 
-/* ==========================================
-   AUTO-CHAIN (Handles both Task Mode & Free Mode)
-   ========================================== */
 window.playNextVideo = async () => {
   if (navigatedAway) return;
   navigatedAway = true;
@@ -1263,9 +1220,6 @@ window.playNextVideo = async () => {
   }
 };
 
-/* ==========================================
-   CLAIM REWARDS (free mode)
-   ========================================== */
 window.claimRewards = async () => {
   const btn = document.getElementById('btnClaim');
   btn.disabled = true;
@@ -1336,9 +1290,6 @@ window.claimRewards = async () => {
   }
 };
 
-/* ==========================================
-   EXIT
-   ========================================== */
 window.exitPlayer = () => {
   if (countdownTimer) clearInterval(countdownTimer);
   video.pause();
@@ -1347,9 +1298,6 @@ window.exitPlayer = () => {
   else window.location.href = 'eflicks2.html';
 };
 
-/* ==========================================
-   RANDOM FREE MOVIE
-   ========================================== */
 async function getRandomFreeMovie(excludeId) {
   try {
     const q = query(collection(db, 'watch_movies'), where('status', '==', 'published'), limit(150));
