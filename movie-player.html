@@ -647,7 +647,7 @@ let countdownTimer = null;
 let hideControlsTimer = null;
 
 /* ==========================================
-   ⭐ FIX: SHOW ERROR FUNCTION RESTORED
+   SHOW ERROR FUNCTION
    ========================================== */
 function showError(msg) {
   spinner.classList.remove('show');
@@ -738,7 +738,7 @@ async function initPlayer() {
   try {
     let movieId = urlParams.get('movieId');
 
-    // ⭐ FIX: Use valid query to fetch published movies and find a random one
+    // Use valid query to fetch published movies and find a random one
     if (!movieId) {
       try {
         const q = query(collection(db, 'watch_movies'), where('status', '==', 'published'), limit(150));
@@ -1139,7 +1139,7 @@ video.addEventListener('ended', async () => {
           dailyTaskId: taskId,
           isPackage: true,
           status: 'completed',
-          earnedDiamonds: 20,
+          earnedDiamonds: 5, // ⭐ CHANGED FROM 20 TO 5
           earnedMoney: taskRewardMoney,
           claimed: false,
           createdAt: serverTimestamp()
@@ -1221,14 +1221,12 @@ function loadNextVideoInPlace(movie) {
   video.src = currentMovie.videoUrl;
   video.load();
   
-  // Try to auto-play
+  // Hide overlay and try to play instantly
+  prePlayOverlay.classList.add('hide');
   video.play().catch(() => {
+    // If browser blocks autoplay, show the play button so they can tap
     prePlayOverlay.classList.remove('hide');
   });
-  
-  if (!video.paused) {
-    prePlayOverlay.classList.add('hide');
-  }
 
   // Only fetch next free video for auto-chain if NOT in task mode
   if (!isTaskMode) {
@@ -1356,7 +1354,7 @@ window.exitPlayer = () => {
    ========================================== */
 async function getRandomFreeMovie(excludeId) {
   try {
-    // ⭐ FIX: Use valid query to fetch published movies
+    // Use valid query to fetch published movies
     const q = query(collection(db, 'watch_movies'), where('status', '==', 'published'), limit(150));
     const snap = await getDocs(q);
     let pool = snap.docs
@@ -1373,7 +1371,7 @@ async function getRandomFreeMovie(excludeId) {
       });
 
     if (isTaskMode && currentUser) {
-       // ⭐ FIX: Exclude already watched for this task in task mode
+       // Exclude already watched for this task in task mode
        const hq = query(
          collection(db, 'watch_history'), 
          where('uid', '==', currentUser.uid),

@@ -312,18 +312,17 @@ async function loadTasks() {
         container.innerHTML = '';
         const todayStr = new Date().toISOString().split('T')[0]; 
 
-        // 2. Fetch user's watch history to count videos (Satisfies rules perfectly)
+        // 2. Fetch user's watch history to count videos
         const historyQ = query(collection(db, 'watch_history'), where('uid', '==', currentUser.uid));
         const historySnap = await getDocs(historyQ);
         const allHistory = historySnap.docs.map(d => ({ id: d.id, ...d.data() }));
 
-        // 3. Fetch daily tasks (filter by UID to satisfy rules)
+        // 3. Fetch daily tasks
         const tasksQ = query(collection(db, 'daily_tasks'), where('uid', '==', currentUser.uid));
         const tasksSnap = await getDocs(tasksQ);
         const allTasks = tasksSnap.docs.map(d => ({ id: d.id, ...d.data() }));
 
         for (const inv of activeInvs) {
-            // Safe fallback for package details
             let pkg = { 
                 title: inv.packageTitle || 'Movie Package', 
                 thumbnail: inv.anchorImage || '', 
@@ -340,11 +339,10 @@ async function loadTasks() {
                         pkg = { ...pkg, ...pkgSnap.data() };
                     }
                 } catch (err) {
-                    console.warn("Package read failed (probably disabled). Using fallback.");
+                    console.warn("Package read failed. Using fallback.");
                 }
             }
 
-            // Find today's task
             const todayTasks = allTasks.filter(t => t.date === todayStr && t.investmentId === inv.id);
             
             let taskData = null;
@@ -368,21 +366,17 @@ async function loadTasks() {
                 await setDoc(newTaskRef, taskData);
             }
 
-            // ⭐ Check if they watched the Anchor Movie for this investment
             let anchorMovieId = pkg.anchorMovieId;
             let hasWatchedAnchor = true; 
             
             if (anchorMovieId && anchorMovieId !== 'PENDING') {
-                // Check if it exists in their watch history for this specific investment
                 hasWatchedAnchor = allHistory.some(h => h.movieId === anchorMovieId && h.investmentId === inv.id);
             }
 
-            // Count watched videos for this task from history
             const taskHistory = allHistory.filter(h => h.dailyTaskId === taskId);
             const watched = taskHistory.length; 
             const isClaimed = taskHistory.length > 0 && taskHistory.every(h => h.claimed === true);
 
-            // Calculate days safely
             let startMs = Date.now();
             if (inv.startDate && typeof inv.startDate.toDate === 'function') startMs = inv.startDate.toDate().getTime();
             else if (inv.createdAt && typeof inv.createdAt.toDate === 'function') startMs = inv.createdAt.toDate().getTime();
@@ -392,7 +386,6 @@ async function loadTasks() {
             const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
             const currentDay = Math.min(diffDays, pkg.durationDays || 1);
 
-            // Render Card (passing anchor info)
             renderTaskCard(container, inv, pkg, {
                 videosRequired: pkg.videosPerDay || 4,
                 videosClaimed: watched,
@@ -420,9 +413,9 @@ function renderTaskCard(container, inv, pkg, taskData, taskId, currentDay, ancho
     if (isClaimed) {
         btnHtml = `<button class="btn-task btn-done" disabled>COMPLETED TODAY</button>`;
     } else if (watched >= required) {
-        btnHtml = `<button class="btn-task btn-claim" onclick="claimReward('${inv.id}', '${taskId}', ${rewardAmount})">CLAIM INCOME (${currencySymbol}${rewardAmount})</button>`;
+        // ⭐ FIXED: Pass 'this' to safely target the button
+        btnHtml = `<button class="btn-task btn-claim" onclick="claimReward('${inv.id}', '${taskId}', ${rewardAmount}, this)">CLAIM INCOME (${currencySymbol}${rewardAmount})</button>`;
     } else {
-        // Pass the anchor info so the player knows whether to play it first
         const safeAnchorId = anchorMovieId || '';
         btnHtml = `<button class="btn-task btn-watch" onclick="goToPlayer('${taskId}', '${inv.id}', '${safeAnchorId}', ${hasWatchedAnchor})">WATCH VIDEOS</button>`;
     }
@@ -454,7 +447,7 @@ function renderTaskCard(container, inv, pkg, taskData, taskId, currentDay, ancho
     container.appendChild(card);
 }
 
-// ⭐ UPDATED: Pass the anchor movie to the player if they haven't watched it yet
+// ⭐ Pass the anchor movie to the player if they haven't watched it yet
 window.goToPlayer = (taskId, invId, anchorMovieId, hasWatchedAnchor) => {
     if (!hasWatchedAnchor && anchorMovieId && anchorMovieId !== 'PENDING') {
         window.location.href = `movie-player.html?taskId=${taskId}&investmentId=${invId}&movieId=${anchorMovieId}`;
@@ -463,9 +456,9 @@ window.goToPlayer = (taskId, invId, anchorMovieId, hasWatchedAnchor) => {
     }
 };
 
-// ⭐ FIXED CLAIM LOGIC: Respects rules by updating history and wallet per doc
-window.claimReward = async (invId, taskId, rewardAmount) => {
-    const btn = event.target;
+// ⭐ FIXED CLAIM LOGIC: Accepts 'btn' to prevent UI freezing
+window.claimReward = async (invId, taskId, rewardAmount, btn) => {
+    if (!btn) return;
     const originalText = btn.innerText;
     btn.innerHTML = `<div class="spinner"></div> CLAIMING...`;
     btn.disabled = true;
@@ -487,7 +480,7 @@ window.claimReward = async (invId, taskId, rewardAmount) => {
             // Mark history as claimed
             await updateDoc(hDoc.ref, { claimed: true, claimedAt: serverTimestamp() });
 
-            // Update wallet (must match rules)
+            // Update wallet
             const earnedMoney = hData.earnedMoney || 0;
             const earnedDiamonds = hData.earnedDiamonds || 0;
             
@@ -503,7 +496,7 @@ window.claimReward = async (invId, taskId, rewardAmount) => {
             }
         }
 
-        alert(`🎉 Successfully claimed ${currencySymbol}${rewardAmount}!`);
+        alert(`🎉 Successfully claimed ${currencySymbol}${rewardAmount} and your Diamonds!`);
         window.location.reload(); 
 
     } catch (e) {

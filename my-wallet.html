@@ -425,7 +425,7 @@ main{
         </div>
     </div>
 
-    <!-- Transfer Button (Dynamically shows the claimable amount) -->
+    <!-- Transfer Button -->
     <button id="btnTransfer" class="btn-link-wallet" style="display:none; margin-top:16px;" onclick="transferToRealWallet()">CLAIM TO REAL WALLET</button>
     <div id="transferMsg" style="font-size:11px; color:var(--muted); margin-top:10px; text-align:center; display:none;">No funds available to claim yet.</div>
 
@@ -447,7 +447,7 @@ main{
     <div class="wallet-amount">
       <span id="diamondBalance">0</span>
     </div>
-    <div class="wallet-status">EARNED FROM FREE MOVIES</div>
+    <div class="wallet-status">EARNED FROM MOVIES</div>
     <div class="diamond-hint">
       Use your diamonds in the upcoming spin wheel to convert them into real wallet cash!
     </div>
@@ -496,7 +496,7 @@ main{
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
 import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app-check.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, collection, query, where, getDocs, writeBatch, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, collection, query, where, getDocs, writeBatch, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
 /* ⭐ CURRENCY MODULE ⭐ */
 import { formatZMWPrice, getCurrencyMeta, warmupCurrency, setCurrency } from "./currency.js";
@@ -526,7 +526,7 @@ const FALLBACK_THUMB = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/20
 
 let currentUser = null;
 let currentUserCurrency = 'ZMW';
-let globalClaimableAmount = 0; // Tracks the exact amount available to transfer
+let globalClaimableAmount = 0; 
 
 function formatDateLusaka(d) {
   if (!d) return 'N/A';
@@ -609,6 +609,7 @@ async function loadWallets() {
 }
 
 async function loadInvestmentsAndHistory() {
+  // 1. Fetch Investments
   let invSnap;
   try {
     invSnap = await getDocs(query(collection(db, 'watch_investments'), where('uid', '==', currentUser.uid)));
@@ -639,10 +640,11 @@ async function loadInvestmentsAndHistory() {
     document.getElementById('completedPkgCount').textContent = '0';
     document.getElementById('pendingPkgCount').textContent = '0';
     
-    await updateTransferUI(0); // 0 locked
+    await updateTransferUI(0); 
     return;
   }
 
+  // 2. Fetch Packages and History
   const pkgIds = [...new Set(investments.map(i => i.packageId).filter(Boolean))];
   const pkgMap = {};
   for (let i = 0; i < pkgIds.length; i += 30) {
@@ -654,21 +656,14 @@ async function loadInvestmentsAndHistory() {
     } catch (e) { console.warn('[E-FLICKS] Package batch load failed:', e); }
   }
 
-  const invIds = investments.map(i => i.id);
-  const tasksByInv = {};
-  for (let i = 0; i < invIds.length; i += 30) {
-    const chunk = invIds.slice(i, i + 30);
-    try {
-      const tq = query(collection(db, 'daily_tasks'), where('investmentId', 'in', chunk));
-      const ts = await getDocs(tq);
-      ts.forEach(d => {
-        const t = { id: d.id, ...d.data() };
-        const iid = t.investmentId;
-        if (!iid) return;
-        if (!tasksByInv[iid]) tasksByInv[iid] = [];
-        tasksByInv[iid].push(t);
-      });
-    } catch (e) { console.warn('[E-FLICKS] Tasks batch load failed:', e); }
+  // ⭐ CRITICAL FIX: Fetch actual history to accurately calculate completed/claimed days
+  let allHistory = [];
+  try {
+      const historyQ = query(collection(db, 'watch_history'), where('uid', '==', currentUser.uid));
+      const historySnap = await getDocs(historyQ);
+      allHistory = historySnap.docs.map(d => ({ id: d.id, ...d.data() }));
+  } catch(e) {
+      console.warn('[E-FLICKS] History batch load failed:', e);
   }
 
   packageListEl.innerHTML = '';
@@ -676,7 +671,7 @@ async function loadInvestmentsAndHistory() {
 
   let completedCount = 0;
   let pendingCount = 0;
-  let totalLockedZMW = 0; // Tracks money from active packages
+  let totalLockedZMW = 0; 
 
   for (const inv of investments) {
     const pkg = pkgMap[inv.packageId] || {};
@@ -685,12 +680,24 @@ async function loadInvestmentsAndHistory() {
     const pkgDailyReward = Number(pkg.dailyReward || 0);
     const pkgVideosPerDay = Number(pkg.videosPerDay || inv.videosPerDay || 4);
 
-    const tasks = tasksByInv[inv.id] || [];
+    // ⭐ CRITICAL FIX: Calculate progress from actual watch_history
+    const invHistory = allHistory.filter(h => h.investmentId === inv.id);
+    const taskGroups = {};
+    invHistory.forEach(h => {
+        if (!taskGroups[h.dailyTaskId]) taskGroups[h.dailyTaskId] = [];
+        taskGroups[h.dailyTaskId].push(h);
+    });
+
     let completedDays = 0;
-    tasks.forEach(t => {
-      const req = Number(t.videosRequired || pkgVideosPerDay);
-      const claimed = Number(t.videosClaimed || 0);
-      if (t.status === 'claimed' || claimed >= req) completedDays++;
+    let claimedDays = 0;
+    
+    Object.values(taskGroups).forEach(group => {
+        if (group.length >= pkgVideosPerDay) {
+            completedDays++;
+            if (group.every(h => h.claimed === true)) {
+                claimedDays++;
+            }
+        }
     });
 
     const totalDays = Number(inv.durationDays || pkg.durationDays || 0);
@@ -718,12 +725,11 @@ async function loadInvestmentsAndHistory() {
       isExpired = false;
     }
 
-    // Calculate earnings from this package
     const demoEarnedZMW = pkgDailyReward * completedDays;
 
-    // If it's NOT expired, this money is locked in the store wallet
+    // Only lock money that has actually been claimed into the store wallet and belongs to an active package
     if (!isExpired) {
-        totalLockedZMW += demoEarnedZMW;
+        totalLockedZMW += (pkgDailyReward * claimedDays);
     }
 
     const pct = totalDays > 0 ? Math.min((completedDays / totalDays) * 100, 100) : 0;
@@ -769,7 +775,6 @@ async function loadInvestmentsAndHistory() {
   document.getElementById('completedPkgCount').textContent = completedCount;
   document.getElementById('pendingPkgCount').textContent = pendingCount;
 
-  // Now update the Transfer Logic with the Locked amount
   await updateTransferUI(totalLockedZMW);
 }
 
@@ -777,12 +782,10 @@ async function updateTransferUI(totalLockedZMW) {
     const wSnap = await getDoc(doc(db, 'watch_wallet', currentUser.uid));
     const totalStoreZMW = wSnap.exists() ? Number(wSnap.data().balance || 0) : 0;
 
-    // Unlocked = Total - Locked
     let claimableZMW = totalStoreZMW - totalLockedZMW;
-    if (claimableZMW < 0) claimableZMW = 0; // Prevent negative bugs
+    if (claimableZMW < 0) claimableZMW = 0; 
     globalClaimableAmount = claimableZMW;
 
-    // Format for display
     let totalDisplay, lockedDisplay, claimableDisplay;
     try {
         totalDisplay = await formatZMWPrice(totalStoreZMW, currentUserCurrency);
@@ -801,7 +804,7 @@ async function updateTransferUI(totalLockedZMW) {
     const transferBtn = document.getElementById('btnTransfer');
     const transferMsg = document.getElementById('transferMsg');
 
-    if (claimableZMW > 0.01) { // Allow if they have at least 1 cent to claim
+    if (claimableZMW > 0.01) { 
         transferBtn.style.display = 'block';
         transferBtn.textContent = `CLAIM ${claimableDisplay} TO REAL WALLET`;
         transferMsg.style.display = 'none';
@@ -816,7 +819,7 @@ async function updateTransferUI(totalLockedZMW) {
     }
 }
 
-// Transfer functionality
+// ⭐ CRITICAL FIX: batch.update replaced with batch.set({merge:true}) to prevent crashes for new users
 window.transferToRealWallet = async () => {
     if (globalClaimableAmount <= 0) return;
 
@@ -834,19 +837,20 @@ window.transferToRealWallet = async () => {
             updatedAt: serverTimestamp()
         });
 
-        // 2. Add to real wallet
+        // 2. Add to real wallet safely (creates doc if it doesn't exist)
         const walletRef = doc(db, 'wallets', currentUser.uid);
         const txRef = doc(collection(db, 'transactions'));
-        batch.update(walletRef, {
+        batch.set(walletRef, {
             balance: increment(globalClaimableAmount),
             lastTxId: txRef.id
-        });
+        }, { merge: true });
         
         // 3. Log transaction
         batch.set(txRef, {
             uid: currentUser.uid,
             type: 'eflicks_transfer',
             amount: globalClaimableAmount,
+            description: 'Transfer from E-FLICKS store wallet',
             status: 'completed',
             createdAt: serverTimestamp()
         });
