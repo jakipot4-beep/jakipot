@@ -738,19 +738,41 @@ async function initPlayer() {
   try {
     let movieId = urlParams.get('movieId');
 
+    // ⭐ FIX: Use valid query to fetch published movies and find a random one
     if (!movieId) {
       try {
-        const snap = await getDocs(collection(db, 'watch_movies'));
-        const candidates = snap.docs
+        const q = query(collection(db, 'watch_movies'), where('status', '==', 'published'), limit(150));
+        const snap = await getDocs(q);
+        let candidates = snap.docs
           .map(d => ({ id: d.id, ...d.data() }))
           .filter(m => {
             if (m.type === 'anchor') return false;
-            if (m.status === 'draft' || m.status === 'disabled' || m.status === 'archived') return false;
             if (!m.videoUrl) return false;
             return true;
           });
-        if (candidates.length > 0) movieId = candidates[0].id;
-      } catch (e) { console.warn('fallback movie pick failed:', e); }
+
+        if (isTaskMode && currentUser) {
+          // Exclude movies already watched for this specific task
+          const hq = query(
+            collection(db, 'watch_history'), 
+            where('uid', '==', currentUser.uid),
+            where('dailyTaskId', '==', taskId)
+          );
+          const hs = await getDocs(hq);
+          const watchedMovieIds = hs.docs.map(d => d.data().movieId);
+          const unwatched = candidates.filter(m => !watchedMovieIds.includes(m.id));
+          if (unwatched.length > 0) {
+            candidates = unwatched;
+          }
+        }
+
+        if (candidates.length > 0) {
+          // Pick a random movie to start the task
+          movieId = candidates[Math.floor(Math.random() * candidates.length)].id;
+        }
+      } catch (e) { 
+        console.warn('fallback movie pick failed:', e); 
+      }
     }
 
     if (!movieId) { showError('No movies available. Please contact support.'); return; }
@@ -1334,12 +1356,13 @@ window.exitPlayer = () => {
    ========================================== */
 async function getRandomFreeMovie(excludeId) {
   try {
-    const snap = await getDocs(collection(db, 'watch_movies'));
+    // ⭐ FIX: Use valid query to fetch published movies
+    const q = query(collection(db, 'watch_movies'), where('status', '==', 'published'), limit(150));
+    const snap = await getDocs(q);
     let pool = snap.docs
       .map(d => ({ id: d.id, ...d.data() }))
       .filter(m => {
         if (m.type === 'anchor') return false;
-        if (m.status === 'draft' || m.status === 'disabled' || m.status === 'archived') return false;
         if (!m.videoUrl) return false;
         return true;
       })
@@ -1349,9 +1372,22 @@ async function getRandomFreeMovie(excludeId) {
         return at === 'free';
       });
 
-    const sessionData = getSessionData();
-    const unwatched = pool.filter(m => !sessionData.movieIds.includes(m.id));
-    pool = unwatched.length > 0 ? unwatched : pool;
+    if (isTaskMode && currentUser) {
+       // ⭐ FIX: Exclude already watched for this task in task mode
+       const hq = query(
+         collection(db, 'watch_history'), 
+         where('uid', '==', currentUser.uid),
+         where('dailyTaskId', '==', taskId)
+       );
+       const hs = await getDocs(hq);
+       const watchedIds = hs.docs.map(d => d.data().movieId);
+       const unwatched = pool.filter(m => !watchedIds.includes(m.id));
+       if (unwatched.length > 0) pool = unwatched;
+    } else {
+       const sessionData = getSessionData();
+       const unwatched = pool.filter(m => !sessionData.movieIds.includes(m.id));
+       pool = unwatched.length > 0 ? unwatched : pool;
+    }
 
     if (pool.length === 0) return null;
     return pool[Math.floor(Math.random() * pool.length)];
