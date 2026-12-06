@@ -45,7 +45,7 @@
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
 
-        /* ✅ Proper layout for mobile keyboards */
+        /* ✅ THE CSS FIX: 100dvh handles the mobile keyboard automatically */
         html, body { 
             height: 100%; 
             height: 100dvh; 
@@ -62,7 +62,6 @@
             flex-direction: column;
             transition: background-color 0.3s, color 0.3s;
             width: 100%;
-            height: 100dvh;
         }
 
         .chat-header {
@@ -86,12 +85,14 @@
         .icon-btn { background: transparent; border: none; cursor: pointer; padding: 8px; border-radius: 50%; }
         .icon-btn svg { width: 22px; height: 22px; fill: var(--text-primary); }
 
+        /* ✅ The Chat Screen grows to fill the remaining space */
         #chat-screen { 
             flex: 1; 
             display: flex; 
             flex-direction: column; 
             min-height: 0; 
             overflow: hidden;
+            position: relative;
         }
         
         .messages-container {
@@ -173,6 +174,7 @@
         html.light-mode .message-row.received .message-time,
         body.light-mode .message-row.received .message-time { color: #999; }
 
+        /* ✅ The Input area stays at the bottom, pushed up by the keyboard automatically */
         .chat-input-area {
             padding: 10px 15px; background: var(--bg-surface); 
             display: flex; align-items: flex-end; gap: 8px; 
@@ -211,8 +213,8 @@
         <div class="chat-title-area" onclick="viewProfile()">
             <div class="chat-avatar-header" id="header-avatar">?</div>
             <div class="chat-title-text">
-                <h3 id="header-name">Chat</h3>
-                <p id="header-status">Loading...</p>
+                <h3 id="header-name">Loading...</h3>
+                <p id="header-status">Connecting...</p>
             </div>
         </div>
         <div class="header-actions">
@@ -237,7 +239,8 @@
             <input type="file" id="image-upload" accept="image/*" hidden onchange="uploadImage(this)">
             
             <div class="input-wrapper">
-                <input type="text" id="chat-input" class="chat-input" placeholder="Message" oninput="toggleSendButton()" onkeypress="handleEnter(event)" onfocus="scrollToBottom()">
+                <!-- ✅ ADDED onfocus with a 100ms delay to allow the keyboard to open first -->
+                <input type="text" id="chat-input" class="chat-input" placeholder="Message" oninput="toggleSendButton()" onkeypress="handleEnter(event)" onfocus="setTimeout(scrollToBottom, 100)">
             </div>
             
             <button class="action-btn mic-btn" id="mic-btn" onclick="toggleRecording()">
@@ -278,9 +281,9 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
+        // Apply Theme & Background
         function applyPreferences() {
-            const theme = localStorage.getItem('mychat_theme');
-            if (theme === 'light') {
+            if (localStorage.getItem('mychat_theme') === 'light') {
                 document.documentElement.classList.add('light-mode');
                 document.body.classList.add('light-mode');
             }
@@ -300,25 +303,10 @@
         }
         applyPreferences();
 
-        // ✅ FIX 2: Handle Keyboard Viewport Resizing natively
-        function adjustHeight() {
-            if (window.visualViewport) {
-                document.body.style.height = `${window.visualViewport.height}px`;
-                window.scrollTo(0, 0); // Force prevent page scroll behind keyboard
-            }
-            scrollToBottom();
-        }
-        
-        if (window.visualViewport) {
-            window.visualViewport.addEventListener('resize', adjustHeight);
-            window.visualViewport.addEventListener('scroll', adjustHeight);
-        }
-        window.addEventListener('resize', adjustHeight);
-        adjustHeight();
-
+        // ✅ Fixed Scroll Logic (Safely scrolls to bottom without breaking layout)
         window.scrollToBottom = () => {
             const c = document.getElementById('messages-container');
-            if (c) setTimeout(() => { c.scrollTop = c.scrollHeight; }, 50);
+            if (c) c.scrollTop = c.scrollHeight;
         };
 
         let audioCtx;
@@ -364,8 +352,14 @@
         activeRoomId = urlParams.get('roomId');
         let chatName = urlParams.get('name') || 'Chat';
         
-        if (!activeRoomId) window.location.replace('dashboard.html');
-        isGroupChat = !activeRoomId.startsWith('private_');
+        if (!activeRoomId) {
+            window.location.replace('dashboard.html');
+        } else {
+            isGroupChat = !activeRoomId.startsWith('private_');
+            // ✅ Instantly show the name from URL to prevent "Loading..." stuck screen
+            document.getElementById('header-name').innerText = chatName;
+            document.getElementById('header-avatar').innerText = chatName.charAt(0).toUpperCase();
+        }
 
         window.toggleSendButton = () => {
             const text = document.getElementById('chat-input').value.trim();
@@ -406,8 +400,10 @@
         }
 
         async function ensureChatGroupDoc() {
-            if (!currentUser || !activeRoomId) return;
-            if (isGroupChat) return;
+            if (!currentUser || !activeRoomId || isGroupChat) return;
+            
+            // ✅ Safety check: If otherUid is missing, don't crash
+            if (!otherUid) return;
 
             try {
                 const groupRef = doc(db, 'chat_groups', activeRoomId);
@@ -448,7 +444,7 @@
             if (!user) { window.location.replace('login.html'); return; }
             currentUser = user;
 
-            // ✅ CLEAR UNREAD BADGE: Mark as read the moment the user enters the chat
+            // Clear unread badge
             localStorage.setItem(`read_${activeRoomId}`, Date.now());
 
             if (!isGroupChat) {
@@ -456,28 +452,32 @@
                 otherUid = uids.find(id => id !== currentUser.uid);
             }
 
-            // Ensure Docs exist behind the scenes
+            // Set status to online immediately
+            document.getElementById('header-status').innerText = isGroupChat ? 'Group Chat' : 'Online';
+
+            // Fetch current user's data ONCE
+            try {
+                const myDoc = await getDoc(doc(db, 'users', user.uid));
+                if (myDoc.exists()) currentUserData = myDoc.data();
+            } catch (e) {}
+
+            // Ensure group docs exist
             ensureChatMembership();
             ensureChatGroupDoc();
 
-            // Get current user data ONCE
-            const myDoc = await getDoc(doc(db, 'users', user.uid));
-            if (myDoc.exists()) currentUserData = myDoc.data();
-
+            // Listen to Header Updates
             if (isGroupChat) {
-                document.getElementById('header-status').innerText = 'Group Chat';
                 onSnapshot(doc(db, 'chat_groups', activeRoomId), (groupDoc) => {
                     if (groupDoc.exists()) {
                         const data = groupDoc.data();
-                        chatName = data.name || chatName; 
-                        document.getElementById('header-name').innerText = chatName;
+                        const newName = data.name || chatName; 
+                        document.getElementById('header-name').innerText = newName;
                         const avatarEl = document.getElementById('header-avatar');
                         if (data.avatarUrl) avatarEl.innerHTML = `<img src="${data.avatarUrl}" alt="Group">`;
-                        else avatarEl.innerText = chatName.charAt(0).toUpperCase();
+                        else avatarEl.innerText = newName.charAt(0).toUpperCase();
                     }
                 });
-            } else {
-                document.getElementById('header-status').innerText = 'Online';
+            } else if (otherUid) {
                 onSnapshot(doc(db, 'users', otherUid), (otherDoc) => {
                     if (otherDoc.exists()) {
                         const data = otherDoc.data();
@@ -548,7 +548,6 @@
         function loadMessages() {
             const container = document.getElementById('messages-container');
 
-            // ✅ FAST LOADING - Reduced limit to 50, added local sorting.
             const q = query(
                 collection(db, 'chat_messages'),
                 where('groupId', '==', activeRoomId),
@@ -565,9 +564,7 @@
                 msgs.sort((a, b) => a._time - b._time);
 
                 if (msgs.length > 0) {
-                    // ✅ CLEAR UNREAD BADGE: Keep updating the read timestamp while user is inside
                     localStorage.setItem(`read_${activeRoomId}`, Date.now());
-
                     const last = msgs[msgs.length - 1];
                     if (lastMessageId && last._id !== lastMessageId && last.uid !== currentUser.uid) {
                         playSound('receive');
