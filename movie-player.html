@@ -212,7 +212,8 @@ input[type="range"].timeline::-webkit-slider-thumb{
   box-shadow:0 4px 20px rgba(0,0,0,0.6), 0 0 20px rgba(212,175,55,0.1);
   max-width:280px;
 }
-.up-next-overlay.show{display:flex;}
+.up-next-overlay.show{display:flex; cursor:pointer;}
+.up-next-overlay:active{transform:scale(0.98);}
 .un-thumb{ width:80px; height:45px; border-radius:6px; object-fit:cover; background:#000; }
 .un-info{ flex:1; min-width:0; }
 .un-label{
@@ -407,7 +408,8 @@ input[type="range"].timeline::-webkit-slider-thumb{
 
     <div class="spinner" id="spinner"></div>
 
-    <div class="up-next-overlay" id="upNextOverlay">
+    <!-- Added onclick to manually skip if clicked -->
+    <div class="up-next-overlay" id="upNextOverlay" onclick="playNextVideo()">
       <img class="un-thumb" id="upNextThumb" src="" alt="">
       <div class="un-info">
         <div class="un-label">Up Next</div>
@@ -842,6 +844,12 @@ async function countFreeVideoIfNeeded() {
   if (isTaskMode) return;
   if (currentVideoCounted) return;
   if (!currentMovie) return;
+  
+  // Don't count if they didn't actually watch the video
+  if (!videoEnded && (video.duration - video.currentTime > 2)) {
+    return; 
+  }
+  
   currentVideoCounted = true;
 
   const sessionData = getSessionData();
@@ -1084,13 +1092,62 @@ video.addEventListener('ended', async () => {
 });
 
 /* ==========================================
+   ⭐ NEW: LOAD VIDEO IN PLACE (Smooth Auto-Play)
+   Instead of redirecting the whole page to a new URL,
+   this function resets the player state and swaps the 
+   video source automatically.
+   ========================================== */
+function loadNextVideoInPlace(movie) {
+  currentMovie = movie;
+  currentVideoCounted = false;
+  navigatedAway = false;
+  videoEnded = false;
+  maxWatchedTime = 0;
+  nextVideoTriggered = false;
+  countdownTriggered = false;
+  if (countdownTimer) clearInterval(countdownTimer);
+
+  // Reset UI Overlays
+  upNextOverlay.classList.remove('show');
+  document.getElementById('upNextTimer').textContent = '';
+  document.getElementById('upNextTitle').textContent = '';
+  document.getElementById('upNextThumb').src = '';
+  document.getElementById('btnClaim').classList.remove('show');
+
+  // Update Movie Info
+  prePlayTitle.textContent = currentMovie.title || 'Untitled';
+  document.getElementById('infoTitle').textContent = currentMovie.title || 'Untitled';
+  document.getElementById('infoDesc').textContent = currentMovie.description || 'No description available.';
+  document.getElementById('catBadge').textContent = (currentMovie.category || 'General').toUpperCase();
+  prePlayOverlay.style.backgroundImage = `url('${currentMovie.thumbnail || ''}')`;
+
+  // Load and Auto-Play
+  video.src = currentMovie.videoUrl;
+  video.load();
+  
+  // Try to auto-play (modern browsers allow this if user already interacted with the page)
+  video.play().catch(() => {
+    // If browser blocks auto-play, show the pre-play overlay so user can tap Play
+    prePlayOverlay.classList.remove('hide');
+  });
+  
+  if (!video.paused) {
+    prePlayOverlay.classList.add('hide');
+  }
+
+  // Find the next video for the chain
+  getRandomFreeMovie(currentMovie.id).then(next => {
+    nextVideoData = next;
+  });
+  
+  updateProgressUI();
+}
+
+/* ==========================================
    AUTO-CHAIN (free mode)
    ==========================================
-   ⭐ FIX: This is now async and counts the current video BEFORE
-   navigating away. Previously the 8-second countdown would call
-   this and jump pages before the 'ended' event fired — so the
-   video never got counted. The `navigatedAway` flag prevents
-   double-navigation if 'ended' also fires shortly after.
+   ⭐ FIX: Calls loadNextVideoInPlace() to smoothly transition
+   instead of reloading the page.
    ========================================== */
 window.playNextVideo = async () => {
   if (navigatedAway) return;
@@ -1115,7 +1172,8 @@ window.playNextVideo = async () => {
   }
 
   if (nextVideoData) {
-    window.location.href = `movie-player.html?movieId=${nextVideoData.id}`;
+    // Smooth Transition
+    loadNextVideoInPlace(nextVideoData);
   } else {
     /* No more free videos — go home */
     window.location.href = 'eflicks2.html';
@@ -1124,6 +1182,11 @@ window.playNextVideo = async () => {
 
 /* ==========================================
    CLAIM REWARDS (free mode)
+   ==========================================
+   ⭐ FIX: Modified to loop through unclaimed history documents
+   one by one. This satisfies the strict Firestore rules that
+   require adding diamonds to the wallet while referencing the
+   specific `lastHistoryId` document that justified the reward.
    ========================================== */
 window.claimRewards = async () => {
   const btn = document.getElementById('btnClaim');
@@ -1131,44 +1194,58 @@ window.claimRewards = async () => {
   btn.textContent = 'Claiming...';
 
   try {
-    /* 1. Credit wallet — 10 diamonds total, no money for free */
     const walletRef = doc(db, 'watch_wallet', currentUser.uid);
     const walletSnap = await getDoc(walletRef);
 
+    // Create wallet if it doesn't exist (with 0 diamonds so it passes the create rule)
     if (!walletSnap.exists()) {
       await setDoc(walletRef, {
         balance: 0,
-        diamonds: FREE_DIAMONDS_ON_CLAIM,
-        updatedAt: serverTimestamp()
-      });
-    } else {
-      await updateDoc(walletRef, {
-        diamonds: increment(FREE_DIAMONDS_ON_CLAIM),
+        diamonds: 0,
         updatedAt: serverTimestamp()
       });
     }
 
-    /* 2. ⭐ FIX: mark this user's free history entries as claimed.
-       Query by uid only (no composite index), filter in JS. */
-    try {
-      const unclaimedQ = query(
-        collection(db, 'watch_history'),
-        where('uid', '==', currentUser.uid)
-      );
-      const allHistory = await getDocs(unclaimedQ);
-      const cutoffClaim = Date.now() - 86400000;
-      const unclaimedDocs = allHistory.docs.filter(d => {
-        const data = d.data();
-        if (data.isPackage !== false) return false;
-        if (data.claimed !== false) return false;
-        const ts = data.createdAt;
-        const ms = (ts && typeof ts.toMillis === 'function') ? ts.toMillis() : 0;
-        return ms >= cutoffClaim;
+    /* 1. Find all unclaimed history docs */
+    const unclaimedQ = query(
+      collection(db, 'watch_history'),
+      where('uid', '==', currentUser.uid)
+    );
+    const allHistory = await getDocs(unclaimedQ);
+    const cutoffClaim = Date.now() - 86400000;
+    const unclaimedDocs = allHistory.docs.filter(d => {
+      const data = d.data();
+      if (data.isPackage !== false) return false;
+      if (data.claimed !== false) return false;
+      const ts = data.createdAt;
+      const ms = (ts && typeof ts.toMillis === 'function') ? ts.toMillis() : 0;
+      return ms >= cutoffClaim;
+    });
+
+    if (unclaimedDocs.length === 0) {
+      alert("No unclaimed rewards found.");
+      btn.disabled = false;
+      btn.textContent = 'CLAIM REWARDS';
+      return;
+    }
+
+    let totalClaimed = 0;
+
+    /* 2. Mark history as claimed AND update wallet for each */
+    for (const d of unclaimedDocs) {
+      // Mark history as claimed
+      await updateDoc(d.ref, { claimed: true, claimedAt: serverTimestamp() });
+      
+      // Update wallet using the specific history ID
+      const earned = d.data().earnedDiamonds || 0;
+      await updateDoc(walletRef, {
+        diamonds: increment(earned),
+        updatedAt: serverTimestamp(),
+        lastHistoryId: d.id
       });
-      for (const d of unclaimedDocs) {
-        await updateDoc(d.ref, { claimed: true, claimedAt: serverTimestamp() });
-      }
-    } catch (e) { console.warn('Claim marking failed:', e); }
+      
+      totalClaimed += earned;
+    }
 
     /* 3. Log transaction */
     try {
@@ -1176,8 +1253,8 @@ window.claimRewards = async () => {
         uid: currentUser.uid,
         type: 'free_daily_reward',
         amount: 0,
-        diamonds: FREE_DIAMONDS_ON_CLAIM,
-        description: `Free daily videos reward (${FREE_DIAMONDS_ON_CLAIM} diamonds)`,
+        diamonds: totalClaimed,
+        description: `Free daily videos reward (${totalClaimed} diamonds)`,
         status: 'completed',
         createdAt: serverTimestamp()
       });
@@ -1186,7 +1263,7 @@ window.claimRewards = async () => {
     /* 4. Clear session */
     try { sessionStorage.removeItem(sessionKey); } catch {}
 
-    alert(`🎉 Successfully claimed! You earned ${FREE_DIAMONDS_ON_CLAIM} Diamonds.`);
+    alert(`🎉 Successfully claimed! You earned ${totalClaimed} Diamonds.`);
     window.location.href = 'eflicks2.html';
 
   } catch (e) {
