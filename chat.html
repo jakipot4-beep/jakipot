@@ -2,52 +2,69 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+    <!-- ✅ ③ Clean viewport meta: no user-scalable=no, no maximum-scale -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
     <title>MyChat - Chat</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
     <script>
         (function() {
             try {
-                const theme = localStorage.getItem('mychat_theme');
-                if (theme === 'light') {
+                if (localStorage.getItem('mychat_theme') === 'light') {
                     document.documentElement.classList.add('light-mode');
                 }
             } catch(e) {}
 
             /* ============================================================
-               ✅ KEYBOARD-PROOF LAYOUT
-               Tracks the *visual* viewport so the composer is pinned
-               right above the on-screen keyboard and never gets covered.
+               ✅ VISUAL VIEWPORT RESIZE
+               Runs SYNCHRONOUSLY on every resize/scroll event so the app
+               height is already correct by the time the keyboard paints.
                ============================================================ */
             (function setupViewport() {
+                const root = document.documentElement;
                 const vv = window.visualViewport;
-                let raf = 0;
+                let lastH = 0, lastT = 0;
 
                 function apply() {
-                    raf = 0;
-                    const h   = vv ? vv.height   : window.innerHeight;
-                    const top = vv ? vv.offsetTop : 0;
-                    document.documentElement.style.setProperty('--app-height', Math.round(h) + 'px');
-                    document.documentElement.style.setProperty('--app-top', Math.round(top) + 'px');
+                    let h, t;
+                    if (vv) {
+                        h = vv.height;
+                        t = vv.offsetTop;
+                    } else {
+                        h = window.innerHeight;
+                        t = 0;
+                    }
+                    // Guard against invalid values
+                    if (!h || !isFinite(h) || h < 1) h = window.innerHeight;
+                    if (!t || !isFinite(t) || t < 0) t = 0;
+
+                    const hPx = Math.round(h);
+                    const tPx = Math.round(t);
+                    if (hPx === lastH && tPx === lastT) return;
+                    lastH = hPx; lastT = tPx;
+
+                    root.style.setProperty('--app-height', hPx + 'px');
+                    root.style.setProperty('--app-top', tPx + 'px');
                 }
-                function schedule() { if (!raf) raf = requestAnimationFrame(apply); }
 
                 if (vv) {
-                    vv.addEventListener('resize', schedule);
-                    vv.addEventListener('scroll', schedule);
+                    vv.addEventListener('resize', apply);
+                    vv.addEventListener('scroll', apply);
                 }
-                window.addEventListener('resize', schedule);
-                window.addEventListener('orientationchange', () => setTimeout(schedule, 200));
+                window.addEventListener('resize', apply);
+                window.addEventListener('orientationchange', () => {
+                    setTimeout(apply, 100);
+                    setTimeout(apply, 300);
+                });
                 apply();
 
-                /* keep the conversation pinned to the bottom when the keyboard opens */
-                let t = null;
+                /* Re-pin to bottom after keyboard settles */
+                let pending = null;
                 function kick() {
-                    clearTimeout(t);
-                    t = setTimeout(() => {
+                    clearTimeout(pending);
+                    pending = setTimeout(() => {
                         if (typeof window.scrollToBottom === 'function') window.scrollToBottom();
-                    }, 80);
+                    }, 60);
                 }
                 if (vv) vv.addEventListener('resize', kick);
             })();
@@ -68,16 +85,14 @@
             --msg-sent-text: #FFFFFF;
             --msg-received-bg: #202C33;
             --msg-received-text: #FFFFFF;
-
             --input-bg: #2A3942;
             --accent: #00A884;
             --accent-2: #00D6AE;
             --danger: #ef4444;
-
             --default-wallpaper: url('data:image/svg+xml;utf8,<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="1.5"><circle cx="20" cy="20" r="5"/><path d="M50 10 l5 10 l-10 0 z"/><rect x="70" y="60" width="10" height="10" rx="2"/><path d="M10 80 q10 -10 20 0"/><circle cx="80" cy="20" r="3"/><path d="M30 60 l5 5 l-10 0 z"/><rect x="40" y="80" width="15" height="5" rx="2"/></g></svg>');
         }
 
-        html.light-mode, body.light-mode {
+        html.light-mode {
             --bg-surface: #FFFFFF;
             --chat-bg: #EFEAE2;
             --text-primary: #000000;
@@ -87,38 +102,38 @@
             --msg-sent-text: #000000;
             --msg-received-bg: #FFFFFF;
             --msg-received-text: #000000;
-
             --input-bg: #FFFFFF;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
 
+        /* ✅ ① Pinning the page stops iOS from scrolling it, so offsetTop stays 0 */
         html, body {
             height: 100%;
-            margin: 0; padding: 0;
             overflow: hidden;
             overscroll-behavior: none;
-        }
-
-        body {
             position: fixed;
-            inset: 0;
-            background-color: var(--chat-bg);
-            color: var(--text-primary);
-            transition: background-color 0.3s, color 0.3s;
             width: 100%;
         }
+        body {
+            background-color: var(--chat-bg);
+            color: var(--text-primary);
+            transition: background-color .3s, color .3s;
+            -webkit-text-size-adjust: 100%;
+        }
 
-        /* ===== App shell locked to the *visual* viewport ===== */
+        /* ✅ ② App fills the VISIBLE viewport, not the layout viewport */
         .app {
             position: fixed;
-            left: 0; right: 0;
+            left: 0;
+            right: 0;
             top: var(--app-top, 0px);
             height: var(--app-height, 100dvh);
             display: flex;
             flex-direction: column;
             overflow: hidden;
             background: var(--chat-bg);
+            will-change: height;
         }
 
         .chat-header {
@@ -158,7 +173,6 @@
             background-color: var(--chat-bg);
             background-image: var(--default-wallpaper);
             background-size: 150px 150px;
-            transition: background 0.3s;
             -webkit-overflow-scrolling: touch;
             overscroll-behavior: contain;
             min-height: 0;
@@ -169,8 +183,7 @@
             font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 8px;
             margin-bottom: 10px; margin-top: 5px;
         }
-        html.light-mode .date-divider,
-        body.light-mode .date-divider { background: #FFFFFF; color: #54656F; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+        html.light-mode .date-divider { background: #FFFFFF; color: #54656F; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
 
         .message-row { display: flex; gap: 8px; align-items: flex-end; max-width: 85%; }
         .message-row.sent { align-self: flex-end; flex-direction: row-reverse; }
@@ -209,32 +222,21 @@
         .voice-play-btn { background: transparent; border: none; cursor: pointer; display: grid; place-items: center; padding: 0; width: 24px; height: 24px; color: var(--text-secondary); }
         .voice-play-btn svg { width: 24px; height: 24px; fill: currentColor; }
         .message-row.sent .voice-play-btn { color: #667781; }
-        html.light-mode .message-row.sent .voice-play-btn,
-        body.light-mode .message-row.sent .voice-play-btn { color: #8696A0; }
-        html.light-mode .message-row.received .voice-play-btn,
-        body.light-mode .message-row.received .voice-play-btn { color: #8696A0; }
         .voice-progress { flex: 1; height: 24px; display: flex; align-items: center; position: relative; cursor: pointer; }
         .voice-progress-track { width: 100%; height: 3px; background: rgba(255,255,255,0.2); border-radius: 2px; position: relative; }
         .message-row.sent .voice-progress-track { background: rgba(0,0,0,0.2); }
-        html.light-mode .message-row.received .voice-progress-track,
-        body.light-mode .message-row.received .voice-progress-track { background: rgba(0,0,0,0.1); }
         .voice-progress-fill { position: absolute; left: 0; top: 0; height: 100%; background: #00A884; width: 0%; border-radius: 2px; }
         .voice-progress-thumb { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 10px; height: 10px; background: #FFF; border-radius: 50%; box-shadow: 0 0 3px rgba(0,0,0,0.3); pointer-events: none; }
         .voice-time-text { font-size: 11px; color: var(--text-secondary); min-width: 32px; text-align: right; font-weight: 500; }
-        html.light-mode .message-row.sent .voice-time-text,
-        body.light-mode .message-row.sent .voice-time-text { color: #667781; }
         .voice-bubble audio { display: none; }
 
         .message-time { font-size: 10px; margin-top: 4px; text-align: right; display: flex; justify-content: flex-end; align-items: center; gap: 4px; }
         .message-row.sent .message-time { color: #667781; }
-        html.light-mode .message-row.sent .message-time,
-        body.light-mode .message-row.sent .message-time { color: #667781; }
         .message-row.received .message-time { color: rgba(255,255,255,0.5); }
-        html.light-mode .message-row.received .message-time,
-        body.light-mode .message-row.received .message-time { color: #999; }
+        html.light-mode .message-row.received .message-time { color: #999; }
 
         /* ============================================================
-           ✅ COMPOSER  (my design, WhatsApp colours)
+           COMPOSER
            ============================================================ */
         .chat-input-area {
             display: flex;
@@ -255,12 +257,11 @@
             background: transparent;
             display: grid; place-items: center;
             cursor: pointer;
-            transition: background .18s ease, transform .15s ease;
+            transition: transform .15s ease;
         }
         .attach-btn:active { transform: scale(.9); }
         .attach-btn svg { width: 24px; height: 24px; fill: var(--text-secondary); }
 
-        /* --- Input shell --- */
         .input-shell {
             flex: 1;
             min-width: 0;
@@ -280,6 +281,7 @@
             background: rgba(239, 68, 68, 0.08);
         }
 
+        /* ✅ ③ font-size: 16px — the single most important line for iOS */
         .chat-input {
             flex: 1;
             min-width: 0;
@@ -291,7 +293,7 @@
             outline: 0;
             resize: none;
             font-family: inherit;
-            font-size: 15px;
+            font-size: 16px;
             line-height: 1.4;
             color: var(--text-primary);
             overflow-y: auto;
@@ -302,7 +304,6 @@
         .chat-input::-webkit-scrollbar { display: none; }
         .chat-input::placeholder { color: var(--text-secondary); }
 
-        /* --- Recording overlay --- */
         .recording-bar {
             position: absolute;
             left: 16px;
@@ -357,7 +358,6 @@
         }
         .rec-cancel:active { transform: scale(.9); }
 
-        /* --- The morphing mic ⇄ arrow button --- */
         .morph-btn {
             position: relative;
             width: 46px; height: 46px;
@@ -385,11 +385,8 @@
         }
         .icon--mic { opacity: 1; transform: scale(1) rotate(0deg); }
         .icon--arrow { opacity: 0; transform: scale(.35) rotate(-50deg); }
-
-        /* typing (or recording) → arrow */
         .morph-btn.is-send .icon--mic { opacity: 0; transform: scale(.35) rotate(50deg); }
         .morph-btn.is-send .icon--arrow { opacity: 1; transform: scale(1) rotate(0deg); }
-
         .morph-btn.is-recording {
             background: linear-gradient(135deg, #ff5f6d, #ff2d55);
             box-shadow: 0 0 0 0 rgba(255, 77, 94, .55);
@@ -403,7 +400,6 @@
             70%  { box-shadow: 0 0 0 14px rgba(255,77,94,0); }
             100% { box-shadow: 0 0 0 0 rgba(255,77,94,0); }
         }
-
         @media (prefers-reduced-motion: reduce) {
             * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
         }
@@ -418,7 +414,6 @@
 <body>
 
 <div class="app">
-
     <header class="chat-header">
         <button class="back-btn" onclick="history.back()">
             <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
@@ -476,7 +471,6 @@
 
             <button class="morph-btn" id="actionBtn" type="button" aria-label="Record voice note">
                 <span class="icon-wrap">
-                    <!-- Microphone -->
                     <svg class="icon icon--mic" viewBox="0 0 24 24" fill="none"
                          stroke="currentColor" stroke-width="2"
                          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -485,7 +479,6 @@
                         <line x1="12" y1="18" x2="12" y2="22"/>
                         <line x1="8" y1="22" x2="16" y2="22"/>
                     </svg>
-                    <!-- Send arrow -->
                     <svg class="icon icon--arrow" viewBox="0 0 24 24" fill="none"
                          stroke="currentColor" stroke-width="2.4"
                          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -496,7 +489,6 @@
             </button>
         </div>
     </section>
-
 </div>
 
 <div id="image-viewer" onclick="closeImageViewer()">
@@ -509,7 +501,7 @@
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
-    import { getFirestore, collection, doc, getDoc, setDoc, addDoc, query, where, limit, onSnapshot, serverTimestamp, getDocs, runTransaction } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+    import { getFirestore, collection, doc, getDoc, setDoc, addDoc, query, where, limit, onSnapshot, serverTimestamp, runTransaction } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
@@ -527,7 +519,6 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    /* ---------- DOM refs ---------- */
     const inputEl      = document.getElementById('chat-input');
     const inputShell   = document.getElementById('inputShell');
     const actionBtn    = document.getElementById('actionBtn');
@@ -538,11 +529,9 @@
 
     const MAX_TEXTAREA_HEIGHT = 120;
 
-    /* ---------- Theme & wallpaper ---------- */
     function applyPreferences() {
         if (localStorage.getItem('mychat_theme') === 'light') {
             document.documentElement.classList.add('light-mode');
-            document.body.classList.add('light-mode');
         }
         const wpBg = localStorage.getItem('mychat_wallpaper_bg');
         const wpColor = localStorage.getItem('mychat_wallpaper_color');
@@ -557,12 +546,10 @@
     }
     applyPreferences();
 
-    /* ---------- Scroll helper ---------- */
     window.scrollToBottom = () => {
         if (messagesEl) messagesEl.scrollTop = messagesEl.scrollHeight;
     };
 
-    /* ---------- Sound ---------- */
     let audioCtx;
     function playSound(type) {
         if (localStorage.getItem('mychat_sound') === '0') return;
@@ -587,10 +574,9 @@
                 gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
                 osc.start(); osc.stop(audioCtx.currentTime + 0.15);
             }
-        } catch (e) { }
+        } catch (e) {}
     }
 
-    /* ---------- State ---------- */
     let currentUser = null;
     let currentUserData = null;
     let activeRoomId = null;
@@ -618,26 +604,17 @@
         document.getElementById('header-avatar').innerText = chatName.charAt(0).toUpperCase();
     }
 
-    /* ============================================================
-       ✅ COMPOSER LOGIC — mic ⇄ arrow
-       ============================================================ */
-    function hasText() {
-        return inputEl.value.trim().length > 0;
-    }
+    function hasText() { return inputEl.value.trim().length > 0; }
 
     function syncButton() {
         const showArrow = hasText() || isRecording;
-
         actionBtn.classList.toggle('is-send', showArrow);
         actionBtn.classList.toggle('is-recording', isRecording);
         inputShell.classList.toggle('recording', isRecording);
-
-        actionBtn.setAttribute(
-            'aria-label',
+        actionBtn.setAttribute('aria-label',
             isRecording ? 'Send voice note'
             : hasText()  ? 'Send message'
-            : 'Record voice note'
-        );
+            : 'Record voice note');
     }
 
     function autoGrow() {
@@ -658,13 +635,12 @@
         return m + ':' + String(s).padStart(2, '0');
     }
 
-    inputEl.addEventListener('input', () => {
-        autoGrow();
-        syncButton();           // <-- typing instantly flips mic → arrow
-    });
+    inputEl.addEventListener('input', () => { autoGrow(); syncButton(); });
 
+    /* ✅ ④ Extra safety: re-pin to bottom after focus + keyboard animation */
     inputEl.addEventListener('focus', () => {
-        setTimeout(() => { window.scrollToBottom(); }, 120);
+        setTimeout(() => window.scrollToBottom(), 100);
+        setTimeout(() => window.scrollToBottom(), 350);
     });
 
     inputEl.addEventListener('keydown', (e) => {
@@ -676,9 +652,9 @@
     });
 
     actionBtn.addEventListener('click', () => {
-        if (isRecording)          { window.stopRecording(true); return; }  // send voice note
-        if (hasText())            { window.sendMessage();       return; }  // send text
-        window.startRecording();                                            // record
+        if (isRecording) { window.stopRecording(true); return; }
+        if (hasText())   { window.sendMessage();       return; }
+        window.startRecording();
     });
 
     recCancelBtn.addEventListener('click', (e) => {
@@ -686,7 +662,6 @@
         window.stopRecording(false);
     });
 
-    /* ---------- Recording ---------- */
     window.startRecording = async () => {
         if (isRecording) return;
         try {
@@ -696,7 +671,6 @@
             cancelRecording = false;
 
             mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
-
             mediaRecorder.onstop = () => {
                 stream.getTracks().forEach(t => t.stop());
                 if (cancelRecording) { cancelRecording = false; audioChunks = []; return; }
@@ -721,22 +695,18 @@
 
     window.stopRecording = (send) => {
         if (!isRecording || !mediaRecorder) return;
-
         cancelRecording = !send;
         isRecording = false;
         clearInterval(recTicker);
         recTicker = null;
         recordingBar.setAttribute('aria-hidden', 'true');
-
         try { mediaRecorder.stop(); } catch (e) {}
-
         syncButton();
     };
 
     async function uploadVoiceNote() {
         const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
         audioChunks = [];
-
         if (audioBlob.size > MAX_FILE_SIZE) { alert('Voice too long (max 5MB).'); return; }
         if (audioBlob.size < 1000) return;
 
@@ -748,7 +718,6 @@
             const formData = new FormData();
             formData.append('file', file);
             formData.append('upload_preset', CLOUDINARY.uploadPreset);
-
             const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY.cloudName}/auto/upload`, { method: 'POST', body: formData });
             const data = await res.json();
             if (!data.secure_url) throw new Error('Upload failed');
@@ -770,18 +739,15 @@
         }
     }
 
-    /* ---------- Image viewer ---------- */
     window.openImageViewer = (url) => {
         document.getElementById('viewer-img').src = url;
         document.getElementById('image-viewer').classList.add('active');
     };
-
     window.closeImageViewer = () => {
         document.getElementById('image-viewer').classList.remove('active');
         setTimeout(() => { document.getElementById('viewer-img').src = ''; }, 300);
     };
 
-    /* ---------- Firestore helpers ---------- */
     async function ensureChatMembership() {
         if (!currentUser || !activeRoomId) return;
         try {
@@ -798,9 +764,7 @@
     }
 
     async function ensureChatGroupDoc() {
-        if (!currentUser || !activeRoomId || isGroupChat) return;
-        if (!otherUid) return;
-
+        if (!currentUser || !activeRoomId || isGroupChat || !otherUid) return;
         try {
             const groupRef = doc(db, 'chat_groups', activeRoomId);
             await runTransaction(db, async (t) => {
@@ -819,9 +783,7 @@
                     });
                 }
             });
-        } catch (e) {
-            console.warn('ensureChatGroupDoc:', e);
-        }
+        } catch (e) { console.warn('ensureChatGroupDoc:', e); }
     }
 
     async function updateLastMessage(preview) {
@@ -831,16 +793,12 @@
                 lastMessage: preview,
                 lastMessageTime: serverTimestamp()
             }, { merge: true });
-        } catch (e) {
-            console.warn('updateLastMessage:', e);
-        }
+        } catch (e) { console.warn('updateLastMessage:', e); }
     }
 
-    /* ---------- Auth ---------- */
     onAuthStateChanged(auth, async (user) => {
         if (!user) { window.location.replace('login.html'); return; }
         currentUser = user;
-
         localStorage.setItem(`read_${activeRoomId}`, Date.now());
 
         if (!isGroupChat) {
@@ -889,7 +847,6 @@
         else if (otherUid) window.location.href = `friend.html?uid=${otherUid}`;
     };
 
-    /* ---------- Voice playback ---------- */
     function formatTime(seconds) {
         if (isNaN(seconds)) return '0:00';
         const m = Math.floor(seconds / 60);
@@ -929,7 +886,6 @@
                 timeText.innerText = formatTime(audio.currentTime);
             }
         };
-
         audio.onended = () => {
             playIcon.innerHTML = `<path d="M8 5v14l11-7z"/>`;
             fill.style.width = '0%';
@@ -938,7 +894,6 @@
         };
     };
 
-    /* ---------- Messages ---------- */
     function loadMessages() {
         const container = messagesEl;
 
@@ -967,7 +922,6 @@
             }
 
             container.innerHTML = '<div class="date-divider">Today</div>';
-
             if (msgs.length === 0) {
                 container.innerHTML += `<div style="text-align: center; color: var(--text-secondary); margin-top: 20px;">No messages yet. Say hi! 👋</div>`;
                 return;
@@ -1051,7 +1005,6 @@
         });
     }
 
-    /* ---------- Send text ---------- */
     window.sendMessage = async () => {
         const text = inputEl.value.trim();
         if (!text || !currentUser) return;
@@ -1085,9 +1038,8 @@
         updateLastMessage(text);
     };
 
-    window.toggleSendButton = syncButton; // backwards compatibility
+    window.toggleSendButton = syncButton;
 
-    /* ---------- Send image ---------- */
     window.uploadImage = async (input) => {
         const file = input.files[0];
         if (!file || !currentUser) return;
@@ -1100,10 +1052,8 @@
             const formData = new FormData();
             formData.append('file', file);
             formData.append('upload_preset', CLOUDINARY.uploadPreset);
-
             const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY.cloudName}/image/upload`, { method: 'POST', body: formData });
             const data = await res.json();
-
             if (!data.secure_url) throw new Error(data.error?.message || 'Upload failed');
 
             await addDoc(collection(db, 'chat_messages'), {
@@ -1124,7 +1074,6 @@
         input.value = '';
     };
 
-    /* ---------- Init ---------- */
     autoGrow();
     syncButton();
     window.scrollToBottom();
