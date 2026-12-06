@@ -669,7 +669,6 @@ async function refreshMoneyDisplays() {
     document.getElementById('headerMoney').textContent = display;
     document.getElementById('walletMoneyVal').textContent = display;
   } catch (e) {
-    console.warn('[E-FLICKS] Format failed:', e);
     const fb = '$' + currentMoneyBalance.toFixed(2);
     document.getElementById('headerMoney').textContent = fb;
     document.getElementById('walletMoneyVal').textContent = fb;
@@ -767,7 +766,6 @@ async function initPlayer() {
         }
 
         if (candidates.length > 0) {
-          // Pick a random movie to start the task
           movieId = candidates[Math.floor(Math.random() * candidates.length)].id;
         }
       } catch (e) { 
@@ -808,7 +806,9 @@ async function initPlayer() {
         const taskSnap = await getDoc(doc(db, 'daily_tasks', taskId));
         if (taskSnap.exists()) {
           const t = taskSnap.data();
-          taskVideosRequired = typeof t.videosRequired === 'number' ? t.videosRequired : 4;
+          let req = Number(t.videosRequired);
+          if (isNaN(req) || req <= 0) req = 4;
+          taskVideosRequired = req;
           
           const hq = query(
             collection(db, 'watch_history'), 
@@ -823,6 +823,9 @@ async function initPlayer() {
             window.location.href = 'tasks.html';
             return;
           }
+
+          // ⭐ Fetch next video for the "Up Next" overlay in Task Mode
+          nextVideoData = await getRandomFreeMovie(currentMovie.id);
 
           if (investmentId) {
             const invSnap = await getDoc(doc(db, 'watch_investments', investmentId));
@@ -932,6 +935,39 @@ function updateProgressUI() {
 /* ==========================================
    SINGLE SOURCE OF TRUTH FOR COUNTING
    ========================================== */
+async function logTaskVideoCompletion() {
+  if (!isTaskMode) return;
+  if (currentVideoCounted) return;
+  currentVideoCounted = true;
+
+  try {
+    const existingQ = query(
+      collection(db, 'watch_history'),
+      where('uid', '==', currentUser.uid),
+      where('dailyTaskId', '==', taskId),
+      where('movieId', '==', currentMovie.id)
+    );
+    const existing = await getDocs(existingQ);
+
+    if (existing.empty) {
+      await addDoc(collection(db, 'watch_history'), {
+        uid: currentUser.uid,
+        movieId: currentMovie.id,
+        investmentId: investmentId,
+        dailyTaskId: taskId,
+        isPackage: true,
+        status: 'completed',
+        earnedDiamonds: 5, // ⭐ Fixed to 5 diamonds
+        earnedMoney: taskRewardMoney,
+        claimed: false,
+        createdAt: serverTimestamp()
+      });
+    }
+  } catch(e) {
+      console.warn('Task log failed:', e);
+  }
+}
+
 async function countFreeVideoIfNeeded() {
   if (isTaskMode) return;
   if (currentVideoCounted) return;
@@ -1009,7 +1045,13 @@ video.addEventListener('timeupdate', () => {
     timelineProgress.style.width = pct + '%';
     timeDisplay.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
 
-    if (!isTaskMode && !firestoreLimitHit && videosWatchedToday < FREE_VIDEOS_PER_DAY && nextVideoData) {
+    // ⭐ Unified condition to show Up Next for BOTH Task Mode and Free Mode
+    const shouldShowUpNext = nextVideoData && (
+        (isTaskMode) || 
+        (!firestoreLimitHit && videosWatchedToday < FREE_VIDEOS_PER_DAY)
+    );
+
+    if (shouldShowUpNext) {
       const timeRemaining = video.duration - video.currentTime;
 
       if (timeRemaining <= 30 && !nextVideoTriggered) {
@@ -1119,75 +1161,11 @@ video.addEventListener('ended', async () => {
   maxWatchedTime = video.duration;
   spinner.classList.remove('show');
   customControls.classList.add('hide');
-
-  /* ─────── TASK MODE ─────── */
-  if (isTaskMode) {
-    try {
-      const existingQ = query(
-        collection(db, 'watch_history'),
-        where('uid', '==', currentUser.uid),
-        where('dailyTaskId', '==', taskId),
-        where('movieId', '==', currentMovie.id)
-      );
-      const existing = await getDocs(existingQ);
-
-      if (existing.empty) {
-        await addDoc(collection(db, 'watch_history'), {
-          uid: currentUser.uid,
-          movieId: currentMovie.id,
-          investmentId: investmentId,
-          dailyTaskId: taskId,
-          isPackage: true,
-          status: 'completed',
-          earnedDiamonds: 5, // ⭐ CHANGED FROM 20 TO 5
-          earnedMoney: taskRewardMoney,
-          claimed: false,
-          createdAt: serverTimestamp()
-        });
-      }
-
-      // ⭐ Count how many videos they've now watched
-      const hq = query(
-        collection(db, 'watch_history'), 
-        where('uid', '==', currentUser.uid),
-        where('dailyTaskId', '==', taskId)
-      );
-      const hs = await getDocs(hq);
-      const watchedCount = hs.docs.length;
-
-      if (watchedCount >= taskVideosRequired) {
-        // Finished all videos for today! Redirect to claim.
-        window.location.href = 'tasks.html';
-      } else {
-        // Not finished yet. Load next video smoothly!
-        const nextMovie = await getRandomFreeMovie(currentMovie.id);
-        if (nextMovie) {
-          loadNextVideoInPlace(nextMovie);
-        } else {
-          window.location.href = 'tasks.html';
-        }
-      }
-      return;
-
-    } catch (e) { 
-      console.warn('Task log failed:', e); 
-      window.location.href = 'tasks.html';
-      return;
-    }
-  }
-
-  /* ─────── FREE MODE ─────── */
-  await countFreeVideoIfNeeded();
-
-  if (videosWatchedToday >= FREE_VIDEOS_PER_DAY) {
-    upNextOverlay.classList.remove('show');
-    if (countdownTimer) clearInterval(countdownTimer);
-    document.getElementById('btnClaim').classList.add('show');
-    document.getElementById('progressText').textContent = 'All free videos completed! Claim your diamonds.';
-    return;
-  }
-
-  playNextVideo();
+  
+  // If the countdown already triggered the next video, ignore the natural end event
+  if (currentVideoCounted) return;
+  
+  await playNextVideo();
 });
 
 /* ==========================================
@@ -1221,24 +1199,23 @@ function loadNextVideoInPlace(movie) {
   video.src = currentMovie.videoUrl;
   video.load();
   
-  // Hide overlay and try to play instantly
   prePlayOverlay.classList.add('hide');
   video.play().catch(() => {
-    // If browser blocks autoplay, show the play button so they can tap
     prePlayOverlay.classList.remove('hide');
   });
 
-  // Only fetch next free video for auto-chain if NOT in task mode
+  // ⭐ Fetch the next video for both Task Mode and Free Mode to ensure the "Up Next" card works everywhere
+  getRandomFreeMovie(currentMovie.id).then(next => {
+    nextVideoData = next;
+  });
+  
   if (!isTaskMode) {
-    getRandomFreeMovie(currentMovie.id).then(next => {
-      nextVideoData = next;
-    });
     updateProgressUI();
   }
 }
 
 /* ==========================================
-   AUTO-CHAIN (free mode)
+   AUTO-CHAIN (Handles both Task Mode & Free Mode)
    ========================================== */
 window.playNextVideo = async () => {
   if (navigatedAway) return;
@@ -1246,22 +1223,43 @@ window.playNextVideo = async () => {
 
   if (countdownTimer) clearInterval(countdownTimer);
 
-  if (!isTaskMode) {
-    await countFreeVideoIfNeeded();
+  if (isTaskMode) {
+      await logTaskVideoCompletion();
+      
+      try {
+          const hq = query(
+            collection(db, 'watch_history'), 
+            where('uid', '==', currentUser.uid),
+            where('dailyTaskId', '==', taskId)
+          );
+          const hs = await getDocs(hq);
+          const watchedCount = hs.docs.length;
 
-    if (videosWatchedToday >= FREE_VIDEOS_PER_DAY) {
-      upNextOverlay.classList.remove('show');
-      try { video.pause(); } catch(_) {}
-      document.getElementById('btnClaim').classList.add('show');
-      document.getElementById('progressText').textContent = 'All free videos completed! Claim your diamonds.';
-      return;
-    }
+          // If they reached the required videos (e.g., 4/4), stop and send to Tasks page
+          if (watchedCount >= taskVideosRequired) {
+            window.location.href = 'tasks.html';
+            return;
+          }
+      } catch (e) {
+          window.location.href = 'tasks.html';
+          return;
+      }
+  } else {
+      await countFreeVideoIfNeeded();
+
+      if (videosWatchedToday >= FREE_VIDEOS_PER_DAY) {
+        upNextOverlay.classList.remove('show');
+        try { video.pause(); } catch(_) {}
+        document.getElementById('btnClaim').classList.add('show');
+        document.getElementById('progressText').textContent = 'All free videos completed! Claim your diamonds.';
+        return;
+      }
   }
 
   if (nextVideoData) {
     loadNextVideoInPlace(nextVideoData);
   } else {
-    window.location.href = 'eflicks2.html';
+    window.location.href = isTaskMode ? 'tasks.html' : 'eflicks2.html';
   }
 };
 
@@ -1354,7 +1352,6 @@ window.exitPlayer = () => {
    ========================================== */
 async function getRandomFreeMovie(excludeId) {
   try {
-    // Use valid query to fetch published movies
     const q = query(collection(db, 'watch_movies'), where('status', '==', 'published'), limit(150));
     const snap = await getDocs(q);
     let pool = snap.docs
@@ -1362,16 +1359,11 @@ async function getRandomFreeMovie(excludeId) {
       .filter(m => {
         if (m.type === 'anchor') return false;
         if (!m.videoUrl) return false;
-        return true;
-      })
-      .filter(m => m.id !== excludeId)
-      .filter(m => {
         const at = m.accessType === 'upgrade' ? 'upgrade' : 'free';
         return at === 'free';
       });
 
     if (isTaskMode && currentUser) {
-       // Exclude already watched for this task in task mode
        const hq = query(
          collection(db, 'watch_history'), 
          where('uid', '==', currentUser.uid),
@@ -1379,8 +1371,15 @@ async function getRandomFreeMovie(excludeId) {
        );
        const hs = await getDocs(hq);
        const watchedIds = hs.docs.map(d => d.data().movieId);
-       const unwatched = pool.filter(m => !watchedIds.includes(m.id));
-       if (unwatched.length > 0) pool = unwatched;
+       
+       let unwatched = pool.filter(m => !watchedIds.includes(m.id));
+       if (unwatched.length > 0) {
+           pool = unwatched.filter(m => m.id !== excludeId);
+           if (pool.length === 0) pool = unwatched; 
+       } else {
+           pool = pool.filter(m => m.id !== excludeId);
+           if (pool.length === 0) pool = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+       }
     } else {
        const sessionData = getSessionData();
        const unwatched = pool.filter(m => !sessionData.movieIds.includes(m.id));

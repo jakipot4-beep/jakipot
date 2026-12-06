@@ -287,7 +287,7 @@ async function loadTasks() {
     const content = document.getElementById('dynamicContent');
     
     try {
-        // 1. Fetch user's active investments (Using UID only to avoid index errors)
+        // 1. Fetch user's active investments
         const invQ = query(collection(db, 'watch_investments'), where('uid', '==', currentUser.uid));
         const invSnap = await getDocs(invQ);
         const activeInvs = invSnap.docs.map(d => ({ id: d.id, ...d.data() })).filter(inv => inv.status === 'active');
@@ -312,7 +312,7 @@ async function loadTasks() {
         container.innerHTML = '';
         const todayStr = new Date().toISOString().split('T')[0]; 
 
-        // 2. Fetch user's watch history to count videos
+        // 2. Fetch user's watch history
         const historyQ = query(collection(db, 'watch_history'), where('uid', '==', currentUser.uid));
         const historySnap = await getDocs(historyQ);
         const allHistory = historySnap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -343,6 +343,12 @@ async function loadTasks() {
                 }
             }
 
+            // ⭐ BULLETPROOF: Ensure videosPerDay is a valid number (never 0 or NaN)
+            let safeVideosPerDay = Number(pkg.videosPerDay);
+            if (isNaN(safeVideosPerDay) || safeVideosPerDay <= 0) {
+                safeVideosPerDay = 4; // Fallback to 4
+            }
+
             const todayTasks = allTasks.filter(t => t.date === todayStr && t.investmentId === inv.id);
             
             let taskData = null;
@@ -359,11 +365,17 @@ async function loadTasks() {
                     investmentId: inv.id,
                     packageId: inv.packageId,
                     date: todayStr,
-                    videosRequired: pkg.videosPerDay || 4,
+                    videosRequired: safeVideosPerDay, // ⭐ Use safe number
                     status: 'pending',
                     createdAt: serverTimestamp()
                 };
                 await setDoc(newTaskRef, taskData);
+            }
+
+            // ⭐ BULLETPROOF: Ensure task's own videosRequired is valid
+            let taskRequired = Number(taskData.videosRequired);
+            if (isNaN(taskRequired) || taskRequired <= 0) {
+                taskRequired = safeVideosPerDay;
             }
 
             let anchorMovieId = pkg.anchorMovieId;
@@ -387,7 +399,7 @@ async function loadTasks() {
             const currentDay = Math.min(diffDays, pkg.durationDays || 1);
 
             renderTaskCard(container, inv, pkg, {
-                videosRequired: pkg.videosPerDay || 4,
+                videosRequired: taskRequired, // ⭐ Pass safe number
                 videosClaimed: watched,
                 status: isClaimed ? 'claimed' : 'pending'
             }, taskId, currentDay, anchorMovieId, hasWatchedAnchor);
@@ -403,7 +415,7 @@ async function loadTasks() {
 
 function renderTaskCard(container, inv, pkg, taskData, taskId, currentDay, anchorMovieId, hasWatchedAnchor) {
     const watched = taskData.videosClaimed || 0;
-    const required = taskData.videosRequired || 4;
+    const required = taskData.videosRequired || 4; // ⭐ Default to 4 if somehow undefined
     const isClaimed = taskData.status === 'claimed';
     const progressPct = Math.min((watched / required) * 100, 100);
     const rewardAmount = pkg.dailyReward !== undefined ? pkg.dailyReward : (inv.dailyReward || 0);
@@ -413,7 +425,6 @@ function renderTaskCard(container, inv, pkg, taskData, taskId, currentDay, ancho
     if (isClaimed) {
         btnHtml = `<button class="btn-task btn-done" disabled>COMPLETED TODAY</button>`;
     } else if (watched >= required) {
-        // ⭐ FIXED: Pass 'this' to safely target the button
         btnHtml = `<button class="btn-task btn-claim" onclick="claimReward('${inv.id}', '${taskId}', ${rewardAmount}, this)">CLAIM INCOME (${currencySymbol}${rewardAmount})</button>`;
     } else {
         const safeAnchorId = anchorMovieId || '';
@@ -447,7 +458,6 @@ function renderTaskCard(container, inv, pkg, taskData, taskId, currentDay, ancho
     container.appendChild(card);
 }
 
-// ⭐ Pass the anchor movie to the player if they haven't watched it yet
 window.goToPlayer = (taskId, invId, anchorMovieId, hasWatchedAnchor) => {
     if (!hasWatchedAnchor && anchorMovieId && anchorMovieId !== 'PENDING') {
         window.location.href = `movie-player.html?taskId=${taskId}&investmentId=${invId}&movieId=${anchorMovieId}`;
@@ -456,7 +466,7 @@ window.goToPlayer = (taskId, invId, anchorMovieId, hasWatchedAnchor) => {
     }
 };
 
-// ⭐ FIXED CLAIM LOGIC: Accepts 'btn' to prevent UI freezing
+// ⭐ FIXED CLAIM LOGIC: Forces exactly 5 diamonds per video
 window.claimReward = async (invId, taskId, rewardAmount, btn) => {
     if (!btn) return;
     const originalText = btn.innerText;
@@ -473,6 +483,9 @@ window.claimReward = async (invId, taskId, rewardAmount, btn) => {
         
         const walletRef = doc(db, 'watch_wallet', currentUser.uid);
         
+        let totalMoneyToAdd = 0;
+        let totalDiamondsToAdd = 0;
+
         for (const hDoc of hs.docs) {
             const hData = hDoc.data();
             if (hData.claimed === true) continue;
@@ -480,10 +493,13 @@ window.claimReward = async (invId, taskId, rewardAmount, btn) => {
             // Mark history as claimed
             await updateDoc(hDoc.ref, { claimed: true, claimedAt: serverTimestamp() });
 
-            // Update wallet
+            // ⭐ CRITICAL FIX: Force exactly 5 diamonds per video regardless of what's in the database
             const earnedMoney = hData.earnedMoney || 0;
-            const earnedDiamonds = hData.earnedDiamonds || 0;
+            const earnedDiamonds = 5; // 5 diamonds per video
             
+            totalMoneyToAdd += earnedMoney;
+            totalDiamondsToAdd += earnedDiamonds;
+
             const walletSnap = await getDoc(walletRef);
             if (!walletSnap.exists()) {
                 await setDoc(walletRef, { balance: earnedMoney, diamonds: earnedDiamonds });
@@ -496,7 +512,7 @@ window.claimReward = async (invId, taskId, rewardAmount, btn) => {
             }
         }
 
-        alert(`🎉 Successfully claimed ${currencySymbol}${rewardAmount} and your Diamonds!`);
+        alert(`🎉 Successfully claimed ${currencySymbol}${totalMoneyToAdd} and ${totalDiamondsToAdd} Diamonds!`);
         window.location.reload(); 
 
     } catch (e) {
