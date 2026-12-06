@@ -735,26 +735,26 @@ onAuthStateChanged(auth, async (user) => {
    INIT
    ========================================== */
 async function initPlayer() {
-  let movieId = urlParams.get('movieId');
-
-  if (!movieId) {
-    try {
-      const snap = await getDocs(collection(db, 'watch_movies'));
-      const candidates = snap.docs
-        .map(d => ({ id: d.id, ...d.data() }))
-        .filter(m => {
-          if (m.type === 'anchor') return false;
-          if (m.status === 'draft' || m.status === 'disabled' || m.status === 'archived') return false;
-          if (!m.videoUrl) return false;
-          return true;
-        });
-      if (candidates.length > 0) movieId = candidates[0].id;
-    } catch (e) { console.warn('fallback movie pick failed:', e); }
-  }
-
-  if (!movieId) { showError('No movies available.'); return; }
-
   try {
+    let movieId = urlParams.get('movieId');
+
+    if (!movieId) {
+      try {
+        const snap = await getDocs(collection(db, 'watch_movies'));
+        const candidates = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter(m => {
+            if (m.type === 'anchor') return false;
+            if (m.status === 'draft' || m.status === 'disabled' || m.status === 'archived') return false;
+            if (!m.videoUrl) return false;
+            return true;
+          });
+        if (candidates.length > 0) movieId = candidates[0].id;
+      } catch (e) { console.warn('fallback movie pick failed:', e); }
+    }
+
+    if (!movieId) { showError('No movies available. Please contact support.'); return; }
+
     const movieSnap = await getDoc(doc(db, 'watch_movies', movieId));
     if (!movieSnap.exists()) { showError('Movie not found.'); return; }
 
@@ -788,7 +788,6 @@ async function initPlayer() {
           const t = taskSnap.data();
           taskVideosRequired = typeof t.videosRequired === 'number' ? t.videosRequired : 4;
           
-          // ⭐ Fetch how many they've watched from history
           const hq = query(
             collection(db, 'watch_history'), 
             where('uid', '==', currentUser.uid),
