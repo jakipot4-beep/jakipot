@@ -245,7 +245,10 @@ main{
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, collection, query, where, getDocs, updateDoc, increment, serverTimestamp, onSnapshot } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, collection, query, where, getDocs, updateDoc, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+
+/* ⭐ CURRENCY MODULE ⭐ */
+import { getCurrencyMeta } from "./currency.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
@@ -261,10 +264,21 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 let currentUser = null;
+let currencySymbol = 'K'; // Default fallback
 
-onAuthStateChanged(auth, (user) => {
+onAuthStateChanged(auth, async (user) => {
     if (!user) { window.location.replace('login.html'); return; }
     currentUser = user;
+    
+    // Get user's selected currency
+    try {
+        const uSnap = await getDoc(doc(db, 'users', user.uid));
+        if (uSnap.exists() && uSnap.data().currency) {
+            const meta = getCurrencyMeta(uSnap.data().currency);
+            if (meta && meta.symbol) currencySymbol = meta.symbol;
+        }
+    } catch(e) { console.warn("Currency fetch failed", e); }
+
     loadTasks();
 });
 
@@ -274,18 +288,22 @@ async function loadTasks() {
     const content = document.getElementById('dynamicContent');
     
     try {
-        // 1. Get all active investments
+        // 1. Fetch ALL investments for this user (Avoids missing index errors)
         const invQ = query(
             collection(db, 'watch_investments'), 
-            where('uid', '==', currentUser.uid),
-            where('status', '==', 'active')
+            where('uid', '==', currentUser.uid)
         );
         const invSnap = await getDocs(invQ);
+
+        // Filter for active ones in JS
+        const activeInvs = invSnap.docs
+            .map(d => ({ id: d.id, ...d.data() }))
+            .filter(inv => inv.status === 'active');
 
         skeletons.style.display = 'none';
         content.style.display = 'block';
 
-        if (invSnap.empty) {
+        if (activeInvs.length === 0) {
             container.innerHTML = `
                 <div class="empty-state">
                     <div class="icon">
@@ -302,29 +320,30 @@ async function loadTasks() {
         container.innerHTML = '';
         const todayStr = new Date().toISOString().split('T')[0]; 
 
-        // 2. Loop through each investment
-        for (const invDoc of invSnap.docs) {
-            const inv = { id: invDoc.id, ...invDoc.data() };
+        // 2. Loop through each active investment
+        for (const inv of activeInvs) {
             
             // Fetch Package details
             const pkgSnap = await getDoc(doc(db, 'watch_packages', inv.packageId));
             if (!pkgSnap.exists()) continue;
             const pkg = pkgSnap.data();
 
-            // Find or Create today's task
+            // Find today's task (query by investmentId to avoid composite index)
             const taskQ = query(
                 collection(db, 'daily_tasks'),
-                where('investmentId', '==', inv.id),
-                where('date', '==', todayStr)
+                where('investmentId', '==', inv.id)
             );
             const taskSnap = await getDocs(taskQ);
+            
+            // Filter for today in JS
+            const todayTasks = taskSnap.docs.filter(d => d.data().date === todayStr);
             
             let taskData = null;
             let taskId = null;
 
-            if (!taskSnap.empty) {
-                taskId = taskSnap.docs[0].id;
-                taskData = taskSnap.docs[0].data();
+            if (todayTasks.length > 0) {
+                taskId = todayTasks[0].id;
+                taskData = todayTasks[0].data();
             } else {
                 // Create today's task if it doesn't exist yet
                 const newTaskRef = doc(collection(db, 'daily_tasks'));
@@ -342,11 +361,19 @@ async function loadTasks() {
                 await setDoc(newTaskRef, taskData);
             }
 
-            // Calculate Days Completed
-            const start = inv.startDate ? inv.startDate.toDate() : new Date();
-            const diffTime = Math.abs(new Date() - start);
+            // Calculate Days Completed Safely
+            let startMs = Date.now();
+            if (inv.startDate && typeof inv.startDate.toDate === 'function') {
+                startMs = inv.startDate.toDate().getTime();
+            } else if (inv.createdAt && typeof inv.createdAt.toDate === 'function') {
+                startMs = inv.createdAt.toDate().getTime();
+            } else if (inv.startTime && typeof inv.startTime.toDate === 'function') {
+                startMs = inv.startTime.toDate().getTime();
+            }
+            
+            const diffTime = Math.abs(Date.now() - startMs);
             const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-            const currentDay = Math.min(diffDays, pkg.durationDays);
+            const currentDay = Math.min(diffDays, pkg.durationDays || 1);
 
             // Build UI Card
             renderTaskCard(container, inv, pkg, taskData, taskId, currentDay);
@@ -365,13 +392,16 @@ function renderTaskCard(container, inv, pkg, taskData, taskId, currentDay) {
     const required = taskData.videosRequired || 4;
     const isClaimed = taskData.status === 'claimed';
     const progressPct = Math.min((watched / required) * 100, 100);
+    
+    // Fallback if pkg.dailyReward is missing
+    const rewardAmount = pkg.dailyReward !== undefined ? pkg.dailyReward : (inv.dailyReward || 0);
 
     let btnHtml = '';
 
     if (isClaimed) {
         btnHtml = `<button class="btn-task btn-done" disabled>COMPLETED TODAY</button>`;
     } else if (watched >= required) {
-        btnHtml = `<button class="btn-task btn-claim" onclick="claimReward('${inv.id}', '${taskId}', ${pkg.dailyReward})">CLAIM INCOME ($${pkg.dailyReward})</button>`;
+        btnHtml = `<button class="btn-task btn-claim" onclick="claimReward('${inv.id}', '${taskId}', ${rewardAmount})">CLAIM INCOME (${currencySymbol}${rewardAmount})</button>`;
     } else {
         btnHtml = `<button class="btn-task btn-watch" onclick="goToPlayer('${taskId}', '${inv.id}')">WATCH VIDEOS</button>`;
     }
@@ -383,8 +413,8 @@ function renderTaskCard(container, inv, pkg, taskData, taskId, currentDay) {
             <img src="${pkg.thumbnail || 'https://via.placeholder.com/70x70/1e293b/ffffff?text=MOVIE'}" class="tc-img" onerror="this.src='https://via.placeholder.com/70x70/1e293b/ffffff?text=MOVIE'">
             <div class="tc-info">
                 <div class="tc-title">${pkg.title || 'Movie Package'}</div>
-                <div class="tc-days">Day ${currentDay} of ${pkg.durationDays}</div>
-                <div class="tc-reward">Daily Income: $${pkg.dailyReward}</div>
+                <div class="tc-days">Day ${currentDay} of ${pkg.durationDays || '?'}</div>
+                <div class="tc-reward">Daily Income: ${currencySymbol}${rewardAmount}</div>
             </div>
         </div>
         
@@ -457,7 +487,7 @@ window.claimReward = async (invId, taskId, rewardAmount) => {
             daysCompleted: increment(1)
         });
 
-        alert(`🎉 Successfully claimed $${rewardAmount}!`);
+        alert(`🎉 Successfully claimed ${currencySymbol}${rewardAmount}!`);
         window.location.reload(); 
 
     } catch (e) {
