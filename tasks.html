@@ -37,6 +37,7 @@ body{
 a{color:inherit;text-decoration:none;}
 button{font-family:inherit;}
 
+/* HEADER */
 .top-header{
   position:fixed;top:0;left:0;right:0;height:var(--header-h);
   display:flex;align-items:center;gap:12px;
@@ -74,6 +75,7 @@ main{
   width:100%;
 }
 
+/* LOADING SKELETON */
 .skeleton-box{
   background:linear-gradient(90deg,#151515 0%,#1e1e1e 50%,#151515 100%);
   background-size:200% 100%;
@@ -83,308 +85,52 @@ main{
 @keyframes shimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
 .loading-wrap{padding:0 16px;display:flex;flex-direction:column;gap:16px;}
 .loading-card{height:180px;}
-.loading-card-sm{height:130px;}
 
-/* PACKAGE CARD */
-.pkg-block{
-  margin:0 16px 20px;
-  background:var(--bg-card);
-  border:1px solid var(--border);
-  border-radius:18px;
-  overflow:hidden;
-  box-shadow:0 10px 30px rgba(0,0,0,0.5);
-  transition:border-color .3s, box-shadow .3s;
+/* TASK CARDS */
+.task-card {
+  margin: 0 16px 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.4);
 }
-.pkg-block.expanded{
-  border-color:var(--border-strong);
-  box-shadow:0 10px 40px rgba(0,0,0,0.55), 0 0 30px rgba(212,175,55,0.06);
-}
-
-.pkg-header{
-  display:flex;align-items:center;gap:12px;
-  padding:14px;
-  cursor:pointer;
-  user-select:none;-webkit-user-select:none;
-  background:linear-gradient(180deg, rgba(255,255,255,0.015), transparent);
-}
-.pkg-cover-mini{
-  width:60px;height:60px;flex-shrink:0;
-  border-radius:10px;overflow:hidden;
-  background:#0a0a0a;
-  border:1px solid var(--border);
-  position:relative;
-}
-.pkg-cover-mini img{width:100%;height:100%;object-fit:cover;display:block;}
-.pkg-cover-mini.expired img{filter:grayscale(1) brightness(0.5);}
-.pkg-header-info{flex:1;min-width:0;}
-.pkg-header-title{
-  font-size:15px;font-weight:900;
-  color:var(--text);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  margin-bottom:6px;
-}
-.pkg-header-meta{
-  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
-}
-.status-pill{
-  padding:3px 8px;border-radius:5px;
-  font-size:9.5px;font-weight:900;letter-spacing:.6px;text-transform:uppercase;
-}
-.status-pill.active{
-  background:rgba(46,204,113,0.14);
-  color:var(--green-hi);
-  border:1px solid rgba(46,204,113,0.3);
-}
-.status-pill.expired{
-  background:rgba(239,68,68,0.14);
-  color:#FCA5A5;
-  border:1px solid rgba(239,68,68,0.3);
-}
-.day-count{
-  font-size:10.5px;font-weight:700;
-  color:var(--muted);
-}
-.expand-icon{
-  width:28px;height:28px;flex-shrink:0;
-  display:grid;place-items:center;
-  color:var(--gold);
-  transition:transform .3s;
-  font-size:14px;font-weight:900;
-}
-.pkg-block.expanded .expand-icon{transform:rotate(180deg);}
-
-.pkg-body{
-  display:grid;
-  grid-template-rows:0fr;
-  transition:grid-template-rows .35s ease;
-}
-.pkg-body-inner{overflow:hidden;min-height:0;}
-.pkg-block.expanded .pkg-body{grid-template-rows:1fr;}
-
-.pkg-details{
-  padding:0 14px 14px;
-  border-bottom:1px solid var(--border);
-  margin-bottom:14px;
-}
-.detail-row{display:flex;gap:12px;margin-bottom:12px;}
-.detail-col{
-  flex:1;
-  background:var(--bg-elevated);
-  border:1px solid var(--border);
-  border-radius:10px;
-  padding:10px;text-align:center;
-}
-.detail-label{
-  font-size:9px;font-weight:800;letter-spacing:.6px;
-  color:var(--muted);text-transform:uppercase;
-  margin-bottom:4px;
-}
-.detail-value{font-size:12.5px;font-weight:800;color:var(--text);}
-.pkg-progress-wrap{margin-top:4px;}
-.pkg-progress-label{
-  display:flex;justify-content:space-between;
-  font-size:10.5px;font-weight:700;
-  color:var(--muted);margin-bottom:6px;
-}
-.pkg-progress-bar{
-  height:6px;
-  background:rgba(255,255,255,0.06);
-  border-radius:3px;overflow:hidden;
-}
-.pkg-progress-fill{
-  height:100%;
-  background:linear-gradient(90deg,var(--gold-deep),var(--gold-hi));
-  border-radius:3px;
-  transition:width .5s ease;
-  box-shadow:0 0 10px rgba(212,175,55,0.4);
+.task-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; width: 4px; height: 100%;
+  background: var(--gold);
 }
 
-.daily-banner{
-  margin:0 14px 14px;
-  padding:12px 14px;
-  border-radius:10px;
-  font-size:12px;font-weight:700;line-height:1.4;
-  display:flex;align-items:flex-start;gap:8px;
-}
-.daily-banner.done{
-  background:rgba(46,204,113,0.08);
-  border:1px solid rgba(46,204,113,0.25);
-  color:var(--green-hi);
-}
-.daily-banner.ready{
-  background:rgba(212,175,55,0.1);
-  border:1px solid var(--border-strong);
-  color:var(--gold-hi);
-}
-.daily-banner.locked{
-  background:rgba(212,175,55,0.06);
-  border:1px solid var(--border);
-  color:var(--gold-hi);
-}
-.daily-banner.expired{
-  background:rgba(239,68,68,0.08);
-  border:1px solid rgba(239,68,68,0.25);
-  color:#FCA5A5;
-}
-.daily-banner-icon{font-size:15px;line-height:1;flex-shrink:0;}
+.tc-header { display: flex; gap: 15px; margin-bottom: 15px; }
+.tc-img { width: 70px; height: 70px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); background: #000; flex-shrink: 0; }
+.tc-info { flex: 1; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.tc-title { font-size: 15px; font-weight: 900; color: var(--text); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tc-days { font-size: 12px; font-weight: 700; color: var(--gold-hi); margin-bottom: 2px; }
+.tc-reward { font-size: 12px; font-weight: 600; color: var(--muted); }
 
-.schedule-title{
-  font-size:12px;font-weight:900;
-  color:var(--gold);letter-spacing:1px;text-transform:uppercase;
-  padding:0 14px;margin-bottom:12px;
-}
+.progress-section { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 10px; padding: 12px; margin-bottom: 15px; }
+.ps-text { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+.ps-text span:first-child { color: var(--muted); }
+.ps-text span:last-child { color: var(--text); }
+.progress-bar { width: 100%; height: 6px; background: var(--bg-elevated); border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold-deep), var(--gold-hi)); border-radius: 3px; transition: width 0.3s ease; box-shadow: 0 0 8px rgba(212,175,55,0.4); }
 
-.day-card{
-  margin:0 14px 12px;
-  background:var(--bg-elevated);
-  border:1px solid var(--border);
-  border-radius:12px;
-  overflow:hidden;
-}
-.day-card.today{
-  border-color:var(--border-strong);
-  box-shadow:0 0 20px rgba(212,175,55,0.1);
-}
-.day-card.locked{opacity:0.55;}
-.day-header{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:10px 12px;
-  border-bottom:1px solid var(--border);
-  background:rgba(255,255,255,0.015);
-}
-.day-title-wrap{display:flex;align-items:baseline;gap:8px;}
-.day-num{font-size:13px;font-weight:900;color:var(--text);}
-.day-date{font-size:11px;font-weight:600;color:var(--muted);}
-.day-badge{
-  padding:3px 8px;border-radius:5px;
-  font-size:9.5px;font-weight:900;letter-spacing:.4px;text-transform:uppercase;
-}
-.day-badge.today{
-  background:rgba(212,175,55,0.18);
-  color:var(--gold-hi);
-  border:1px solid var(--border-strong);
-}
-.day-badge.completed{
-  background:rgba(46,204,113,0.14);
-  color:var(--green-hi);
-  border:1px solid rgba(46,204,113,0.3);
-}
-.day-badge.ready{
-  background:rgba(212,175,55,0.22);
-  color:var(--gold-hi);
-  border:1px solid rgba(212,175,55,0.5);
-  animation:pulseGlow 2s infinite;
-}
-@keyframes pulseGlow{
-  0%,100%{box-shadow:0 0 0 rgba(212,175,55,0);}
-  50%{box-shadow:0 0 12px rgba(212,175,55,0.4);}
-}
-.day-badge.claimed{
-  background:rgba(46,204,113,0.18);
-  color:var(--green-hi);
-  border:1px solid rgba(46,204,113,0.4);
-}
-.day-badge.locked{
-  background:rgba(255,255,255,0.04);
-  color:var(--muted);
-  border:1px solid rgba(255,255,255,0.08);
-}
-.day-badge.progress{
-  background:rgba(255,255,255,0.06);
-  color:var(--text);
-}
+.btn-task { width: 100%; padding: 14px; border-radius: 10px; border: none; font-size: 13px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px; cursor: pointer; transition: all 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px; }
+.btn-watch { background: linear-gradient(135deg, var(--gold-deep), var(--gold) 55%, var(--gold-hi)); color: #1a1200; box-shadow: 0 4px 15px rgba(212,175,55,0.3); }
+.btn-watch:active { transform: scale(0.97); }
+.btn-claim { background: linear-gradient(135deg, var(--green), #27ae60); color: #fff; box-shadow: 0 4px 15px rgba(46, 204, 113, 0.4); animation: pulse 2s infinite; }
+.btn-claim:active { transform: scale(0.97); }
+.btn-done { background: var(--bg-elevated); color: var(--muted); border: 1px solid rgba(255,255,255,0.1); cursor: not-allowed; }
 
-.day-movies-scroll{
-  display:flex;gap:10px;
-  overflow-x:auto;
-  padding:12px;
-  scrollbar-width:none;
-}
-.day-movies-scroll::-webkit-scrollbar{display:none;}
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.4); } 50% { box-shadow: 0 0 0 10px rgba(46, 204, 113, 0); } }
 
-.movie-card{
-  flex:0 0 auto;
-  width:126px;
-  display:flex;flex-direction:column;
-}
-.movie-thumb{
-  position:relative;
-  width:100%;aspect-ratio:16/9;
-  border-radius:8px;
-  overflow:hidden;
-  background:#000;
-  margin-bottom:6px;
-}
-.movie-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
-.movie-duration{
-  position:absolute;bottom:4px;right:4px;
-  background:rgba(0,0,0,0.85);
-  color:#fff;
-  font-size:9px;font-weight:700;
-  padding:2px 5px;border-radius:3px;
-  font-variant-numeric:tabular-nums;
-}
-.movie-title{
-  font-size:11.5px;font-weight:700;
-  color:var(--text);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  margin-bottom:6px;
-  min-height:14px;
-}
+.spinner { border: 3px solid rgba(255,255,255,0.1); border-top-color: #fff; border-radius: 50%; width: 16px; height: 16px; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 
-.btn-action{
-  width:100%;
-  padding:8px 0;
-  border-radius:6px;
-  border:none;
-  font-size:10.5px;font-weight:900;
-  cursor:pointer;
-  text-align:center;
-  letter-spacing:.4px;
-  transition:transform .12s, box-shadow .2s;
-}
-.btn-action:active{transform:scale(.96);}
-
-.btn-watch{
-  background:linear-gradient(135deg,var(--gold-deep),var(--gold) 55%,var(--gold-hi));
-  color:#1a1200;
-  box-shadow:0 3px 12px rgba(212,175,55,0.3);
-}
-.btn-watched{
-  background:rgba(46,204,113,0.14);
-  color:var(--green-hi);
-  border:1px solid rgba(46,204,113,0.35);
-  cursor:default;
-}
-.btn-locked{
-  background:rgba(255,255,255,0.04);
-  color:var(--muted);
-  border:1px solid rgba(255,255,255,0.08);
-  cursor:not-allowed;
-  display:flex;align-items:center;justify-content:center;gap:4px;
-}
-.btn-locked svg{width:10px;height:10px;fill:var(--muted);}
-
-/* CLAIM BUTTON per day */
-.btn-claim-task{
-  display:block;
-  width:calc(100% - 24px);
-  margin:0 12px 12px;
-  padding:12px;
-  border-radius:10px;
-  border:none;
-  background:linear-gradient(135deg,var(--gold-deep),var(--gold) 55%,var(--gold-hi));
-  color:#1a1200;
-  font-size:13px;
-  font-weight:900;
-  cursor:pointer;
-  letter-spacing:.4px;
-  box-shadow:0 4px 16px rgba(212,175,55,0.35);
-  transition:transform .15s;
-}
-.btn-claim-task:active{transform:scale(.97);}
-.btn-claim-task:disabled{opacity:.55;cursor:not-allowed;}
-
+/* EMPTY STATE */
 .empty-state{
   margin:0 16px 20px;
   padding:48px 24px;
@@ -415,8 +161,8 @@ main{
   box-shadow:0 4px 16px rgba(212,175,55,0.3);
   transition:transform .15s;
 }
-.btn-explore:active{transform:scale(.96);}
 
+/* BOTTOM NAV */
 .bottom-nav{
   position:fixed;bottom:0;left:0;right:0;height:var(--nav-h);
   padding-bottom:env(safe-area-inset-bottom,0px);
@@ -442,9 +188,7 @@ main{
 }
 
 @media (max-width:360px){
-  .movie-card{width:112px;}
-  .detail-value{font-size:11.5px;}
-  .pkg-header-title{font-size:14px;}
+  .tc-title { font-size: 14px; }
 }
 </style>
 </head>
@@ -471,11 +215,11 @@ main{
 <main>
   <div id="loadingSkeletons" class="loading-wrap">
     <div class="skeleton-box loading-card"></div>
-    <div class="skeleton-box loading-card-sm"></div>
+    <div class="skeleton-box loading-card"></div>
   </div>
 
   <div id="dynamicContent" style="display:none;">
-    <div id="packagesContainer"></div>
+    <div id="tasksContainer"></div>
   </div>
 </main>
 
@@ -500,832 +244,228 @@ main{
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
-import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app-check.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
-import {
-  getFirestore, doc, getDoc, setDoc, collection, query, where, getDocs,
-  updateDoc, addDoc, increment, serverTimestamp
-} from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, collection, query, where, getDocs, updateDoc, increment, serverTimestamp, onSnapshot } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
-import { formatZMWPrice, warmupCurrency } from "./currency.js";
-warmupCurrency();
-
-/* ================================================================
- * FIREBASE INIT
- * ================================================================ */
 const firebaseConfig = {
-  apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
-  authDomain: "jakipot.firebaseapp.com",
-  projectId: "jakipot",
-  storageBucket: "jakipot.firebasestorage.app",
-  messagingSenderId: "396191754293",
-  appId: "1:396191754293:web:5b11a11d82e773d19ee97c",
-  measurementId: "G-L1CL5TDHV"
+    apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
+    authDomain: "jakipot.firebaseapp.com",
+    projectId: "jakipot",
+    storageBucket: "jakipot.firebasestorage.app",
+    messagingSenderId: "396191754293",
+    appId: "1:396191754293:web:5b11a11d82e773d19ee97c"
 };
 
 const app = initializeApp(firebaseConfig);
-initializeAppCheck(app, {
-  provider: new ReCaptchaV3Provider('6LdTwQsuAAAAAITxU1ur4P5_lw3Qg3pltPqO3D3H'),
-  isTokenAutoRefreshEnabled: true
-});
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-/* ================================================================
- * CONSTANTS
- * ================================================================ */
-const LUSAKA_TZ = 'Africa/Lusaka';
-const DAY_MS = 24 * 60 * 60 * 1000;
-const DEFAULT_VIDEOS_PER_DAY = 4;
-const FALLBACK_THUMB = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect fill="%23151515" width="200" height="200"/><text x="50%25" y="50%25" fill="%23D4AF37" font-size="42" text-anchor="middle" dominant-baseline="middle">🎬</text></svg>';
-
-/* ================================================================
- * STATE
- * ================================================================ */
 let currentUser = null;
-let allPackages = [];
-let historyCache = {};
-let moviesCache = {};
-let expandedPackages = new Set();
-let claimingTaskId = null;
 
-/* ================================================================
- * HELPERS — dates
- * ================================================================ */
-function tsToDate(ts) {
-  if (!ts) return null;
-  if (ts.toDate) return ts.toDate();
-  const d = new Date(ts);
-  return Number.isFinite(d.getTime()) ? d : null;
-}
-
-function tsMillis(ts) {
-  const d = tsToDate(ts);
-  return d ? d.getTime() : null;
-}
-
-function lusakaDateKey(d) {
-  const date = d instanceof Date ? d : new Date(d);
-  try {
-    return date.toLocaleDateString('en-CA', { timeZone: LUSAKA_TZ });
-  } catch {
-    return date.toISOString().slice(0, 10);
-  }
-}
-
-function formatDateLusaka(d, opts = {}) {
-  if (!d) return '';
-  const date = d instanceof Date ? d : new Date(d);
-  try {
-    return date.toLocaleDateString('en-GB', {
-      timeZone: LUSAKA_TZ, day: 'numeric', month: 'short', year: 'numeric', ...opts
-    });
-  } catch {
-    return date.toDateString();
-  }
-}
-
-function formatDayLabel(ts) {
-  const d = tsToDate(ts);
-  if (!d) return '';
-  const now = new Date();
-  const todayKey = lusakaDateKey(now);
-  const tomorrowKey = lusakaDateKey(new Date(now.getTime() + DAY_MS));
-  const dKey = lusakaDateKey(d);
-  if (dKey === todayKey) return 'Today';
-  if (dKey === tomorrowKey) return 'Tomorrow';
-  return formatDateLusaka(d, { year: undefined });
-}
-
-/* ================================================================
- * HELPERS — investment & tasks
- * ================================================================ */
-function getInvestmentCreatedMs(inv) {
-  return tsMillis(inv.createdAt) || tsMillis(inv.startedAt) || tsMillis(inv.purchasedAt) || null;
-}
-
-function getInvestmentDurationDays(inv, pkg) {
-  if (typeof inv.durationDays === 'number') return inv.durationDays;
-  if (pkg && typeof pkg.durationDays === 'number') return pkg.durationDays;
-  return 0;
-}
-
-function getInvestmentExpiryMs(inv, pkg) {
-  const explicit = tsMillis(inv.expiresAt) || tsMillis(inv.expiryDate) || tsMillis(inv.endAt);
-  if (explicit) return explicit;
-  const start = getInvestmentCreatedMs(inv);
-  const days = getInvestmentDurationDays(inv, pkg);
-  if (start && days > 0) return start + days * DAY_MS;
-  return null;
-}
-
-function isInvestmentExpired(inv, pkg) {
-  if (inv.status === 'expired' || inv.status === 'completed') return true;
-  const exp = getInvestmentExpiryMs(inv, pkg);
-  if (exp && Date.now() > exp) return true;
-  return false;
-}
-
-function getTaskVideosRequired(task, inv) {
-  if (typeof task.videosRequired === 'number' && task.videosRequired > 0) return task.videosRequired;
-  if (inv && typeof inv.videosPerDay === 'number' && inv.videosPerDay > 0) return inv.videosPerDay;
-  return DEFAULT_VIDEOS_PER_DAY;
-}
-
-/**
- * Count completed videos for a task.
- * Uses max(videosClaimed on task doc, count from historyCache)
- * because the player increments videosClaimed directly.
- */
-function countTaskCompleted(task) {
-  let fromHistory = 0;
-  const order = Array.isArray(task.videoOrder) ? task.videoOrder : [];
-  order.forEach(v => {
-    if (!v || !v.movieId) return;
-    if (historyCache[`${task.id}_${v.movieId}`]) fromHistory++;
-  });
-
-  const fromTask = Number(task.videosClaimed || 0);
-
-  return Math.max(fromHistory, fromTask);
-}
-
-/**
- * Determine package today's status — considers claim-ready states.
- * Returns one of:
- *   { status: 'expired' }
- *   { status: 'in_progress', currentTask, progressDone, progressTotal }
- *   { status: 'ready_to_claim', task }
- *   { status: 'daily_done', nextUnlockMs, nextUnlockDate }
- *   { status: 'all_done' }
- */
-function getPackageTodayStatus(tasks, inv, pkg) {
-  const now = Date.now();
-  const expired = isInvestmentExpired(inv, pkg);
-
-  if (expired) return { status: 'expired' };
-
-  const sorted = [...tasks].sort((a, b) => (a.dayNumber || 0) - (b.dayNumber || 0));
-
-  let currentTask = null;
-  let readyToClaimTask = null;
-  let nextLockedTask = null;
-
-  for (const t of sorted) {
-    const req = getTaskVideosRequired(t, inv);
-    const done = countTaskCompleted(t);
-    const isClaimed = t.status === 'claimed';
-
-    if (done >= req) {
-      if (!isClaimed && !readyToClaimTask) {
-        readyToClaimTask = t;
-      }
-      continue;
-    }
-
-    const availMs = tsMillis(t.availableAt) ?? now;
-    if (availMs <= now) {
-      if (!currentTask) currentTask = t;
-    } else {
-      if (!nextLockedTask) nextLockedTask = t;
-    }
-  }
-
-  if (currentTask) {
-    const req = getTaskVideosRequired(currentTask, inv);
-    const done = countTaskCompleted(currentTask);
-    return { status: 'in_progress', currentTask, progressDone: done, progressTotal: req };
-  }
-
-  if (readyToClaimTask) {
-    return { status: 'ready_to_claim', task: readyToClaimTask };
-  }
-
-  if (nextLockedTask) {
-    return {
-      status: 'daily_done',
-      nextUnlockMs: tsMillis(nextLockedTask.availableAt),
-      nextUnlockDate: tsToDate(nextLockedTask.availableAt)
-    };
-  }
-
-  return { status: 'all_done' };
-}
-
-/* ================================================================
- * ESCAPING
- * ================================================================ */
-function esc(s) {
-  return String(s ?? '').replace(/[&<>"']/g, c => ({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  }[c]));
-}
-function escAttr(s) { return esc(s); }
-
-function fmtDuration(secs) {
-  if (!secs || secs < 1) return '';
-  const m = Math.floor(secs / 60);
-  const s = Math.floor(secs % 60);
-  return m > 0 ? `${m}:${String(s).padStart(2,'0')}` : `0:${String(s).padStart(2,'0')}`;
-}
-
-/* ================================================================
- * BOOTSTRAP
- * ================================================================ */
-onAuthStateChanged(auth, async (user) => {
-  if (!user) { window.location.replace('login.html'); return; }
-  currentUser = user;
-
-  try {
-    await loadData();
-    renderUI();
-  } catch (err) {
-    console.error('Load error:', err);
-    showError(err);
-  }
+onAuthStateChanged(auth, (user) => {
+    if (!user) { window.location.replace('login.html'); return; }
+    currentUser = user;
+    loadTasks();
 });
 
-/* ================================================================
- * DATA LOADING
- * ================================================================ */
-async function loadData() {
-  let invSnap;
-  try {
-    invSnap = await getDocs(
-      query(collection(db, 'watch_investments'), where('uid', '==', currentUser.uid))
-    );
-  } catch (e) {
-    console.error('Investment query failed:', e);
-    throw new Error('Could not load your packages. Please check your connection and refresh.');
-  }
-
-  if (invSnap.empty) {
-    allPackages = [];
-    window._hadAnyInvestment = false;
-    return;
-  }
-  window._hadAnyInvestment = true;
-
-  const investments = invSnap.docs
-    .map(d => ({ id: d.id, ...d.data() }))
-    .filter(inv => inv.status !== 'expired' && inv.status !== 'completed')
-    .sort((a, b) => {
-      const aT = getInvestmentCreatedMs(a) || 0;
-      const bT = getInvestmentCreatedMs(b) || 0;
-      return bT - aT;
-    });
-
-  if (investments.length === 0) {
-    allPackages = [];
-    return;
-  }
-
-  /* Load packages */
-  const pkgIds = [...new Set(investments.map(i => i.packageId).filter(Boolean))];
-  const pkgMap = {};
-  await Promise.all(pkgIds.map(async pid => {
+async function loadTasks() {
+    const container = document.getElementById('tasksContainer');
+    const skeletons = document.getElementById('loadingSkeletons');
+    const content = document.getElementById('dynamicContent');
+    
     try {
-      const ps = await getDoc(doc(db, 'watch_packages', pid));
-      if (ps.exists()) pkgMap[pid] = { id: ps.id, ...ps.data() };
-    } catch (e) { console.warn('Package load failed:', pid, e); }
-  }));
+        // 1. Get all active investments
+        const invQ = query(
+            collection(db, 'watch_investments'), 
+            where('uid', '==', currentUser.uid),
+            where('status', '==', 'active')
+        );
+        const invSnap = await getDocs(invQ);
 
-  /* Load tasks (batched) */
-  const tasksByInv = {};
-  const invIds = investments.map(i => i.id);
-  for (let i = 0; i < invIds.length; i += 30) {
-    const chunk = invIds.slice(i, i + 30);
-    try {
-      const tq = query(collection(db, 'daily_tasks'), where('investmentId', 'in', chunk));
-      const ts = await getDocs(tq);
-      ts.forEach(d => {
-        const t = { id: d.id, ...d.data() };
-        const iid = t.investmentId;
-        if (!iid) return;
-        if (!tasksByInv[iid]) tasksByInv[iid] = [];
-        tasksByInv[iid].push(t);
-      });
-    } catch (e) { console.warn('Tasks batch load failed:', e); }
-  }
-  Object.values(tasksByInv).forEach(arr =>
-    arr.sort((a, b) => (a.dayNumber || 0) - (b.dayNumber || 0))
-  );
+        skeletons.style.display = 'none';
+        content.style.display = 'block';
 
-  /* Load watch history */
-  historyCache = {};
-  try {
-    const hq = query(collection(db, 'watch_history'), where('uid', '==', currentUser.uid));
-    const hs = await getDocs(hq);
-    hs.forEach(d => {
-      const h = d.data();
-      if (!h.movieId) return;
-      if (h.status === 'completed' && h.dailyTaskId) {
-        historyCache[`${h.dailyTaskId}_${h.movieId}`] = true;
-      }
-    });
-  } catch (e) { console.warn('History load failed:', e); }
+        if (invSnap.empty) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <div class="icon">
+                        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+                    </div>
+                    <h3>No Active Packages</h3>
+                    <p>Invest in a movie package to start earning.</p>
+                    <a href="new.html" class="btn-explore">Explore Packages</a>
+                </div>
+            `;
+            return;
+        }
 
-  /* Load movie metadata (batched) */
-  const movieIds = new Set();
-  Object.values(tasksByInv).forEach(tasks => {
-    tasks.forEach(t => {
-      (t.videoOrder || []).forEach(v => {
-        if (v && v.movieId) movieIds.add(v.movieId);
-      });
-      if (t.anchorMovieId) movieIds.add(t.anchorMovieId);
-    });
-  });
+        container.innerHTML = '';
+        const todayStr = new Date().toISOString().split('T')[0]; 
 
-  moviesCache = {};
-  const movieIdArr = [...movieIds];
-  for (let i = 0; i < movieIdArr.length; i += 30) {
-    const chunk = movieIdArr.slice(i, i + 30);
-    try {
-      const mq = query(collection(db, 'watch_movies'), where('__name__', 'in', chunk));
-      const ms = await getDocs(mq);
-      ms.forEach(d => { moviesCache[d.id] = d.data(); });
-    } catch (e) { console.warn('Movies batch load failed:', e); }
-  }
+        // 2. Loop through each investment
+        for (const invDoc of invSnap.docs) {
+            const inv = { id: invDoc.id, ...invDoc.data() };
+            
+            // Fetch Package details
+            const pkgSnap = await getDoc(doc(db, 'watch_packages', inv.packageId));
+            if (!pkgSnap.exists()) continue;
+            const pkg = pkgSnap.data();
 
-  /* Assemble */
-  allPackages = investments.map(inv => ({
-    investment: inv,
-    package: pkgMap[inv.packageId] || {
-      id: inv.packageId || '',
-      title: inv.packageTitle || 'Active Package',
-      description: 'Package details unavailable.',
-      thumbnail: inv.anchorImage || '',
-      durationDays: inv.durationDays || 0,
-      videosPerDay: inv.videosPerDay || DEFAULT_VIDEOS_PER_DAY,
-      dailyReward: inv.dailyReward || 0
-    },
-    tasks: tasksByInv[inv.id] || []
-  }));
+            // Find or Create today's task
+            const taskQ = query(
+                collection(db, 'daily_tasks'),
+                where('investmentId', '==', inv.id),
+                where('date', '==', todayStr)
+            );
+            const taskSnap = await getDocs(taskQ);
+            
+            let taskData = null;
+            let taskId = null;
 
-  expandedPackages = new Set(allPackages.map(p => p.investment.id));
+            if (!taskSnap.empty) {
+                taskId = taskSnap.docs[0].id;
+                taskData = taskSnap.docs[0].data();
+            } else {
+                // Create today's task if it doesn't exist yet
+                const newTaskRef = doc(collection(db, 'daily_tasks'));
+                taskId = newTaskRef.id;
+                taskData = {
+                    uid: currentUser.uid,
+                    investmentId: inv.id,
+                    packageId: inv.packageId,
+                    date: todayStr,
+                    videosRequired: pkg.videosPerDay || 4,
+                    videosClaimed: 0,
+                    status: 'pending',
+                    createdAt: serverTimestamp()
+                };
+                await setDoc(newTaskRef, taskData);
+            }
+
+            // Calculate Days Completed
+            const start = inv.startDate ? inv.startDate.toDate() : new Date();
+            const diffTime = Math.abs(new Date() - start);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            const currentDay = Math.min(diffDays, pkg.durationDays);
+
+            // Build UI Card
+            renderTaskCard(container, inv, pkg, taskData, taskId, currentDay);
+        }
+
+    } catch (e) {
+        console.error(e);
+        skeletons.style.display = 'none';
+        content.style.display = 'block';
+        container.innerHTML = `<div class="empty-state"><p style="color:var(--red)">Failed to load tasks. Please refresh.</p></div>`;
+    }
 }
 
-/* ================================================================
- * RENDER
- * ================================================================ */
-function renderUI() {
-  document.getElementById('loadingSkeletons').style.display = 'none';
-  document.getElementById('dynamicContent').style.display = 'block';
+function renderTaskCard(container, inv, pkg, taskData, taskId, currentDay) {
+    const watched = taskData.videosClaimed || 0;
+    const required = taskData.videosRequired || 4;
+    const isClaimed = taskData.status === 'claimed';
+    const progressPct = Math.min((watched / required) * 100, 100);
 
-  const container = document.getElementById('packagesContainer');
-  container.innerHTML = '';
+    let btnHtml = '';
 
-  if (!window._hadAnyInvestment) {
-    container.innerHTML = renderEmptyState('no_investments');
-    return;
-  }
-
-  if (allPackages.length === 0) {
-    container.innerHTML = renderEmptyState('no_active');
-    return;
-  }
-
-  allPackages.forEach(entry => {
-    const block = buildPackageCard(entry);
-    container.appendChild(block);
-  });
-}
-
-function showError(err) {
-  document.getElementById('loadingSkeletons').style.display = 'none';
-  document.getElementById('dynamicContent').style.display = 'block';
-  document.getElementById('packagesContainer').innerHTML = `
-    <div class="empty-state">
-      <div class="icon">
-        <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
-      </div>
-      <h3>Could not load tasks</h3>
-      <p>${esc(err.message || 'Please check your connection and refresh the page.')}</p>
-      <a href="tasks.html" class="btn-explore">Refresh</a>
-    </div>`;
-}
-
-function renderEmptyState(kind) {
-  if (kind === 'no_active') {
-    return `
-      <div class="empty-state">
-        <div class="icon">
-          <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
-        </div>
-        <h3>No active packages</h3>
-        <p>Your previous packages may have expired. Explore new packages to start earning again.</p>
-        <a href="new.html" class="btn-explore">Explore Packages</a>
-      </div>`;
-  }
-  return `
-    <div class="empty-state">
-      <div class="icon">
-        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
-      </div>
-      <h3>No packages yet</h3>
-      <p>You don't have any packages. Explore our collection to start watching and earning.</p>
-      <a href="new.html" class="btn-explore">Explore Packages</a>
-    </div>`;
-}
-
-function buildPackageCard({ investment, package: pkg, tasks }) {
-  const invId = investment.id;
-  const expired = isInvestmentExpired(investment, pkg);
-  const expanded = expandedPackages.has(invId);
-
-  const wrapper = document.createElement('div');
-  wrapper.className = 'pkg-block' + (expanded ? ' expanded' : '');
-  wrapper.dataset.invId = invId;
-
-  const totalDays = getInvestmentDurationDays(investment, pkg) || 0;
-  const completedDays = tasks.filter(t => {
-    const req = getTaskVideosRequired(t, investment);
-    return countTaskCompleted(t) >= req;
-  }).length;
-  const currentDay = Math.min(completedDays + 1, totalDays || 1);
-
-  const coverUrl = pkg.thumbnail || investment.anchorImage || '';
-
-  /* Header */
-  const header = document.createElement('div');
-  header.className = 'pkg-header';
-  header.innerHTML = `
-    <div class="pkg-cover-mini ${expired ? 'expired' : ''}">
-      <img src="${escAttr(coverUrl || FALLBACK_THUMB)}" alt="" loading="lazy" onerror="this.src='${FALLBACK_THUMB}'">
-    </div>
-    <div class="pkg-header-info">
-      <div class="pkg-header-title">${esc(pkg.title || 'Package')}</div>
-      <div class="pkg-header-meta">
-        <span class="status-pill ${expired ? 'expired' : 'active'}">${expired ? 'EXPIRED' : 'ACTIVE'}</span>
-        ${totalDays ? `<span class="day-count">Day ${currentDay} / ${totalDays}</span>` : ''}
-      </div>
-    </div>
-    <div class="expand-icon">▾</div>
-  `;
-  header.addEventListener('click', () => togglePackage(invId, wrapper));
-  wrapper.appendChild(header);
-
-  /* Body */
-  const body = document.createElement('div');
-  body.className = 'pkg-body';
-  const inner = document.createElement('div');
-  inner.className = 'pkg-body-inner';
-
-  const createdMs = getInvestmentCreatedMs(investment);
-  const expiryMs = getInvestmentExpiryMs(investment, pkg);
-  const videosPerDay = investment.videosPerDay || pkg.videosPerDay || DEFAULT_VIDEOS_PER_DAY;
-  const overallPct = totalDays > 0 ? Math.min((completedDays / totalDays) * 100, 100) : 0;
-
-  inner.innerHTML = `
-    <div class="pkg-details">
-      <div class="detail-row">
-        <div class="detail-col">
-          <div class="detail-label">Started</div>
-          <div class="detail-value">${createdMs ? esc(formatDateLusaka(new Date(createdMs), { year: undefined })) : '—'}</div>
-        </div>
-        <div class="detail-col">
-          <div class="detail-label">Expires</div>
-          <div class="detail-value">${expiryMs ? esc(formatDateLusaka(new Date(expiryMs), { year: undefined })) : '—'}</div>
-        </div>
-        <div class="detail-col">
-          <div class="detail-label">Per Day</div>
-          <div class="detail-value">${videosPerDay} video${videosPerDay === 1 ? '' : 's'}</div>
-        </div>
-      </div>
-      <div class="pkg-progress-wrap">
-        <div class="pkg-progress-label">
-          <span>Package Progress</span>
-          <span>${completedDays} / ${totalDays || '?'} days</span>
-        </div>
-        <div class="pkg-progress-bar">
-          <div class="pkg-progress-fill" style="width:${overallPct.toFixed(1)}%"></div>
-        </div>
-      </div>
-    </div>
-  `;
-
-  const status = getPackageTodayStatus(tasks, investment, pkg);
-  const banner = buildDailyBanner(status);
-  if (banner) inner.appendChild(banner);
-
-  const title = document.createElement('div');
-  title.className = 'schedule-title';
-  title.textContent = 'Your Schedule';
-  inner.appendChild(title);
-
-  if (tasks.length === 0) {
-    const empty = document.createElement('div');
-    empty.style.cssText = 'margin:0 14px 14px;padding:30px 20px;background:var(--bg-elevated);border:1px dashed var(--border);border-radius:12px;text-align:center;';
-    empty.innerHTML = `
-      <div style="font-size:32px;margin-bottom:10px;">⏳</div>
-      <div style="font-size:13px;font-weight:800;color:var(--text);margin-bottom:4px;">Tasks are being prepared</div>
-      <div style="font-size:11.5px;color:var(--muted);line-height:1.4;">Your daily movies will appear here shortly.</div>
-    `;
-    inner.appendChild(empty);
-  } else {
-    const todayTaskId = status.currentTask ? status.currentTask.id : null;
-    tasks.forEach(task => {
-      const dayEl = buildDayCard(task, investment, pkg, expired, todayTaskId);
-      inner.appendChild(dayEl);
-    });
-  }
-
-  body.appendChild(inner);
-  wrapper.appendChild(body);
-  return wrapper;
-}
-
-function buildDailyBanner(status) {
-  const el = document.createElement('div');
-
-  if (status.status === 'expired') {
-    el.className = 'daily-banner expired';
-    el.innerHTML = `
-      <span class="daily-banner-icon">⏰</span>
-      <span>This package has expired. Completed movies remain in your history, but new videos cannot be watched through this package.</span>
-    `;
-    return el;
-  }
-
-  if (status.status === 'ready_to_claim') {
-    el.className = 'daily-banner ready';
-    el.innerHTML = `
-      <span class="daily-banner-icon">🎉</span>
-      <span>All videos complete! Tap <strong>CLAIM REWARD</strong> below to receive your earnings.</span>
-    `;
-    return el;
-  }
-
-  if (status.status === 'daily_done') {
-    const when = status.nextUnlockDate
-      ? `${formatDayLabel(status.nextUnlockDate)}, ${formatDateLusaka(status.nextUnlockDate, { year: undefined })}`
-      : 'tomorrow';
-    el.className = 'daily-banner done';
-    el.innerHTML = `
-      <span class="daily-banner-icon">✓</span>
-      <span>Daily limit completed. Next unlock: <strong>${esc(when)}</strong>.</span>
-    `;
-    return el;
-  }
-
-  if (status.status === 'all_done') {
-    el.className = 'daily-banner done';
-    el.innerHTML = `
-      <span class="daily-banner-icon">🎉</span>
-      <span>All scheduled videos for this package are complete. Great work!</span>
-    `;
-    return el;
-  }
-
-  return null;
-}
-
-function buildDayCard(task, inv, pkg, packageExpired, todayTaskId) {
-  const req = getTaskVideosRequired(task, inv);
-  const done = countTaskCompleted(task);
-  const isComplete = done >= req;
-  const isClaimed = task.status === 'claimed';
-  const isToday = task.id === todayTaskId;
-
-  const availMs = tsMillis(task.availableAt) ?? Date.now();
-  const isLocked = !packageExpired && !isComplete && !isToday && availMs > Date.now();
-
-  const dayEl = document.createElement('div');
-  dayEl.className = 'day-card' + (isToday ? ' today' : '') + ((isLocked || (packageExpired && !isComplete)) ? ' locked' : '');
-
-  /* Badge */
-  let badgeHtml;
-  if (isClaimed) {
-    badgeHtml = `<span class="day-badge claimed">CLAIMED ✓</span>`;
-  } else if (isComplete) {
-    badgeHtml = `<span class="day-badge ready">READY TO CLAIM</span>`;
-  } else if (packageExpired) {
-    badgeHtml = `<span class="day-badge locked">EXPIRED</span>`;
-  } else if (isLocked) {
-    badgeHtml = `<span class="day-badge locked">LOCKED</span>`;
-  } else if (isToday) {
-    badgeHtml = `<span class="day-badge today">TODAY · ${done}/${req}</span>`;
-  } else {
-    badgeHtml = `<span class="day-badge progress">${done}/${req}</span>`;
-  }
-
-  const dayLabel = task.availableAt ? formatDayLabel(task.availableAt) : '';
-
-  const header = document.createElement('div');
-  header.className = 'day-header';
-  header.innerHTML = `
-    <div class="day-title-wrap">
-      <span class="day-num">Day ${esc(task.dayNumber || '?')}</span>
-      ${dayLabel ? `<span class="day-date">${esc(dayLabel)}</span>` : ''}
-    </div>
-    ${badgeHtml}
-  `;
-  dayEl.appendChild(header);
-
-  /* Movies */
-  const scroll = document.createElement('div');
-  scroll.className = 'day-movies-scroll';
-
-  const order = Array.isArray(task.videoOrder) ? task.videoOrder : [];
-  order.forEach(v => {
-    if (!v || !v.movieId) return;
-    const movie = moviesCache[v.movieId] || { title: 'Unknown Video', thumbnail: '', duration: 0 };
-    const isWatched = historyCache[`${task.id}_${v.movieId}`];
+    if (isClaimed) {
+        btnHtml = `<button class="btn-task btn-done" disabled>COMPLETED TODAY</button>`;
+    } else if (watched >= required) {
+        btnHtml = `<button class="btn-task btn-claim" onclick="claimReward('${inv.id}', '${taskId}', ${pkg.dailyReward})">CLAIM INCOME ($${pkg.dailyReward})</button>`;
+    } else {
+        btnHtml = `<button class="btn-task btn-watch" onclick="goToPlayer('${taskId}', '${inv.id}')">WATCH VIDEOS</button>`;
+    }
 
     const card = document.createElement('div');
-    card.className = 'movie-card';
-
-    const thumb = movie.thumbnail || FALLBACK_THUMB;
-    const durSecs = movie.duration || v.requiredWatchTime || 0;
-    const durStr = fmtDuration(durSecs);
-
-    let btnHtml;
-    if (isWatched) {
-      btnHtml = `<button class="btn-action btn-watched" disabled>✓ WATCHED</button>`;
-    } else if (isClaimed) {
-      btnHtml = `<button class="btn-action btn-watched" disabled>✓ DONE</button>`;
-    } else if (packageExpired || isLocked) {
-      btnHtml = `<button class="btn-action btn-locked" disabled>
-        <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6z"/></svg>
-        LOCKED
-      </button>`;
-    } else {
-      btnHtml = `<button class="btn-action btn-watch" data-movie-id="${escAttr(v.movieId)}" data-task-id="${escAttr(task.id)}" data-inv-id="${escAttr(inv.id)}">WATCH</button>`;
-    }
-
+    card.className = 'task-card';
     card.innerHTML = `
-      <div class="movie-thumb">
-        <img src="${escAttr(thumb)}" alt="" loading="lazy" onerror="this.src='${FALLBACK_THUMB}'">
-        ${durStr ? `<span class="movie-duration">${esc(durStr)}</span>` : ''}
-      </div>
-      <div class="movie-title">${esc(movie.title || 'Video')}</div>
-      ${btnHtml}
+        <div class="tc-header">
+            <img src="${pkg.thumbnail || 'https://via.placeholder.com/70x70/1e293b/ffffff?text=MOVIE'}" class="tc-img" onerror="this.src='https://via.placeholder.com/70x70/1e293b/ffffff?text=MOVIE'">
+            <div class="tc-info">
+                <div class="tc-title">${pkg.title || 'Movie Package'}</div>
+                <div class="tc-days">Day ${currentDay} of ${pkg.durationDays}</div>
+                <div class="tc-reward">Daily Income: $${pkg.dailyReward}</div>
+            </div>
+        </div>
+        
+        <div class="progress-section">
+            <div class="ps-text">
+                <span>Videos Watched Today</span>
+                <span>${watched} / ${required}</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: ${progressPct}%;"></div>
+            </div>
+        </div>
+
+        ${btnHtml}
     `;
-
-    const watchBtn = card.querySelector('.btn-watch');
-    if (watchBtn) {
-      watchBtn.addEventListener('click', () => {
-        goToPlayer(watchBtn.dataset.movieId, watchBtn.dataset.invId, watchBtn.dataset.taskId);
-      });
-    }
-
-    scroll.appendChild(card);
-  });
-
-  if (order.length === 0) {
-    const emptyMsg = document.createElement('div');
-    emptyMsg.style.cssText = 'padding:16px;color:var(--muted);font-size:12px;font-style:italic;';
-    emptyMsg.textContent = 'No videos scheduled for this day.';
-    scroll.appendChild(emptyMsg);
-  }
-
-  dayEl.appendChild(scroll);
-
-  /* CLAIM button when ready */
-  if (isComplete && !isClaimed) {
-    const claimBtn = document.createElement('button');
-    claimBtn.className = 'btn-claim-task';
-    claimBtn.textContent = 'CLAIM REWARD';
-    claimBtn.dataset.taskId = task.id;
-    claimBtn.addEventListener('click', () => claimTask(task, inv, pkg, claimBtn));
-    dayEl.appendChild(claimBtn);
-  }
-
-  return dayEl;
+    container.appendChild(card);
 }
 
-function togglePackage(invId, wrapperEl) {
-  const isExpanded = wrapperEl.classList.contains('expanded');
-  if (isExpanded) {
-    wrapperEl.classList.remove('expanded');
-    expandedPackages.delete(invId);
-  } else {
-    wrapperEl.classList.add('expanded');
-    expandedPackages.add(invId);
-  }
-}
+// Redirect to player
+window.goToPlayer = (taskId, invId) => {
+    window.location.href = `movie-player.html?taskId=${taskId}&investmentId=${invId}`;
+};
 
-/* ================================================================
- * CLAIM TASK — credit wallet, mark task claimed
- * ================================================================ */
-async function claimTask(task, inv, pkg, btn) {
-  if (claimingTaskId === task.id) return;
-  claimingTaskId = task.id;
-
-  if (btn) {
+// Claim Reward
+window.claimReward = async (invId, taskId, rewardAmount) => {
+    const btn = event.target;
+    const originalText = btn.innerText;
+    btn.innerHTML = `<div class="spinner"></div> CLAIMING...`;
     btn.disabled = true;
-    btn.textContent = 'Claiming...';
-  }
-
-  try {
-    /* 1. Sum unclaimed rewards from watch_history for this task */
-    let totalDiamonds = 0;
-    let totalMoney = 0;
 
     try {
-      const hq = query(
-        collection(db, 'watch_history'),
-        where('uid', '==', currentUser.uid),
-        where('dailyTaskId', '==', task.id),
-        where('claimed', '==', false)
-      );
-      const hs = await getDocs(hq);
-      hs.forEach(d => {
-        const h = d.data();
-        totalDiamonds += Number(h.earnedDiamonds || 0);
-        totalMoney += Number(h.earnedMoney || 0);
-      });
+        // 1. Mark task as claimed
+        const taskRef = doc(db, 'daily_tasks', taskId);
+        await updateDoc(taskRef, { 
+            status: 'claimed',
+            claimedAt: serverTimestamp()
+        });
 
-      /* Mark all those history entries as claimed */
-      for (const d of hs.docs) {
-        await updateDoc(d.ref, { claimed: true, claimedAt: serverTimestamp() });
-      }
-    } catch (e) { console.warn('History sum failed:', e); }
+        // 2. Add money to watch_wallet
+        const walletRef = doc(db, 'watch_wallet', currentUser.uid);
+        const walletSnap = await getDoc(walletRef);
+        
+        if (walletSnap.exists()) {
+            await updateDoc(walletRef, {
+                balance: increment(rewardAmount),
+                updatedAt: serverTimestamp()
+            });
+        } else {
+            await setDoc(walletRef, {
+                balance: rewardAmount,
+                diamonds: 0,
+                updatedAt: serverTimestamp()
+            });
+        }
 
-    /* 2. Fallback to package daily reward if no history found */
-    if (totalMoney === 0 && pkg && typeof pkg.dailyReward === 'number' && pkg.dailyReward > 0) {
-      totalMoney = Number(pkg.dailyReward);
+        // 3. Log transaction
+        const txRef = doc(collection(db, 'watch_transactions'));
+        await setDoc(txRef, {
+            uid: currentUser.uid,
+            type: 'daily_task_reward',
+            amount: rewardAmount,
+            description: 'Daily Package Income',
+            status: 'completed',
+            createdAt: serverTimestamp()
+        });
+
+        // 4. Update Investment Day Progress
+        const invRef = doc(db, 'watch_investments', invId);
+        await updateDoc(invRef, {
+            daysCompleted: increment(1)
+        });
+
+        alert(`🎉 Successfully claimed $${rewardAmount}!`);
+        window.location.reload(); 
+
+    } catch (e) {
+        console.error(e);
+        alert("Failed to claim: " + e.message);
+        btn.innerText = originalText;
+        btn.disabled = false;
     }
-    /* Fallback diamonds: 20 if nothing else */
-    if (totalDiamonds === 0) {
-      totalDiamonds = 20;
-    }
-
-    /* 3. Credit watch_wallet */
-    const walletRef = doc(db, 'watch_wallet', currentUser.uid);
-    const walletSnap = await getDoc(walletRef);
-
-    if (!walletSnap.exists()) {
-      await setDoc(walletRef, {
-        balance: totalMoney,
-        diamonds: totalDiamonds,
-        updatedAt: serverTimestamp()
-      });
-    } else {
-      await updateDoc(walletRef, {
-        balance: increment(totalMoney),
-        diamonds: increment(totalDiamonds),
-        updatedAt: serverTimestamp()
-      });
-    }
-
-    /* 4. Mark task as claimed */
-    await updateDoc(doc(db, 'daily_tasks', task.id), {
-      status: 'claimed',
-      claimedAt: serverTimestamp()
-    });
-
-    /* 5. Log transaction */
-    try {
-      await addDoc(collection(db, 'watch_transactions'), {
-        uid: currentUser.uid,
-        type: 'task_claim',
-        amount: totalMoney,
-        diamonds: totalDiamonds,
-        investmentId: inv.id,
-        taskId: task.id,
-        description: `Claimed Day ${task.dayNumber || '?'} rewards`,
-        status: 'completed',
-        createdAt: serverTimestamp()
-      });
-    } catch (e) { console.warn('Tx log failed:', e); }
-
-    /* 6. Show success */
-    let moneyStr = '';
-    if (totalMoney > 0) {
-      try {
-        moneyStr = ' + ' + await formatZMWPrice(totalMoney);
-      } catch {
-        moneyStr = ' + K' + totalMoney.toFixed(2);
-      }
-    }
-    alert(`🎉 Claimed! +${totalDiamonds} 💎${moneyStr}`);
-
-    /* 7. Reload page to reflect claimed state */
-    window.location.reload();
-
-  } catch (e) {
-    console.error('[E-FLICKS] Claim failed:', e);
-    alert('Failed to claim: ' + (e.message || 'Please try again.'));
-    if (btn) {
-      btn.disabled = false;
-      btn.textContent = 'CLAIM REWARD';
-    }
-  } finally {
-    claimingTaskId = null;
-  }
-}
-
-/* ================================================================
- * NAV TO PLAYER
- * ================================================================ */
-window.goToPlayer = (movieId, investmentId, taskId) => {
-  const params = new URLSearchParams({
-    movieId,
-    investmentId,
-    taskId
-  });
-  window.location.href = `movie-player.html?${params.toString()}`;
 };
 </script>
 </body>

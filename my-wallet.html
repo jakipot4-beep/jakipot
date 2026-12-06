@@ -148,8 +148,12 @@ main{
   letter-spacing:.4px;
   box-shadow:0 4px 16px rgba(214,177,94,0.28);
   transition:transform .15s;
+  border:none;
+  cursor:pointer;
+  width:100%;
 }
 .btn-link-wallet:active{transform:scale(.97);}
+.btn-link-wallet:disabled{opacity:0.6;cursor:not-allowed;}
 
 /* Movies wallet */
 .movies-wallet{border-color:var(--border);}
@@ -178,6 +182,30 @@ main{
   color:var(--muted);
   text-transform:uppercase;
   margin-top:3px;letter-spacing:.4px;
+}
+
+/* Balance Breakdown */
+.balance-breakdown {
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.bb-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+}
+.bb-row span:last-child {
+    font-weight: 800;
+    color: var(--text);
+}
+.bb-row.claimable span:last-child {
+    color: var(--gold-hi);
 }
 
 /* Diamonds wallet */
@@ -365,21 +393,41 @@ main{
   <div class="wallet-card real-wallet">
     <div class="wallet-label">Real Withdrawals Wallet</div>
     <div class="wallet-amount">
-      <span class="currency" id="realCurrency">K</span>
+      <span class="currency" id="realCurrency">$</span>
       <span id="realBalance">0.00</span>
     </div>
     <div class="wallet-status">CONNECTED TO JAKIPOT</div>
     <a href="wallet.html" class="btn-link-wallet">Go to Main Wallet</a>
   </div>
 
-  <!-- 2. MOVIES BALANCE -->
+  <!-- 2. MOVIES BALANCE (STORE WALLET) -->
   <div class="wallet-card movies-wallet">
     <div class="wallet-label">E-FLICKS Movies Balance</div>
     <div class="wallet-amount">
-      <span class="currency" id="moviesCurrency">K</span>
+      <span class="currency" id="moviesCurrency">$</span>
       <span id="moviesBalance">0.00</span>
     </div>
-    <div class="wallet-status">NON-CASH DEMONSTRATION</div>
+    <div class="wallet-status">STORE WALLET</div>
+
+    <!-- Balance Breakdown -->
+    <div class="balance-breakdown">
+        <div class="bb-row">
+            <span>Total Store Balance</span>
+            <span id="bbTotal">$0.00</span>
+        </div>
+        <div class="bb-row">
+            <span>Locked (Active Packages)</span>
+            <span id="bbLocked" style="color: var(--danger);">$0.00</span>
+        </div>
+        <div class="bb-row claimable">
+            <span>Available to Claim</span>
+            <span id="bbClaimable">$0.00</span>
+        </div>
+    </div>
+
+    <!-- Transfer Button (Dynamically shows the claimable amount) -->
+    <button id="btnTransfer" class="btn-link-wallet" style="display:none; margin-top:16px;" onclick="transferToRealWallet()">CLAIM TO REAL WALLET</button>
+    <div id="transferMsg" style="font-size:11px; color:var(--muted); margin-top:10px; text-align:center; display:none;">No funds available to claim yet.</div>
 
     <div class="movies-stats">
       <div class="m-stat">
@@ -388,7 +436,7 @@ main{
       </div>
       <div class="m-stat">
         <div class="m-stat-val" id="pendingPkgCount">0</div>
-        <div class="m-stat-label">Pending Pkgs</div>
+        <div class="m-stat-label">Active Pkgs</div>
       </div>
     </div>
   </div>
@@ -448,15 +496,12 @@ main{
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
 import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app-check.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, collection, query, where, getDocs, writeBatch, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
-/* ⭐ CURRENCY MODULE — one source of truth for all money display ⭐ */
-import { formatZMWPrice, getCurrency, getCurrencyMeta, warmupCurrency } from "./currency.js";
-warmupCurrency(); // pre-fetch rates in background
+/* ⭐ CURRENCY MODULE ⭐ */
+import { formatZMWPrice, getCurrencyMeta, warmupCurrency, setCurrency } from "./currency.js";
+warmupCurrency();
 
-/* ================================================================
- * FIREBASE INIT (unchanged)
- * ================================================================ */
 const firebaseConfig = {
   apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
   authDomain: "jakipot.firebaseapp.com",
@@ -475,30 +520,21 @@ initializeAppCheck(app, {
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-/* ================================================================
- * STATE & CONSTANTS
- * ================================================================ */
 const LUSAKA_TZ = 'Africa/Lusaka';
 const DAY_MS = 24 * 60 * 60 * 1000;
 const FALLBACK_THUMB = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect fill="%23151515" width="100" height="100"/><text x="50%25" y="50%25" fill="%23D6B15E" font-size="28" text-anchor="middle" dominant-baseline="middle">🎬</text></svg>';
 
 let currentUser = null;
+let currentUserCurrency = 'ZMW';
+let globalClaimableAmount = 0; // Tracks the exact amount available to transfer
 
-/* ================================================================
- * HELPERS
- * ================================================================ */
 function formatDateLusaka(d) {
   if (!d) return 'N/A';
   try {
     return new Date(d).toLocaleDateString('en-GB', {
-      timeZone: LUSAKA_TZ,
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric'
+      timeZone: LUSAKA_TZ, day: 'numeric', month: 'short', year: 'numeric'
     });
-  } catch {
-    return 'N/A';
-  }
+  } catch { return 'N/A'; }
 }
 
 function escapeHtml(s) {
@@ -512,21 +548,21 @@ function escapeAttr(s) {
   }[c]));
 }
 
-/* ================================================================
- * AUTH BOOT
- * ================================================================ */
 onAuthStateChanged(auth, async (user) => {
   if (!user) { window.location.replace('login.html'); return; }
   currentUser = user;
 
   try {
-    // Display currency symbol first so header is correct immediately
-    const code = getCurrency();
-    const meta = getCurrencyMeta(code);
+    const userSnap = await getDoc(doc(db, 'users', currentUser.uid));
+    if (userSnap.exists() && userSnap.data().currency) {
+        currentUserCurrency = userSnap.data().currency;
+    }
+    try { setCurrency(currentUserCurrency); } catch(e){}
+
+    const meta = getCurrencyMeta(currentUserCurrency);
     document.getElementById('realCurrency').textContent = meta.symbol;
     document.getElementById('moviesCurrency').textContent = meta.symbol;
 
-    // Load wallets + investments in parallel
     await Promise.all([
       loadWallets(),
       loadInvestmentsAndHistory()
@@ -536,13 +572,7 @@ onAuthStateChanged(auth, async (user) => {
   }
 });
 
-/* ================================================================
- * WALLETS — real + demo + diamonds
- * ================================================================ */
 async function loadWallets() {
-  const code = getCurrency();
-
-  // --- 1. Real JAKIPOT wallet (stored in ZMW internally) ---
   let realBalZMW = 0;
   try {
     const realSnap = await getDoc(doc(db, 'wallets', currentUser.uid));
@@ -551,7 +581,6 @@ async function loadWallets() {
     }
   } catch (e) { console.warn('[E-FLICKS] Real wallet read failed:', e); }
 
-  // --- 2. E-FLICKS watch wallet (money + diamonds) ---
   let moviesBalZMW = 0;
   let diamonds = 0;
   try {
@@ -562,38 +591,27 @@ async function loadWallets() {
     }
   } catch (e) { console.warn('[E-FLICKS] Watch wallet read failed:', e); }
 
-  // --- 3. Format both money values using currency.js ---
-  // withSymbol: false — we have a separate <span class="currency"> for the symbol
   try {
-    const realDisplay = await formatZMWPrice(realBalZMW, code, { withSymbol: false });
+    const realDisplay = await formatZMWPrice(realBalZMW, currentUserCurrency, { withSymbol: false });
     document.getElementById('realBalance').textContent = realDisplay;
   } catch (e) {
-    document.getElementById('realBalance').textContent =
-      realBalZMW.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    document.getElementById('realBalance').textContent = realBalZMW.toFixed(2);
   }
 
   try {
-    const moviesDisplay = await formatZMWPrice(moviesBalZMW, code, { withSymbol: false });
+    const moviesDisplay = await formatZMWPrice(moviesBalZMW, currentUserCurrency, { withSymbol: false });
     document.getElementById('moviesBalance').textContent = moviesDisplay;
   } catch (e) {
-    document.getElementById('moviesBalance').textContent =
-      moviesBalZMW.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    document.getElementById('moviesBalance').textContent = moviesBalZMW.toFixed(2);
   }
 
-  // --- 4. Diamonds (not currency, raw integer) ---
   document.getElementById('diamondBalance').textContent = diamonds.toLocaleString();
 }
 
-/* ================================================================
- * INVESTMENTS + HISTORY
- * ================================================================ */
 async function loadInvestmentsAndHistory() {
-  // --- 1. Fetch investments (no orderBy — avoids composite index) ---
   let invSnap;
   try {
-    invSnap = await getDocs(
-      query(collection(db, 'watch_investments'), where('uid', '==', currentUser.uid))
-    );
+    invSnap = await getDocs(query(collection(db, 'watch_investments'), where('uid', '==', currentUser.uid)));
   } catch (e) {
     console.error('[E-FLICKS] Investment query failed:', e);
     showRecordsError();
@@ -605,7 +623,7 @@ async function loadInvestmentsAndHistory() {
     .sort((a, b) => {
       const aT = a.createdAt?.toMillis?.() || 0;
       const bT = b.createdAt?.toMillis?.() || 0;
-      return bT - aT; // newest first
+      return bT - aT;
     });
 
   const packageListEl = document.getElementById('packageList');
@@ -617,16 +635,14 @@ async function loadInvestmentsAndHistory() {
         <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
         <p>No package records found.</p>
       </div>`;
-    historyListEl.innerHTML = `
-      <div class="empty-state">
-        <p>No viewing history yet.</p>
-      </div>`;
+    historyListEl.innerHTML = `<div class="empty-state"><p>No viewing history yet.</p></div>`;
     document.getElementById('completedPkgCount').textContent = '0';
     document.getElementById('pendingPkgCount').textContent = '0';
+    
+    await updateTransferUI(0); // 0 locked
     return;
   }
 
-  // --- 2. Batch-load packages (max 30 per `in`) ---
   const pkgIds = [...new Set(investments.map(i => i.packageId).filter(Boolean))];
   const pkgMap = {};
   for (let i = 0; i < pkgIds.length; i += 30) {
@@ -638,7 +654,6 @@ async function loadInvestmentsAndHistory() {
     } catch (e) { console.warn('[E-FLICKS] Package batch load failed:', e); }
   }
 
-  // --- 3. Batch-load daily_tasks (max 30 investments per `in`) ---
   const invIds = investments.map(i => i.id);
   const tasksByInv = {};
   for (let i = 0; i < invIds.length; i += 30) {
@@ -656,13 +671,12 @@ async function loadInvestmentsAndHistory() {
     } catch (e) { console.warn('[E-FLICKS] Tasks batch load failed:', e); }
   }
 
-  // --- 4. Render each investment ---
   packageListEl.innerHTML = '';
   historyListEl.innerHTML = '';
 
-  const code = getCurrency();
   let completedCount = 0;
   let pendingCount = 0;
+  let totalLockedZMW = 0; // Tracks money from active packages
 
   for (const inv of investments) {
     const pkg = pkgMap[inv.packageId] || {};
@@ -671,7 +685,6 @@ async function loadInvestmentsAndHistory() {
     const pkgDailyReward = Number(pkg.dailyReward || 0);
     const pkgVideosPerDay = Number(pkg.videosPerDay || inv.videosPerDay || 4);
 
-    // Count completed days from daily_tasks
     const tasks = tasksByInv[inv.id] || [];
     let completedDays = 0;
     tasks.forEach(t => {
@@ -680,32 +693,41 @@ async function loadInvestmentsAndHistory() {
       if (t.status === 'claimed' || claimed >= req) completedDays++;
     });
 
-    // Duration + dates (Africa/Lusaka)
     const totalDays = Number(inv.durationDays || pkg.durationDays || 0);
     const startMs = inv.createdAt?.toMillis?.() || null;
     const endMs = startMs && totalDays ? startMs + totalDays * DAY_MS : null;
     const startStr = startMs ? formatDateLusaka(new Date(startMs)) : 'N/A';
     const endStr = endMs ? formatDateLusaka(new Date(endMs)) : 'N/A';
 
-    // Status
     let statusLabel = 'IN PROGRESS';
     let statusClass = 'active';
+    let isExpired = false;
+    
     if (inv.status === 'completed' || (totalDays > 0 && completedDays >= totalDays)) {
       statusLabel = 'COMPLETED';
       statusClass = 'completed';
+      isExpired = true;
       completedCount++;
     } else if (inv.status === 'expired' || (endMs && Date.now() > endMs)) {
       statusLabel = 'EXPIRED';
       statusClass = 'expired';
+      isExpired = true;
       pendingCount++;
     } else {
       pendingCount++;
+      isExpired = false;
     }
 
-    // Progress
+    // Calculate earnings from this package
+    const demoEarnedZMW = pkgDailyReward * completedDays;
+
+    // If it's NOT expired, this money is locked in the store wallet
+    if (!isExpired) {
+        totalLockedZMW += demoEarnedZMW;
+    }
+
     const pct = totalDays > 0 ? Math.min((completedDays / totalDays) * 100, 100) : 0;
 
-    // --- Package card ---
     packageListEl.insertAdjacentHTML('beforeend', `
       <div class="package-card">
         <img class="pkg-img" src="${escapeAttr(pkgCover || FALLBACK_THUMB)}" alt="" loading="lazy" onerror="this.src='${FALLBACK_THUMB}'">
@@ -723,11 +745,9 @@ async function loadInvestmentsAndHistory() {
       </div>
     `);
 
-    // --- History entry: demo earned = dailyReward × completedDays, converted ---
-    const demoEarnedZMW = pkgDailyReward * completedDays;
     let demoEarnedDisplay;
     try {
-      demoEarnedDisplay = await formatZMWPrice(demoEarnedZMW, code);
+      demoEarnedDisplay = await formatZMWPrice(demoEarnedZMW, currentUserCurrency);
     } catch {
       demoEarnedDisplay = demoEarnedZMW.toFixed(2);
     }
@@ -748,11 +768,102 @@ async function loadInvestmentsAndHistory() {
 
   document.getElementById('completedPkgCount').textContent = completedCount;
   document.getElementById('pendingPkgCount').textContent = pendingCount;
+
+  // Now update the Transfer Logic with the Locked amount
+  await updateTransferUI(totalLockedZMW);
 }
 
-/* ================================================================
- * ERROR STATE
- * ================================================================ */
+async function updateTransferUI(totalLockedZMW) {
+    const wSnap = await getDoc(doc(db, 'watch_wallet', currentUser.uid));
+    const totalStoreZMW = wSnap.exists() ? Number(wSnap.data().balance || 0) : 0;
+
+    // Unlocked = Total - Locked
+    let claimableZMW = totalStoreZMW - totalLockedZMW;
+    if (claimableZMW < 0) claimableZMW = 0; // Prevent negative bugs
+    globalClaimableAmount = claimableZMW;
+
+    // Format for display
+    let totalDisplay, lockedDisplay, claimableDisplay;
+    try {
+        totalDisplay = await formatZMWPrice(totalStoreZMW, currentUserCurrency);
+        lockedDisplay = await formatZMWPrice(totalLockedZMW, currentUserCurrency);
+        claimableDisplay = await formatZMWPrice(claimableZMW, currentUserCurrency);
+    } catch (e) {
+        totalDisplay = totalStoreZMW.toFixed(2);
+        lockedDisplay = totalLockedZMW.toFixed(2);
+        claimableDisplay = claimableZMW.toFixed(2);
+    }
+
+    document.getElementById('bbTotal').textContent = totalDisplay;
+    document.getElementById('bbLocked').textContent = lockedDisplay;
+    document.getElementById('bbClaimable').textContent = claimableDisplay;
+
+    const transferBtn = document.getElementById('btnTransfer');
+    const transferMsg = document.getElementById('transferMsg');
+
+    if (claimableZMW > 0.01) { // Allow if they have at least 1 cent to claim
+        transferBtn.style.display = 'block';
+        transferBtn.textContent = `CLAIM ${claimableDisplay} TO REAL WALLET`;
+        transferMsg.style.display = 'none';
+    } else {
+        transferBtn.style.display = 'none';
+        transferMsg.style.display = 'block';
+        if (totalLockedZMW > 0) {
+            transferMsg.textContent = "Funds are locked in active packages. They will be available to claim as packages expire.";
+        } else {
+            transferMsg.textContent = "No funds available to claim yet.";
+        }
+    }
+}
+
+// Transfer functionality
+window.transferToRealWallet = async () => {
+    if (globalClaimableAmount <= 0) return;
+
+    const btn = document.getElementById('btnTransfer');
+    btn.disabled = true;
+    btn.textContent = "TRANSFERRING...";
+
+    try {
+        const batch = writeBatch(db);
+        
+        // 1. Deduct from watch wallet (store)
+        const watchWalletRef = doc(db, 'watch_wallet', currentUser.uid);
+        batch.update(watchWalletRef, {
+            balance: increment(-globalClaimableAmount),
+            updatedAt: serverTimestamp()
+        });
+
+        // 2. Add to real wallet
+        const walletRef = doc(db, 'wallets', currentUser.uid);
+        const txRef = doc(collection(db, 'transactions'));
+        batch.update(walletRef, {
+            balance: increment(globalClaimableAmount),
+            lastTxId: txRef.id
+        });
+        
+        // 3. Log transaction
+        batch.set(txRef, {
+            uid: currentUser.uid,
+            type: 'eflicks_transfer',
+            amount: globalClaimableAmount,
+            status: 'completed',
+            createdAt: serverTimestamp()
+        });
+
+        await batch.commit();
+        
+        alert(`Successfully claimed to your real wallet!`);
+        window.location.reload();
+
+    } catch (e) {
+        console.error(e);
+        alert("Transfer failed: " + e.message);
+        btn.disabled = false;
+        btn.textContent = `CLAIM TO REAL WALLET`;
+    }
+}
+
 function showRecordsError() {
   document.getElementById('packageList').innerHTML = `
     <div class="empty-state">

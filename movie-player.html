@@ -321,7 +321,7 @@ input[type="range"].timeline::-webkit-slider-thumb{
 .btn-claim:active{transform:scale(.97);}
 .btn-claim:disabled{opacity:0.5;cursor:not-allowed;}
 
-/* TASK MODE INFO CARD (info only, no counter) */
+/* TASK MODE INFO CARD */
 .task-info-card{
   background:var(--bg-card);
   border:1px solid var(--border);
@@ -338,7 +338,7 @@ input[type="range"].timeline::-webkit-slider-thumb{
 .task-info-title{ font-size:13px; font-weight:800; color:var(--gold-bright); margin-bottom:2px; }
 .task-info-sub{ font-size:11.5px; color:var(--muted); line-height:1.4; }
 
-/* REDIRECT CARD (upgrade opened without taskId) */
+/* REDIRECT CARD */
 .task-redirect-card{
   background:var(--bg-card);border:1px solid var(--border);
   border-radius:12px;padding:24px 16px;text-align:center;
@@ -352,7 +352,7 @@ input[type="range"].timeline::-webkit-slider-thumb{
   letter-spacing:.4px;box-shadow:0 4px 18px rgba(212,175,55,0.35);
 }
 
-/* ⭐ NEW: OFFICIAL GOLD LIMIT ALERT ⭐ */
+/* OFFICIAL GOLD LIMIT ALERT */
 .daily-limit-alert {
   display: none;
   flex-direction: column;
@@ -470,7 +470,6 @@ input[type="range"].timeline::-webkit-slider-thumb{
 
     <div class="spinner" id="spinner"></div>
 
-    <!-- Added onclick to manually skip if clicked -->
     <div class="up-next-overlay" id="upNextOverlay" onclick="playNextVideo()">
       <img class="un-thumb" id="upNextThumb" src="" alt="">
       <div class="un-info">
@@ -539,7 +538,6 @@ input[type="range"].timeline::-webkit-slider-thumb{
     <h1 class="info-title" id="infoTitle">Loading...</h1>
     <p class="info-desc" id="infoDesc"></p>
 
-    <!-- FREE MODE: progress card (0/2 + claim) -->
     <div class="progress-card" id="progressCard">
       <div class="progress-text" id="progressText">Loading...</div>
       <div class="progress-bar-wrap">
@@ -548,7 +546,6 @@ input[type="range"].timeline::-webkit-slider-thumb{
       <button class="btn-claim" id="btnClaim" onclick="claimRewards()">CLAIM REWARDS</button>
     </div>
 
-    <!-- TASK MODE: info card (no counter, uses tasks.html for 4/4) -->
     <div class="task-info-card" id="taskInfoCard" style="display:none;">
       <div class="task-info-icon">▶</div>
       <div class="task-info-text">
@@ -557,7 +554,6 @@ input[type="range"].timeline::-webkit-slider-thumb{
       </div>
     </div>
 
-    <!-- REDIRECT CARD: upgrade without taskId -->
     <div class="task-redirect-card" id="taskRedirectCard" style="display:none;">
       <h3>Watch From Tasks Page</h3>
       <p>This movie is part of your package tasks. Open your Tasks page to watch your assigned daily videos.</p>
@@ -572,12 +568,9 @@ import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, collection, query, where, getDocs, limit, addDoc, updateDoc, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
-/* ⭐ Currency — force USD everywhere on this page ⭐ */
-import { formatZMWPrice, warmupCurrency } from "./currency.js";
-
+/* ⭐ Currency Module ⭐ */
+import { formatZMWPrice, warmupCurrency, setCurrency } from "./currency.js";
 warmupCurrency();
-
-const DISPLAY_CURRENCY = 'USD';
 
 const firebaseConfig = {
   apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
@@ -623,11 +616,11 @@ let nextVideoData = null;
 /* Balances */
 let currentMoneyBalance = 0;
 let currentDiamondBalance = 0;
+let userCurrency = 'ZMW'; // Default, overridden by Firestore
 
 /* Free-mode counters */
 const FREE_VIDEOS_PER_DAY = 2;
-const FREE_DIAMONDS_PER_VIDEO = 5;       // 5 per video × 2 = 10 total
-const FREE_DIAMONDS_ON_CLAIM = 10;       // 10 when claim pressed
+const FREE_DIAMONDS_PER_VIDEO = 5;
 let videosWatchedToday = 0;
 let sessionKey = null;
 let firestoreLimitHit = false;
@@ -640,9 +633,7 @@ let taskRewardMoney = 0;
 let maxWatchedTime = 0;
 let videoEnded = false;
 
-/* ⭐ FIX: track whether current video has been counted yet.
-   Prevents double-counting when BOTH the 'ended' event AND the
-   countdown-driven playNextVideo() try to record the same watch. */
+/* Double-count prevention */
 let currentVideoCounted = false;
 let navigatedAway = false;
 
@@ -655,18 +646,18 @@ let countdownTimer = null;
 let hideControlsTimer = null;
 
 /* ==========================================
-   MONEY DISPLAY — always USD
+   MONEY DISPLAY — reads user's actual currency
    ========================================== */
 async function refreshMoneyDisplays() {
   document.getElementById('headerMoney').textContent = '$0.00';
   document.getElementById('walletMoneyVal').textContent = '$0.00';
 
   try {
-    const display = await formatZMWPrice(currentMoneyBalance, DISPLAY_CURRENCY);
+    const display = await formatZMWPrice(currentMoneyBalance, userCurrency);
     document.getElementById('headerMoney').textContent = display;
     document.getElementById('walletMoneyVal').textContent = display;
   } catch (e) {
-    console.warn('[E-FLICKS] USD format failed:', e);
+    console.warn('[E-FLICKS] Format failed:', e);
     const fb = '$' + currentMoneyBalance.toFixed(2);
     document.getElementById('headerMoney').textContent = fb;
     document.getElementById('walletMoneyVal').textContent = fb;
@@ -709,6 +700,14 @@ onAuthStateChanged(auth, async (user) => {
   sessionKey = `eflicks_session_${currentUser.uid}_free`;
 
   try {
+    // 1. Fetch user's selected currency
+    const userSnap = await getDoc(doc(db, 'users', currentUser.uid));
+    if (userSnap.exists() && userSnap.data().currency) {
+        userCurrency = userSnap.data().currency;
+    }
+    try { setCurrency(userCurrency); } catch(e){}
+
+    // 2. Fetch watch wallet
     const wSnap = await getDoc(doc(db, 'watch_wallet', currentUser.uid));
     if (wSnap.exists()) {
       currentMoneyBalance = Number(wSnap.data().balance || 0);
@@ -728,10 +727,6 @@ onAuthStateChanged(auth, async (user) => {
 async function initPlayer() {
   let movieId = urlParams.get('movieId');
 
-  // ⭐ FIX: fetch all movies and filter in JS. This avoids the
-  // `where('status','==','published')` filter that silently excluded
-  // every older movie missing the `status` field, and drops the
-  // `limit(1)` that could grab an anchor movie instead of a real one.
   if (!movieId) {
     try {
       const snap = await getDocs(collection(db, 'watch_movies'));
@@ -757,7 +752,6 @@ async function initPlayer() {
 
     const accessType = currentMovie.accessType === 'upgrade' ? 'upgrade' : 'free';
 
-    /* ─── Upgrade movie opened without taskId → redirect card ─── */
     if (!isTaskMode && accessType === 'upgrade') {
       prePlayOverlay.classList.add('hide');
       document.getElementById('bigPlayBtn').style.display = 'none';
@@ -772,7 +766,6 @@ async function initPlayer() {
       return;
     }
 
-    /* ─── Task mode setup ─── */
     if (isTaskMode) {
       document.getElementById('progressCard').style.display = 'none';
       document.getElementById('taskInfoCard').style.display = 'flex';
@@ -784,6 +777,15 @@ async function initPlayer() {
         if (taskSnap.exists()) {
           const t = taskSnap.data();
           const req = typeof t.videosRequired === 'number' ? t.videosRequired : 4;
+          const watched = Number(t.videosClaimed || 0);
+          
+          // ⭐ If they already finished all videos for today
+          if (watched >= req) {
+            alert("You have completed all videos for this task. Return to tasks to claim your reward.");
+            window.location.href = 'tasks.html';
+            return;
+          }
+
           if (investmentId) {
             const invSnap = await getDoc(doc(db, 'watch_investments', investmentId));
             if (invSnap.exists()) {
@@ -800,22 +802,14 @@ async function initPlayer() {
         }
       } catch (e) { console.warn('Task load:', e); }
     } else {
-      /* ─── Free mode setup ─── */
       document.getElementById('typeBadge').textContent = 'FREE';
       document.getElementById('typeBadge').className = 'badge free';
 
-      /* Read session count */
       const sessionData = getSessionData();
       videosWatchedToday = sessionData.count;
 
-      /* ⭐ FIX: 24h check — query by uid only (no composite index needed),
-         then filter by createdAt + isPackage + claimed in JS. This works
-         even for old history docs and doesn't silently fail on missing index. */
       try {
-        const hq = query(
-          collection(db, 'watch_history'),
-          where('uid', '==', currentUser.uid)
-        );
+        const hq = query(collection(db, 'watch_history'), where('uid', '==', currentUser.uid));
         const hs = await getDocs(hq);
         const cutoff = Date.now() - 86400000;
         const recentDocs = hs.docs.filter(d => {
@@ -831,30 +825,21 @@ async function initPlayer() {
         if (freeWatches.length >= FREE_VIDEOS_PER_DAY && unclaimed.length === 0) {
           firestoreLimitHit = true;
         }
-
-        /* Reconcile: use the max of session and unclaimed-in-firestore */
         videosWatchedToday = Math.max(videosWatchedToday, unclaimed.length);
       } catch (e) {
         console.warn("24h check failed:", e);
       }
 
-      /* Find next free video for auto-chain */
       nextVideoData = await getRandomFreeMovie(currentMovie.id);
     }
 
-    /* ⭐ NEW: Show Gold Banner and hide video player if limit hit */
     if (!isTaskMode && firestoreLimitHit) {
-      // Hide video and details
       document.getElementById('playerWrapper').style.display = 'none';
       document.getElementById('movieBadgesBlock').style.display = 'none';
       document.getElementById('infoTitle').style.display = 'none';
       document.getElementById('infoDesc').style.display = 'none';
       document.getElementById('progressCard').style.display = 'none';
-      
-      // Show the beautiful Gold Alert
       document.getElementById('dailyLimitAlert').style.display = 'flex';
-      
-      // Stop execution so video doesn't load
       return; 
     }
 
@@ -873,7 +858,6 @@ async function initPlayer() {
       document.getElementById('timeDisplay').textContent = `0:00 / ${formatTime(video.duration)}`;
     });
 
-    /* Free mode: apply limit UI */
     if (!isTaskMode) {
       if (videosWatchedToday >= FREE_VIDEOS_PER_DAY) {
         document.getElementById('bigPlayBtn').style.display = 'none';
@@ -908,17 +892,13 @@ function updateProgressUI() {
 }
 
 /* ==========================================
-   ⭐ FIX: SINGLE SOURCE OF TRUTH FOR COUNTING
-   This is called by BOTH the 'ended' event and playNextVideo().
-   Guarded with `currentVideoCounted` so a single video is never
-   counted twice — even if both paths run.
+   SINGLE SOURCE OF TRUTH FOR COUNTING
    ========================================== */
 async function countFreeVideoIfNeeded() {
   if (isTaskMode) return;
   if (currentVideoCounted) return;
   if (!currentMovie) return;
   
-  // Don't count if they didn't actually watch the video
   if (!videoEnded && (video.duration - video.currentTime > 2)) {
     return; 
   }
@@ -943,8 +923,6 @@ async function countFreeVideoIfNeeded() {
     } catch (e) { console.warn('History log failed:', e); }
   }
 
-  /* Always sync from the real session count — never use `++` because
-     that drifts away from what the next page will read. */
   videosWatchedToday = markVideoWatched(currentMovie.id);
   updateProgressUI();
 }
@@ -993,7 +971,6 @@ video.addEventListener('timeupdate', () => {
     timelineProgress.style.width = pct + '%';
     timeDisplay.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
 
-    /* Up-next + countdown (free mode only) */
     if (!isTaskMode && !firestoreLimitHit && videosWatchedToday < FREE_VIDEOS_PER_DAY && nextVideoData) {
       const timeRemaining = video.duration - video.currentTime;
 
@@ -1097,10 +1074,7 @@ window.toggleFullscreen = () => {
 };
 
 /* ==========================================
-   VIDEO END — count once, log, chain or prompt claim
-   ==========================================
-   Task mode: log history, increment videosClaimed, return to tasks
-   Free mode: use countFreeVideoIfNeeded() (guarded), then chain
+   VIDEO END
    ========================================== */
 video.addEventListener('ended', async () => {
   videoEnded = true;
@@ -1111,7 +1085,6 @@ video.addEventListener('ended', async () => {
   /* ─────── TASK MODE ─────── */
   if (isTaskMode) {
     try {
-      /* Dedup: only count if no existing record for (uid, taskId, movieId) */
       const existingQ = query(
         collection(db, 'watch_history'),
         where('uid', '==', currentUser.uid),
@@ -1138,37 +1111,48 @@ video.addEventListener('ended', async () => {
         const taskSnap = await getDoc(taskRef);
         if (taskSnap.exists()) {
           const current = Number(taskSnap.data().videosClaimed || 0);
+          const req = Number(taskSnap.data().videosRequired || 4);
           await updateDoc(taskRef, { videosClaimed: current + 1 });
+
+          // ⭐ SMOOTH AUTO-CHAIN FOR TASKS
+          if (current + 1 >= req) {
+            // Finished all videos for today! Redirect to claim.
+            window.location.href = 'tasks.html';
+          } else {
+            // Not finished yet. Load next video smoothly!
+            const nextMovie = await getRandomFreeMovie(currentMovie.id);
+            if (nextMovie) {
+              loadNextVideoInPlace(nextMovie);
+            } else {
+              window.location.href = 'tasks.html';
+            }
+          }
+          return;
         }
       }
     } catch (e) { console.warn('Task log failed:', e); }
 
+    // Fallback if anything goes wrong
     window.location.href = 'tasks.html';
     return;
   }
 
   /* ─────── FREE MODE ─────── */
-  /* ⭐ Count this video through the single shared function. */
   await countFreeVideoIfNeeded();
 
   if (videosWatchedToday >= FREE_VIDEOS_PER_DAY) {
     upNextOverlay.classList.remove('show');
     if (countdownTimer) clearInterval(countdownTimer);
-    /* Show claim button */
     document.getElementById('btnClaim').classList.add('show');
     document.getElementById('progressText').textContent = 'All free videos completed! Claim your diamonds.';
     return;
   }
 
-  /* Not at limit yet → chain next free video */
   playNextVideo();
 });
 
 /* ==========================================
-   ⭐ NEW: LOAD VIDEO IN PLACE (Smooth Auto-Play)
-   Instead of redirecting the whole page to a new URL,
-   this function resets the player state and swaps the 
-   video source automatically.
+   LOAD VIDEO IN PLACE (Smooth Auto-Play)
    ========================================== */
 function loadNextVideoInPlace(movie) {
   currentMovie = movie;
@@ -1198,9 +1182,8 @@ function loadNextVideoInPlace(movie) {
   video.src = currentMovie.videoUrl;
   video.load();
   
-  // Try to auto-play (modern browsers allow this if user already interacted with the page)
+  // Try to auto-play
   video.play().catch(() => {
-    // If browser blocks auto-play, show the pre-play overlay so user can tap Play
     prePlayOverlay.classList.remove('hide');
   });
   
@@ -1208,19 +1191,17 @@ function loadNextVideoInPlace(movie) {
     prePlayOverlay.classList.add('hide');
   }
 
-  // Find the next video for the chain
-  getRandomFreeMovie(currentMovie.id).then(next => {
-    nextVideoData = next;
-  });
-  
-  updateProgressUI();
+  // Only fetch next free video for auto-chain if NOT in task mode
+  if (!isTaskMode) {
+    getRandomFreeMovie(currentMovie.id).then(next => {
+      nextVideoData = next;
+    });
+    updateProgressUI();
+  }
 }
 
 /* ==========================================
    AUTO-CHAIN (free mode)
-   ==========================================
-   ⭐ FIX: Calls loadNextVideoInPlace() to smoothly transition
-   instead of reloading the page.
    ========================================== */
 window.playNextVideo = async () => {
   if (navigatedAway) return;
@@ -1228,14 +1209,10 @@ window.playNextVideo = async () => {
 
   if (countdownTimer) clearInterval(countdownTimer);
 
-  /* CRITICAL: count the current video before we leave. If the
-     countdown fired first (before 'ended'), this is the only
-     place the video gets credited. */
   if (!isTaskMode) {
     await countFreeVideoIfNeeded();
 
     if (videosWatchedToday >= FREE_VIDEOS_PER_DAY) {
-      /* Reached the daily limit — DON'T chain. Show claim instead. */
       upNextOverlay.classList.remove('show');
       try { video.pause(); } catch(_) {}
       document.getElementById('btnClaim').classList.add('show');
@@ -1245,21 +1222,14 @@ window.playNextVideo = async () => {
   }
 
   if (nextVideoData) {
-    // Smooth Transition
     loadNextVideoInPlace(nextVideoData);
   } else {
-    /* No more free videos — go home */
     window.location.href = 'eflicks2.html';
   }
 };
 
 /* ==========================================
    CLAIM REWARDS (free mode)
-   ==========================================
-   ⭐ FIX: Modified to loop through unclaimed history documents
-   one by one. This satisfies the strict Firestore rules that
-   require adding diamonds to the wallet while referencing the
-   specific `lastHistoryId` document that justified the reward.
    ========================================== */
 window.claimRewards = async () => {
   const btn = document.getElementById('btnClaim');
@@ -1270,20 +1240,11 @@ window.claimRewards = async () => {
     const walletRef = doc(db, 'watch_wallet', currentUser.uid);
     const walletSnap = await getDoc(walletRef);
 
-    // Create wallet if it doesn't exist (with 0 diamonds so it passes the create rule)
     if (!walletSnap.exists()) {
-      await setDoc(walletRef, {
-        balance: 0,
-        diamonds: 0,
-        updatedAt: serverTimestamp()
-      });
+      await setDoc(walletRef, { balance: 0, diamonds: 0, updatedAt: serverTimestamp() });
     }
 
-    /* 1. Find all unclaimed history docs */
-    const unclaimedQ = query(
-      collection(db, 'watch_history'),
-      where('uid', '==', currentUser.uid)
-    );
+    const unclaimedQ = query(collection(db, 'watch_history'), where('uid', '==', currentUser.uid));
     const allHistory = await getDocs(unclaimedQ);
     const cutoffClaim = Date.now() - 86400000;
     const unclaimedDocs = allHistory.docs.filter(d => {
@@ -1304,23 +1265,17 @@ window.claimRewards = async () => {
 
     let totalClaimed = 0;
 
-    /* 2. Mark history as claimed AND update wallet for each */
     for (const d of unclaimedDocs) {
-      // Mark history as claimed
       await updateDoc(d.ref, { claimed: true, claimedAt: serverTimestamp() });
-      
-      // Update wallet using the specific history ID
       const earned = d.data().earnedDiamonds || 0;
       await updateDoc(walletRef, {
         diamonds: increment(earned),
         updatedAt: serverTimestamp(),
         lastHistoryId: d.id
       });
-      
       totalClaimed += earned;
     }
 
-    /* 3. Log transaction */
     try {
       await addDoc(collection(db, 'watch_transactions'), {
         uid: currentUser.uid,
@@ -1333,7 +1288,6 @@ window.claimRewards = async () => {
       });
     } catch (e) { console.warn('Tx log failed:', e); }
 
-    /* 4. Clear session */
     try { sessionStorage.removeItem(sessionKey); } catch {}
 
     alert(`🎉 Successfully claimed! You earned ${totalClaimed} Diamonds.`);
@@ -1359,11 +1313,7 @@ window.exitPlayer = () => {
 };
 
 /* ==========================================
-   RANDOM FREE MOVIE (for auto-chain)
-   ==========================================
-   ⭐ FIX: removed `where('status','==','published')` + `limit(50)`.
-   Both excluded older movies (no status field) and truncated results.
-   Now: fetch all, filter/validate in JS.
+   RANDOM FREE MOVIE
    ========================================== */
 async function getRandomFreeMovie(excludeId) {
   try {
