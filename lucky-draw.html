@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#080808">
+<title>Jakipot  Lucky Draw</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-deep:#0a0f24;
+  --gold:#D4AF37;
+  --gold-bright:#F5D76E;
+  --text:#FFFFFF;
+  --muted:#94a3b8;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Inter',sans-serif;-webkit-tap-highlight-color:transparent;}
+body{ 
+  background: var(--bg-deep); 
+  color:var(--text); 
+  min-height:100vh; 
+  display:flex; 
+  flex-direction:column; 
+  align-items:center; 
+  overflow-x:hidden;
+  background-image: radial-gradient(circle at 50% 50%, #1e3a8a 0%, #0a0f24 80%);
+}
+
+/* HEADER */
+.header{ width:100%; padding:16px; display:flex; align-items:center; justify-content:space-between; background:rgba(0,0,0,0.4); }
+.back-btn{ background:transparent; border:none; color:#fff; font-size:16px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:6px; }
+.back-btn svg{ width:20px; height:20px; fill:#fff; }
+.header-title{ font-weight:900; font-size:16px; color:var(--text); }
+
+/* BALANCES */
+.balances{ 
+  display:flex; gap:12px; margin:16px 0; width:90%; max-width:400px; 
+  background:#0f172a; border-radius:12px; padding:12px; border:1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+}
+.bal-card{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.bal-card:first-child { border-right:1px solid rgba(255,255,255,0.1); }
+.bal-label{ font-size:11px; color:var(--muted); font-weight:700; text-transform:uppercase; margin-bottom:4px; }
+.bal-val{ font-size:20px; font-weight:900; color:#fff; display:flex; align-items:center; gap:6px;}
+.bal-val.money{ color:var(--gold-bright); }
+.coin-icon{ font-size:16px; }
+
+/* GAME GRID */
+.game-board{ position:relative; width:100%; max-width:400px; display:flex; justify-content:center; margin-bottom:20px; }
+
+.grid-container{
+  display:grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: repeat(6, 1fr);
+  gap:5px;
+  width:95%;
+  aspect-ratio: 1 / 1;
+}
+
+.tile{
+  border-radius: 8px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 900; color: #fff;
+  box-shadow: inset 0 2px 3px rgba(255,255,255,0.4), inset 0 -2px 3px rgba(0,0,0,0.2), 0 2px 5px rgba(0,0,0,0.4);
+  border: 1px solid rgba(255,255,255,0.2);
+  text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+}
+.tile span { margin-top:2px; font-size:9px; opacity:0.8; }
+
+/* COLORS FROM IMAGE */
+.c-green { background: linear-gradient(180deg, #38ef7d, #11998e); }
+.c-yellow { background: linear-gradient(180deg, #f8b500, #fceabb); color:#333; text-shadow:none; }
+.c-orange { background: linear-gradient(180deg, #ffd200, #f7971e); color:#333; text-shadow:none; }
+.c-red { background: linear-gradient(180deg, #ff4b1f, #d31027); }
+.c-cyan { background: linear-gradient(180deg, #00d2ff, #0082c8); }
+.c-purple { background: linear-gradient(180deg, #b224ef, #7579ff); }
+.c-pink { background: linear-gradient(180deg, #ff0844, #ffb199); }
+.c-blue { background: linear-gradient(180deg, #4facfe, #00f2fe); color:#333; text-shadow:none; }
+
+/* Center Box */
+.center-box{
+  grid-column: 2 / 6;
+  grid-row: 2 / 6;
+  background: linear-gradient(180deg, #6a0dad, #3e0a5e);
+  border: 4px solid #f1c40f;
+  border-radius: 16px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  box-shadow: 0 0 20px rgba(241,196,15,0.5), inset 0 0 20px rgba(0,0,0,0.8);
+  position: relative;
+  transition: transform 0.1s;
+}
+.center-box.spinning{ animation: pulseSpin 0.1s infinite; }
+@keyframes pulseSpin { 0%,100%{ transform:scale(1); } 50%{ transform:scale(0.95); } }
+
+.question-mark{ font-size:70px; font-weight:900; color:#f1c40f; text-shadow:0 0 20px rgba(241,196,15,0.8); }
+.spin-result{ font-size:28px; font-weight:900; text-shadow:0 2px 10px rgba(0,0,0,0.5); text-align: center; }
+
+/* CONTROLS */
+.bet-text { font-size: 14px; font-weight: 700; color: #ddd; margin-bottom: 12px; text-align: center; }
+.bet-text span { color: var(--gold-bright); font-weight: 900; }
+
+.bet-row{ display:flex; gap:10px; margin-bottom:20px; width:90%; max-width:400px; justify-content:center; }
+.bet-btn{ 
+  flex:1; padding:12px 0; border-radius:25px; border:none; font-size:16px; font-weight:900; cursor:pointer; 
+  background: linear-gradient(180deg, #3b82f6, #1d4ed8); color:#fff; 
+  box-shadow: 0 4px 0 #1e3a8a; transition:0.1s;
+}
+.bet-btn.active{ background: linear-gradient(180deg, #f59e0b, #d97706); box-shadow: 0 4px 0 #92400e; }
+.bet-btn:active { transform: translateY(4px); box-shadow: none; }
+
+.spin-btn{
+  width:90%; max-width:400px; padding:18px; border-radius:50px;
+  background: linear-gradient(180deg, #22c55e, #16a34a);
+  color:#fff; font-size:22px; font-weight:900; border:none; cursor:pointer;
+  box-shadow: 0 6px 0 #14532d, 0 10px 20px rgba(0,0,0,0.4);
+  transition:0.1s; margin-bottom:20px;
+}
+.spin-btn:active{ transform:translateY(6px); box-shadow: 0 0px 0 #14532d; }
+.spin-btn:disabled{ opacity:0.7; cursor:not-allowed; transform:translateY(6px); box-shadow:0 0px 0 #14532d;}
+
+/* WINNERS */
+.winners-box{ width:90%; max-width:400px; margin-bottom:40px; text-align:center; }
+.winners-title{ font-size:16px; font-weight:900; color:#f1c40f; margin-bottom:12px; }
+.winner-row{ 
+  background: linear-gradient(180deg, #1e293b, #0f172a); 
+  border-radius: 8px; padding: 12px; margin-bottom: 8px; 
+  font-size: 13px; color: #4ade80; font-weight: 700;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <button class="back-btn" onclick="window.location.href='eflicks2.html'">
+    <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+    Back
+  </button>
+  <div class="header-title">Lucky Draw</div>
+  <div style="width:24px;"></div>
+</div>
+
+<div class="balances">
+  <div class="bal-card">
+    <div class="bal-label">Wallet</div>
+    <div class="bal-val money"><span class="coin-icon"></span> <span id="moneyBal">0.00</span></div>
+  </div>
+  <div class="bal-card">
+    <div class="bal-label">Coin (Diamonds)</div>
+    <div class="bal-val"><span class="coin-icon"></span> <span id="diamondBal">0</span></div>
+  </div>
+</div>
+
+<div class="game-board">
+  <div class="grid-container" id="gridContainer">
+    <!-- Row 1 -->
+    <div class="tile c-green"><br>0.2</div>
+    <div class="tile c-green"><br>0.8</div>
+    <div class="tile c-yellow"><br>2</div>
+    <div class="tile c-orange"><br>10</div>
+    <div class="tile c-red"><br>0.05</div>
+    <div class="tile c-red"><br>0.2</div>
+
+    <!-- Row 2 -->
+    <div class="tile c-cyan"><br>0.02</div>
+    <div class="center-box" id="centerBox">
+      <div class="question-mark" id="qMark">?</div>
+      <div class="spin-result" id="resultText" style="display:none;">0</div>
+    </div>
+    <div class="tile c-pink"><br>0.08</div>
+
+    <!-- Row 3 -->
+    <div class="tile c-blue"><br>100</div>
+    <div class="tile c-purple"><br>1</div>
+
+    <!-- Row 4 -->
+    <div class="tile c-purple"><br>0.08</div>
+    <div class="tile c-cyan"><br>1000</div>
+
+    <!-- Row 5 -->
+    <div class="tile c-pink"><br>8</div>
+    <div class="tile c-cyan"><br>0.5</div>
+
+    <!-- Row 6 -->
+    <div class="tile c-red"><br>0.05</div>
+    <div class="tile c-red"><br>0.5</div>
+    <div class="tile c-orange"><br>20</div>
+    <div class="tile c-yellow"><br>0.8</div>
+    <div class="tile c-green"><br>1</div>
+    <div class="tile c-green"><br>5</div>
+  </div>
+</div>
+
+<div class="bet-text">Bet <span id="betAmtText">50</span> to win up to <span id="maxWinText">--</span></div>
+
+<div class="bet-row" id="betRow">
+  <button class="bet-btn active" onclick="setBet(50, this)">50</button>
+  <button class="bet-btn" onclick="setBet(100, this)">100</button>
+  <button class="bet-btn" onclick="setBet(150, this)">150</button>
+  <button class="bet-btn" onclick="setBet(2000, this)">2000</button>
+</div>
+
+<button class="spin-btn" id="spinBtn" onclick="spin()">Play (50 Coins)</button>
+
+<div class="winners-box">
+  <div class="winners-title">Grand Prize Winners</div>
+  <div id="winnersList">
+    <div class="winner-row" style="color:#94a3b8;">Loading...</div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, collection, updateDoc, increment, serverTimestamp, query, orderBy, limit, getDocs } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+
+/*  CURRENCY MODULE  */
+import { getCurrencyMeta } from "./currency.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
+  authDomain: "jakipot.firebaseapp.com",
+  projectId: "jakipot",
+  storageBucket: "jakipot.firebasestorage.app",
+  messagingSenderId: "396191754293",
+  appId: "1:396191754293:web:5b11a11d82e773d19ee97c"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let currentUser = null;
+let currencySymbol = 'K'; // Default fallback
+let currentBet = 50;
+let diamonds = 0;
+let isSpinning = false;
+
+//  STRONG WINNING LOGIC (HOUSE EDGE) 
+const WEIGHTED_OUTCOMES = [
+  { multiplier: 0.02, weight: 15 },
+  { multiplier: 0.05, weight: 15 },
+  { multiplier: 0.08, weight: 15 },
+  { multiplier: 0.2,  weight: 10 },
+  { multiplier: 0.5,  weight: 10 },
+  { multiplier: 0.8,  weight: 10 },
+  { multiplier: 1.0,  weight: 10 },
+  { multiplier: 2.0,  weight: 5 },
+  { multiplier: 5.0,  weight: 5 },
+  { multiplier: 10.0, weight: 4 },
+  { multiplier: 20.0, weight: 1 }
+];
+
+function getWeightedMultiplier() {
+  let totalWeight = WEIGHTED_OUTCOMES.reduce((acc, item) => acc + item.weight, 0);
+  let random = Math.random() * totalWeight;
+  
+  for (let i = 0; i < WEIGHTED_OUTCOMES.length; i++) {
+    if (random < WEIGHTED_OUTCOMES[i].weight) {
+      return WEIGHTED_OUTCOMES[i].multiplier;
+    }
+    random -= WEIGHTED_OUTCOMES[i].weight;
+  }
+  return 0.02;
+}
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) { window.location.replace('login.html'); return; }
+  currentUser = user;
+  
+  //  FETCH CURRENCY
+  try {
+    const uSnap = await getDoc(doc(db, 'users', user.uid));
+    if (uSnap.exists() && uSnap.data().currency) {
+        const meta = getCurrencyMeta(uSnap.data().currency);
+        if (meta && meta.symbol) currencySymbol = meta.symbol;
+    }
+  } catch(e) { console.warn("Currency fetch failed", e); }
+
+  // Initialize UI texts with correct symbol
+  document.getElementById('maxWinText').textContent = `${currencySymbol}${currentBet * 20}`;
+  
+  loadBalances();
+  loadWinners();
+});
+
+async function loadBalances() {
+  try {
+    const wSnap = await getDoc(doc(db, 'watch_wallet', currentUser.uid));
+    if (wSnap.exists()) diamonds = Number(wSnap.data().diamonds || 0);
+    
+    const mSnap = await getDoc(doc(db, 'wallets', currentUser.uid));
+    let money = 0;
+    if (mSnap.exists()) money = Number(mSnap.data().balance || 0);
+
+    document.getElementById('diamondBal').textContent = diamonds;
+    document.getElementById('moneyBal').textContent = `${currencySymbol}${money.toFixed(2)}`;
+  } catch (e) {
+    console.error("Balance fetch error", e);
+  }
+}
+
+async function loadWinners() {
+  try {
+    const q = query(collection(db, 'lucky_spins'), orderBy('createdAt', 'desc'), limit(20));
+    const snap = await getDocs(q);
+    let html = '';
+    let count = 0;
+    
+    snap.forEach(doc => {
+      const data = doc.data();
+      if (data.prizeAmount > data.betAmount && count < 3) {
+        const uid = data.uid;
+        const maskedUid = uid.substring(0,3) + '***' + uid.substring(uid.length-3);
+        //  USING DYNAMIC SYMBOL
+        html += `<div class="winner-row">${maskedUid} won ${currencySymbol}${data.prizeAmount.toFixed(2)}</div>`;
+        count++;
+      }
+    });
+    if(!html) html = `<div class="winner-row" style="color:#94a3b8;">No recent wins</div>`;
+    document.getElementById('winnersList').innerHTML = html;
+  } catch (e) {
+    console.error("Winners load error", e);
+  }
+}
+
+window.setBet = (amount, btnElement) => {
+  if (isSpinning) return;
+  currentBet = amount;
+  document.querySelectorAll('.bet-btn').forEach(b => b.classList.remove('active'));
+  btnElement.classList.add('active');
+  document.getElementById('spinBtn').textContent = `Play (${amount} Coins)`;
+  document.getElementById('betAmtText').textContent = amount;
+  //  USING DYNAMIC SYMBOL
+  document.getElementById('maxWinText').textContent = `${currencySymbol}${amount * 20}`; 
+};
+
+window.spin = async () => {
+  if (isSpinning) return;
+  if (diamonds < currentBet) {
+    alert("Not enough diamonds! Go watch more movies to earn more.");
+    return;
+  }
+
+  isSpinning = true;
+  document.getElementById('spinBtn').disabled = true;
+  document.getElementById('spinBtn').textContent = `SPINNING...`;
+  
+  const centerBox = document.getElementById('centerBox');
+  const qMark = document.getElementById('qMark');
+  const resultText = document.getElementById('resultText');
+  
+  centerBox.classList.add('spinning');
+  qMark.style.display = 'block';
+  resultText.style.display = 'none';
+
+  let multiplier = getWeightedMultiplier();
+  let prizeAmount = currentBet * multiplier;
+
+  if (prizeAmount > currentBet * 20) prizeAmount = currentBet * 20;
+
+  setTimeout(async () => {
+    centerBox.classList.remove('spinning');
+    qMark.style.display = 'none';
+    resultText.style.display = 'block';
+    
+    //  USING DYNAMIC SYMBOL
+    if (prizeAmount >= currentBet) {
+      resultText.style.color = '#4ade80';
+      resultText.innerHTML = `${currencySymbol}${prizeAmount.toFixed(2)}<br><span style="font-size:12px;">(${multiplier}x)</span>`;
+    } else {
+      resultText.style.color = '#ef4444';
+      resultText.innerHTML = `${currencySymbol}${prizeAmount.toFixed(2)}<br><span style="font-size:12px;">(${multiplier}x)</span>`;
+    }
+
+    try {
+      const spinRef = doc(collection(db, 'lucky_spins'));
+      const spinId = spinRef.id;
+      
+      await setDoc(spinRef, {
+        uid: currentUser.uid,
+        betAmount: currentBet,
+        prizeAmount: prizeAmount,
+        multiplier: multiplier,
+        createdAt: serverTimestamp()
+      });
+
+      const walletRef = doc(db, 'watch_wallet', currentUser.uid);
+      await updateDoc(walletRef, {
+        diamonds: increment(-currentBet),
+        lastSpinId: spinId
+      });
+
+      if (prizeAmount > 0) {
+        const mainWalletRef = doc(db, 'wallets', currentUser.uid);
+        const mainWalletSnap = await getDoc(mainWalletRef);
+        
+        if (!mainWalletSnap.exists()) {
+           await setDoc(mainWalletRef, { balance: 0, updatedAt: serverTimestamp() }); 
+        }
+
+        await updateDoc(mainWalletRef, {
+          balance: increment(prizeAmount),
+          lastTxId: spinId,
+          updatedAt: serverTimestamp()
+        });
+      }
+
+      await loadBalances();
+      await loadWinners();
+
+    } catch (error) {
+      console.error("Spin failed: ", error);
+      alert("Spin failed: " + error.message);
+    } finally {
+      isSpinning = false;
+      document.getElementById('spinBtn').disabled = false;
+      document.getElementById('spinBtn').textContent = `Play (${currentBet} Coins)`;
+    }
+  }, 1500);
+};
+</script>
+</body>
+</html>
