@@ -352,6 +352,60 @@ input[type="range"].timeline::-webkit-slider-thumb{
   letter-spacing:.4px;box-shadow:0 4px 18px rgba(212,175,55,0.35);
 }
 
+/* ⭐ NEW: OFFICIAL GOLD LIMIT ALERT ⭐ */
+.daily-limit-alert {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 20px;
+  margin: 20px;
+  background: linear-gradient(180deg, rgba(30, 25, 10, 0.95), rgba(18, 18, 18, 0.95));
+  border: 2px solid var(--gold);
+  border-radius: 16px;
+  box-shadow: 0 0 30px rgba(212, 175, 55, 0.15), inset 0 0 20px rgba(212, 175, 55, 0.05);
+  animation: pulseGold 2.5s infinite;
+}
+@keyframes pulseGold {
+  0%, 100% { box-shadow: 0 0 20px rgba(212, 175, 55, 0.15), inset 0 0 20px rgba(212, 175, 55, 0.05); }
+  50%      { box-shadow: 0 0 40px rgba(212, 175, 55, 0.3), inset 0 0 30px rgba(212, 175, 55, 0.1); }
+}
+.daily-limit-alert .alert-icon {
+  font-size: 50px;
+  margin-bottom: 15px;
+  filter: drop-shadow(0 0 10px rgba(212,175,55,0.8));
+}
+.daily-limit-alert h2 {
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--gold-bright);
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  text-shadow: 0 0 10px rgba(212,175,55,0.5);
+}
+.daily-limit-alert p {
+  font-size: 14px;
+  color: #ccc;
+  line-height: 1.5;
+  margin-bottom: 25px;
+  max-width: 320px;
+}
+.btn-return {
+  padding: 14px 30px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--gold-deep), var(--gold) 50%, var(--gold-bright));
+  color: #1a1200;
+  font-weight: 900;
+  font-size: 15px;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+  transition: transform 0.2s;
+}
+.btn-return:active { transform: scale(0.95); }
+
 @media (max-width:360px){
   .wallet-pill{padding:5px 9px;font-size:12px;}
   .eflicks-wordmark{font-size:11px;letter-spacing:1px;}
@@ -384,6 +438,14 @@ input[type="range"].timeline::-webkit-slider-thumb{
 </header>
 
 <main>
+  <!-- GOLD LIMIT ALERT (Hidden by default) -->
+  <div id="dailyLimitAlert" class="daily-limit-alert">
+    <div class="alert-icon">🏆</div>
+    <h2>Daily Limit Reached</h2>
+    <p>You have successfully completed all your free videos for today. Come back tomorrow for more rewards!</p>
+    <button class="btn-return" onclick="exitPlayer()">RETURN HOME</button>
+  </div>
+
   <div class="player-wrapper" id="playerWrapper" oncontextmenu="return false;">
     <div class="error-overlay" id="errorOverlay">
       <h3>Video Unavailable</h3>
@@ -451,7 +513,7 @@ input[type="range"].timeline::-webkit-slider-thumb{
     </div>
   </div>
 
-  <div class="movie-info">
+  <div class="movie-info" id="movieInfoBlock">
     <div class="live-balances">
       <div class="live-balance-card money" id="moneyCard">
         <div>
@@ -469,7 +531,7 @@ input[type="range"].timeline::-webkit-slider-thumb{
       </div>
     </div>
 
-    <div class="info-badges">
+    <div class="info-badges" id="movieBadgesBlock">
       <span class="badge hd">HD</span>
       <span class="badge free" id="typeBadge">FREE</span>
       <span class="badge cat" id="catBadge">ACTION</span>
@@ -780,6 +842,22 @@ async function initPlayer() {
       nextVideoData = await getRandomFreeMovie(currentMovie.id);
     }
 
+    /* ⭐ NEW: Show Gold Banner and hide video player if limit hit */
+    if (!isTaskMode && firestoreLimitHit) {
+      // Hide video and details
+      document.getElementById('playerWrapper').style.display = 'none';
+      document.getElementById('movieBadgesBlock').style.display = 'none';
+      document.getElementById('infoTitle').style.display = 'none';
+      document.getElementById('infoDesc').style.display = 'none';
+      document.getElementById('progressCard').style.display = 'none';
+      
+      // Show the beautiful Gold Alert
+      document.getElementById('dailyLimitAlert').style.display = 'flex';
+      
+      // Stop execution so video doesn't load
+      return; 
+    }
+
     if (!currentMovie.videoUrl) { showError('Video URL is missing.'); return; }
 
     video.src = currentMovie.videoUrl;
@@ -797,12 +875,7 @@ async function initPlayer() {
 
     /* Free mode: apply limit UI */
     if (!isTaskMode) {
-      if (firestoreLimitHit) {
-        document.getElementById('bigPlayBtn').style.display = 'none';
-        document.getElementById('downloadBtn').style.display = 'none';
-        prePlayTitle.textContent = 'Daily Limit Reached';
-        prePlayDuration.textContent = 'Come back tomorrow for more free movies.';
-      } else if (videosWatchedToday >= FREE_VIDEOS_PER_DAY) {
+      if (videosWatchedToday >= FREE_VIDEOS_PER_DAY) {
         document.getElementById('bigPlayBtn').style.display = 'none';
         prePlayTitle.textContent = 'Ready to Claim';
       }
@@ -1282,7 +1355,7 @@ window.exitPlayer = () => {
   video.pause();
   video.src = '';
   if (isTaskMode) window.location.href = 'tasks.html';
-  else window.history.length > 1 ? window.history.back() : (window.location.href = 'eflicks2.html');
+  else window.location.href = 'eflicks2.html';
 };
 
 /* ==========================================
