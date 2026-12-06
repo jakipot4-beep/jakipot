@@ -99,22 +99,22 @@
         }
 
         .c-stats { 
-            font-size: 11px; 
+            font-size: 12px; 
             font-weight: 600; 
             color: var(--text-muted); 
             margin-bottom: 10px; 
             line-height: 1.4; 
             display: flex;
             flex-direction: column;
-            gap: 2px;
+            gap: 4px;
             background: rgba(255,255,255,0.03);
-            padding: 8px;
+            padding: 10px;
             border-radius: 8px;
         }
-        .c-stats b { color: var(--white); }
+        .c-stats b { color: var(--white); font-size: 13px; }
         
         .c-duration { 
-            font-size: 11px; 
+            font-size: 12px; 
             font-weight: 800; 
             color: var(--cyan); 
             display: inline-flex; 
@@ -122,7 +122,7 @@
             gap: 4px; 
             margin-bottom: 12px; 
             background: rgba(0, 217, 255, 0.1);
-            padding: 4px 8px;
+            padding: 5px 10px;
             border-radius: 6px;
             align-self: flex-start;
         }
@@ -320,7 +320,7 @@
                     ? `background-image: url('${m.imageUrl}'); background-size: cover; background-position: center;` 
                     : `background: linear-gradient(135deg, #1e293b, #040b16);`;
                 
-                // 👇 ONLY INVESTMENT AMOUNTS AND DAYS ARE SHOWN HERE 👇
+                // 👇 ONLY MIN INVESTMENT AND DAYS ARE SHOWN. MAX IS REMOVED. 👇
                 card.innerHTML = `
                     <div class="card-cover" style="${coverStyle}">
                         <div class="status-pill ${hasActiveInv ? 'status-open' : (m.isActive ? 'status-open' : 'status-closed')}">${hasActiveInv ? 'Active' : (m.isActive ? 'Available' : 'Closed')}</div>
@@ -334,8 +334,7 @@
                         <div class="seller-name">👤 ${m.sellerName || 'Official Seller'}</div>
                         
                         <div class="c-stats">
-                            <div>Min: <b>${currencySymbol}${m.minAmount}</b></div>
-                            <div>Max: <b>${currencySymbol}${m.maxAmount}</b></div>
+                            <div>Min Invest: <b>${currencySymbol}${m.minAmount}</b></div>
                         </div>
                         
                         <div class="c-duration">⏱️ ${m.durationDays} Days</div>
@@ -414,7 +413,7 @@
                 const endDate = new Date();
                 endDate.setDate(endDate.getDate() + selectedCountry.durationDays);
                 
-                // 👇 SILENTLY CALCULATE PROFIT BEHIND THE SCENES 👇
+                // SILENTLY CALCULATE PROFIT USING PAYOUT MULTIPLIER
                 let claimableAmount = selectedCountry.totalReturnAmount;
                 if (!claimableAmount && selectedCountry.payoutMultiplier) {
                     claimableAmount = currentAmount * selectedCountry.payoutMultiplier;
@@ -429,7 +428,7 @@
                     countryName: selectedCountry.countryName,
                     countryCode: selectedCountry.countryCode || 'un',
                     amountInvested: currentAmount,
-                    totalClaimable: claimableAmount, // Saved in database, hidden from card!
+                    totalClaimable: claimableAmount, // Saved in DB, hidden from user until they claim!
                     durationDays: selectedCountry.durationDays,
                     status: 'active',
                     startTime: serverTimestamp(),
