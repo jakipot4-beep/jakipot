@@ -647,6 +647,17 @@ let countdownTimer = null;
 let hideControlsTimer = null;
 
 /* ==========================================
+   ⭐ FIX: SHOW ERROR FUNCTION RESTORED
+   ========================================== */
+function showError(msg) {
+  spinner.classList.remove('show');
+  prePlayOverlay.classList.add('hide');
+  document.getElementById('movieInfoBlock').style.display = 'none';
+  errorOverlay.classList.add('show');
+  errorOverlay.querySelector('p').textContent = msg;
+}
+
+/* ==========================================
    MONEY DISPLAY — reads user's actual currency
    ========================================== */
 async function refreshMoneyDisplays() {

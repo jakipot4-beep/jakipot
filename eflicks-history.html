@@ -3,22 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#070B14">
+<meta name="theme-color" content="#060b14">
 <title>E-FLICKS — History</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg-deep:#070B14;
-  --bg-card:#111B2C;
-  --primary:#20C987;
-  --primary-hi:#39E6A0;
+  --bg-deep:#060b14;
+  --bg-card:#111b2c;
+  --primary:#D4AF37;
+  --primary-hi:#F5D76E;
+  --gold:#D4AF37;
+  --gold-bright:#F5D76E;
+  --gold-deep:#A87918;
   --blue:#2563EB;
   --blue-hi:#3B82F6;
   --text:#FFFFFF;
   --muted:#A3AEC0;
-  --border:#202C40;
-  --gold:#D6B15E;
-  --danger:#ef4444;
+  --border:rgba(212, 175, 55, 0.2);
+  --danger:#EF4444;
+  --emerald:#10b981;
   --header-h:60px;
 }
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Inter',sans-serif;-webkit-tap-highlight-color:transparent;}
@@ -37,7 +40,7 @@ a{color:inherit;text-decoration:none;}
   position:fixed;top:0;left:0;right:0;height:var(--header-h);
   display:flex;align-items:center;gap:12px;
   padding:0 16px;
-  background:linear-gradient(180deg, rgba(7,11,20,.98) 0%, rgba(7,11,20,.85) 100%);
+  background:linear-gradient(180deg, rgba(6,11,20,.98) 0%, rgba(6,11,20,.85) 100%);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
   z-index:100;
   border-bottom:1px solid var(--border);
@@ -47,12 +50,12 @@ a{color:inherit;text-decoration:none;}
   display:grid;place-items:center;width:32px;height:32px;
 }
 .back-btn svg{width:24px;height:24px;fill:var(--text);}
-.header-title{font-size:18px;font-weight:900;}
+.header-title{font-size:18px;font-weight:900;color:var(--gold-bright);letter-spacing:0.5px;}
 .efl-logo{
   margin-left:auto;
   display:flex;align-items:baseline;gap:2px;font-weight:900;line-height:1;
 }
-.efl-logo .E{font-size:20px;color:var(--primary);letter-spacing:-1px;}
+.efl-logo .E{font-size:20px;color:var(--gold);letter-spacing:-1px;text-shadow: 0 0 10px rgba(212,175,55,0.4);}
 .efl-logo .FLICKS{font-size:12px;color:var(--text);letter-spacing:1px;}
 
 /* MAIN CONTENT */
@@ -63,22 +66,36 @@ main{
   width:100%;
 }
 
-/* ACTIVE PACKAGE SUMMARY */
+/*  VIP ACTIVE PACKAGE SUMMARY */
 .active-summary{
   margin:0 16px 16px;
-  background:linear-gradient(135deg, rgba(37,99,235,0.15), rgba(32,201,135,0.1));
-  border:1px solid rgba(37,99,235,0.4);
+  background:linear-gradient(135deg, rgba(212,175,55,0.1), rgba(20,20,20,0.8));
+  border:1px solid var(--gold);
   border-radius:16px;
   padding:16px;
   display:none;
+  box-shadow: 0 4px 20px rgba(212,175,55,0.15);
+  position: relative;
+  overflow: hidden;
+}
+.active-summary::before {
+  content: '';
+  position: absolute;
+  top: -10px; right: -10px;
+  font-size: 80px;
+  opacity: 0.05;
+  transform: rotate(15deg);
 }
 .active-summary.show{display:block;}
-.as-label{font-size:10px;font-weight:800;color:var(--blue-hi);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+.as-label{
+  font-size:10px;font-weight:800;color:var(--gold-bright);text-transform:uppercase;
+  letter-spacing:1px;margin-bottom:6px;display:flex;align-items:center;gap:6px;
+}
 .as-title{font-size:16px;font-weight:900;color:var(--text);margin-bottom:4px;}
-.as-stats{display:flex;gap:16px;margin-top:10px;}
+.as-stats{display:flex;gap:16px;margin-top:12px;position:relative;z-index:2;}
 .as-stat{flex:1;}
 .as-stat-lbl{font-size:9px;font-weight:800;color:var(--muted);text-transform:uppercase;}
-.as-stat-val{font-size:14px;font-weight:900;color:var(--primary-hi);}
+.as-stat-val{font-size:14px;font-weight:900;color:var(--gold);}
 
 /* TABS */
 .tabs-container{
@@ -103,9 +120,10 @@ main{
   transition:all 0.2s;
 }
 .tab-btn.active{
-  background:rgba(32,201,135,0.15);
-  border-color:var(--primary);
-  color:var(--primary-hi);
+  background:var(--gold);
+  border-color:var(--gold);
+  color:#1a1200;
+  box-shadow: 0 4px 15px rgba(212,175,55,0.3);
 }
 
 /* HISTORY LIST */
@@ -139,9 +157,9 @@ main{
   font-size:20px;
   flex-shrink:0;
 }
-.tx-icon-wrap.purchase { background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.2); }
-.tx-icon-wrap.reward { background:rgba(32,201,135,0.1); border:1px solid rgba(32,201,135,0.2); }
-.tx-icon-wrap.claim { background:rgba(37,99,235,0.1); border:1px solid rgba(37,99,235,0.2); }
+.tx-icon-wrap.purchase { background:rgba(212,175,55,0.1); border:1px solid rgba(212,175,55,0.3); }
+.tx-icon-wrap.reward { background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); }
+.tx-icon-wrap.claim { background:rgba(59,130,246,0.1); border:1px solid rgba(59,130,246,0.3); }
 
 .tx-details{flex:1;min-width:0;}
 
@@ -173,7 +191,7 @@ main{
   font-size:16px;font-weight:900;
   font-variant-numeric:tabular-nums;
 }
-.tx-amount.positive{ color:var(--primary-hi); }
+.tx-amount.positive{ color:var(--emerald); }
 .tx-amount.negative{ color:var(--danger); }
 .tx-status{
   font-size:10px;font-weight:900;
@@ -182,8 +200,8 @@ main{
   margin-top:6px;
   text-transform:uppercase;
 }
-.tx-status.completed{ background:rgba(32,201,135,0.15); color:var(--primary-hi); }
-.tx-status.pending{ background:rgba(214,177,94,0.15); color:var(--gold); }
+.tx-status.completed{ background:rgba(16,185,129,0.15); color:var(--emerald); }
+.tx-status.pending{ background:rgba(212,175,55,0.15); color:var(--gold); }
 
 /* EMPTY & LOADING STATES */
 .empty-state{
@@ -195,11 +213,11 @@ main{
 .empty-icon{
   font-size:48px;margin-bottom:16px;opacity:0.5;
 }
-.empty-title{font-size:18px;font-weight:900;margin-bottom:8px;}
+.empty-title{font-size:18px;font-weight:900;margin-bottom:8px;color:var(--gold-bright);}
 .empty-desc{font-size:13px;color:var(--muted);line-height:1.4;}
 
 .skeleton-card{
-  background:linear-gradient(90deg, #111B2C 0%, #1a2740 50%, #111B2C 100%);
+  background:linear-gradient(90deg, #111b2c 0%, #1a2740 50%, #111b2c 100%);
   background-size:200% 100%;
   animation:shimmer 1.6s infinite;
   border-radius:16px;
@@ -224,13 +242,13 @@ main{
 
 <main>
 
-  <!--  ACTIVE PACKAGE SUMMARY  -->
+  <!--  VIP ACTIVE PACKAGE SUMMARY  -->
   <div class="active-summary" id="activeSummary">
-    <div class="as-label">Active Package</div>
+    <div class="as-label"> ACTIVE VIP PACKAGE</div>
     <div class="as-title" id="asTitle">-</div>
     <div class="as-stats">
       <div class="as-stat">
-        <div class="as-stat-lbl">Day</div>
+        <div class="as-stat-lbl">Day Progress</div>
         <div class="as-stat-val" id="asDay">-</div>
       </div>
       <div class="as-stat">
@@ -239,7 +257,7 @@ main{
       </div>
       <div class="as-stat">
         <div class="as-stat-lbl">Status</div>
-        <div class="as-stat-val" id="asStatus">-</div>
+        <div class="as-stat-val" id="asStatus">ACTIVE</div>
       </div>
     </div>
   </div>
@@ -275,6 +293,9 @@ import {
   getFirestore, collection, query, where, onSnapshot, doc, getDoc, getDocs, limit 
 } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
+/*  Currency Module  */
+import { getCurrencyMeta } from "./currency.js";
+
 const firebaseConfig = {
   apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
   authDomain: "jakipot.firebaseapp.com",
@@ -292,6 +313,7 @@ const db = getFirestore(app);
 
 let currentUser = null;
 let currentFilter = 'all';
+let currencySymbol = 'K'; // Default, dynamically updated
 
 // Data sources
 let watchTxList = [];        // From watch_transactions (rewards, claims)
@@ -306,10 +328,19 @@ let unsubWatchTx = null;
 let unsubRegularTx = null;
 let unsubInvestments = null;
 
-onAuthStateChanged(auth, (user) => {
+onAuthStateChanged(auth, async (user) => {
   if (!user) { window.location.replace('login.html'); return; }
   currentUser = user;
   
+  // Fetch User Currency
+  try {
+    const uSnap = await getDoc(doc(db, 'users', user.uid));
+    if (uSnap.exists() && uSnap.data().currency) {
+        const meta = getCurrencyMeta(uSnap.data().currency);
+        if (meta && meta.symbol) currencySymbol = meta.symbol;
+    }
+  } catch (e) { console.warn("Currency fetch failed", e); }
+
   listenToActiveInvestments();
   listenToWatchTransactions();
   listenToRegularTransactions();
@@ -337,7 +368,7 @@ function listenToActiveInvestments() {
     activeInvestments = active;
     renderActiveSummary();
     
-    //  If active investments exist but no purchase transaction, add synthetic entry
+    // If active investments exist but no purchase transaction, add synthetic entry
     if (active.length > 0) {
       const hasPurchaseTx = regularTxList.some(tx => 
         tx.type === 'watch_investment' || tx.type === 'investment'
@@ -378,9 +409,8 @@ function renderActiveSummary() {
   
   summary.classList.add('show');
   document.getElementById('asTitle').textContent = inv.packageTitle || 'Active Package';
-  document.getElementById('asDay').textContent = `${daysDone}/${totalDays}`;
+  document.getElementById('asDay').textContent = `${daysDone} / ${totalDays}`;
   document.getElementById('asVideos').textContent = inv.videosPerDay || 4;
-  document.getElementById('asStatus').textContent = 'ACTIVE';
 }
 
 /* ============================================================
@@ -530,7 +560,7 @@ function renderHistory() {
   list.innerHTML = '';
 
   filteredData.forEach((tx, index) => {
-    let icon = '';
+    let icon = '';
     let iconClass = 'purchase';
     let title = 'Transaction';
     let amountClass = 'negative';
@@ -540,7 +570,7 @@ function renderHistory() {
     if (tx.type === 'watch_investment' || tx.type === 'investment') {
       icon = '';
       iconClass = 'purchase';
-      title = 'Package Purchased';
+      title = 'VIP Package Purchased';
       amountClass = 'negative';
       amountSign = '-';
       displayAmount = Math.abs(displayAmount);
@@ -575,7 +605,9 @@ function renderHistory() {
       }
     }
 
-    const amountStr = `K${displayAmount.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+    //  Use dynamic currency symbol here
+    const amountStr = `${currencySymbol}${displayAmount.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+    
     const statusClass = tx.status === 'pending' ? 'pending' : 'completed';
     const txId = (tx.id || '').slice(-8).toUpperCase() || 'UNKNOWN';
 

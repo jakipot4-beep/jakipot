@@ -329,7 +329,8 @@ async function loadTasks() {
                 thumbnail: inv.anchorImage || '', 
                 durationDays: inv.durationDays || 1, 
                 videosPerDay: inv.videosPerDay || 4, 
-                dailyReward: inv.dailyReward || 0 
+                dailyReward: inv.dailyReward || 0,
+                anchorMovieId: null
             };
             
             if (inv.packageId) {
@@ -367,6 +368,15 @@ async function loadTasks() {
                 await setDoc(newTaskRef, taskData);
             }
 
+            // ⭐ Check if they watched the Anchor Movie for this investment
+            let anchorMovieId = pkg.anchorMovieId;
+            let hasWatchedAnchor = true; 
+            
+            if (anchorMovieId && anchorMovieId !== 'PENDING') {
+                // Check if it exists in their watch history for this specific investment
+                hasWatchedAnchor = allHistory.some(h => h.movieId === anchorMovieId && h.investmentId === inv.id);
+            }
+
             // Count watched videos for this task from history
             const taskHistory = allHistory.filter(h => h.dailyTaskId === taskId);
             const watched = taskHistory.length; 
@@ -382,12 +392,12 @@ async function loadTasks() {
             const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
             const currentDay = Math.min(diffDays, pkg.durationDays || 1);
 
-            // Render Card
+            // Render Card (passing anchor info)
             renderTaskCard(container, inv, pkg, {
                 videosRequired: pkg.videosPerDay || 4,
                 videosClaimed: watched,
                 status: isClaimed ? 'claimed' : 'pending'
-            }, taskId, currentDay);
+            }, taskId, currentDay, anchorMovieId, hasWatchedAnchor);
         }
 
     } catch (e) {
@@ -398,7 +408,7 @@ async function loadTasks() {
     }
 }
 
-function renderTaskCard(container, inv, pkg, taskData, taskId, currentDay) {
+function renderTaskCard(container, inv, pkg, taskData, taskId, currentDay, anchorMovieId, hasWatchedAnchor) {
     const watched = taskData.videosClaimed || 0;
     const required = taskData.videosRequired || 4;
     const isClaimed = taskData.status === 'claimed';
@@ -412,7 +422,9 @@ function renderTaskCard(container, inv, pkg, taskData, taskId, currentDay) {
     } else if (watched >= required) {
         btnHtml = `<button class="btn-task btn-claim" onclick="claimReward('${inv.id}', '${taskId}', ${rewardAmount})">CLAIM INCOME (${currencySymbol}${rewardAmount})</button>`;
     } else {
-        btnHtml = `<button class="btn-task btn-watch" onclick="goToPlayer('${taskId}', '${inv.id}')">WATCH VIDEOS</button>`;
+        // Pass the anchor info so the player knows whether to play it first
+        const safeAnchorId = anchorMovieId || '';
+        btnHtml = `<button class="btn-task btn-watch" onclick="goToPlayer('${taskId}', '${inv.id}', '${safeAnchorId}', ${hasWatchedAnchor})">WATCH VIDEOS</button>`;
     }
 
     const card = document.createElement('div');
@@ -442,8 +454,13 @@ function renderTaskCard(container, inv, pkg, taskData, taskId, currentDay) {
     container.appendChild(card);
 }
 
-window.goToPlayer = (taskId, invId) => {
-    window.location.href = `movie-player.html?taskId=${taskId}&investmentId=${invId}`;
+// ⭐ UPDATED: Pass the anchor movie to the player if they haven't watched it yet
+window.goToPlayer = (taskId, invId, anchorMovieId, hasWatchedAnchor) => {
+    if (!hasWatchedAnchor && anchorMovieId && anchorMovieId !== 'PENDING') {
+        window.location.href = `movie-player.html?taskId=${taskId}&investmentId=${invId}&movieId=${anchorMovieId}`;
+    } else {
+        window.location.href = `movie-player.html?taskId=${taskId}&investmentId=${invId}`;
+    }
 };
 
 // ⭐ FIXED CLAIM LOGIC: Respects rules by updating history and wallet per doc
