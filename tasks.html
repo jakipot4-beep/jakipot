@@ -355,17 +355,38 @@ async function loadTasks() {
                 safeVideosPerDay = 4;
             }
 
-            const todayTasks = allTasks.filter(t => t.date === todayStr && t.investmentId === inv.id);
-            
+            // ⭐ FIX: Collect ALL of today's tasks for this investment (handles legacy duplicates)
+            const todayTasks = allTasks
+                .filter(t => t.date === todayStr && t.investmentId === inv.id)
+                .sort((a, b) => {
+                    const ta = (a.createdAt && typeof a.createdAt.toMillis === 'function') ? a.createdAt.toMillis() : 0;
+                    const tb = (b.createdAt && typeof b.createdAt.toMillis === 'function') ? b.createdAt.toMillis() : 0;
+                    return ta - tb;
+                });
+
             let taskData = null;
             let taskId = null;
+            let allTaskIds = [];
 
             if (todayTasks.length > 0) {
-                taskId = todayTasks[0].id;
-                taskData = todayTasks[0];
+                // ⭐ FIX: Pick the task that already has the most history as primary.
+                // This keeps the player URL, the claim target, and the aggregate count aligned.
+                let bestTask = todayTasks[0];
+                let bestCount = -1;
+                for (const t of todayTasks) {
+                    const count = allHistory.filter(h => h.dailyTaskId === t.id).length;
+                    if (count > bestCount) {
+                        bestCount = count;
+                        bestTask = t;
+                    }
+                }
+                taskId = bestTask.id;
+                taskData = bestTask;
+                allTaskIds = todayTasks.map(t => t.id);
             } else {
-                const newTaskRef = doc(collection(db, 'daily_tasks'));
-                taskId = newTaskRef.id;
+                // ⭐ FIX: Deterministic task ID prevents duplicate tasks on rapid double-load.
+                const deterministicId = `${currentUser.uid}_${inv.id}_${todayStr}`.replace(/[^a-zA-Z0-9_-]/g, '_');
+                const newTaskRef = doc(db, 'daily_tasks', deterministicId);
                 taskData = {
                     uid: currentUser.uid,
                     investmentId: inv.id,
@@ -376,6 +397,8 @@ async function loadTasks() {
                     createdAt: serverTimestamp()
                 };
                 await setDoc(newTaskRef, taskData);
+                taskId = deterministicId;
+                allTaskIds = [deterministicId];
             }
 
             // ⭐ BULLETPROOF: Ensure task's own videosRequired is valid
@@ -391,7 +414,11 @@ async function loadTasks() {
                 hasWatchedAnchor = allHistory.some(h => h.movieId === anchorMovieId && h.investmentId === inv.id);
             }
 
-            const taskHistory = allHistory.filter(h => h.dailyTaskId === taskId);
+            // ⭐ FIX: Aggregate watched history across ALL of today's task IDs.
+            // Any legacy duplicate tasks' history is now included, so progress matches
+            // what the player has actually logged.
+            const taskIdsSet = new Set(allTaskIds);
+            const taskHistory = allHistory.filter(h => taskIdsSet.has(h.dailyTaskId));
             const watched = taskHistory.length; 
             const isClaimed = taskHistory.length > 0 && taskHistory.every(h => h.claimed === true);
 
@@ -407,7 +434,8 @@ async function loadTasks() {
             renderTaskCard(container, inv, pkg, {
                 videosRequired: taskRequired,
                 videosClaimed: watched,
-                status: isClaimed ? 'claimed' : 'pending'
+                status: isClaimed ? 'claimed' : 'pending',
+                allTaskIds: allTaskIds
             }, taskId, currentDay, anchorMovieId, hasWatchedAnchor);
         }
 
@@ -426,12 +454,17 @@ function renderTaskCard(container, inv, pkg, taskData, taskId, currentDay, ancho
     const progressPct = Math.min((watched / required) * 100, 100);
     const rewardAmount = pkg.dailyReward !== undefined ? pkg.dailyReward : (inv.dailyReward || 0);
 
+    // ⭐ FIX: Pass all today's task IDs to claim so history spread across legacy
+    // duplicate tasks is fully claimed in one shot.
+    const allTaskIds = taskData.allTaskIds || [taskId];
+    const taskIdsCsv = allTaskIds.join(',');
+
     let btnHtml = '';
 
     if (isClaimed) {
         btnHtml = `<button class="btn-task btn-done" disabled>COMPLETED TODAY</button>`;
     } else if (watched >= required) {
-        btnHtml = `<button class="btn-task btn-claim" onclick="claimReward('${inv.id}', '${taskId}', ${rewardAmount}, this)">CLAIM INCOME (${currencySymbol}${rewardAmount})</button>`;
+        btnHtml = `<button class="btn-task btn-claim" onclick="claimReward('${inv.id}', '${taskIdsCsv}', ${rewardAmount}, this)">CLAIM INCOME (${currencySymbol}${rewardAmount})</button>`;
     } else {
         const safeAnchorId = anchorMovieId || '';
         btnHtml = `<button class="btn-task btn-watch" onclick="goToPlayer('${taskId}', '${inv.id}', '${safeAnchorId}', ${hasWatchedAnchor})">WATCH VIDEOS</button>`;
@@ -472,33 +505,37 @@ window.goToPlayer = (taskId, invId, anchorMovieId, hasWatchedAnchor) => {
     }
 };
 
-window.claimReward = async (invId, taskId, rewardAmount, btn) => {
+window.claimReward = async (invId, taskIdsCsv, rewardAmount, btn) => {
     if (!btn) return;
     const originalText = btn.innerText;
     btn.innerHTML = `<div class="spinner"></div> CLAIMING...`;
     btn.disabled = true;
 
     try {
-        const hq = query(
+        // ⭐ FIX: Claim history across ALL of today's task IDs so legacy duplicate
+        // tasks don't leave unclaimed earnings behind.
+        const taskIds = (taskIdsCsv || '').split(',').filter(Boolean);
+        const idSet = new Set(taskIds);
+
+        const allHs = await getDocs(query(
             collection(db, 'watch_history'),
-            where('uid', '==', currentUser.uid),
-            where('dailyTaskId', '==', taskId)
-        );
-        const hs = await getDocs(hq);
+            where('uid', '==', currentUser.uid)
+        ));
+        const matchingDocs = allHs.docs.filter(d => idSet.has(d.data().dailyTaskId));
         
         const walletRef = doc(db, 'watch_wallet', currentUser.uid);
         
         let totalMoneyToAdd = 0;
         let totalDiamondsToAdd = 0;
 
-        for (const hDoc of hs.docs) {
+        for (const hDoc of matchingDocs) {
             const hData = hDoc.data();
             if (hData.claimed === true) continue;
 
             await updateDoc(hDoc.ref, { claimed: true, claimedAt: serverTimestamp() });
 
             const earnedMoney = hData.earnedMoney || 0;
-            const earnedDiamonds = 5; 
+            const earnedDiamonds = hData.earnedDiamonds || 5; 
             
             totalMoneyToAdd += earnedMoney;
             totalDiamondsToAdd += earnedDiamonds;

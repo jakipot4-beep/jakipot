@@ -1026,7 +1026,13 @@ video.addEventListener('timeupdate', () => {
             document.getElementById('upNextTimer').textContent = `${count}s`;
           } else {
             clearInterval(countdownTimer);
-            playNextVideo();
+            document.getElementById('upNextTimer').textContent = '';
+            // ⭐ FIX: Do NOT call playNextVideo() here.
+            // Advancing here sets video.src which cancels the browser's
+            // pending 'ended' event, so logTaskVideoCompletion() never runs
+            // and the watched video is never saved to watch_history.
+            // The 'ended' listener always fires at true end of playback
+            // and reliably logs + advances. The countdown is display-only.
           }
         }, 1000);
       }
