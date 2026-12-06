@@ -628,6 +628,7 @@ let freeUnclaimedInFirestore = 0;
 
 /* Task-mode reward per video */
 let taskRewardMoney = 0;
+let taskVideosRequired = 4;
 
 /* Seek-prevention state */
 let maxWatchedTime = 0;
@@ -700,14 +701,12 @@ onAuthStateChanged(auth, async (user) => {
   sessionKey = `eflicks_session_${currentUser.uid}_free`;
 
   try {
-    // 1. Fetch user's selected currency
     const userSnap = await getDoc(doc(db, 'users', currentUser.uid));
     if (userSnap.exists() && userSnap.data().currency) {
         userCurrency = userSnap.data().currency;
     }
     try { setCurrency(userCurrency); } catch(e){}
 
-    // 2. Fetch watch wallet
     const wSnap = await getDoc(doc(db, 'watch_wallet', currentUser.uid));
     if (wSnap.exists()) {
       currentMoneyBalance = Number(wSnap.data().balance || 0);
@@ -776,11 +775,18 @@ async function initPlayer() {
         const taskSnap = await getDoc(doc(db, 'daily_tasks', taskId));
         if (taskSnap.exists()) {
           const t = taskSnap.data();
-          const req = typeof t.videosRequired === 'number' ? t.videosRequired : 4;
-          const watched = Number(t.videosClaimed || 0);
+          taskVideosRequired = typeof t.videosRequired === 'number' ? t.videosRequired : 4;
           
-          // ⭐ If they already finished all videos for today
-          if (watched >= req) {
+          // ⭐ Fetch how many they've watched from history
+          const hq = query(
+            collection(db, 'watch_history'), 
+            where('uid', '==', currentUser.uid),
+            where('dailyTaskId', '==', taskId)
+          );
+          const hs = await getDocs(hq);
+          const watchedCount = hs.docs.length;
+
+          if (watchedCount >= taskVideosRequired) {
             alert("You have completed all videos for this task. Return to tasks to claim your reward.");
             window.location.href = 'tasks.html';
             return;
@@ -794,7 +800,7 @@ async function initPlayer() {
                 const pkgSnap = await getDoc(doc(db, 'watch_packages', inv.packageId));
                 if (pkgSnap.exists()) {
                   const p = pkgSnap.data();
-                  taskRewardMoney = Number(p.dailyReward || 0) / req;
+                  taskRewardMoney = Number(p.dailyReward || 0) / taskVideosRequired;
                 }
               }
             }
@@ -1106,35 +1112,36 @@ video.addEventListener('ended', async () => {
           claimed: false,
           createdAt: serverTimestamp()
         });
+      }
 
-        const taskRef = doc(db, 'daily_tasks', taskId);
-        const taskSnap = await getDoc(taskRef);
-        if (taskSnap.exists()) {
-          const current = Number(taskSnap.data().videosClaimed || 0);
-          const req = Number(taskSnap.data().videosRequired || 4);
-          await updateDoc(taskRef, { videosClaimed: current + 1 });
+      // ⭐ Count how many videos they've now watched
+      const hq = query(
+        collection(db, 'watch_history'), 
+        where('uid', '==', currentUser.uid),
+        where('dailyTaskId', '==', taskId)
+      );
+      const hs = await getDocs(hq);
+      const watchedCount = hs.docs.length;
 
-          // ⭐ SMOOTH AUTO-CHAIN FOR TASKS
-          if (current + 1 >= req) {
-            // Finished all videos for today! Redirect to claim.
-            window.location.href = 'tasks.html';
-          } else {
-            // Not finished yet. Load next video smoothly!
-            const nextMovie = await getRandomFreeMovie(currentMovie.id);
-            if (nextMovie) {
-              loadNextVideoInPlace(nextMovie);
-            } else {
-              window.location.href = 'tasks.html';
-            }
-          }
-          return;
+      if (watchedCount >= taskVideosRequired) {
+        // Finished all videos for today! Redirect to claim.
+        window.location.href = 'tasks.html';
+      } else {
+        // Not finished yet. Load next video smoothly!
+        const nextMovie = await getRandomFreeMovie(currentMovie.id);
+        if (nextMovie) {
+          loadNextVideoInPlace(nextMovie);
+        } else {
+          window.location.href = 'tasks.html';
         }
       }
-    } catch (e) { console.warn('Task log failed:', e); }
+      return;
 
-    // Fallback if anything goes wrong
-    window.location.href = 'tasks.html';
-    return;
+    } catch (e) { 
+      console.warn('Task log failed:', e); 
+      window.location.href = 'tasks.html';
+      return;
+    }
   }
 
   /* ─────── FREE MODE ─────── */

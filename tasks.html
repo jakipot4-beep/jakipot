@@ -264,13 +264,12 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 let currentUser = null;
-let currencySymbol = 'K'; // Default fallback
+let currencySymbol = 'K';
 
 onAuthStateChanged(auth, async (user) => {
     if (!user) { window.location.replace('login.html'); return; }
     currentUser = user;
     
-    // Get user's selected currency
     try {
         const uSnap = await getDoc(doc(db, 'users', user.uid));
         if (uSnap.exists() && uSnap.data().currency) {
@@ -288,17 +287,10 @@ async function loadTasks() {
     const content = document.getElementById('dynamicContent');
     
     try {
-        // 1. Fetch ALL investments for this user (Avoids missing index errors)
-        const invQ = query(
-            collection(db, 'watch_investments'), 
-            where('uid', '==', currentUser.uid)
-        );
+        // 1. Fetch user's active investments (Using UID only to avoid index errors)
+        const invQ = query(collection(db, 'watch_investments'), where('uid', '==', currentUser.uid));
         const invSnap = await getDocs(invQ);
-
-        // Filter for active ones in JS
-        const activeInvs = invSnap.docs
-            .map(d => ({ id: d.id, ...d.data() }))
-            .filter(inv => inv.status === 'active');
+        const activeInvs = invSnap.docs.map(d => ({ id: d.id, ...d.data() })).filter(inv => inv.status === 'active');
 
         skeletons.style.display = 'none';
         content.style.display = 'block';
@@ -320,32 +312,47 @@ async function loadTasks() {
         container.innerHTML = '';
         const todayStr = new Date().toISOString().split('T')[0]; 
 
-        // 2. Loop through each active investment
-        for (const inv of activeInvs) {
-            
-            // Fetch Package details
-            const pkgSnap = await getDoc(doc(db, 'watch_packages', inv.packageId));
-            if (!pkgSnap.exists()) continue;
-            const pkg = pkgSnap.data();
+        // 2. Fetch user's watch history to count videos (Satisfies rules perfectly)
+        const historyQ = query(collection(db, 'watch_history'), where('uid', '==', currentUser.uid));
+        const historySnap = await getDocs(historyQ);
+        const allHistory = historySnap.docs.map(d => ({ id: d.id, ...d.data() }));
 
-            // Find today's task (query by investmentId to avoid composite index)
-            const taskQ = query(
-                collection(db, 'daily_tasks'),
-                where('investmentId', '==', inv.id)
-            );
-            const taskSnap = await getDocs(taskQ);
+        // 3. Fetch daily tasks (filter by UID to satisfy rules)
+        const tasksQ = query(collection(db, 'daily_tasks'), where('uid', '==', currentUser.uid));
+        const tasksSnap = await getDocs(tasksQ);
+        const allTasks = tasksSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+        for (const inv of activeInvs) {
+            // Safe fallback for package details
+            let pkg = { 
+                title: inv.packageTitle || 'Movie Package', 
+                thumbnail: inv.anchorImage || '', 
+                durationDays: inv.durationDays || 1, 
+                videosPerDay: inv.videosPerDay || 4, 
+                dailyReward: inv.dailyReward || 0 
+            };
             
-            // Filter for today in JS
-            const todayTasks = taskSnap.docs.filter(d => d.data().date === todayStr);
+            if (inv.packageId) {
+                try {
+                    const pkgSnap = await getDoc(doc(db, 'watch_packages', inv.packageId));
+                    if (pkgSnap.exists()) {
+                        pkg = { ...pkg, ...pkgSnap.data() };
+                    }
+                } catch (err) {
+                    console.warn("Package read failed (probably disabled). Using fallback.");
+                }
+            }
+
+            // Find today's task
+            const todayTasks = allTasks.filter(t => t.date === todayStr && t.investmentId === inv.id);
             
             let taskData = null;
             let taskId = null;
 
             if (todayTasks.length > 0) {
                 taskId = todayTasks[0].id;
-                taskData = todayTasks[0].data();
+                taskData = todayTasks[0];
             } else {
-                // Create today's task if it doesn't exist yet
                 const newTaskRef = doc(collection(db, 'daily_tasks'));
                 taskId = newTaskRef.id;
                 taskData = {
@@ -354,36 +361,40 @@ async function loadTasks() {
                     packageId: inv.packageId,
                     date: todayStr,
                     videosRequired: pkg.videosPerDay || 4,
-                    videosClaimed: 0,
                     status: 'pending',
                     createdAt: serverTimestamp()
                 };
                 await setDoc(newTaskRef, taskData);
             }
 
-            // Calculate Days Completed Safely
+            // Count watched videos for this task from history
+            const taskHistory = allHistory.filter(h => h.dailyTaskId === taskId);
+            const watched = taskHistory.length; 
+            const isClaimed = taskHistory.length > 0 && taskHistory.every(h => h.claimed === true);
+
+            // Calculate days safely
             let startMs = Date.now();
-            if (inv.startDate && typeof inv.startDate.toDate === 'function') {
-                startMs = inv.startDate.toDate().getTime();
-            } else if (inv.createdAt && typeof inv.createdAt.toDate === 'function') {
-                startMs = inv.createdAt.toDate().getTime();
-            } else if (inv.startTime && typeof inv.startTime.toDate === 'function') {
-                startMs = inv.startTime.toDate().getTime();
-            }
+            if (inv.startDate && typeof inv.startDate.toDate === 'function') startMs = inv.startDate.toDate().getTime();
+            else if (inv.createdAt && typeof inv.createdAt.toDate === 'function') startMs = inv.createdAt.toDate().getTime();
+            else if (inv.startTime && typeof inv.startTime.toDate === 'function') startMs = inv.startTime.toDate().getTime();
             
             const diffTime = Math.abs(Date.now() - startMs);
             const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
             const currentDay = Math.min(diffDays, pkg.durationDays || 1);
 
-            // Build UI Card
-            renderTaskCard(container, inv, pkg, taskData, taskId, currentDay);
+            // Render Card
+            renderTaskCard(container, inv, pkg, {
+                videosRequired: pkg.videosPerDay || 4,
+                videosClaimed: watched,
+                status: isClaimed ? 'claimed' : 'pending'
+            }, taskId, currentDay);
         }
 
     } catch (e) {
-        console.error(e);
+        console.error("Error loading tasks:", e);
         skeletons.style.display = 'none';
         content.style.display = 'block';
-        container.innerHTML = `<div class="empty-state"><p style="color:var(--red)">Failed to load tasks. Please refresh.</p></div>`;
+        container.innerHTML = `<div class="empty-state"><p style="color:var(--red)">Failed to load tasks.</p><p style="color:var(--muted); font-size:10px; margin-top:10px;">${e.message}</p></div>`;
     }
 }
 
@@ -392,8 +403,6 @@ function renderTaskCard(container, inv, pkg, taskData, taskId, currentDay) {
     const required = taskData.videosRequired || 4;
     const isClaimed = taskData.status === 'claimed';
     const progressPct = Math.min((watched / required) * 100, 100);
-    
-    // Fallback if pkg.dailyReward is missing
     const rewardAmount = pkg.dailyReward !== undefined ? pkg.dailyReward : (inv.dailyReward || 0);
 
     let btnHtml = '';
@@ -433,12 +442,11 @@ function renderTaskCard(container, inv, pkg, taskData, taskId, currentDay) {
     container.appendChild(card);
 }
 
-// Redirect to player
 window.goToPlayer = (taskId, invId) => {
     window.location.href = `movie-player.html?taskId=${taskId}&investmentId=${invId}`;
 };
 
-// Claim Reward
+// ⭐ FIXED CLAIM LOGIC: Respects rules by updating history and wallet per doc
 window.claimReward = async (invId, taskId, rewardAmount) => {
     const btn = event.target;
     const originalText = btn.innerText;
@@ -446,46 +454,37 @@ window.claimReward = async (invId, taskId, rewardAmount) => {
     btn.disabled = true;
 
     try {
-        // 1. Mark task as claimed
-        const taskRef = doc(db, 'daily_tasks', taskId);
-        await updateDoc(taskRef, { 
-            status: 'claimed',
-            claimedAt: serverTimestamp()
-        });
-
-        // 2. Add money to watch_wallet
-        const walletRef = doc(db, 'watch_wallet', currentUser.uid);
-        const walletSnap = await getDoc(walletRef);
+        const hq = query(
+            collection(db, 'watch_history'),
+            where('uid', '==', currentUser.uid),
+            where('dailyTaskId', '==', taskId)
+        );
+        const hs = await getDocs(hq);
         
-        if (walletSnap.exists()) {
-            await updateDoc(walletRef, {
-                balance: increment(rewardAmount),
-                updatedAt: serverTimestamp()
-            });
-        } else {
-            await setDoc(walletRef, {
-                balance: rewardAmount,
-                diamonds: 0,
-                updatedAt: serverTimestamp()
-            });
+        const walletRef = doc(db, 'watch_wallet', currentUser.uid);
+        
+        for (const hDoc of hs.docs) {
+            const hData = hDoc.data();
+            if (hData.claimed === true) continue;
+
+            // Mark history as claimed
+            await updateDoc(hDoc.ref, { claimed: true, claimedAt: serverTimestamp() });
+
+            // Update wallet (must match rules)
+            const earnedMoney = hData.earnedMoney || 0;
+            const earnedDiamonds = hData.earnedDiamonds || 0;
+            
+            const walletSnap = await getDoc(walletRef);
+            if (!walletSnap.exists()) {
+                await setDoc(walletRef, { balance: earnedMoney, diamonds: earnedDiamonds });
+            } else {
+                await updateDoc(walletRef, {
+                    balance: increment(earnedMoney),
+                    diamonds: increment(earnedDiamonds),
+                    lastHistoryId: hDoc.id
+                });
+            }
         }
-
-        // 3. Log transaction
-        const txRef = doc(collection(db, 'watch_transactions'));
-        await setDoc(txRef, {
-            uid: currentUser.uid,
-            type: 'daily_task_reward',
-            amount: rewardAmount,
-            description: 'Daily Package Income',
-            status: 'completed',
-            createdAt: serverTimestamp()
-        });
-
-        // 4. Update Investment Day Progress
-        const invRef = doc(db, 'watch_investments', invId);
-        await updateDoc(invRef, {
-            daysCompleted: increment(1)
-        });
 
         alert(`🎉 Successfully claimed ${currencySymbol}${rewardAmount}!`);
         window.location.reload(); 
