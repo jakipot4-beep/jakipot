@@ -1,4 +1,4 @@
-l<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -25,24 +25,135 @@ l<!DOCTYPE html>
         .section-label { font-size: 12px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; margin-top: 10px; }
         
         .country-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 25px; }
-        .country-card { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 16px; padding: 15px; display: flex; flex-direction: column; position: relative; overflow: hidden; transition: all 0.2s ease; }
+        
+        .country-card { 
+            background: var(--bg-card); 
+            border: 1px solid var(--border-light); 
+            border-radius: 16px; 
+            display: flex; 
+            flex-direction: column; 
+            position: relative; 
+            overflow: hidden; 
+            transition: all 0.2s ease; 
+        }
         .country-card.available { cursor: pointer; }
         .country-card.available:active { transform: scale(0.97); }
-        .country-card.selected { border-color: var(--cyan); background: rgba(0, 217, 255, 0.05); box-shadow: 0 0 20px var(--cyan-glow); }
+        .country-card.selected { border-color: var(--cyan); box-shadow: 0 0 20px var(--cyan-glow); }
         .country-card.unavailable { opacity: 0.5; cursor: not-allowed; filter: grayscale(100%); }
         
-        .flag-wrap { width: 60px; height: 40px; border-radius: 6px; overflow: hidden; margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 2px 8px rgba(0,0,0,0.5); }
-        .flag-wrap img { width: 100%; height: 100%; object-fit: cover; }
+        .card-cover {
+            width: 100%;
+            height: 100px;
+            position: relative;
+            border-bottom: 1px solid var(--border-light);
+        }
+        .card-cover::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.1) 0%, rgba(15,23,42,0.95) 100%);
+        }
+        .flag-badge {
+            position: absolute;
+            bottom: -14px;
+            left: 15px;
+            width: 38px;
+            height: 26px;
+            border-radius: 4px;
+            overflow: hidden;
+            border: 2px solid var(--bg-card);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+            z-index: 2;
+        }
+        .flag-badge img { width: 100%; height: 100%; object-fit: cover; }
         
-        .c-name { font-size: 15px; font-weight: 800; color: var(--white); margin-bottom: 6px; text-transform: capitalize; }
-        .c-stats { font-size: 11px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; line-height: 1.4; }
-        .c-duration { font-size: 12px; font-weight: 800; color: var(--cyan); display: flex; align-items: center; gap: 4px; margin-bottom: 8px; }
-        
-        .status-pill { position: absolute; top: 12px; right: 12px; font-size: 9px; font-weight: 900; padding: 3px 6px; border-radius: 4px; text-transform: uppercase; }
-        .status-open { background: rgba(16, 185, 129, 0.15); color: var(--emerald); }
-        .status-closed { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+        .card-body {
+            padding: 22px 15px 15px 15px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
 
-        .btn-view { width: 100%; padding: 8px; margin-top: auto; background: var(--emerald); color: #fff; border: none; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer; text-transform: uppercase; }
+        .c-name { 
+            font-size: 15px; 
+            font-weight: 900; 
+            color: var(--white); 
+            margin-bottom: 4px; 
+            text-transform: capitalize; 
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .seller-name {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--gold);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .c-stats { 
+            font-size: 11px; 
+            font-weight: 600; 
+            color: var(--text-muted); 
+            margin-bottom: 10px; 
+            line-height: 1.4; 
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            background: rgba(255,255,255,0.03);
+            padding: 8px;
+            border-radius: 8px;
+        }
+        .c-stats b { color: var(--white); }
+        
+        .c-duration { 
+            font-size: 11px; 
+            font-weight: 800; 
+            color: var(--cyan); 
+            display: inline-flex; 
+            align-items: center; 
+            gap: 4px; 
+            margin-bottom: 12px; 
+            background: rgba(0, 217, 255, 0.1);
+            padding: 4px 8px;
+            border-radius: 6px;
+            align-self: flex-start;
+        }
+        
+        .status-pill { 
+            position: absolute; 
+            top: 10px; 
+            right: 10px; 
+            font-size: 9px; 
+            font-weight: 900; 
+            padding: 3px 6px; 
+            border-radius: 4px; 
+            text-transform: uppercase; 
+            z-index: 2;
+        }
+        .status-open { background: rgba(16, 185, 129, 0.9); color: #fff; backdrop-filter: blur(4px); }
+        .status-closed { background: rgba(239, 68, 68, 0.9); color: #fff; backdrop-filter: blur(4px); }
+
+        .btn-view { 
+            width: 100%; 
+            padding: 8px; 
+            margin-top: auto; 
+            background: var(--emerald); 
+            color: #fff; 
+            border: none; 
+            border-radius: 8px; 
+            font-size: 11px; 
+            font-weight: 800; 
+            cursor: pointer; 
+            text-transform: uppercase; 
+        }
         
         .amount-panel { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 20px; padding: 20px; margin-top: 10px; }
         .amount-label { font-size: 12px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-bottom: 15px; text-align: center; }
@@ -205,23 +316,32 @@ l<!DOCTYPE html>
                 const countryCode = (m.countryCode || 'un').toLowerCase();
                 const flagUrl = `https://flagcdn.com/w160/${countryCode}.png`;
                 
+                const coverStyle = m.imageUrl 
+                    ? `background-image: url('${m.imageUrl}'); background-size: cover; background-position: center;` 
+                    : `background: linear-gradient(135deg, #1e293b, #040b16);`;
+                
+                // 👇 ONLY INVESTMENT AMOUNTS AND DAYS ARE SHOWN HERE 👇
                 card.innerHTML = `
-                    <div class="status-pill ${hasActiveInv ? 'status-open' : (m.isActive ? 'status-open' : 'status-closed')}">${hasActiveInv ? 'Active' : (m.isActive ? 'Available' : 'Closed')}</div>
-                    
-                    <div class="flag-wrap">
-                        <img src="${flagUrl}" alt="${m.countryName}" onerror="this.src='https://flagcdn.com/w160/un.png'">
+                    <div class="card-cover" style="${coverStyle}">
+                        <div class="status-pill ${hasActiveInv ? 'status-open' : (m.isActive ? 'status-open' : 'status-closed')}">${hasActiveInv ? 'Active' : (m.isActive ? 'Available' : 'Closed')}</div>
+                        <div class="flag-badge">
+                            <img src="${flagUrl}" alt="${m.countryName}" onerror="this.src='https://flagcdn.com/w160/un.png'">
+                        </div>
                     </div>
                     
-                    <div class="c-name">${m.countryName}</div>
-                    
-                    <div class="c-stats">
-                        <div>Min: ${currencySymbol}${m.minAmount}</div>
-                        <div>Max: ${currencySymbol}${m.maxAmount}</div>
+                    <div class="card-body">
+                        <div class="c-name">${m.countryName}</div>
+                        <div class="seller-name">👤 ${m.sellerName || 'Official Seller'}</div>
+                        
+                        <div class="c-stats">
+                            <div>Min: <b>${currencySymbol}${m.minAmount}</b></div>
+                            <div>Max: <b>${currencySymbol}${m.maxAmount}</b></div>
+                        </div>
+                        
+                        <div class="c-duration">⏱️ ${m.durationDays} Days</div>
+                        
+                        ${actionHtml}
                     </div>
-                    
-                    <div class="c-duration">${m.durationDays} Days</div>
-                    
-                    ${actionHtml}
                 `;
                 
                 if (m.isActive && !hasActiveInv) {
@@ -294,9 +414,13 @@ l<!DOCTYPE html>
                 const endDate = new Date();
                 endDate.setDate(endDate.getDate() + selectedCountry.durationDays);
                 
-                // 🚨 HERE IS THE FIX: We grab the fixed return amount the admin set
+                // 👇 SILENTLY CALCULATE PROFIT BEHIND THE SCENES 👇
                 let claimableAmount = selectedCountry.totalReturnAmount;
-                if (!claimableAmount) claimableAmount = currentAmount; // Fallback for old plans
+                if (!claimableAmount && selectedCountry.payoutMultiplier) {
+                    claimableAmount = currentAmount * selectedCountry.payoutMultiplier;
+                } else if (!claimableAmount) {
+                    claimableAmount = currentAmount; // Fallback
+                }
 
                 const invRef = doc(collection(db, 'user_trending_investments'));
                 batch.set(invRef, {
@@ -305,7 +429,7 @@ l<!DOCTYPE html>
                     countryName: selectedCountry.countryName,
                     countryCode: selectedCountry.countryCode || 'un',
                     amountInvested: currentAmount,
-                    totalClaimable: claimableAmount, // Saving your fixed amount here!
+                    totalClaimable: claimableAmount, // Saved in database, hidden from card!
                     durationDays: selectedCountry.durationDays,
                     status: 'active',
                     startTime: serverTimestamp(),
