@@ -903,6 +903,10 @@ async function logTaskVideoCompletion() {
   currentVideoCounted = true;
 
   try {
+    // Prevent Firestore from rejecting the save due to NaN or invalid rewards
+    let safeReward = Number(taskRewardMoney);
+    if (isNaN(safeReward)) safeReward = 0;
+
     await addDoc(collection(db, 'watch_history'), {
       uid: currentUser.uid,
       movieId: currentMovie.id,
@@ -910,8 +914,8 @@ async function logTaskVideoCompletion() {
       dailyTaskId: taskId,
       isPackage: true,
       status: 'completed',
-      earnedDiamonds: 5,
-      earnedMoney: taskRewardMoney,
+      earnedDiamonds: 5, // ⭐ Sending 5 diamonds per movie (4 x 5 = 20 total)
+      earnedMoney: safeReward,
       claimed: false,
       createdAt: serverTimestamp()
     });
@@ -1027,12 +1031,6 @@ video.addEventListener('timeupdate', () => {
           } else {
             clearInterval(countdownTimer);
             document.getElementById('upNextTimer').textContent = '';
-            // ⭐ FIX: Do NOT call playNextVideo() here.
-            // Advancing here sets video.src which cancels the browser's
-            // pending 'ended' event, so logTaskVideoCompletion() never runs
-            // and the watched video is never saved to watch_history.
-            // The 'ended' listener always fires at true end of playback
-            // and reliably logs + advances. The countdown is display-only.
           }
         }, 1000);
       }
@@ -1171,8 +1169,13 @@ window.playNextVideo = async () => {
 
   if (countdownTimer) clearInterval(countdownTimer);
 
+  // ⭐ STRONG FIX: If the user taps the Up Next card to skip the last few seconds,
+  // check if they've watched at least 85% of it. If so, log it BEFORE changing the video.
+  if (isTaskMode && !currentVideoCounted && video.duration > 0 && (maxWatchedTime / video.duration) >= 0.85) {
+      await logTaskVideoCompletion();
+  }
+
   if (isTaskMode) {
-      // Check if they reached the required videos
       try {
           const hq = query(
             collection(db, 'watch_history'), 

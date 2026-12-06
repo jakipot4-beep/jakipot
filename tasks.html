@@ -287,7 +287,6 @@ async function loadTasks() {
     const content = document.getElementById('dynamicContent');
     
     try {
-        // 1. Fetch user's active investments
         const invQ = query(collection(db, 'watch_investments'), where('uid', '==', currentUser.uid));
         const invSnap = await getDocs(invQ);
         const activeInvs = invSnap.docs.map(d => ({ id: d.id, ...d.data() })).filter(inv => inv.status === 'active');
@@ -311,19 +310,16 @@ async function loadTasks() {
 
         container.innerHTML = '';
         
-        // ⭐ FIX: Use local time so the task doesn't reset at midnight
         const now = new Date();
         const year = now.getFullYear();
         const month = String(now.getMonth() + 1).padStart(2, '0');
         const day = String(now.getDate()).padStart(2, '0');
         const todayStr = `${year}-${month}-${day}`; 
 
-        // 2. Fetch user's watch history
         const historyQ = query(collection(db, 'watch_history'), where('uid', '==', currentUser.uid));
         const historySnap = await getDocs(historyQ);
         const allHistory = historySnap.docs.map(d => ({ id: d.id, ...d.data() }));
 
-        // 3. Fetch daily tasks
         const tasksQ = query(collection(db, 'daily_tasks'), where('uid', '==', currentUser.uid));
         const tasksSnap = await getDocs(tasksQ);
         const allTasks = tasksSnap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -344,18 +340,15 @@ async function loadTasks() {
                     if (pkgSnap.exists()) {
                         pkg = { ...pkg, ...pkgSnap.data() };
                     }
-                } catch (err) {
-                    console.warn("Package read failed. Using fallback.");
-                }
+                } catch (err) {}
             }
 
-            // ⭐ BULLETPROOF: Ensure videosPerDay is a valid number
             let safeVideosPerDay = Number(pkg.videosPerDay);
             if (isNaN(safeVideosPerDay) || safeVideosPerDay <= 0) {
                 safeVideosPerDay = 4;
             }
 
-            // ⭐ FIX: Collect ALL of today's tasks for this investment (handles legacy duplicates)
+            // ⭐ STRONG FIX: Aggregate today's tasks to handle any DB duplicates
             const todayTasks = allTasks
                 .filter(t => t.date === todayStr && t.investmentId === inv.id)
                 .sort((a, b) => {
@@ -369,8 +362,6 @@ async function loadTasks() {
             let allTaskIds = [];
 
             if (todayTasks.length > 0) {
-                // ⭐ FIX: Pick the task that already has the most history as primary.
-                // This keeps the player URL, the claim target, and the aggregate count aligned.
                 let bestTask = todayTasks[0];
                 let bestCount = -1;
                 for (const t of todayTasks) {
@@ -384,7 +375,6 @@ async function loadTasks() {
                 taskData = bestTask;
                 allTaskIds = todayTasks.map(t => t.id);
             } else {
-                // ⭐ FIX: Deterministic task ID prevents duplicate tasks on rapid double-load.
                 const deterministicId = `${currentUser.uid}_${inv.id}_${todayStr}`.replace(/[^a-zA-Z0-9_-]/g, '_');
                 const newTaskRef = doc(db, 'daily_tasks', deterministicId);
                 taskData = {
@@ -401,7 +391,6 @@ async function loadTasks() {
                 allTaskIds = [deterministicId];
             }
 
-            // ⭐ BULLETPROOF: Ensure task's own videosRequired is valid
             let taskRequired = Number(taskData.videosRequired);
             if (isNaN(taskRequired) || taskRequired <= 0) {
                 taskRequired = safeVideosPerDay;
@@ -414,9 +403,6 @@ async function loadTasks() {
                 hasWatchedAnchor = allHistory.some(h => h.movieId === anchorMovieId && h.investmentId === inv.id);
             }
 
-            // ⭐ FIX: Aggregate watched history across ALL of today's task IDs.
-            // Any legacy duplicate tasks' history is now included, so progress matches
-            // what the player has actually logged.
             const taskIdsSet = new Set(allTaskIds);
             const taskHistory = allHistory.filter(h => taskIdsSet.has(h.dailyTaskId));
             const watched = taskHistory.length; 
@@ -454,8 +440,6 @@ function renderTaskCard(container, inv, pkg, taskData, taskId, currentDay, ancho
     const progressPct = Math.min((watched / required) * 100, 100);
     const rewardAmount = pkg.dailyReward !== undefined ? pkg.dailyReward : (inv.dailyReward || 0);
 
-    // ⭐ FIX: Pass all today's task IDs to claim so history spread across legacy
-    // duplicate tasks is fully claimed in one shot.
     const allTaskIds = taskData.allTaskIds || [taskId];
     const taskIdsCsv = allTaskIds.join(',');
 
@@ -512,8 +496,6 @@ window.claimReward = async (invId, taskIdsCsv, rewardAmount, btn) => {
     btn.disabled = true;
 
     try {
-        // ⭐ FIX: Claim history across ALL of today's task IDs so legacy duplicate
-        // tasks don't leave unclaimed earnings behind.
         const taskIds = (taskIdsCsv || '').split(',').filter(Boolean);
         const idSet = new Set(taskIds);
 
@@ -535,6 +517,7 @@ window.claimReward = async (invId, taskIdsCsv, rewardAmount, btn) => {
             await updateDoc(hDoc.ref, { claimed: true, claimedAt: serverTimestamp() });
 
             const earnedMoney = hData.earnedMoney || 0;
+            // ⭐ FIXED: Fallback to 5 to perfectly match the Security Rules
             const earnedDiamonds = hData.earnedDiamonds || 5; 
             
             totalMoneyToAdd += earnedMoney;
@@ -542,14 +525,16 @@ window.claimReward = async (invId, taskIdsCsv, rewardAmount, btn) => {
 
             const walletSnap = await getDoc(walletRef);
             if (!walletSnap.exists()) {
-                await setDoc(walletRef, { balance: earnedMoney, diamonds: earnedDiamonds });
-            } else {
-                await updateDoc(walletRef, {
-                    balance: increment(earnedMoney),
-                    diamonds: increment(earnedDiamonds),
-                    lastHistoryId: hDoc.id
-                });
+                // ⭐ FIXED: Must create with 0,0 to pass Security Rules
+                await setDoc(walletRef, { balance: 0, diamonds: 0, updatedAt: serverTimestamp() });
             }
+            
+            // Now safely update the wallet
+            await updateDoc(walletRef, {
+                balance: increment(earnedMoney),
+                diamonds: increment(earnedDiamonds),
+                lastHistoryId: hDoc.id
+            });
         }
 
         alert(`🎉 Successfully claimed ${currencySymbol}${totalMoneyToAdd} and ${totalDiamondsToAdd} Diamonds!`);
