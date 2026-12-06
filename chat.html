@@ -14,20 +14,66 @@
                     document.documentElement.classList.add('light-mode');
                 }
             } catch(e) {}
+
+            /* ============================================================
+               ✅ KEYBOARD-PROOF LAYOUT
+               Tracks the *visual* viewport so the composer is pinned
+               right above the on-screen keyboard and never gets covered.
+               ============================================================ */
+            (function setupViewport() {
+                const vv = window.visualViewport;
+                let raf = 0;
+
+                function apply() {
+                    raf = 0;
+                    const h   = vv ? vv.height   : window.innerHeight;
+                    const top = vv ? vv.offsetTop : 0;
+                    document.documentElement.style.setProperty('--app-height', Math.round(h) + 'px');
+                    document.documentElement.style.setProperty('--app-top', Math.round(top) + 'px');
+                }
+                function schedule() { if (!raf) raf = requestAnimationFrame(apply); }
+
+                if (vv) {
+                    vv.addEventListener('resize', schedule);
+                    vv.addEventListener('scroll', schedule);
+                }
+                window.addEventListener('resize', schedule);
+                window.addEventListener('orientationchange', () => setTimeout(schedule, 200));
+                apply();
+
+                /* keep the conversation pinned to the bottom when the keyboard opens */
+                let t = null;
+                function kick() {
+                    clearTimeout(t);
+                    t = setTimeout(() => {
+                        if (typeof window.scrollToBottom === 'function') window.scrollToBottom();
+                    }, 80);
+                }
+                if (vv) vv.addEventListener('resize', kick);
+            })();
         })();
     </script>
 
     <style>
         :root {
-            --bg-surface: #0B141A;       
-            --chat-bg: #0B141A;          
+            --app-height: 100dvh;
+            --app-top: 0px;
+
+            --bg-surface: #0B141A;
+            --chat-bg: #0B141A;
             --text-primary: #FFFFFF;
             --text-secondary: #8696A0;
             --border-light: rgba(255, 255, 255, 0.08);
-            --msg-sent-bg: #005C4B;      
+            --msg-sent-bg: #005C4B;
             --msg-sent-text: #FFFFFF;
-            --msg-received-bg: #202C33;  
+            --msg-received-bg: #202C33;
             --msg-received-text: #FFFFFF;
+
+            --input-bg: #2A3942;
+            --accent: #00A884;
+            --accent-2: #00D6AE;
+            --danger: #ef4444;
+
             --default-wallpaper: url('data:image/svg+xml;utf8,<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="1.5"><circle cx="20" cy="20" r="5"/><path d="M50 10 l5 10 l-10 0 z"/><rect x="70" y="60" width="10" height="10" rx="2"/><path d="M10 80 q10 -10 20 0"/><circle cx="80" cy="20" r="3"/><path d="M30 60 l5 5 l-10 0 z"/><rect x="40" y="80" width="15" height="5" rx="2"/></g></svg>');
         }
 
@@ -37,31 +83,42 @@
             --text-primary: #000000;
             --text-secondary: #667781;
             --border-light: rgba(0, 0, 0, 0.08);
-            --msg-sent-bg: #D9FDD3;      
+            --msg-sent-bg: #D9FDD3;
             --msg-sent-text: #000000;
-            --msg-received-bg: #FFFFFF;  
+            --msg-received-bg: #FFFFFF;
             --msg-received-text: #000000;
+
+            --input-bg: #FFFFFF;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
 
-        /* ✅ THE CSS FIX: 100dvh handles the mobile keyboard automatically */
-        html, body { 
-            height: 100%; 
-            height: 100dvh; 
-            margin: 0; 
-            padding: 0; 
-            overflow: hidden; 
+        html, body {
+            height: 100%;
+            margin: 0; padding: 0;
+            overflow: hidden;
             overscroll-behavior: none;
         }
 
-        body { 
-            background-color: var(--chat-bg); 
-            color: var(--text-primary); 
-            display: flex; 
-            flex-direction: column;
+        body {
+            position: fixed;
+            inset: 0;
+            background-color: var(--chat-bg);
+            color: var(--text-primary);
             transition: background-color 0.3s, color 0.3s;
             width: 100%;
+        }
+
+        /* ===== App shell locked to the *visual* viewport ===== */
+        .app {
+            position: fixed;
+            left: 0; right: 0;
+            top: var(--app-top, 0px);
+            height: var(--app-height, 100dvh);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: var(--chat-bg);
         }
 
         .chat-header {
@@ -71,30 +128,30 @@
         }
         .back-btn { background: transparent; border: none; cursor: pointer; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; }
         .back-btn svg { width: 24px; height: 24px; fill: var(--text-primary); }
-        .chat-title-area { flex: 1; display: flex; align-items: center; gap: 12px; cursor: pointer; border-radius: 10px; }
+        .chat-title-area { flex: 1; display: flex; align-items: center; gap: 12px; cursor: pointer; border-radius: 10px; min-width: 0; }
         .chat-avatar-header {
-            width: 40px; height: 40px; border-radius: 50%; 
+            width: 40px; height: 40px; border-radius: 50%;
             background: var(--msg-received-bg); color: var(--text-primary);
             display: grid; place-items: center; font-weight: 900; font-size: 16px; overflow: hidden;
-            border: 1px solid var(--border-light);
+            border: 1px solid var(--border-light); flex-shrink: 0;
         }
         .chat-avatar-header img { width: 100%; height: 100%; object-fit: cover; }
-        .chat-title-text h3 { font-size: 16px; font-weight: 600; margin-bottom: 2px; }
+        .chat-title-text { min-width: 0; }
+        .chat-title-text h3 { font-size: 16px; font-weight: 600; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .chat-title-text p { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
-        .header-actions { display: flex; gap: 5px; }
+        .header-actions { display: flex; gap: 5px; flex-shrink: 0; }
         .icon-btn { background: transparent; border: none; cursor: pointer; padding: 8px; border-radius: 50%; }
         .icon-btn svg { width: 22px; height: 22px; fill: var(--text-primary); }
 
-        /* ✅ The Chat Screen grows to fill the remaining space */
-        #chat-screen { 
-            flex: 1; 
-            display: flex; 
-            flex-direction: column; 
-            min-height: 0; 
+        #chat-screen {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
             overflow: hidden;
             position: relative;
         }
-        
+
         .messages-container {
             flex: 1; overflow-y: auto; padding: 15px;
             display: flex; flex-direction: column; gap: 10px;
@@ -103,6 +160,8 @@
             background-size: 150px 150px;
             transition: background 0.3s;
             -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+            min-height: 0;
         }
 
         .date-divider {
@@ -116,7 +175,7 @@
         .message-row { display: flex; gap: 8px; align-items: flex-end; max-width: 85%; }
         .message-row.sent { align-self: flex-end; flex-direction: row-reverse; }
         .message-row.received { align-self: flex-start; flex-direction: row; }
-        
+
         .msg-avatar {
             width: 30px; height: 30px; border-radius: 50%; background: var(--msg-received-bg);
             display: grid; place-items: center; font-weight: 700; font-size: 14px;
@@ -125,10 +184,10 @@
         }
         .msg-avatar img { width: 100%; height: 100%; object-fit: cover; }
 
-        .msg-content { display: flex; flex-direction: column; position: relative; }
+        .msg-content { display: flex; flex-direction: column; position: relative; min-width: 0; }
         .message-row.sent .msg-content { align-items: flex-end; }
         .message-row.received .msg-content { align-items: flex-start; }
-        
+
         .message-sender { font-size: 12px; font-weight: 600; color: #53BDEB; margin-bottom: 2px; margin-left: 2px; }
 
         .message-text {
@@ -138,7 +197,7 @@
         }
         .message-row.sent .message-text { background: var(--msg-sent-bg); color: var(--msg-sent-text); border-radius: 16px 16px 0 16px; }
         .message-row.received .message-text { background: var(--msg-received-bg); color: var(--msg-received-text); border-radius: 16px 16px 16px 0; }
-        
+
         .message-image { max-width: 100%; max-height: 250px; border-radius: 12px; margin-bottom: 5px; border: 1px solid var(--border-light); cursor: pointer; object-fit: cover; }
 
         .voice-bubble { display: flex; align-items: center; gap: 10px; min-width: 240px; padding: 8px 12px !important; }
@@ -174,28 +233,180 @@
         html.light-mode .message-row.received .message-time,
         body.light-mode .message-row.received .message-time { color: #999; }
 
-        /* ✅ The Input area stays at the bottom, pushed up by the keyboard automatically */
+        /* ============================================================
+           ✅ COMPOSER  (my design, WhatsApp colours)
+           ============================================================ */
         .chat-input-area {
-            padding: 10px 15px; background: var(--bg-surface); 
-            display: flex; align-items: flex-end; gap: 8px; 
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            padding: 10px 12px;
             padding-bottom: max(10px, env(safe-area-inset-bottom));
-            z-index: 10; flex-shrink: 0;
+            background: var(--bg-surface);
+            border-top: 1px solid var(--border-light);
+            z-index: 10;
+            flex-shrink: 0;
             position: relative;
         }
-        .input-wrapper { flex: 1; background: #2A3942; border-radius: 20px; display: flex; align-items: center; padding: 5px 10px; transition: background 0.3s; }
-        html.light-mode .input-wrapper,
-        body.light-mode .input-wrapper { background: #FFFFFF; }
-        .chat-input { flex: 1; background: transparent; border: none; padding: 10px; color: var(--text-primary); font-size: 15px; outline: none; resize: none; }
-        .action-btn { width: 45px; height: 45px; border-radius: 50%; border: none; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; transition: transform 0.2s, background 0.2s; }
-        .action-btn:active { transform: scale(0.9); }
-        .attach-btn { background: transparent; }
+
+        .attach-btn {
+            width: 44px; height: 44px; flex: 0 0 auto;
+            border: 0; border-radius: 50%;
+            background: transparent;
+            display: grid; place-items: center;
+            cursor: pointer;
+            transition: background .18s ease, transform .15s ease;
+        }
+        .attach-btn:active { transform: scale(.9); }
         .attach-btn svg { width: 24px; height: 24px; fill: var(--text-secondary); }
-        .mic-btn { background: #00A884; }
-        .mic-btn svg { width: 22px; height: 22px; fill: #FFFFFF; }
-        .send-btn { background: #00A884; }
-        .send-btn svg { width: 20px; height: 20px; fill: #FFFFFF; }
-        .mic-btn.recording { background: var(--danger, #ef4444); animation: pulse 1s infinite; }
-        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+        /* --- Input shell --- */
+        .input-shell {
+            flex: 1;
+            min-width: 0;
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            min-height: 44px;
+            padding: 6px 16px;
+            background: var(--input-bg);
+            border: 1.5px solid transparent;
+            border-radius: 22px;
+            transition: border-color .2s ease, background .2s ease;
+        }
+        .input-shell:focus-within { border-color: var(--accent); }
+        .input-shell.recording {
+            border-color: var(--danger);
+            background: rgba(239, 68, 68, 0.08);
+        }
+
+        .chat-input {
+            flex: 1;
+            min-width: 0;
+            min-height: 24px;
+            max-height: 120px;
+            padding: 5px 0;
+            background: transparent;
+            border: 0;
+            outline: 0;
+            resize: none;
+            font-family: inherit;
+            font-size: 15px;
+            line-height: 1.4;
+            color: var(--text-primary);
+            overflow-y: auto;
+            scrollbar-width: none;
+            -webkit-appearance: none;
+            transition: opacity .15s ease;
+        }
+        .chat-input::-webkit-scrollbar { display: none; }
+        .chat-input::placeholder { color: var(--text-secondary); }
+
+        /* --- Recording overlay --- */
+        .recording-bar {
+            position: absolute;
+            left: 16px;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: none;
+            align-items: center;
+            gap: 10px;
+            pointer-events: none;
+        }
+        .input-shell.recording .recording-bar { display: flex; }
+        .input-shell.recording .chat-input { opacity: 0; }
+
+        .rec-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: var(--danger);
+            animation: blink 1s ease-in-out infinite;
+            flex: 0 0 auto;
+        }
+        .rec-time {
+            font-size: 14px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            color: var(--danger);
+            min-width: 38px;
+        }
+        .rec-wave { display: flex; align-items: center; gap: 2px; height: 20px; flex: 1; overflow: hidden; }
+        .rec-wave i {
+            display: block; width: 3px; border-radius: 2px;
+            background: var(--danger);
+            animation: wave 1s ease-in-out infinite;
+        }
+        .rec-wave i:nth-child(1){ animation-delay:-.9s } .rec-wave i:nth-child(2){ animation-delay:-.7s }
+        .rec-wave i:nth-child(3){ animation-delay:-.5s } .rec-wave i:nth-child(4){ animation-delay:-.3s }
+        .rec-wave i:nth-child(5){ animation-delay:-.8s } .rec-wave i:nth-child(6){ animation-delay:-.6s }
+        .rec-wave i:nth-child(7){ animation-delay:-.4s } .rec-wave i:nth-child(8){ animation-delay:-.2s }
+        .rec-wave i:nth-child(9){ animation-delay:-.75s } .rec-wave i:nth-child(10){ animation-delay:-.55s }
+        .rec-wave i:nth-child(11){ animation-delay:-.35s } .rec-wave i:nth-child(12){ animation-delay:-.15s }
+
+        .rec-cancel {
+            pointer-events: auto;
+            flex: 0 0 auto;
+            width: 26px; height: 26px;
+            border: 0; border-radius: 50%;
+            display: grid; place-items: center;
+            background: rgba(239, 68, 68, 0.18);
+            color: var(--danger);
+            cursor: pointer;
+            font-size: 13px;
+            line-height: 1;
+        }
+        .rec-cancel:active { transform: scale(.9); }
+
+        /* --- The morphing mic ⇄ arrow button --- */
+        .morph-btn {
+            position: relative;
+            width: 46px; height: 46px;
+            flex: 0 0 auto;
+            border: 0; border-radius: 50%;
+            display: grid; place-items: center;
+            color: #fff;
+            cursor: pointer;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            box-shadow: 0 6px 16px rgba(0, 168, 132, .38);
+            transition: transform .16s cubic-bezier(.2,.9,.3,1.2),
+                        box-shadow .2s ease,
+                        background .25s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .morph-btn:active { transform: scale(.9); }
+        .morph-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+        .icon-wrap { position: relative; width: 22px; height: 22px; display: block; }
+        .icon {
+            position: absolute; inset: 0;
+            width: 22px; height: 22px;
+            transition: opacity .16s ease, transform .24s cubic-bezier(.2,.9,.3,1.3);
+            will-change: transform, opacity;
+        }
+        .icon--mic { opacity: 1; transform: scale(1) rotate(0deg); }
+        .icon--arrow { opacity: 0; transform: scale(.35) rotate(-50deg); }
+
+        /* typing (or recording) → arrow */
+        .morph-btn.is-send .icon--mic { opacity: 0; transform: scale(.35) rotate(50deg); }
+        .morph-btn.is-send .icon--arrow { opacity: 1; transform: scale(1) rotate(0deg); }
+
+        .morph-btn.is-recording {
+            background: linear-gradient(135deg, #ff5f6d, #ff2d55);
+            box-shadow: 0 0 0 0 rgba(255, 77, 94, .55);
+            animation: pulseRing 1.4s ease-out infinite;
+        }
+
+        @keyframes wave { 0%,100% { height: 5px; } 50% { height: 18px; } }
+        @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
+        @keyframes pulseRing {
+            0%   { box-shadow: 0 0 0 0 rgba(255,77,94,.55); }
+            70%  { box-shadow: 0 0 0 14px rgba(255,77,94,0); }
+            100% { box-shadow: 0 0 0 0 rgba(255,77,94,0); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+        }
 
         #image-viewer { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.95); z-index: 9999; justify-content: center; align-items: center; }
         #image-viewer.active { display: flex; }
@@ -205,6 +416,8 @@
     </style>
 </head>
 <body>
+
+<div class="app">
 
     <header class="chat-header">
         <button class="back-btn" onclick="history.back()">
@@ -231,566 +444,690 @@
         <div class="messages-container" id="messages-container">
             <div class="date-divider">Today</div>
         </div>
-        
+
         <div class="chat-input-area">
-            <button class="action-btn attach-btn" onclick="document.getElementById('image-upload').click()">
+            <button class="attach-btn" type="button" aria-label="Attach image"
+                    onclick="document.getElementById('image-upload').click()">
                 <svg viewBox="0 0 24 24"><path d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5c0-1.38 1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z"/></svg>
             </button>
             <input type="file" id="image-upload" accept="image/*" hidden onchange="uploadImage(this)">
-            
-            <div class="input-wrapper">
-                <!-- ✅ ADDED onfocus with a 100ms delay to allow the keyboard to open first -->
-                <input type="text" id="chat-input" class="chat-input" placeholder="Message" oninput="toggleSendButton()" onkeypress="handleEnter(event)" onfocus="setTimeout(scrollToBottom, 100)">
+
+            <div class="input-shell" id="inputShell">
+                <textarea
+                    id="chat-input"
+                    class="chat-input"
+                    rows="1"
+                    placeholder="Message"
+                    enterkeyhint="send"
+                    autocomplete="off"
+                    spellcheck="true"
+                    aria-label="Message"></textarea>
+
+                <div class="recording-bar" id="recordingBar" aria-hidden="true">
+                    <span class="rec-dot"></span>
+                    <span class="rec-time" id="recTime">0:00</span>
+                    <span class="rec-wave" aria-hidden="true">
+                        <i></i><i></i><i></i><i></i><i></i><i></i>
+                        <i></i><i></i><i></i><i></i><i></i><i></i>
+                    </span>
+                    <button class="rec-cancel" id="recCancel" type="button" aria-label="Cancel recording">✕</button>
+                </div>
             </div>
-            
-            <button class="action-btn mic-btn" id="mic-btn" onclick="toggleRecording()">
-                <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
-            </button>
-            
-            <button class="action-btn send-btn" id="send-btn" onclick="sendMessage()" style="display: none;">
-                <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+
+            <button class="morph-btn" id="actionBtn" type="button" aria-label="Record voice note">
+                <span class="icon-wrap">
+                    <!-- Microphone -->
+                    <svg class="icon icon--mic" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="9" y="2" width="6" height="12" rx="3"/>
+                        <path d="M5 11a7 7 0 0 0 14 0"/>
+                        <line x1="12" y1="18" x2="12" y2="22"/>
+                        <line x1="8" y1="22" x2="16" y2="22"/>
+                    </svg>
+                    <!-- Send arrow -->
+                    <svg class="icon icon--arrow" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2.4"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="12" y1="19" x2="12" y2="5"/>
+                        <polyline points="5 12 12 5 19 12"/>
+                    </svg>
+                </span>
             </button>
         </div>
     </section>
 
-    <div id="image-viewer" onclick="closeImageViewer()">
-        <button class="close-viewer" onclick="closeImageViewer()">
-            <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
-        </button>
-        <img id="viewer-img" src="" alt="Full screen image" onclick="event.stopPropagation()">
-    </div>
+</div>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
-        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
-        import { getFirestore, collection, doc, getDoc, setDoc, addDoc, query, where, limit, onSnapshot, serverTimestamp, getDocs, runTransaction } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+<div id="image-viewer" onclick="closeImageViewer()">
+    <button class="close-viewer" onclick="closeImageViewer()">
+        <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+    </button>
+    <img id="viewer-img" src="" alt="Full screen image" onclick="event.stopPropagation()">
+</div>
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
-            authDomain: "jakipot.firebaseapp.com",
-            projectId: "jakipot",
-            storageBucket: "jakipot.firebasestorage.app",
-            messagingSenderId: "396191754293",
-            appId: "1:396191754293:web:5b11a11d82e773d19ee97c"
-        };
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
+    import { getFirestore, collection, doc, getDoc, setDoc, addDoc, query, where, limit, onSnapshot, serverTimestamp, getDocs, runTransaction } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
-        const CLOUDINARY = { cloudName: 'jakipot', uploadPreset: 'jakipot_unsigned' };
-        const MAX_FILE_SIZE = 5 * 1024 * 1024;
+    const firebaseConfig = {
+        apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
+        authDomain: "jakipot.firebaseapp.com",
+        projectId: "jakipot",
+        storageBucket: "jakipot.firebasestorage.app",
+        messagingSenderId: "396191754293",
+        appId: "1:396191754293:web:5b11a11d82e773d19ee97c"
+    };
 
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
+    const CLOUDINARY = { cloudName: 'jakipot', uploadPreset: 'jakipot_unsigned' };
+    const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
-        // Apply Theme & Background
-        function applyPreferences() {
-            if (localStorage.getItem('mychat_theme') === 'light') {
-                document.documentElement.classList.add('light-mode');
-                document.body.classList.add('light-mode');
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    /* ---------- DOM refs ---------- */
+    const inputEl      = document.getElementById('chat-input');
+    const inputShell   = document.getElementById('inputShell');
+    const actionBtn    = document.getElementById('actionBtn');
+    const recordingBar = document.getElementById('recordingBar');
+    const recTimeEl    = document.getElementById('recTime');
+    const recCancelBtn = document.getElementById('recCancel');
+    const messagesEl   = document.getElementById('messages-container');
+
+    const MAX_TEXTAREA_HEIGHT = 120;
+
+    /* ---------- Theme & wallpaper ---------- */
+    function applyPreferences() {
+        if (localStorage.getItem('mychat_theme') === 'light') {
+            document.documentElement.classList.add('light-mode');
+            document.body.classList.add('light-mode');
+        }
+        const wpBg = localStorage.getItem('mychat_wallpaper_bg');
+        const wpColor = localStorage.getItem('mychat_wallpaper_color');
+        if (messagesEl) {
+            if (wpBg) {
+                messagesEl.style.backgroundImage = wpBg;
+                messagesEl.style.backgroundSize = wpBg.includes('data:image') ? '150px 150px' : 'cover';
+                messagesEl.style.backgroundPosition = 'center';
             }
-            const wpBg = localStorage.getItem('mychat_wallpaper_bg');
-            const wpColor = localStorage.getItem('mychat_wallpaper_color');
-            const chatContainer = document.querySelector('.messages-container');
-            if (chatContainer) {
-                if (wpBg) {
-                    chatContainer.style.backgroundImage = wpBg;
-                    chatContainer.style.backgroundSize = wpBg.includes('data:image') ? '150px 150px' : 'cover';
-                    chatContainer.style.backgroundPosition = 'center';
-                }
-                if (wpColor) {
-                    chatContainer.style.backgroundColor = wpColor;
-                }
-            }
+            if (wpColor) messagesEl.style.backgroundColor = wpColor;
         }
-        applyPreferences();
+    }
+    applyPreferences();
 
-        // ✅ Fixed Scroll Logic (Safely scrolls to bottom without breaking layout)
-        window.scrollToBottom = () => {
-            const c = document.getElementById('messages-container');
-            if (c) c.scrollTop = c.scrollHeight;
-        };
+    /* ---------- Scroll helper ---------- */
+    window.scrollToBottom = () => {
+        if (messagesEl) messagesEl.scrollTop = messagesEl.scrollHeight;
+    };
 
-        let audioCtx;
-        function playSound(type) {
-            if (localStorage.getItem('mychat_sound') === '0') return;
-            try {
-                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                if (type === 'sent') {
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(800, audioCtx.currentTime);
-                    osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.05);
-                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
-                    osc.start(); osc.stop(audioCtx.currentTime + 0.1);
-                } else {
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(400, audioCtx.currentTime);
-                    osc.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + 0.05);
-                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
-                    osc.start(); osc.stop(audioCtx.currentTime + 0.15);
-                }
-            } catch (e) { }
-        }
-
-        let currentUser = null;
-        let currentUserData = null;
-        let activeRoomId = null;
-        let isGroupChat = false;
-        let otherUid = null; 
-        let lastMessageId = null; 
-
-        let mediaRecorder;
-        let audioChunks = [];
-        let isRecording = false;
-        let lastMessageTime = 0;
-
-        const urlParams = new URLSearchParams(window.location.search);
-        activeRoomId = urlParams.get('roomId');
-        let chatName = urlParams.get('name') || 'Chat';
-        
-        if (!activeRoomId) {
-            window.location.replace('dashboard.html');
-        } else {
-            isGroupChat = !activeRoomId.startsWith('private_');
-            // ✅ Instantly show the name from URL to prevent "Loading..." stuck screen
-            document.getElementById('header-name').innerText = chatName;
-            document.getElementById('header-avatar').innerText = chatName.charAt(0).toUpperCase();
-        }
-
-        window.toggleSendButton = () => {
-            const text = document.getElementById('chat-input').value.trim();
-            const micBtn = document.getElementById('mic-btn');
-            const sendBtn = document.getElementById('send-btn');
-            if (text.length > 0) {
-                micBtn.style.display = 'none';
-                sendBtn.style.display = 'grid';
+    /* ---------- Sound ---------- */
+    let audioCtx;
+    function playSound(type) {
+        if (localStorage.getItem('mychat_sound') === '0') return;
+        try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            if (type === 'sent') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.05);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.1);
             } else {
-                micBtn.style.display = 'grid';
-                sendBtn.style.display = 'none';
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + 0.05);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.15);
             }
-        };
+        } catch (e) { }
+    }
 
-        window.openImageViewer = (url) => {
-            document.getElementById('viewer-img').src = url;
-            document.getElementById('image-viewer').classList.add('active');
-        };
+    /* ---------- State ---------- */
+    let currentUser = null;
+    let currentUserData = null;
+    let activeRoomId = null;
+    let isGroupChat = false;
+    let otherUid = null;
+    let lastMessageId = null;
 
-        window.closeImageViewer = () => {
-            document.getElementById('image-viewer').classList.remove('active');
-            setTimeout(() => { document.getElementById('viewer-img').src = ''; }, 300);
-        };
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let isRecording = false;
+    let cancelRecording = false;
+    let recTicker = null;
+    let recStartedAt = 0;
+    let lastMessageTime = 0;
 
-        async function ensureChatMembership() {
-            if (!currentUser || !activeRoomId) return;
-            try {
-                const memberRef = doc(db, 'chat_group_members', `${currentUser.uid}_${activeRoomId}`);
-                const snap = await getDoc(memberRef);
+    const urlParams = new URLSearchParams(window.location.search);
+    activeRoomId = urlParams.get('roomId');
+    let chatName = urlParams.get('name') || 'Chat';
+
+    if (!activeRoomId) {
+        window.location.replace('dashboard.html');
+    } else {
+        isGroupChat = !activeRoomId.startsWith('private_');
+        document.getElementById('header-name').innerText = chatName;
+        document.getElementById('header-avatar').innerText = chatName.charAt(0).toUpperCase();
+    }
+
+    /* ============================================================
+       ✅ COMPOSER LOGIC — mic ⇄ arrow
+       ============================================================ */
+    function hasText() {
+        return inputEl.value.trim().length > 0;
+    }
+
+    function syncButton() {
+        const showArrow = hasText() || isRecording;
+
+        actionBtn.classList.toggle('is-send', showArrow);
+        actionBtn.classList.toggle('is-recording', isRecording);
+        inputShell.classList.toggle('recording', isRecording);
+
+        actionBtn.setAttribute(
+            'aria-label',
+            isRecording ? 'Send voice note'
+            : hasText()  ? 'Send message'
+            : 'Record voice note'
+        );
+    }
+
+    function autoGrow() {
+        inputEl.style.height = 'auto';
+        inputEl.style.height = Math.min(inputEl.scrollHeight, MAX_TEXTAREA_HEIGHT) + 'px';
+    }
+
+    function resetInput() {
+        inputEl.value = '';
+        inputEl.style.height = 'auto';
+        autoGrow();
+        syncButton();
+    }
+
+    function fmtDuration(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return m + ':' + String(s).padStart(2, '0');
+    }
+
+    inputEl.addEventListener('input', () => {
+        autoGrow();
+        syncButton();           // <-- typing instantly flips mic → arrow
+    });
+
+    inputEl.addEventListener('focus', () => {
+        setTimeout(() => { window.scrollToBottom(); }, 120);
+    });
+
+    inputEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+            e.preventDefault();
+            if (hasText()) window.sendMessage();
+        }
+        if (e.key === 'Escape' && isRecording) window.stopRecording(false);
+    });
+
+    actionBtn.addEventListener('click', () => {
+        if (isRecording)          { window.stopRecording(true); return; }  // send voice note
+        if (hasText())            { window.sendMessage();       return; }  // send text
+        window.startRecording();                                            // record
+    });
+
+    recCancelBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        window.stopRecording(false);
+    });
+
+    /* ---------- Recording ---------- */
+    window.startRecording = async () => {
+        if (isRecording) return;
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            mediaRecorder = new MediaRecorder(stream);
+            audioChunks = [];
+            cancelRecording = false;
+
+            mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
+
+            mediaRecorder.onstop = () => {
+                stream.getTracks().forEach(t => t.stop());
+                if (cancelRecording) { cancelRecording = false; audioChunks = []; return; }
+                uploadVoiceNote();
+            };
+
+            mediaRecorder.start();
+            isRecording = true;
+            recStartedAt = Date.now();
+            recTimeEl.textContent = '0:00';
+            recordingBar.setAttribute('aria-hidden', 'false');
+
+            recTicker = setInterval(() => {
+                recTimeEl.textContent = fmtDuration(Math.floor((Date.now() - recStartedAt) / 1000));
+            }, 250);
+
+            syncButton();
+        } catch (err) {
+            alert('Microphone denied: ' + err.message);
+        }
+    };
+
+    window.stopRecording = (send) => {
+        if (!isRecording || !mediaRecorder) return;
+
+        cancelRecording = !send;
+        isRecording = false;
+        clearInterval(recTicker);
+        recTicker = null;
+        recordingBar.setAttribute('aria-hidden', 'true');
+
+        try { mediaRecorder.stop(); } catch (e) {}
+
+        syncButton();
+    };
+
+    async function uploadVoiceNote() {
+        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+        audioChunks = [];
+
+        if (audioBlob.size > MAX_FILE_SIZE) { alert('Voice too long (max 5MB).'); return; }
+        if (audioBlob.size < 1000) return;
+
+        const file = new File([audioBlob], 'voice.webm', { type: 'audio/webm' });
+        messagesEl.innerHTML += `<div class="message-row sent"><div class="msg-content"><div class="message-text" style="opacity:.7;">Uploading voice…</div></div></div>`;
+        window.scrollToBottom();
+
+        try {
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('upload_preset', CLOUDINARY.uploadPreset);
+
+            const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY.cloudName}/auto/upload`, { method: 'POST', body: formData });
+            const data = await res.json();
+            if (!data.secure_url) throw new Error('Upload failed');
+
+            await addDoc(collection(db, 'chat_messages'), {
+                groupId: activeRoomId,
+                uid: currentUser.uid,
+                senderName: currentUserData?.fullName || 'User',
+                senderPic: currentUserData?.profilePicUrl || '',
+                messageType: 'voice',
+                voiceNoteUrl: data.secure_url,
+                timestamp: serverTimestamp()
+            });
+            playSound('sent');
+            updateLastMessage('🎤 Voice message');
+        } catch (err) {
+            console.error(err);
+            alert('Voice send failed: ' + err.message);
+        }
+    }
+
+    /* ---------- Image viewer ---------- */
+    window.openImageViewer = (url) => {
+        document.getElementById('viewer-img').src = url;
+        document.getElementById('image-viewer').classList.add('active');
+    };
+
+    window.closeImageViewer = () => {
+        document.getElementById('image-viewer').classList.remove('active');
+        setTimeout(() => { document.getElementById('viewer-img').src = ''; }, 300);
+    };
+
+    /* ---------- Firestore helpers ---------- */
+    async function ensureChatMembership() {
+        if (!currentUser || !activeRoomId) return;
+        try {
+            const memberRef = doc(db, 'chat_group_members', `${currentUser.uid}_${activeRoomId}`);
+            const snap = await getDoc(memberRef);
+            if (!snap.exists()) {
+                await setDoc(memberRef, {
+                    uid: currentUser.uid,
+                    groupId: activeRoomId,
+                    joinedAt: serverTimestamp()
+                });
+            }
+        } catch (e) { console.warn('ensureChatMembership:', e); }
+    }
+
+    async function ensureChatGroupDoc() {
+        if (!currentUser || !activeRoomId || isGroupChat) return;
+        if (!otherUid) return;
+
+        try {
+            const groupRef = doc(db, 'chat_groups', activeRoomId);
+            await runTransaction(db, async (t) => {
+                const snap = await t.get(groupRef);
                 if (!snap.exists()) {
-                    await setDoc(memberRef, {
-                        uid: currentUser.uid,
-                        groupId: activeRoomId,
-                        joinedAt: serverTimestamp()
+                    t.set(groupRef, {
+                        name: chatName || 'Private Chat',
+                        avatarUrl: '',
+                        createdBy: currentUser.uid,
+                        type: 'private',
+                        members: [currentUser.uid, otherUid],
+                        uids: [currentUser.uid, otherUid],
+                        lastMessage: '',
+                        lastMessageTime: serverTimestamp(),
+                        createdAt: serverTimestamp()
                     });
                 }
-            } catch (e) { console.warn('ensureChatMembership:', e); }
+            });
+        } catch (e) {
+            console.warn('ensureChatGroupDoc:', e);
+        }
+    }
+
+    async function updateLastMessage(preview) {
+        if (!activeRoomId) return;
+        try {
+            await setDoc(doc(db, 'chat_groups', activeRoomId), {
+                lastMessage: preview,
+                lastMessageTime: serverTimestamp()
+            }, { merge: true });
+        } catch (e) {
+            console.warn('updateLastMessage:', e);
+        }
+    }
+
+    /* ---------- Auth ---------- */
+    onAuthStateChanged(auth, async (user) => {
+        if (!user) { window.location.replace('login.html'); return; }
+        currentUser = user;
+
+        localStorage.setItem(`read_${activeRoomId}`, Date.now());
+
+        if (!isGroupChat) {
+            const uids = activeRoomId.replace('private_', '').split('_');
+            otherUid = uids.find(id => id !== currentUser.uid);
         }
 
-        async function ensureChatGroupDoc() {
-            if (!currentUser || !activeRoomId || isGroupChat) return;
-            
-            // ✅ Safety check: If otherUid is missing, don't crash
-            if (!otherUid) return;
+        document.getElementById('header-status').innerText = isGroupChat ? 'Group Chat' : 'Online';
 
-            try {
-                const groupRef = doc(db, 'chat_groups', activeRoomId);
-                await runTransaction(db, async (t) => {
-                    const snap = await t.get(groupRef);
-                    if (!snap.exists()) {
-                        t.set(groupRef, {
-                            name: chatName || 'Private Chat',
-                            avatarUrl: '',
-                            createdBy: currentUser.uid,
-                            type: 'private',
-                            members: [currentUser.uid, otherUid],
-                            uids: [currentUser.uid, otherUid],
-                            lastMessage: '',
-                            lastMessageTime: serverTimestamp(),
-                            createdAt: serverTimestamp()
-                        });
-                    }
-                });
-            } catch (e) {
-                console.warn('ensureChatGroupDoc:', e);
-            }
+        try {
+            const myDoc = await getDoc(doc(db, 'users', user.uid));
+            if (myDoc.exists()) currentUserData = myDoc.data();
+        } catch (e) {}
+
+        ensureChatMembership();
+        ensureChatGroupDoc();
+
+        if (isGroupChat) {
+            onSnapshot(doc(db, 'chat_groups', activeRoomId), (groupDoc) => {
+                if (groupDoc.exists()) {
+                    const data = groupDoc.data();
+                    const newName = data.name || chatName;
+                    document.getElementById('header-name').innerText = newName;
+                    const avatarEl = document.getElementById('header-avatar');
+                    if (data.avatarUrl) avatarEl.innerHTML = `<img src="${data.avatarUrl}" alt="Group">`;
+                    else avatarEl.innerText = newName.charAt(0).toUpperCase();
+                }
+            });
+        } else if (otherUid) {
+            onSnapshot(doc(db, 'users', otherUid), (otherDoc) => {
+                if (otherDoc.exists()) {
+                    const data = otherDoc.data();
+                    const avatarEl = document.getElementById('header-avatar');
+                    if (data.profilePicUrl) avatarEl.innerHTML = `<img src="${data.profilePicUrl}" alt="Avatar">`;
+                    else avatarEl.innerText = (data.fullName || chatName).charAt(0).toUpperCase();
+                    if (data.fullName) document.getElementById('header-name').innerText = data.fullName;
+                }
+            });
         }
 
-        async function updateLastMessage(preview) {
-            if (!activeRoomId) return;
-            try {
-                await setDoc(doc(db, 'chat_groups', activeRoomId), {
-                    lastMessage: preview,
-                    lastMessageTime: serverTimestamp()
-                }, { merge: true });
-            } catch (e) {
-                console.warn('updateLastMessage:', e);
+        loadMessages();
+    });
+
+    window.viewProfile = () => {
+        if (isGroupChat) window.location.href = `group.html?roomId=${activeRoomId}`;
+        else if (otherUid) window.location.href = `friend.html?uid=${otherUid}`;
+    };
+
+    /* ---------- Voice playback ---------- */
+    function formatTime(seconds) {
+        if (isNaN(seconds)) return '0:00';
+        const m = Math.floor(seconds / 60);
+        const s = Math.floor(seconds % 60);
+        return `${m}:${s.toString().padStart(2, '0')}`;
+    }
+
+    window.playVoice = function(btn) {
+        const container = btn.closest('.voice-bubble');
+        const audio = container.querySelector('audio');
+        const fill = container.querySelector('.voice-progress-fill');
+        const thumb = container.querySelector('.voice-progress-thumb');
+        const timeText = container.querySelector('.voice-time-text');
+        const playIcon = btn.querySelector('svg');
+
+        document.querySelectorAll('.voice-bubble audio').forEach(a => {
+            if (a !== audio && !a.paused) {
+                a.pause();
+                const otherBtn = a.closest('.voice-bubble').querySelector('.voice-play-btn');
+                otherBtn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`;
             }
-        }
-
-        onAuthStateChanged(auth, async (user) => {
-            if (!user) { window.location.replace('login.html'); return; }
-            currentUser = user;
-
-            // Clear unread badge
-            localStorage.setItem(`read_${activeRoomId}`, Date.now());
-
-            if (!isGroupChat) {
-                const uids = activeRoomId.replace('private_', '').split('_');
-                otherUid = uids.find(id => id !== currentUser.uid);
-            }
-
-            // Set status to online immediately
-            document.getElementById('header-status').innerText = isGroupChat ? 'Group Chat' : 'Online';
-
-            // Fetch current user's data ONCE
-            try {
-                const myDoc = await getDoc(doc(db, 'users', user.uid));
-                if (myDoc.exists()) currentUserData = myDoc.data();
-            } catch (e) {}
-
-            // Ensure group docs exist
-            ensureChatMembership();
-            ensureChatGroupDoc();
-
-            // Listen to Header Updates
-            if (isGroupChat) {
-                onSnapshot(doc(db, 'chat_groups', activeRoomId), (groupDoc) => {
-                    if (groupDoc.exists()) {
-                        const data = groupDoc.data();
-                        const newName = data.name || chatName; 
-                        document.getElementById('header-name').innerText = newName;
-                        const avatarEl = document.getElementById('header-avatar');
-                        if (data.avatarUrl) avatarEl.innerHTML = `<img src="${data.avatarUrl}" alt="Group">`;
-                        else avatarEl.innerText = newName.charAt(0).toUpperCase();
-                    }
-                });
-            } else if (otherUid) {
-                onSnapshot(doc(db, 'users', otherUid), (otherDoc) => {
-                    if (otherDoc.exists()) {
-                        const data = otherDoc.data();
-                        const avatarEl = document.getElementById('header-avatar');
-                        if (data.profilePicUrl) avatarEl.innerHTML = `<img src="${data.profilePicUrl}" alt="Avatar">`;
-                        else avatarEl.innerText = (data.fullName || chatName).charAt(0).toUpperCase();
-                        if (data.fullName) document.getElementById('header-name').innerText = data.fullName;
-                    }
-                });
-            }
-            
-            loadMessages();
         });
 
-        window.viewProfile = () => {
-            if (isGroupChat) window.location.href = `group.html?roomId=${activeRoomId}`;
-            else if (otherUid) window.location.href = `friend.html?uid=${otherUid}`;
-        };
-
-        function formatTime(seconds) {
-            if (isNaN(seconds)) return '0:00';
-            const m = Math.floor(seconds / 60);
-            const s = Math.floor(seconds % 60);
-            return `${m}:${s.toString().padStart(2, '0')}`;
+        if (audio.paused) {
+            audio.play().catch(e => console.log(e));
+            playIcon.innerHTML = `<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>`;
+        } else {
+            audio.pause();
+            playIcon.innerHTML = `<path d="M8 5v14l11-7z"/>`;
         }
 
-        window.playVoice = function(btn) {
-            const container = btn.closest('.voice-bubble');
-            const audio = container.querySelector('audio');
-            const fill = container.querySelector('.voice-progress-fill');
-            const thumb = container.querySelector('.voice-progress-thumb');
-            const timeText = container.querySelector('.voice-time-text');
-            const playIcon = btn.querySelector('svg');
-
-            document.querySelectorAll('.voice-bubble audio').forEach(a => {
-                if (a !== audio && !a.paused) {
-                    a.pause();
-                    const otherBtn = a.closest('.voice-bubble').querySelector('.voice-play-btn');
-                    otherBtn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`;
-                }
-            });
-
-            if (audio.paused) {
-                audio.play().catch(e => console.log(e));
-                playIcon.innerHTML = `<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>`;
-            } else {
-                audio.pause();
-                playIcon.innerHTML = `<path d="M8 5v14l11-7z"/>`;
+        audio.ontimeupdate = () => {
+            if (audio.duration) {
+                const pct = (audio.currentTime / audio.duration) * 100;
+                fill.style.width = pct + '%';
+                thumb.style.left = `calc(${pct}% - 5px)`;
+                timeText.innerText = formatTime(audio.currentTime);
             }
-
-            audio.ontimeupdate = () => {
-                if (audio.duration) {
-                    const pct = (audio.currentTime / audio.duration) * 100;
-                    fill.style.width = pct + '%';
-                    thumb.style.left = `calc(${pct}% - 5px)`;
-                    timeText.innerText = formatTime(audio.currentTime);
-                }
-            };
-
-            audio.onended = () => {
-                playIcon.innerHTML = `<path d="M8 5v14l11-7z"/>`;
-                fill.style.width = '0%';
-                thumb.style.left = '0px';
-                timeText.innerText = formatTime(audio.duration);
-            };
         };
 
-        function loadMessages() {
-            const container = document.getElementById('messages-container');
+        audio.onended = () => {
+            playIcon.innerHTML = `<path d="M8 5v14l11-7z"/>`;
+            fill.style.width = '0%';
+            thumb.style.left = '0px';
+            timeText.innerText = formatTime(audio.duration);
+        };
+    };
 
-            const q = query(
-                collection(db, 'chat_messages'),
-                where('groupId', '==', activeRoomId),
-                limit(50)
-            );
+    /* ---------- Messages ---------- */
+    function loadMessages() {
+        const container = messagesEl;
 
-            onSnapshot(q, (snapshot) => {
-                const msgs = [];
-                snapshot.forEach(docSnap => {
-                    const m = docSnap.data();
-                    const time = m.timestamp?.toMillis?.() || m.createdAt?.toMillis?.() || 0;
-                    msgs.push({ ...m, _time: time, _id: docSnap.id });
-                });
-                msgs.sort((a, b) => a._time - b._time);
+        const q = query(
+            collection(db, 'chat_messages'),
+            where('groupId', '==', activeRoomId),
+            limit(50)
+        );
 
-                if (msgs.length > 0) {
-                    localStorage.setItem(`read_${activeRoomId}`, Date.now());
-                    const last = msgs[msgs.length - 1];
-                    if (lastMessageId && last._id !== lastMessageId && last.uid !== currentUser.uid) {
-                        playSound('receive');
-                    }
-                    lastMessageId = last._id;
+        onSnapshot(q, (snapshot) => {
+            const msgs = [];
+            snapshot.forEach(docSnap => {
+                const m = docSnap.data();
+                const time = m.timestamp?.toMillis?.() || m.createdAt?.toMillis?.() || 0;
+                msgs.push({ ...m, _time: time, _id: docSnap.id });
+            });
+            msgs.sort((a, b) => a._time - b._time);
+
+            if (msgs.length > 0) {
+                localStorage.setItem(`read_${activeRoomId}`, Date.now());
+                const last = msgs[msgs.length - 1];
+                if (lastMessageId && last._id !== lastMessageId && last.uid !== currentUser.uid) {
+                    playSound('receive');
                 }
+                lastMessageId = last._id;
+            }
 
-                container.innerHTML = '<div class="date-divider">Today</div>';
+            container.innerHTML = '<div class="date-divider">Today</div>';
 
-                if (msgs.length === 0) {
-                    container.innerHTML += `<div style="text-align: center; color: var(--text-secondary); margin-top: 20px;">No messages yet. Say hi! 👋</div>`;
-                    return;
-                }
+            if (msgs.length === 0) {
+                container.innerHTML += `<div style="text-align: center; color: var(--text-secondary); margin-top: 20px;">No messages yet. Say hi! 👋</div>`;
+                return;
+            }
 
-                msgs.forEach(msg => {
-                    const isSent = msg.uid === currentUser.uid;
-                    const timeStr = msg._time ? new Date(msg._time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
-                    
-                    let contentHtml = '';
-                    let avatarHtml = '';
-                    let senderNameHtml = '';
-                    
-                    let senderPic = msg.senderPic || null;
-                    let senderName = msg.senderName || 'User';
-                    let avatarInitial = senderName.charAt(0).toUpperCase();
+            msgs.forEach(msg => {
+                const isSent = msg.uid === currentUser.uid;
+                const timeStr = msg._time ? new Date(msg._time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
 
-                    let innerAvatar = senderPic 
-                        ? `<img src="${senderPic}" alt="A">` 
-                        : `<div style="background:#00A884;color:#FFF;font-weight:bold;font-size:16px;display:grid;place-items:center;width:100%;height:100%;">${avatarInitial}</div>`;
+                let contentHtml = '';
+                let avatarHtml = '';
+                let senderNameHtml = '';
 
-                    if (msg.messageType === 'image') {
-                        contentHtml = `<img src="${msg.imageUrl}" class="message-image" onclick="openImageViewer('${msg.imageUrl}')">`;
-                        if (!isSent) {
-                            avatarHtml = `<div class="msg-avatar">${senderPic ? `<img src="${senderPic}">` : avatarInitial}</div>`;
-                            if (isGroupChat) senderNameHtml = `<div class="message-sender">${senderName}</div>`;
-                        }
-                    } else if (msg.messageType === 'voice') {
-                        contentHtml = `
-                            <div class="message-text voice-bubble">
-                                <div class="voice-avatar">
-                                    ${innerAvatar}
-                                    <div class="mic-icon">
-                                        <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
-                                    </div>
-                                </div>
-                                <button class="voice-play-btn" onclick="playVoice(this)">
-                                    <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                                </button>
-                                <div class="voice-progress">
-                                    <div class="voice-progress-track">
-                                        <div class="voice-progress-fill"></div>
-                                        <div class="voice-progress-thumb"></div>
-                                    </div>
-                                </div>
-                                <div class="voice-time-text">0:00</div>
-                                <audio src="${msg.voiceNoteUrl}" preload="metadata"></audio>
-                            </div>
-                        `;
-                        if (!isSent && isGroupChat) senderNameHtml = `<div class="message-sender">${senderName}</div>`;
-                    } else {
-                        contentHtml = `<div class="message-text">${msg.textContent}</div>`;
-                        if (!isSent) {
-                            avatarHtml = `<div class="msg-avatar">${senderPic ? `<img src="${senderPic}">` : avatarInitial}</div>`;
-                            if (isGroupChat) senderNameHtml = `<div class="message-sender">${senderName}</div>`;
-                        }
+                let senderPic = msg.senderPic || null;
+                let senderName = msg.senderName || 'User';
+                let avatarInitial = senderName.charAt(0).toUpperCase();
+
+                let innerAvatar = senderPic
+                    ? `<img src="${senderPic}" alt="A">`
+                    : `<div style="background:#00A884;color:#FFF;font-weight:bold;font-size:16px;display:grid;place-items:center;width:100%;height:100%;">${avatarInitial}</div>`;
+
+                if (msg.messageType === 'image') {
+                    contentHtml = `<img src="${msg.imageUrl}" class="message-image" onclick="openImageViewer('${msg.imageUrl}')">`;
+                    if (!isSent) {
+                        avatarHtml = `<div class="msg-avatar">${senderPic ? `<img src="${senderPic}">` : avatarInitial}</div>`;
+                        if (isGroupChat) senderNameHtml = `<div class="message-sender">${senderName}</div>`;
                     }
-
-                    const checkMarks = isSent ? `<svg viewBox="0 0 16 15" width="14" height="14" fill="#53BDEB"><path d="M15.01 3.316l-.478-.372a.365.365 0 0 0-.51.063L8.666 9.879a.32.32 0 0 1-.484.033l-.358-.325a.319.319 0 0 0-.484.032l-.378.483a.418.418 0 0 0 .036.541l1.32 1.266c.143.14.361.125.484-.033l6.272-8.048a.366.366 0 0 0-.064-.512zm-4.1 0l-.478-.372a.365.365 0 0 0-.51.063L4.566 9.879a.32.32 0 0 1-.484.033L1.891 7.769a.366.366 0 0 0-.515.006l-.423.433a.364.364 0 0 0 .006.514l3.258 3.185c.143.14.361.125.484-.033l6.272-8.048a.365.365 0 0 0-.063-.51z"/></svg>` : '';
-
-                    container.innerHTML += `
-                        <div class="message-row ${isSent ? 'sent' : 'received'}">
-                            ${avatarHtml}
-                            <div class="msg-content">
-                                ${senderNameHtml}
-                                ${contentHtml}
-                                <div class="message-time">
-                                    ${timeStr} ${checkMarks}
+                } else if (msg.messageType === 'voice') {
+                    contentHtml = `
+                        <div class="message-text voice-bubble">
+                            <div class="voice-avatar">
+                                ${innerAvatar}
+                                <div class="mic-icon">
+                                    <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
                                 </div>
                             </div>
+                            <button class="voice-play-btn" onclick="playVoice(this)">
+                                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                            </button>
+                            <div class="voice-progress">
+                                <div class="voice-progress-track">
+                                    <div class="voice-progress-fill"></div>
+                                    <div class="voice-progress-thumb"></div>
+                                </div>
+                            </div>
+                            <div class="voice-time-text">0:00</div>
+                            <audio src="${msg.voiceNoteUrl}" preload="metadata"></audio>
                         </div>
                     `;
-                });
-                scrollToBottom();
-            }, (error) => {
-                console.error("Message listener error:", error);
-                container.innerHTML = `<div style="color:#ef4444; padding:20px; text-align:center; font-size:13px;">
-                    ⚠️ Could not load messages.<br>
-                    <small style="color:var(--text-secondary);">${error.message}</small>
-                </div>`;
+                    if (!isSent && isGroupChat) senderNameHtml = `<div class="message-sender">${senderName}</div>`;
+                } else {
+                    contentHtml = `<div class="message-text">${msg.textContent}</div>`;
+                    if (!isSent) {
+                        avatarHtml = `<div class="msg-avatar">${senderPic ? `<img src="${senderPic}">` : avatarInitial}</div>`;
+                        if (isGroupChat) senderNameHtml = `<div class="message-sender">${senderName}</div>`;
+                    }
+                }
+
+                const checkMarks = isSent ? `<svg viewBox="0 0 16 15" width="14" height="14" fill="#53BDEB"><path d="M15.01 3.316l-.478-.372a.365.365 0 0 0-.51.063L8.666 9.879a.32.32 0 0 1-.484.033l-.358-.325a.319.319 0 0 0-.484.032l-.378.483a.418.418 0 0 0 .036.541l1.32 1.266c.143.14.361.125.484-.033l6.272-8.048a.366.366 0 0 0-.064-.512zm-4.1 0l-.478-.372a.365.365 0 0 0-.51.063L4.566 9.879a.32.32 0 0 1-.484.033L1.891 7.769a.366.366 0 0 0-.515.006l-.423.433a.364.364 0 0 0 .006.514l3.258 3.185c.143.14.361.125.484-.033l6.272-8.048a.365.365 0 0 0-.063-.51z"/></svg>` : '';
+
+                container.innerHTML += `
+                    <div class="message-row ${isSent ? 'sent' : 'received'}">
+                        ${avatarHtml}
+                        <div class="msg-content">
+                            ${senderNameHtml}
+                            ${contentHtml}
+                            <div class="message-time">
+                                ${timeStr} ${checkMarks}
+                            </div>
+                        </div>
+                    </div>
+                `;
             });
+            window.scrollToBottom();
+        }, (error) => {
+            console.error("Message listener error:", error);
+            container.innerHTML = `<div style="color:#ef4444; padding:20px; text-align:center; font-size:13px;">
+                ⚠️ Could not load messages.<br>
+                <small style="color:var(--text-secondary);">${error.message}</small>
+            </div>`;
+        });
+    }
+
+    /* ---------- Send text ---------- */
+    window.sendMessage = async () => {
+        const text = inputEl.value.trim();
+        if (!text || !currentUser) return;
+
+        const now = Date.now();
+        if (now - lastMessageTime < 500) return;
+        lastMessageTime = now;
+
+        resetInput();
+
+        try {
+            await addDoc(collection(db, 'chat_messages'), {
+                groupId: activeRoomId,
+                uid: currentUser.uid,
+                senderName: currentUserData?.fullName || 'User',
+                senderPic: currentUserData?.profilePicUrl || '',
+                messageType: 'text',
+                textContent: text,
+                timestamp: serverTimestamp()
+            });
+            playSound('sent');
+        } catch (error) {
+            console.error("Message send FAILED:", error);
+            alert("Failed to send: " + error.message + "\n\nTry refreshing if this keeps happening.");
+            inputEl.value = text;
+            autoGrow();
+            syncButton();
+            return;
         }
 
-        window.sendMessage = async () => {
-            const input = document.getElementById('chat-input');
-            const text = input.value.trim();
-            if (!text || !currentUser) return;
+        updateLastMessage(text);
+    };
 
-            const now = Date.now();
-            if (now - lastMessageTime < 500) return;
-            lastMessageTime = now;
+    window.toggleSendButton = syncButton; // backwards compatibility
 
-            input.value = '';
-            window.toggleSendButton(); 
+    /* ---------- Send image ---------- */
+    window.uploadImage = async (input) => {
+        const file = input.files[0];
+        if (!file || !currentUser) return;
+        if (file.size > MAX_FILE_SIZE) { alert("Max 5MB"); return; }
 
-            try {
-                await addDoc(collection(db, 'chat_messages'), {
-                    groupId: activeRoomId,
-                    uid: currentUser.uid,
-                    senderName: currentUserData?.fullName || 'User',
-                    senderPic: currentUserData?.profilePicUrl || '',
-                    messageType: 'text',
-                    textContent: text,
-                    timestamp: serverTimestamp()
-                });
-                playSound('sent');
-            } catch (error) {
-                console.error("Message send FAILED:", error);
-                alert("Failed to send: " + error.message + "\n\nTry refreshing if this keeps happening.");
-                input.value = text;
-                window.toggleSendButton();
-                return;
-            }
+        messagesEl.innerHTML += `<div class="message-row sent"><div class="msg-content"><div class="message-text" style="opacity:0.7;">Uploading image...</div></div></div>`;
+        window.scrollToBottom();
 
-            updateLastMessage(text);
-        };
+        try {
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('upload_preset', CLOUDINARY.uploadPreset);
 
-        window.handleEnter = (e) => { if (e.key === 'Enter') sendMessage(); };
+            const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY.cloudName}/image/upload`, { method: 'POST', body: formData });
+            const data = await res.json();
 
-        window.uploadImage = async (input) => {
-            const file = input.files[0];
-            if (!file || !currentUser) return;
-            if (file.size > MAX_FILE_SIZE) { alert("Max 5MB"); return; }
-            
-            const container = document.getElementById('messages-container');
-            container.innerHTML += `<div class="message-row sent"><div class="msg-content"><div class="message-text" style="opacity:0.7;">Uploading image...</div></div></div>`;
-            scrollToBottom();
+            if (!data.secure_url) throw new Error(data.error?.message || 'Upload failed');
 
-            try {
-                const formData = new FormData();
-                formData.append('file', file);
-                formData.append('upload_preset', CLOUDINARY.uploadPreset);
+            await addDoc(collection(db, 'chat_messages'), {
+                groupId: activeRoomId,
+                uid: currentUser.uid,
+                senderName: currentUserData?.fullName || 'User',
+                senderPic: currentUserData?.profilePicUrl || '',
+                messageType: 'image',
+                imageUrl: data.secure_url,
+                timestamp: serverTimestamp()
+            });
+            playSound('sent');
+            updateLastMessage('📷 Image');
+        } catch (err) {
+            console.error(err);
+            alert('Image send failed: ' + err.message);
+        }
+        input.value = '';
+    };
 
-                const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY.cloudName}/image/upload`, { method: 'POST', body: formData });
-                const data = await res.json();
-
-                if (!data.secure_url) throw new Error(data.error?.message || 'Upload failed');
-
-                await addDoc(collection(db, 'chat_messages'), {
-                    groupId: activeRoomId,
-                    uid: currentUser.uid,
-                    senderName: currentUserData?.fullName || 'User',
-                    senderPic: currentUserData?.profilePicUrl || '',
-                    messageType: 'image',
-                    imageUrl: data.secure_url,
-                    timestamp: serverTimestamp()
-                });
-                playSound('sent');
-                updateLastMessage('📷 Image');
-            } catch (err) {
-                console.error(err);
-                alert('Image send failed: ' + err.message);
-            }
-            input.value = '';
-        };
-
-        window.toggleRecording = async () => {
-            if (isRecording) {
-                mediaRecorder.stop();
-                isRecording = false;
-                document.getElementById('mic-btn').classList.remove('recording');
-                return;
-            }
-
-            try {
-                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                mediaRecorder = new MediaRecorder(stream);
-                audioChunks = [];
-
-                mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
-                
-                mediaRecorder.onstop = async () => {
-                    stream.getTracks().forEach(t => t.stop());
-
-                    const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
-                    if (audioBlob.size > MAX_FILE_SIZE) { alert("Voice too long."); return; }
-                    if (audioBlob.size < 1000) return;
-
-                    const file = new File([audioBlob], "voice.webm", { type: 'audio/webm' });
-                    const container = document.getElementById('messages-container');
-                    container.innerHTML += `<div class="message-row sent"><div class="msg-content"><div class="message-text" style="opacity:0.7;">Uploading voice...</div></div></div>`;
-                    scrollToBottom();
-
-                    try {
-                        const formData = new FormData();
-                        formData.append('file', file);
-                        formData.append('upload_preset', CLOUDINARY.uploadPreset);
-
-                        const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY.cloudName}/auto/upload`, { method: 'POST', body: formData });
-                        const data = await res.json();
-
-                        if (!data.secure_url) throw new Error('Upload failed');
-
-                        await addDoc(collection(db, 'chat_messages'), {
-                            groupId: activeRoomId,
-                            uid: currentUser.uid,
-                            senderName: currentUserData?.fullName || 'User',
-                            senderPic: currentUserData?.profilePicUrl || '',
-                            messageType: 'voice',
-                            voiceNoteUrl: data.secure_url,
-                            timestamp: serverTimestamp()
-                        });
-                        playSound('sent');
-                        updateLastMessage('🎤 Voice message');
-                    } catch (err) {
-                        console.error(err);
-                        alert('Voice send failed: ' + err.message);
-                    }
-                };
-
-                mediaRecorder.start();
-                isRecording = true;
-                document.getElementById('mic-btn').classList.add('recording');
-            } catch (err) {
-                alert('Microphone denied: ' + err.message);
-            }
-        };
-    </script>
+    /* ---------- Init ---------- */
+    autoGrow();
+    syncButton();
+    window.scrollToBottom();
+</script>
 </body>
 </html>
