@@ -203,7 +203,7 @@ input[type="range"].timeline::-webkit-slider-thumb{
 .spinner.show{display:block;}
 @keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg);}}
 
-/* ⭐ NEW UP NEXT CARD LOCATION STYLES */
+/* ⭐ UP NEXT CARD STYLES */
 .up-next-overlay{
   background:var(--bg-card);
   border:1px solid var(--border);
@@ -441,7 +441,6 @@ input[type="range"].timeline::-webkit-slider-thumb{
 </header>
 
 <main>
-  <!-- GOLD LIMIT ALERT (Hidden by default) -->
   <div id="dailyLimitAlert" class="daily-limit-alert">
     <div class="alert-icon">🏆</div>
     <h2>Daily Limit Reached</h2>
@@ -508,7 +507,7 @@ input[type="range"].timeline::-webkit-slider-thumb{
 
   <div class="movie-info" id="movieInfoBlock">
     
-    <!-- ⭐ SWAPPED: Up Next card is now placed here, above the balance cards -->
+    <!-- ⭐ UP NEXT CARD (Above wallets) -->
     <div class="up-next-overlay" id="upNextOverlay" onclick="playNextVideo()">
       <img class="un-thumb" id="upNextThumb" src="" alt="">
       <div class="un-info">
@@ -573,7 +572,6 @@ import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, collection, query, where, getDocs, limit, addDoc, updateDoc, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
-/* ⭐ Currency Module ⭐ */
 import { formatZMWPrice, warmupCurrency, setCurrency } from "./currency.js";
 warmupCurrency();
 
@@ -592,7 +590,6 @@ initializeAppCheck(app, { provider: new ReCaptchaV3Provider('6LdTwQsuAAAAAITxU1u
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-/* =============== DOM refs =============== */
 const video = document.getElementById('videoElement');
 const spinner = document.getElementById('spinner');
 const prePlayOverlay = document.getElementById('prePlayOverlay');
@@ -607,23 +604,19 @@ const pauseIcon = document.getElementById('pauseIcon');
 const errorOverlay = document.getElementById('errorOverlay');
 const upNextOverlay = document.getElementById('upNextOverlay');
 
-/* =============== URL params =============== */
 const urlParams = new URLSearchParams(window.location.search);
 const taskId = urlParams.get('taskId') || null;
 const investmentId = urlParams.get('investmentId') || null;
 const isTaskMode = !!(taskId && investmentId);
 
-/* =============== STATE =============== */
 let currentUser = null;
 let currentMovie = null;
 let nextVideoData = null;
 
-/* Balances */
 let currentMoneyBalance = 0;
 let currentDiamondBalance = 0;
 let userCurrency = 'ZMW';
 
-/* Free-mode counters */
 const FREE_VIDEOS_PER_DAY = 2;
 const FREE_DIAMONDS_PER_VIDEO = 5;
 let videosWatchedToday = 0;
@@ -631,25 +624,17 @@ let sessionKey = null;
 let firestoreLimitHit = false;
 let freeUnclaimedInFirestore = 0;
 
-/* Task-mode reward per video */
 let taskRewardMoney = 0;
 let taskVideosRequired = 4;
 let currentTaskVideoIndex = 0;
 
-/* Seek-prevention state */
 let maxWatchedTime = 0;
 let videoEnded = false;
-
-/* Double-count prevention */
 let currentVideoCounted = false;
 let navigatedAway = false;
-
-/* Up-next countdown */
 let nextVideoTriggered = false;
 let countdownTriggered = false;
 let countdownTimer = null;
-
-/* Controls */
 let hideControlsTimer = null;
 
 function showError(msg) {
@@ -810,7 +795,6 @@ async function initPlayer() {
             return;
           }
 
-          // Fetch next video for the "Up Next" overlay in Task Mode
           nextVideoData = await getRandomFreeMovie(currentMovie.id);
 
           if (investmentId) {
@@ -919,7 +903,6 @@ async function logTaskVideoCompletion() {
   currentVideoCounted = true;
 
   try {
-    // ⭐ FIXED: Removed 'existing.empty' check. Every time a video ends, it counts!
     await addDoc(collection(db, 'watch_history'), {
       uid: currentUser.uid,
       movieId: currentMovie.id,
@@ -1009,7 +992,6 @@ video.addEventListener('timeupdate', () => {
     timelineProgress.style.width = pct + '%';
     timeDisplay.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
 
-    // ⭐ Don't show "Up Next" if this is the last task video
     const isLastTaskVideo = isTaskMode && (currentTaskVideoIndex >= taskVideosRequired - 1);
     
     const shouldShowUpNext = nextVideoData && !isLastTaskVideo && (
@@ -1025,7 +1007,6 @@ video.addEventListener('timeupdate', () => {
         document.getElementById('upNextThumb').src = nextVideoData.thumbnail || '';
         document.getElementById('upNextTitle').textContent = nextVideoData.title || 'Next Video';
         
-        // ⭐ Update label to show task progress
         if (isTaskMode) {
            document.getElementById('upNextLabel').textContent = `TASK VIDEO ${currentTaskVideoIndex + 2} OF ${taskVideosRequired}`;
         } else {
@@ -1121,13 +1102,20 @@ window.toggleFullscreen = () => {
   else document.exitFullscreen();
 };
 
+// ⭐ FIXED: Instantly logs history the moment video ends, before countdown finishes
 video.addEventListener('ended', async () => {
   videoEnded = true;
   maxWatchedTime = video.duration;
   spinner.classList.remove('show');
   customControls.classList.add('hide');
   
-  if (currentVideoCounted) return;
+  if (!currentVideoCounted) {
+      if (isTaskMode) {
+          await logTaskVideoCompletion();
+      } else {
+          await countFreeVideoIfNeeded();
+      }
+  }
   
   await playNextVideo();
 });
@@ -1142,21 +1130,18 @@ function loadNextVideoInPlace(movie) {
   countdownTriggered = false;
   if (countdownTimer) clearInterval(countdownTimer);
 
-  // Reset UI Overlays
   upNextOverlay.classList.remove('show');
   document.getElementById('upNextTimer').textContent = '';
   document.getElementById('upNextTitle').textContent = '';
   document.getElementById('upNextThumb').src = '';
   document.getElementById('btnClaim').classList.remove('show');
 
-  // Update Movie Info
   prePlayTitle.textContent = currentMovie.title || 'Untitled';
   document.getElementById('infoTitle').textContent = currentMovie.title || 'Untitled';
   document.getElementById('infoDesc').textContent = currentMovie.description || 'No description available.';
   document.getElementById('catBadge').textContent = (currentMovie.category || 'General').toUpperCase();
   prePlayOverlay.style.backgroundImage = `url('${currentMovie.thumbnail || ''}')`;
 
-  // Load and Auto-Play
   video.src = currentMovie.videoUrl;
   video.load();
   
@@ -1181,8 +1166,7 @@ window.playNextVideo = async () => {
   if (countdownTimer) clearInterval(countdownTimer);
 
   if (isTaskMode) {
-      await logTaskVideoCompletion();
-      
+      // Check if they reached the required videos
       try {
           const hq = query(
             collection(db, 'watch_history'), 
@@ -1192,7 +1176,6 @@ window.playNextVideo = async () => {
           const hs = await getDocs(hq);
           const watchedCount = hs.docs.length;
 
-          // If they reached the required videos (e.g., 4/4), stop and send to Tasks page
           if (watchedCount >= taskVideosRequired) {
             window.location.href = 'tasks.html';
             return;
@@ -1202,8 +1185,6 @@ window.playNextVideo = async () => {
           return;
       }
   } else {
-      await countFreeVideoIfNeeded();
-
       if (videosWatchedToday >= FREE_VIDEOS_PER_DAY) {
         upNextOverlay.classList.remove('show');
         try { video.pause(); } catch(_) {}

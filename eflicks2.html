@@ -375,12 +375,13 @@ const db = getFirestore(app);
  * STATE
  * ================================================================ */
 let currentUser = null;
-let allMovies = [];
+let allMovies = [];         // The daily 50 movies for displaying
+let allSystemMovies = [];   // All valid movies for searching
 let heroMovies = [];
 let heroIndex = 0;
 let heroInterval = null;
 let activeCategory = 'trending';
-let userHasActivePackage = false; // ⭐ Tracks if user bought a package
+let userHasActivePackage = false; 
 
 /* ================================================================
  * HELPERS
@@ -390,7 +391,8 @@ function getDailySeed() {
   return `${now.getUTCFullYear()}-${String(now.getUTCMonth()+1).padStart(2,'0')}-${String(now.getUTCDate()).padStart(2,'0')}`;
 }
 
-function getDailyHeroMovies(movies) {
+// ⭐ Daily Rotation: Shuffles deterministically based on today's date
+function getDailyShuffledMovies(movies, limit) {
   let seed = getDailySeed();
   let hash = 0;
   for (let i = 0; i < seed.length; i++) hash = Math.imul(31, hash) + seed.charCodeAt(i) | 0;
@@ -405,7 +407,7 @@ function getDailyHeroMovies(movies) {
     const j = Math.floor(rand() * (i + 1));
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
-  return shuffled.slice(0, 5);
+  return shuffled.slice(0, limit);
 }
 
 function getAccessType(movie) {
@@ -451,24 +453,34 @@ onAuthStateChanged(auth, async (user) => {
     const invSnap = await getDocs(invQ);
     userHasActivePackage = invSnap.docs.some(d => d.data().status === 'active');
 
-    // 2. Fetch Movies
+    // 2. Fetch Movies (Increased limit to handle up to 500 uploads)
     const q = query(
       collection(db, 'watch_movies'),
       where('status', '==', 'published'),
-      limit(150)
+      limit(500)
     );
     const snap = await getDocs(q);
     const fetched = snap.docs.map(d => ({ id: d.id, ...d.data() }));
 
     // Hide anchor/package-holding movies
-    allMovies = fetched.filter(m => {
+    let validMovies = fetched.filter(m => {
       const isAnchor = m.type === 'anchor' || m.packageId;
       return !isAnchor;
     });
 
-    allMovies.sort((a, b) =>
+    validMovies.sort((a, b) =>
       (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0)
     );
+
+    allSystemMovies = validMovies;
+
+    // ⭐ DAILY ROTATION: Only display 50 movies per day
+    const DAILY_LIMIT = 50;
+    if (allSystemMovies.length > DAILY_LIMIT) {
+      allMovies = getDailyShuffledMovies(allSystemMovies, DAILY_LIMIT);
+    } else {
+      allMovies = allSystemMovies;
+    }
 
     document.getElementById('skeletonContainer').style.display = 'none';
 
@@ -497,7 +509,8 @@ onAuthStateChanged(auth, async (user) => {
  * HERO
  * ================================================================ */
 function renderHero() {
-  heroMovies = getDailyHeroMovies(allMovies);
+  // Pick 5 from the daily 50
+  heroMovies = getDailyShuffledMovies(allMovies, 5);
   if (heroMovies.length === 0) return;
 
   const banner = document.getElementById('heroBanner');
@@ -648,7 +661,7 @@ function buildCard(movie) {
 }
 
 /* ================================================================
- * SEARCH
+ * SEARCH (Searches ALL uploaded movies, not just today's 50)
  * ================================================================ */
 const searchInput = document.getElementById('searchInput');
 const searchResultsContainer = document.getElementById('searchResultsContainer');
@@ -671,7 +684,8 @@ searchInput.addEventListener('input', (e) => {
   searchResultsContainer.classList.add('show');
   searchResultsContainer.innerHTML = '';
 
-  const results = allMovies.filter(m =>
+  // ⭐ Search through allSystemMovies so they can find ANY uploaded movie
+  const results = allSystemMovies.filter(m =>
     (m.title || '').toLowerCase().includes(q) ||
     (m.category || '').toLowerCase().includes(q) ||
     (m.description || '').toLowerCase().includes(q)

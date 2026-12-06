@@ -310,7 +310,13 @@ async function loadTasks() {
         }
 
         container.innerHTML = '';
-        const todayStr = new Date().toISOString().split('T')[0]; 
+        
+        // ⭐ FIX: Use local time so the task doesn't reset at midnight
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const todayStr = `${year}-${month}-${day}`; 
 
         // 2. Fetch user's watch history
         const historyQ = query(collection(db, 'watch_history'), where('uid', '==', currentUser.uid));
@@ -343,10 +349,10 @@ async function loadTasks() {
                 }
             }
 
-            // ⭐ BULLETPROOF: Ensure videosPerDay is a valid number (never 0 or NaN)
+            // ⭐ BULLETPROOF: Ensure videosPerDay is a valid number
             let safeVideosPerDay = Number(pkg.videosPerDay);
             if (isNaN(safeVideosPerDay) || safeVideosPerDay <= 0) {
-                safeVideosPerDay = 4; // Fallback to 4
+                safeVideosPerDay = 4;
             }
 
             const todayTasks = allTasks.filter(t => t.date === todayStr && t.investmentId === inv.id);
@@ -365,7 +371,7 @@ async function loadTasks() {
                     investmentId: inv.id,
                     packageId: inv.packageId,
                     date: todayStr,
-                    videosRequired: safeVideosPerDay, // ⭐ Use safe number
+                    videosRequired: safeVideosPerDay, 
                     status: 'pending',
                     createdAt: serverTimestamp()
                 };
@@ -399,7 +405,7 @@ async function loadTasks() {
             const currentDay = Math.min(diffDays, pkg.durationDays || 1);
 
             renderTaskCard(container, inv, pkg, {
-                videosRequired: taskRequired, // ⭐ Pass safe number
+                videosRequired: taskRequired,
                 videosClaimed: watched,
                 status: isClaimed ? 'claimed' : 'pending'
             }, taskId, currentDay, anchorMovieId, hasWatchedAnchor);
@@ -415,7 +421,7 @@ async function loadTasks() {
 
 function renderTaskCard(container, inv, pkg, taskData, taskId, currentDay, anchorMovieId, hasWatchedAnchor) {
     const watched = taskData.videosClaimed || 0;
-    const required = taskData.videosRequired || 4; // ⭐ Default to 4 if somehow undefined
+    const required = taskData.videosRequired || 4;
     const isClaimed = taskData.status === 'claimed';
     const progressPct = Math.min((watched / required) * 100, 100);
     const rewardAmount = pkg.dailyReward !== undefined ? pkg.dailyReward : (inv.dailyReward || 0);
@@ -466,7 +472,6 @@ window.goToPlayer = (taskId, invId, anchorMovieId, hasWatchedAnchor) => {
     }
 };
 
-// ⭐ FIXED CLAIM LOGIC: Forces exactly 5 diamonds per video
 window.claimReward = async (invId, taskId, rewardAmount, btn) => {
     if (!btn) return;
     const originalText = btn.innerText;
@@ -490,12 +495,10 @@ window.claimReward = async (invId, taskId, rewardAmount, btn) => {
             const hData = hDoc.data();
             if (hData.claimed === true) continue;
 
-            // Mark history as claimed
             await updateDoc(hDoc.ref, { claimed: true, claimedAt: serverTimestamp() });
 
-            // ⭐ CRITICAL FIX: Force exactly 5 diamonds per video regardless of what's in the database
             const earnedMoney = hData.earnedMoney || 0;
-            const earnedDiamonds = 5; // 5 diamonds per video
+            const earnedDiamonds = 5; 
             
             totalMoneyToAdd += earnedMoney;
             totalDiamondsToAdd += earnedDiamonds;
