@@ -37,20 +37,83 @@
         .header-title { font-size: 16px; font-weight: 900; color: var(--text-white); letter-spacing: 1.5px; text-transform: uppercase; }
         .wallet-balance { font-size: 14px; font-weight: 800; color: var(--gold); background: var(--bg-elevated); padding: 6px 12px; border-radius: 20px; border: 1px solid rgba(251,191,36,0.3); }
 
-        .content-area { flex: 1; padding: 20px; overflow-y: auto; padding-bottom: 50px; }
-        .section-title { font-size: 14px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; }
-        .tx-count { font-size: 11px; font-weight: 700; color: var(--cyan); background: rgba(0, 217, 255, 0.1); padding: 3px 10px; border-radius: 10px; }
+        /* =========================================
+           TABS NAVIGATION
+           ========================================= */
+        .tabs-container {
+            display: flex;
+            gap: 8px;
+            padding: 15px 20px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            background: var(--bg-deep);
+            border-bottom: 1px solid var(--border-light);
+        }
+        .tabs-container::-webkit-scrollbar { display: none; }
 
+        .tab-btn {
+            position: relative;
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: rgba(0, 217, 255, 0.15);
+            color: var(--cyan);
+            border-color: rgba(0, 217, 255, 0.3);
+        }
+
+        /* Red Notification Dot */
+        .noti-dot {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            width: 10px;
+            height: 10px;
+            background: var(--danger);
+            border-radius: 50%;
+            border: 2px solid var(--bg-deep);
+            display: none;
+            animation: pulse-dot 1.5s infinite;
+        }
+        .noti-dot.show { display: block; }
+
+        @keyframes pulse-dot {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            50% { transform: scale(1.2); box-shadow: 0 0 0 4px rgba(239, 68, 68, 0); }
+        }
+
+        .content-area { flex: 1; padding: 20px; overflow-y: auto; padding-bottom: 50px; }
+        
         .history-list { display: flex; flex-direction: column; gap: 10px; }
 
         .tx-card {
             background: var(--bg-card); border: 1px solid var(--border-light);
             border-radius: 12px; padding: 15px; display: flex; justify-content: space-between; align-items: center;
-            transition: border-color 0.2s;
+            transition: border-color 0.2s; position: relative;
         }
         .tx-card:hover { border-color: rgba(0, 217, 255, 0.3); }
 
-        .tx-left { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+        /* Dot on individual transaction */
+        .tx-unread-indicator {
+            position: absolute;
+            top: 15px;
+            left: 10px;
+            width: 6px;
+            height: 6px;
+            background: var(--danger);
+            border-radius: 50%;
+        }
+
+        .tx-left { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; padding-left: 10px; }
         .tx-title { font-size: 14px; font-weight: 800; color: var(--text-white); display: flex; align-items: center; gap: 8px; }
         .tx-title-icon { font-size: 16px; }
         .tx-date { font-size: 11px; font-weight: 600; color: var(--text-muted); }
@@ -83,7 +146,6 @@
             color: #fca5a5; padding: 15px; border-radius: 10px; font-size: 13px; font-weight: 600;
             text-align: center; line-height: 1.5;
         }
-
     </style>
 </head>
 <body>
@@ -96,11 +158,27 @@
         <div class="wallet-balance" id="wallet-balance">Loading...</div>
     </header>
 
-    <main class="content-area">
-        <div class="section-title">
-            <span>All Transactions</span>
-            <span class="tx-count" id="tx-count">0</span>
+    <!-- ✅ TABS FOR SEPARATION -->
+    <div class="tabs-container">
+        <div class="tab-btn active" id="tab-all" onclick="switchTab('all')">
+            All
+            <div class="noti-dot" id="dot-all"></div>
         </div>
+        <div class="tab-btn" id="tab-deposit" onclick="switchTab('deposit')">
+            Deposits
+            <div class="noti-dot" id="dot-deposit"></div>
+        </div>
+        <div class="tab-btn" id="tab-withdrawal" onclick="switchTab('withdrawal')">
+            Withdrawals
+            <div class="noti-dot" id="dot-withdrawal"></div>
+        </div>
+        <div class="tab-btn" id="tab-other" onclick="switchTab('other')">
+            Others
+            <div class="noti-dot" id="dot-other"></div>
+        </div>
+    </div>
+
+    <main class="content-area">
         <div class="history-list" id="history-list">
             <div class="loader-wrap"><div class="spinner"></div></div>
         </div>
@@ -129,6 +207,15 @@
         let currencySymbol = 'K';
         let allTransactions = [];
         let unsubscribeHistory = null;
+        let currentTab = 'all';
+        
+        // Store last viewed timestamps per tab to manage the red dots
+        let lastViewed = {
+            all: parseInt(localStorage.getItem('history_viewed_all') || "0"),
+            deposit: parseInt(localStorage.getItem('history_viewed_deposit') || "0"),
+            withdrawal: parseInt(localStorage.getItem('history_viewed_withdrawal') || "0"),
+            other: parseInt(localStorage.getItem('history_viewed_other') || "0")
+        };
 
         const CURRENCY_MAP = {
             'ZMW': 'K', 'USD': '$', 'NGN': '₦', 'EUR': '€', 'GBP': '£', 
@@ -138,56 +225,64 @@
             'PKR': '₨', 'BDT': '৳'
         };
 
-        // Comprehensive Transaction Type Mapping
         const TYPE_LABELS = {
-            // Deposits & Withdrawals
-            'deposit': { label: 'Deposit', icon: '💰' },
-            'withdrawal': { label: 'Withdrawal', icon: '🏦' },
-            'withdrawal_refund': { label: 'Withdrawal Refund', icon: '↩️' },
+            'deposit': { label: 'Deposit', icon: '💰', category: 'deposit' },
+            'withdrawal': { label: 'Withdrawal', icon: '🏦', category: 'withdrawal' },
+            'withdrawal_refund': { label: 'Withdrawal Refund', icon: '↩️', category: 'withdrawal' },
             
-            // Investments
-            'investment': { label: 'Plan Investment', icon: '📈' },
-            'invest_buy': { label: 'Plan Investment', icon: '📈' },
-            'invest_claim': { label: 'Investment Claim', icon: '💎' },
-            'payout': { label: 'Investment Payout', icon: '💎' },
+            'investment': { label: 'Plan Investment', icon: '📈', category: 'other' },
+            'invest_buy': { label: 'Plan Investment', icon: '📈', category: 'other' },
+            'invest_claim': { label: 'Investment Claim', icon: '💎', category: 'other' },
+            'payout': { label: 'Investment Payout', icon: '💎', category: 'other' },
             
-            // Games
-            'game': { label: 'Game', icon: '🎮' },
-            'game_bet': { label: 'Game Bet', icon: '🎮' },
-            'game_win': { label: 'Game Win', icon: '🏆' },
-            'bet': { label: 'Game Bet', icon: '🎮' },
-            'fruit_777_bet': { label: 'Fruit 777 Bet', icon: '🎰' },
-            'fruit_777_win': { label: 'Fruit 777 Win', icon: '🎰' },
-            'fruit_777_result': { label: 'Fruit 777', icon: '🎰' },
+            'game': { label: 'Game', icon: '🎮', category: 'other' },
+            'game_bet': { label: 'Game Bet', icon: '🎮', category: 'other' },
+            'game_win': { label: 'Game Win', icon: '🏆', category: 'other' },
+            'bet': { label: 'Game Bet', icon: '🎮', category: 'other' },
+            'fruit_777_bet': { label: 'Fruit 777 Bet', icon: '🎰', category: 'other' },
+            'fruit_777_win': { label: 'Fruit 777 Win', icon: '🎰', category: 'other' },
             
-            // VIP & Referrals
-            'vip_purchase': { label: 'VIP Purchase', icon: '👑' },
-            'referral_bonus': { label: 'Referral Bonus', icon: '🎁' },
-            'bonus': { label: 'Bonus', icon: '🎁' },
+            'vip_purchase': { label: 'VIP Purchase', icon: '👑', category: 'other' },
+            'referral_bonus': { label: 'Referral Bonus', icon: '🎁', category: 'other' },
+            'bonus': { label: 'Bonus', icon: '🎁', category: 'other' },
             
-            // Admin
-            'admin_adjustment': { label: 'Admin Adjustment', icon: '⚙️' },
-            'challenge_win': { label: 'Challenge Win', icon: '🏆' },
-            'challenge_refund': { label: 'Challenge Refund', icon: '↩️' }
+            'admin_adjustment': { label: 'Admin Adjustment', icon: '⚙️', category: 'other' },
+            'challenge_win': { label: 'Challenge Win', icon: '🏆', category: 'other' },
+            'challenge_refund': { label: 'Challenge Refund', icon: '↩️', category: 'other' }
         };
 
-        // Game type display names
         const GAME_NAMES = {
-            'fruit_777': 'Fruit 777',
-            'super_spin': 'Super Spin',
-            'animal_spin': 'Animal Spin',
-            'lucky_number': 'Lucky Number',
-            'lucky_target': 'Lucky Target',
-            'lucky_treasure': 'Lucky Treasure',
-            'pool_8ball': 'Pro Pool 8-Ball',
-            'poker_4card': '4-Card Poker'
+            'fruit_777': 'Fruit 777', 'super_spin': 'Super Spin', 'animal_spin': 'Animal Spin',
+            'lucky_number': 'Lucky Number', 'lucky_target': 'Lucky Target', 'lucky_treasure': 'Lucky Treasure',
+            'pool_8ball': 'Pro Pool 8-Ball', 'poker_4card': '4-Card Poker'
+        };
+
+        // Helper to get correct category
+        function getCategory(txType) {
+            const info = TYPE_LABELS[txType];
+            return info ? info.category : 'other';
+        }
+
+        // Switch Tabs
+        window.switchTab = (tabName) => {
+            currentTab = tabName;
+            
+            // Update UI
+            document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+
+            // Remove dot for this tab
+            document.getElementById(`dot-${tabName}`).classList.remove('show');
+            lastViewed[tabName] = Date.now();
+            localStorage.setItem(`history_viewed_${tabName}`, lastViewed[tabName]);
+
+            renderTransactions();
         };
 
         onAuthStateChanged(auth, (user) => {
             if (!user) { window.location.replace('login.html'); return; }
             currentUser = user;
 
-            // Listen to user currency
             onSnapshot(doc(db, 'users', user.uid), (snap) => {
                 if (snap.exists()) {
                     const curr = snap.data().currency || 'ZMW';
@@ -196,7 +291,6 @@
                 }
             });
 
-            // Listen to wallet balance
             onSnapshot(doc(db, 'wallets', user.uid), (snap) => {
                 if (snap.exists()) {
                     const bal = snap.data().balance || 0;
@@ -212,11 +306,7 @@
         function setupTransactionListener(uid) {
             if (unsubscribeHistory) unsubscribeHistory();
 
-            // ⚠️ KEY FIX: No orderBy here to avoid the composite index requirement
-            const q = query(
-                collection(db, 'transactions'),
-                where('uid', '==', uid)
-            );
+            const q = query(collection(db, 'transactions'), where('uid', '==', uid));
 
             unsubscribeHistory = onSnapshot(q, (snapshot) => {
                 allTransactions = [];
@@ -224,115 +314,104 @@
                     allTransactions.push({ id: doc.id, ...doc.data() });
                 });
                 
-                // Sort client-side by createdAt (newest first)
                 allTransactions.sort((a, b) => {
                     const aTime = a.createdAt?.toMillis?.() || 0;
                     const bTime = b.createdAt?.toMillis?.() || 0;
                     return bTime - aTime;
                 });
-                
+
+                checkUnreadDots();
                 renderTransactions();
             }, (error) => {
                 console.error("History query error:", error);
                 document.getElementById('history-list').innerHTML = `
-                    <div class="error-box">
-                        Failed to load history.<br>
-                        <strong>${error.message}</strong><br><br>
-                        Please check that your Firestore rules allow reading transactions, then refresh.
-                    </div>
+                    <div class="error-box">Failed to load history.<br><strong>${error.message}</strong></div>
                 `;
             });
         }
 
+        function checkUnreadDots() {
+            let hasNew = { all: false, deposit: false, withdrawal: false, other: false };
+            
+            allTransactions.forEach(tx => {
+                const txTime = tx.createdAt?.toMillis?.() || 0;
+                const cat = getCategory(tx.type);
+                
+                if (txTime > lastViewed.all) hasNew.all = true;
+                if (txTime > lastViewed[cat]) hasNew[cat] = true;
+            });
+
+            // Update dot visibility (don't show if tab is currently active)
+            if (currentTab !== 'all' && hasNew.all) document.getElementById('dot-all').classList.add('show');
+            if (currentTab !== 'deposit' && hasNew.deposit) document.getElementById('dot-deposit').classList.add('show');
+            if (currentTab !== 'withdrawal' && hasNew.withdrawal) document.getElementById('dot-withdrawal').classList.add('show');
+            if (currentTab !== 'other' && hasNew.other) document.getElementById('dot-other').classList.add('show');
+        }
+
         function renderTransactions() {
             const list = document.getElementById('history-list');
-            const countEl = document.getElementById('tx-count');
             list.innerHTML = '';
-            countEl.innerText = allTransactions.length;
 
-            if (allTransactions.length === 0) {
+            // Filter based on current tab
+            const filtered = allTransactions.filter(tx => {
+                if (currentTab === 'all') return true;
+                return getCategory(tx.type) === currentTab;
+            });
+
+            if (filtered.length === 0) {
                 list.innerHTML = `
                     <div class="empty-state">
                         <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
-                        <span>No transactions yet.<br>Start playing or depositing to see your history here.</span>
+                        <span>No transactions in this section yet.</span>
                     </div>
                 `;
                 return;
             }
 
-            allTransactions.forEach((tx) => {
-                // ==========================================
-                // FORMAT AMOUNT
-                // ==========================================
+            filtered.forEach((tx) => {
                 const amount = Number(tx.amount) || 0;
                 const isPositive = amount > 0;
                 const isNeutral = amount === 0;
                 const sign = isPositive ? '+' : (amount < 0 ? '-' : '');
                 const amountFormatted = `${sign}${currencySymbol}${Math.abs(amount).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
                 
-                // ==========================================
-                // FORMAT DATE
-                // ==========================================
                 let dateStr = 'Just now';
                 try {
                     if (tx.createdAt) {
                         const date = tx.createdAt.toDate ? tx.createdAt.toDate() : new Date(tx.createdAt);
-                        dateStr = date.toLocaleString('en-GB', { 
-                            day: '2-digit', month: 'short', year: 'numeric', 
-                            hour: '2-digit', minute: '2-digit' 
-                        });
+                        dateStr = date.toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
                     }
                 } catch (e) { dateStr = 'Processing...'; }
 
-                // ==========================================
-                // FORMAT TITLE
-                // ==========================================
-                const typeInfo = TYPE_LABELS[tx.type] || {
-                    label: (tx.type || 'Unknown').replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
-                    icon: '📝'
-                };
-                
+                const typeInfo = TYPE_LABELS[tx.type] || { label: (tx.type || 'Unknown').replace(/_/g, ' '), icon: '📝' };
                 let displayTitle = typeInfo.label;
                 let displayIcon = typeInfo.icon;
                 
-                // If it's a game and we have gameType, show the specific game
                 if ((tx.type === 'game' || tx.type === 'game_bet' || tx.type === 'game_win') && tx.gameType) {
-                    const gameName = GAME_NAMES[tx.gameType] || tx.gameType;
-                    displayTitle = gameName;
+                    displayTitle = GAME_NAMES[tx.gameType] || tx.gameType;
                     displayIcon = '🎮';
                 }
-                
-                // If it's a fruit bet/win specifically
-                if (tx.type === 'fruit_777_bet' || tx.type === 'fruit_777_win') {
-                    displayTitle = 'Fruit 777';
-                    displayIcon = '🎰';
-                }
 
-                // ==========================================
-                // FORMAT STATUS
-                // ==========================================
-                let status = tx.status || 'completed'; // Default to completed
+                let status = tx.status || 'completed';
                 let statusClass = 'status-completed';
                 let statusText = status.toUpperCase();
-                
-                if (status === 'pending') { statusClass = 'status-pending'; }
+                if (status === 'pending') statusClass = 'status-pending';
                 if (status === 'failed' || status === 'rejected') { statusClass = 'status-failed'; statusText = 'FAILED'; }
 
-                // ==========================================
-                // EXTRA DETAILS (Bet & Payout info)
-                // ==========================================
                 let detailsHtml = '';
                 if (tx.betAmount && tx.payoutAmount !== undefined) {
-                    const bet = Number(tx.betAmount);
-                    const pay = Number(tx.payoutAmount);
-                    if (bet > 0) {
-                        detailsHtml = `<div class="tx-details">Bet: ${currencySymbol}${bet.toLocaleString()} → Payout: ${currencySymbol}${pay.toLocaleString()}</div>`;
-                    }
+                    detailsHtml = `<div class="tx-details">Bet: ${currencySymbol}${Number(tx.betAmount).toLocaleString()} → Payout: ${currencySymbol}${Number(tx.payoutAmount).toLocaleString()}</div>`;
                 }
+
+                // Check if this specific transaction is unread (newer than last viewed for its category)
+                const txTime = tx.createdAt?.toMillis?.() || 0;
+                const cat = getCategory(tx.type);
+                const isUnread = txTime > lastViewed[cat];
 
                 const card = document.createElement('div');
                 card.className = 'tx-card';
                 card.innerHTML = `
+                    ${isUnread ? '<div class="tx-unread-indicator"></div>' : ''}
                     <div class="tx-left">
                         <div class="tx-title">
                             <span class="tx-title-icon">${displayIcon}</span>

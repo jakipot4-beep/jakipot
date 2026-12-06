@@ -293,7 +293,7 @@
         }
 
         .unread-badge {
-            background-color: var(--primary-green-text);
+            background-color: var(--primary-green);
             color: #FFFFFF;
             font-size: 11px;
             font-weight: 700;
@@ -389,14 +389,13 @@
             
             <div class="search-bar">
                 <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-                <input type="text" id="search-input" placeholder="Ask MyChat AI or Search" oninput="filterChats()">
+                <input type="text" id="search-input" placeholder="Search chats" oninput="filterChats()">
             </div>
         </div>
 
         <div class="filters-row">
             <div class="filter-pill active" onclick="setFilter('all', this)">All</div>
             <div class="filter-pill" onclick="setFilter('unread', this)">Unread</div>
-            <div class="filter-pill" onclick="setFilter('favorites', this)">Favorites</div>
             <div class="filter-pill" onclick="setFilter('groups', this)">Groups</div>
         </div>
 
@@ -438,7 +437,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
-        import { getFirestore, collection, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+        import { getFirestore, collection, onSnapshot, query, where, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
@@ -453,15 +452,12 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        const THEME_KEY = 'mychat_theme';
         let currentUserId = null;
-        
-        let directMessages = [];
-        let groupChats = [];
         let allChats = [];
         let currentFilter = 'all'; 
+        let userProfileCache = {}; // Stores other user's profile data to prevent slow loading
 
-        if (localStorage.getItem(THEME_KEY) === 'dark') {
+        if (localStorage.getItem('mychat_theme') === 'dark') {
             document.documentElement.classList.add('dark-mode');
             document.body.classList.add('dark-mode');
         }
@@ -485,53 +481,80 @@
         });
 
         function setupRealTimeListeners() {
-            const usersQuery = query(collection(db, 'users'), orderBy('fullName', 'asc'));
-            onSnapshot(usersQuery, (snapshot) => {
-                directMessages = [];
-                snapshot.forEach((docSnap) => {
-                    const data = docSnap.data();
-                    const uid = docSnap.id;
-                    if (uid === currentUserId) return; 
+            // ✅ Listen ONLY to chats where the current user is a participant
+            const groupsQuery = query(
+                collection(db, 'chat_groups'),
+                where('uids', 'array-contains', currentUserId)
+            );
 
-                    directMessages.push({
-                        id: uid,
-                        type: 'dm',
-                        name: data.fullName || 'Jakipot User',
-                        avatarUrl: data.profilePicUrl || null,
-                        time: 'Tap to chat',
-                        message: `Say hi to ${(data.fullName || 'User').split(' ')[0]}!`,
-                        unread: Math.floor(Math.random() * 3), 
-                        isFavorite: data.isFavorite || false
-                    });
-                });
-                combineAndRender();
-            });
-
-            onSnapshot(collection(db, 'chat_groups'), (snapshot) => {
-                groupChats = [];
-                snapshot.forEach((docSnap) => {
+            onSnapshot(groupsQuery, async (snapshot) => {
+                let chats = [];
+                
+                for (const docSnap of snapshot.docs) {
                     const data = docSnap.data();
                     const groupId = docSnap.id;
 
-                    groupChats.push({
-                        id: groupId,
-                        type: 'group',
-                        name: data.name || 'Group',
-                        avatarUrl: data.avatarUrl || null,
-                        time: 'Group',
-                        message: data.lastMessage || 'New Group � Tap to join',
-                        unread: Math.floor(Math.random() * 5), 
-                        isFavorite: data.isFavorite || false
-                    });
-                });
-                combineAndRender();
-            });
-        }
+                    // Skip if it's an empty ghost chat
+                    if (!data.lastMessageTime) continue;
 
-        function combineAndRender() {
-            allChats = [...directMessages, ...groupChats];
-            allChats.sort((a, b) => b.unread - a.unread || a.name.localeCompare(b.name));
-            renderChats();
+                    let chatName = data.name || 'Chat';
+                    let avatarUrl = data.avatarUrl || null;
+                    let isGroup = groupId.startsWith('group_') || data.type === 'group';
+
+                    // If it's a private chat, find the other user's details
+                    if (!isGroup) {
+                        const otherUid = data.uids.find(id => id !== currentUserId);
+                        
+                        // Check cache first, if not, fetch user data
+                        if (userProfileCache[otherUid]) {
+                            chatName = userProfileCache[otherUid].fullName || 'User';
+                            avatarUrl = userProfileCache[otherUid].profilePicUrl || null;
+                        } else {
+                            try {
+                                const userDoc = await getDoc(doc(db, 'users', otherUid));
+                                if (userDoc.exists()) {
+                                    const uData = userDoc.data();
+                                    userProfileCache[otherUid] = uData;
+                                    chatName = uData.fullName || 'User';
+                                    avatarUrl = uData.profilePicUrl || null;
+                                }
+                            } catch (e) { console.warn("User fetch failed:", e); }
+                        }
+                    }
+
+                    // ✅ Unread Logic (WhatsApp style)
+                    const lastMsgMs = data.lastMessageTime.toMillis();
+                    const lastReadMs = parseInt(localStorage.getItem(`read_${groupId}`) || "0");
+                    const isUnread = lastMsgMs > lastReadMs;
+
+                    // Format the time nicely
+                    const date = new Date(lastMsgMs);
+                    let timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    if (date.toDateString() !== new Date().toDateString()) {
+                        timeStr = date.toLocaleDateString([], { month: 'short', day: 'numeric' });
+                    }
+
+                    chats.push({
+                        id: groupId,
+                        type: isGroup ? 'group' : 'dm',
+                        name: chatName,
+                        avatarUrl: avatarUrl,
+                        time: timeStr,
+                        message: data.lastMessage || 'Tap to open',
+                        unread: isUnread ? 1 : 0, // Shows a green '1' badge if unread
+                        rawTime: lastMsgMs
+                    });
+                }
+
+                // Sort: Unread first, then most recent
+                chats.sort((a, b) => {
+                    if (a.unread !== b.unread) return b.unread - a.unread;
+                    return b.rawTime - a.rawTime;
+                });
+
+                allChats = chats;
+                renderChats();
+            });
         }
 
         window.setFilter = (filterType, element) => {
@@ -552,12 +575,9 @@
 
             let filteredList = allChats.filter(chat => {
                 const matchesSearch = chat.name.toLowerCase().includes(searchText);
-
                 let matchesFilter = true;
                 if (currentFilter === 'unread') matchesFilter = chat.unread > 0;
-                if (currentFilter === 'favorites') matchesFilter = chat.isFavorite === true;
                 if (currentFilter === 'groups') matchesFilter = chat.type === 'group';
-
                 return matchesSearch && matchesFilter;
             });
 
@@ -571,20 +591,13 @@
                 const colors = ['#a855f7', '#3b82f6', '#f59e0b', '#10b981'];
                 const randomColor = colors[Math.floor(Math.random() * colors.length)];
 
-                // ==================================================
-                //  FIXED: Always wrap avatar content in `.avatar`
-                // ==================================================
                 let avatarInner = '';
                 let avatarClass = 'avatar';
                 let avatarStyle = '';
 
-                // Groups always get the rounded-rectangle class (12px radius)
-                if (chat.type === 'group') {
-                    avatarClass += ' group-avatar';
-                }
+                if (chat.type === 'group') avatarClass += ' group-avatar';
 
                 if (chat.avatarUrl) {
-                    //  Image now inside .avatar  gets width/height/object-fit/border-radius
                     avatarInner = `<img src="${chat.avatarUrl}" alt="${chat.name}" onerror="this.style.display='none'; this.parentElement.textContent='${initial}';">`;
                 } else if (chat.type === 'group') {
                     avatarStyle = 'background: var(--primary-green); color: white;';
@@ -596,15 +609,8 @@
 
                 const avatarHtml = `<div class="${avatarClass}" style="${avatarStyle}">${avatarInner}</div>`;
 
-                let chatLink = '';
-                if (chat.type === 'group') {
-                    chatLink = `chat.html?roomId=${encodeURIComponent(chat.id)}&name=${encodeURIComponent(chat.name)}`;
-                } else {
-                    const roomId = `private_${[currentUserId, chat.id].sort().join('_')}`;
-                    chatLink = `chat.html?roomId=${encodeURIComponent(roomId)}&name=${encodeURIComponent(chat.name)}&avatar=${encodeURIComponent(chat.avatarUrl || '')}`;
-                }
-
-                const badgeHtml = chat.unread > 0 ? `<div class="unread-badge">${chat.unread}</div>` : '';
+                const chatLink = `chat.html?roomId=${encodeURIComponent(chat.id)}&name=${encodeURIComponent(chat.name)}`;
+                const badgeHtml = chat.unread > 0 ? `<div class="unread-badge">1</div>` : '';
 
                 listContainer.innerHTML += `
                     <a href="${chatLink}" class="chat-item">
@@ -617,7 +623,7 @@
                                 <div class="chat-time ${chat.unread > 0 ? 'unread-time' : ''}">${chat.time}</div>
                             </div>
                             <div class="chat-bottom-row">
-                                <div class="chat-message">${chat.message}</div>
+                                <div class="chat-message" style="${chat.unread > 0 ? 'color: var(--text-main); font-weight: 600;' : ''}">${chat.message}</div>
                                 ${badgeHtml}
                             </div>
                         </div>

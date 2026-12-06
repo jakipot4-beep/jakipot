@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <!-- ✅ FIX 1: Added interactive-widget=resizes-content for Android keyboard -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
     <title>MyChat - Chat</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -46,10 +45,10 @@
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
 
-        /* ✅ FIX 2: Removed position: fixed; inset: 0; so the JS can resize the body properly */
+        /* ✅ Proper layout for mobile keyboards */
         html, body { 
             height: 100%; 
-            height: 100dvh;
+            height: 100dvh; 
             margin: 0; 
             padding: 0; 
             overflow: hidden; 
@@ -238,7 +237,7 @@
             <input type="file" id="image-upload" accept="image/*" hidden onchange="uploadImage(this)">
             
             <div class="input-wrapper">
-                <input type="text" id="chat-input" class="chat-input" placeholder="Message" oninput="toggleSendButton()" onkeypress="handleEnter(event)">
+                <input type="text" id="chat-input" class="chat-input" placeholder="Message" oninput="toggleSendButton()" onkeypress="handleEnter(event)" onfocus="scrollToBottom()">
             </div>
             
             <button class="action-btn mic-btn" id="mic-btn" onclick="toggleRecording()">
@@ -301,15 +300,13 @@
         }
         applyPreferences();
 
-        // ✅ FIX 3: Explicitly resize body to match visible viewport when keyboard opens
+        // ✅ FIX 2: Handle Keyboard Viewport Resizing natively
         function adjustHeight() {
             if (window.visualViewport) {
                 document.body.style.height = `${window.visualViewport.height}px`;
-            } else {
-                document.body.style.height = `${window.innerHeight}px`;
+                window.scrollTo(0, 0); // Force prevent page scroll behind keyboard
             }
-            const c = document.getElementById('messages-container');
-            if (c) setTimeout(() => { c.scrollTop = c.scrollHeight; }, 100);
+            scrollToBottom();
         }
         
         if (window.visualViewport) {
@@ -317,8 +314,12 @@
             window.visualViewport.addEventListener('scroll', adjustHeight);
         }
         window.addEventListener('resize', adjustHeight);
-        // Run once on load
         adjustHeight();
+
+        window.scrollToBottom = () => {
+            const c = document.getElementById('messages-container');
+            if (c) setTimeout(() => { c.scrollTop = c.scrollHeight; }, 50);
+        };
 
         let audioCtx;
         function playSound(type) {
@@ -353,7 +354,6 @@
         let isGroupChat = false;
         let otherUid = null; 
         let lastMessageId = null; 
-        let userCache = {};
 
         let mediaRecorder;
         let audioChunks = [];
@@ -448,20 +448,21 @@
             if (!user) { window.location.replace('login.html'); return; }
             currentUser = user;
 
+            // ✅ CLEAR UNREAD BADGE: Mark as read the moment the user enters the chat
+            localStorage.setItem(`read_${activeRoomId}`, Date.now());
+
             if (!isGroupChat) {
                 const uids = activeRoomId.replace('private_', '').split('_');
                 otherUid = uids.find(id => id !== currentUser.uid);
             }
 
-            await ensureChatMembership();
-            await ensureChatGroupDoc();
+            // Ensure Docs exist behind the scenes
+            ensureChatMembership();
+            ensureChatGroupDoc();
 
-            onSnapshot(doc(db, 'users', user.uid), (userDoc) => {
-                if (userDoc.exists()) currentUserData = userDoc.data();
-            });
-
-            const usersSnap = await getDocs(collection(db, 'users'));
-            usersSnap.forEach(d => { userCache[d.id] = d.data(); });
+            // Get current user data ONCE
+            const myDoc = await getDoc(doc(db, 'users', user.uid));
+            if (myDoc.exists()) currentUserData = myDoc.data();
 
             if (isGroupChat) {
                 document.getElementById('header-status').innerText = 'Group Chat';
@@ -480,7 +481,6 @@
                 onSnapshot(doc(db, 'users', otherUid), (otherDoc) => {
                     if (otherDoc.exists()) {
                         const data = otherDoc.data();
-                        userCache[otherUid] = data; 
                         const avatarEl = document.getElementById('header-avatar');
                         if (data.profilePicUrl) avatarEl.innerHTML = `<img src="${data.profilePicUrl}" alt="Avatar">`;
                         else avatarEl.innerText = (data.fullName || chatName).charAt(0).toUpperCase();
@@ -488,6 +488,7 @@
                     }
                 });
             }
+            
             loadMessages();
         });
 
@@ -547,10 +548,11 @@
         function loadMessages() {
             const container = document.getElementById('messages-container');
 
+            // ✅ FAST LOADING - Reduced limit to 50, added local sorting.
             const q = query(
                 collection(db, 'chat_messages'),
                 where('groupId', '==', activeRoomId),
-                limit(200)
+                limit(50)
             );
 
             onSnapshot(q, (snapshot) => {
@@ -563,6 +565,9 @@
                 msgs.sort((a, b) => a._time - b._time);
 
                 if (msgs.length > 0) {
+                    // ✅ CLEAR UNREAD BADGE: Keep updating the read timestamp while user is inside
+                    localStorage.setItem(`read_${activeRoomId}`, Date.now());
+
                     const last = msgs[msgs.length - 1];
                     if (lastMessageId && last._id !== lastMessageId && last.uid !== currentUser.uid) {
                         playSound('receive');
@@ -585,9 +590,8 @@
                     let avatarHtml = '';
                     let senderNameHtml = '';
                     
-                    let senderProfile = isSent ? currentUserData : (userCache[msg.uid] || {});
-                    let senderPic = senderProfile?.profilePicUrl || null;
-                    let senderName = senderProfile?.fullName || msg.senderName || 'User';
+                    let senderPic = msg.senderPic || null;
+                    let senderName = msg.senderName || 'User';
                     let avatarInitial = senderName.charAt(0).toUpperCase();
 
                     let innerAvatar = senderPic 
@@ -646,7 +650,7 @@
                         </div>
                     `;
                 });
-                container.scrollTop = container.scrollHeight;
+                scrollToBottom();
             }, (error) => {
                 console.error("Message listener error:", error);
                 container.innerHTML = `<div style="color:#ef4444; padding:20px; text-align:center; font-size:13px;">
@@ -673,6 +677,7 @@
                     groupId: activeRoomId,
                     uid: currentUser.uid,
                     senderName: currentUserData?.fullName || 'User',
+                    senderPic: currentUserData?.profilePicUrl || '',
                     messageType: 'text',
                     textContent: text,
                     timestamp: serverTimestamp()
@@ -686,9 +691,7 @@
                 return;
             }
 
-            try { await ensureChatMembership(); } catch (e) { console.warn(e); }
-            try { await ensureChatGroupDoc(); } catch (e) { console.warn(e); }
-            try { await updateLastMessage(text); } catch (e) { console.warn(e); }
+            updateLastMessage(text);
         };
 
         window.handleEnter = (e) => { if (e.key === 'Enter') sendMessage(); };
@@ -700,7 +703,7 @@
             
             const container = document.getElementById('messages-container');
             container.innerHTML += `<div class="message-row sent"><div class="msg-content"><div class="message-text" style="opacity:0.7;">Uploading image...</div></div></div>`;
-            container.scrollTop = container.scrollHeight;
+            scrollToBottom();
 
             try {
                 const formData = new FormData();
@@ -716,15 +719,13 @@
                     groupId: activeRoomId,
                     uid: currentUser.uid,
                     senderName: currentUserData?.fullName || 'User',
+                    senderPic: currentUserData?.profilePicUrl || '',
                     messageType: 'image',
                     imageUrl: data.secure_url,
                     timestamp: serverTimestamp()
                 });
                 playSound('sent');
-
-                try { await ensureChatMembership(); } catch (e) {}
-                try { await ensureChatGroupDoc(); } catch (e) {}
-                try { await updateLastMessage('📷 Image'); } catch (e) {}
+                updateLastMessage('📷 Image');
             } catch (err) {
                 console.error(err);
                 alert('Image send failed: ' + err.message);
@@ -757,7 +758,7 @@
                     const file = new File([audioBlob], "voice.webm", { type: 'audio/webm' });
                     const container = document.getElementById('messages-container');
                     container.innerHTML += `<div class="message-row sent"><div class="msg-content"><div class="message-text" style="opacity:0.7;">Uploading voice...</div></div></div>`;
-                    container.scrollTop = container.scrollHeight;
+                    scrollToBottom();
 
                     try {
                         const formData = new FormData();
@@ -773,15 +774,13 @@
                             groupId: activeRoomId,
                             uid: currentUser.uid,
                             senderName: currentUserData?.fullName || 'User',
+                            senderPic: currentUserData?.profilePicUrl || '',
                             messageType: 'voice',
                             voiceNoteUrl: data.secure_url,
                             timestamp: serverTimestamp()
                         });
                         playSound('sent');
-
-                        try { await ensureChatMembership(); } catch (e) {}
-                        try { await ensureChatGroupDoc(); } catch (e) {}
-                        try { await updateLastMessage('🎤 Voice message'); } catch (e) {}
+                        updateLastMessage('🎤 Voice message');
                     } catch (err) {
                         console.error(err);
                         alert('Voice send failed: ' + err.message);

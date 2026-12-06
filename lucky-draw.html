@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#080808">
-<title>Jakipot  Lucky Draw</title>
+<title>Jakipot — Lucky Draw</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -64,8 +64,18 @@ body{
   box-shadow: inset 0 2px 3px rgba(255,255,255,0.4), inset 0 -2px 3px rgba(0,0,0,0.2), 0 2px 5px rgba(0,0,0,0.4);
   border: 1px solid rgba(255,255,255,0.2);
   text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  transition: all 0.05s ease-in-out;
 }
 .tile span { margin-top:2px; font-size:9px; opacity:0.8; }
+
+/* ⭐ YELLOW LIGHT HIGHLIGHT */
+.tile.highlight {
+  box-shadow: 0 0 20px 5px rgba(255, 235, 59, 0.9), inset 0 0 15px rgba(255, 235, 59, 0.6);
+  border-color: #ffeb3b;
+  transform: scale(1.1);
+  z-index: 10;
+  position: relative;
+}
 
 /* COLORS FROM IMAGE */
 .c-green { background: linear-gradient(180deg, #38ef7d, #11998e); }
@@ -89,11 +99,16 @@ body{
   position: relative;
   transition: transform 0.1s;
 }
-.center-box.spinning{ animation: pulseSpin 0.1s infinite; }
-@keyframes pulseSpin { 0%,100%{ transform:scale(1); } 50%{ transform:scale(0.95); } }
+.center-box.result-pop {
+  animation: pulseResult 0.5s ease-out;
+}
+@keyframes pulseResult {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); box-shadow: 0 0 40px rgba(241,196,15,0.8); }
+  100% { transform: scale(1); }
+}
 
-.question-mark{ font-size:70px; font-weight:900; color:#f1c40f; text-shadow:0 0 20px rgba(241,196,15,0.8); }
-.spin-result{ font-size:28px; font-weight:900; text-shadow:0 2px 10px rgba(0,0,0,0.5); text-align: center; }
+.spin-result{ font-size:32px; font-weight:900; text-shadow:0 2px 10px rgba(0,0,0,0.5); text-align: center; display:none; }
 
 /* CONTROLS */
 .bet-text { font-size: 14px; font-weight: 700; color: #ddd; margin-bottom: 12px; text-align: center; }
@@ -143,51 +158,51 @@ body{
 <div class="balances">
   <div class="bal-card">
     <div class="bal-label">Wallet</div>
-    <div class="bal-val money"><span class="coin-icon"></span> <span id="moneyBal">0.00</span></div>
+    <div class="bal-val money"><span class="coin-icon">💰</span> <span id="moneyBal">0.00</span></div>
   </div>
   <div class="bal-card">
     <div class="bal-label">Coin (Diamonds)</div>
-    <div class="bal-val"><span class="coin-icon"></span> <span id="diamondBal">0</span></div>
+    <div class="bal-val"><span class="coin-icon">💎</span> <span id="diamondBal">0</span></div>
   </div>
 </div>
 
 <div class="game-board">
   <div class="grid-container" id="gridContainer">
     <!-- Row 1 -->
-    <div class="tile c-green"><br>0.2</div>
-    <div class="tile c-green"><br>0.8</div>
-    <div class="tile c-yellow"><br>2</div>
-    <div class="tile c-orange"><br>10</div>
-    <div class="tile c-red"><br>0.05</div>
-    <div class="tile c-red"><br>0.2</div>
+    <div class="tile c-green" data-index="0" data-value="0.2">🪙<br>0.2</div>
+    <div class="tile c-green" data-index="1" data-value="0.8">🪙<br>0.8</div>
+    <div class="tile c-yellow" data-index="2" data-value="2">🪙<br>2</div>
+    <div class="tile c-orange" data-index="3" data-value="10">🪙<br>10</div>
+    <div class="tile c-red" data-index="4" data-value="0.05">🪙<br>0.05</div>
+    <div class="tile c-red" data-index="5" data-value="0.2">🪙<br>0.2</div>
 
     <!-- Row 2 -->
-    <div class="tile c-cyan"><br>0.02</div>
+    <div class="tile c-cyan" data-index="19" data-value="0.02">🪙<br>0.02</div>
     <div class="center-box" id="centerBox">
-      <div class="question-mark" id="qMark">?</div>
-      <div class="spin-result" id="resultText" style="display:none;">0</div>
+      <!-- Removed the ? -->
+      <div class="spin-result" id="resultText">0</div>
     </div>
-    <div class="tile c-pink"><br>0.08</div>
+    <div class="tile c-pink" data-index="6" data-value="0.08">🪙<br>0.08</div>
 
     <!-- Row 3 -->
-    <div class="tile c-blue"><br>100</div>
-    <div class="tile c-purple"><br>1</div>
+    <div class="tile c-blue" data-index="18" data-value="100">🪙<br>100</div>
+    <div class="tile c-purple" data-index="7" data-value="1">🪙<br>1</div>
 
     <!-- Row 4 -->
-    <div class="tile c-purple"><br>0.08</div>
-    <div class="tile c-cyan"><br>1000</div>
+    <div class="tile c-purple" data-index="17" data-value="0.08">🪙<br>0.08</div>
+    <div class="tile c-cyan" data-index="8" data-value="1000">🪙<br>1000</div>
 
     <!-- Row 5 -->
-    <div class="tile c-pink"><br>8</div>
-    <div class="tile c-cyan"><br>0.5</div>
+    <div class="tile c-pink" data-index="16" data-value="8">🪙<br>8</div>
+    <div class="tile c-cyan" data-index="9" data-value="0.5">🪙<br>0.5</div>
 
     <!-- Row 6 -->
-    <div class="tile c-red"><br>0.05</div>
-    <div class="tile c-red"><br>0.5</div>
-    <div class="tile c-orange"><br>20</div>
-    <div class="tile c-yellow"><br>0.8</div>
-    <div class="tile c-green"><br>1</div>
-    <div class="tile c-green"><br>5</div>
+    <div class="tile c-red" data-index="15" data-value="0.05">🪙<br>0.05</div>
+    <div class="tile c-red" data-index="14" data-value="0.5">🪙<br>0.5</div>
+    <div class="tile c-orange" data-index="13" data-value="20">🪙<br>20</div>
+    <div class="tile c-yellow" data-index="12" data-value="0.8">🪙<br>0.8</div>
+    <div class="tile c-green" data-index="11" data-value="1">🪙<br>1</div>
+    <div class="tile c-green" data-index="10" data-value="5">🪙<br>5</div>
   </div>
 </div>
 
@@ -214,7 +229,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebas
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, collection, updateDoc, increment, serverTimestamp, query, orderBy, limit, getDocs } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
-/*  CURRENCY MODULE  */
+/* ⭐ CURRENCY MODULE ⭐ */
 import { getCurrencyMeta } from "./currency.js";
 
 const firebaseConfig = {
@@ -231,12 +246,12 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 let currentUser = null;
-let currencySymbol = 'K'; // Default fallback
+let currencySymbol = 'K'; 
 let currentBet = 50;
 let diamonds = 0;
 let isSpinning = false;
 
-//  STRONG WINNING LOGIC (HOUSE EDGE) 
+// ⭐ STRONG WINNING LOGIC (HOUSE EDGE) ⭐
 const WEIGHTED_OUTCOMES = [
   { multiplier: 0.02, weight: 15 },
   { multiplier: 0.05, weight: 15 },
@@ -264,11 +279,67 @@ function getWeightedMultiplier() {
   return 0.02;
 }
 
+// ⭐ SPINNING ANIMATION LOGIC ⭐
+const tiles = Array.from(document.querySelectorAll('.tile')).sort((a, b) => 
+    parseInt(a.dataset.index) - parseInt(b.dataset.index)
+);
+
+function startSpinAnimation(winningMultiplier, callback) {
+  // Find all tiles matching the winning multiplier
+  let targetIndices = [];
+  tiles.forEach((tile, idx) => {
+      if (parseFloat(tile.dataset.value) === winningMultiplier) {
+          targetIndices.push(idx);
+      }
+  });
+
+  // If no exact match (e.g. 1.0 vs 1), just pick randomly
+  if (targetIndices.length === 0) {
+      targetIndices = [Math.floor(Math.random() * 20)];
+  }
+
+  const targetIndex = targetIndices[Math.floor(Math.random() * targetIndices.length)];
+
+  let currentIndex = 0;
+  let speed = 50; // Start fast
+  const minSpeed = 50;
+  const maxSpeed = 300; // End slow
+  const duration = 3000; // 3 seconds total spin
+  const startTime = Date.now();
+
+  function animate() {
+      const elapsed = Date.now() - startTime;
+      
+      // Remove highlight from all
+      tiles.forEach(t => t.classList.remove('highlight'));
+
+      if (elapsed >= duration) {
+          // Stop exactly on the target
+          tiles[targetIndex].classList.add('highlight');
+          callback();
+          return;
+      }
+
+      // Highlight current
+      tiles[currentIndex].classList.add('highlight');
+
+      // Move to next index (clockwise)
+      currentIndex = (currentIndex + 1) % 20;
+
+      // Easing: slow down over time
+      const progress = elapsed / duration;
+      const currentSpeed = minSpeed + (progress * (maxSpeed - minSpeed));
+
+      setTimeout(animate, currentSpeed);
+  }
+
+  animate();
+}
+
 onAuthStateChanged(auth, async (user) => {
   if (!user) { window.location.replace('login.html'); return; }
   currentUser = user;
   
-  //  FETCH CURRENCY
   try {
     const uSnap = await getDoc(doc(db, 'users', user.uid));
     if (uSnap.exists() && uSnap.data().currency) {
@@ -277,7 +348,6 @@ onAuthStateChanged(auth, async (user) => {
     }
   } catch(e) { console.warn("Currency fetch failed", e); }
 
-  // Initialize UI texts with correct symbol
   document.getElementById('maxWinText').textContent = `${currencySymbol}${currentBet * 20}`;
   
   loadBalances();
@@ -312,7 +382,6 @@ async function loadWinners() {
       if (data.prizeAmount > data.betAmount && count < 3) {
         const uid = data.uid;
         const maskedUid = uid.substring(0,3) + '***' + uid.substring(uid.length-3);
-        //  USING DYNAMIC SYMBOL
         html += `<div class="winner-row">${maskedUid} won ${currencySymbol}${data.prizeAmount.toFixed(2)}</div>`;
         count++;
       }
@@ -331,7 +400,6 @@ window.setBet = (amount, btnElement) => {
   btnElement.classList.add('active');
   document.getElementById('spinBtn').textContent = `Play (${amount} Coins)`;
   document.getElementById('betAmtText').textContent = amount;
-  //  USING DYNAMIC SYMBOL
   document.getElementById('maxWinText').textContent = `${currencySymbol}${amount * 20}`; 
 };
 
@@ -347,30 +415,29 @@ window.spin = async () => {
   document.getElementById('spinBtn').textContent = `SPINNING...`;
   
   const centerBox = document.getElementById('centerBox');
-  const qMark = document.getElementById('qMark');
   const resultText = document.getElementById('resultText');
   
-  centerBox.classList.add('spinning');
-  qMark.style.display = 'block';
+  // Hide previous results and remove pulse
   resultText.style.display = 'none';
+  centerBox.classList.remove('result-pop');
 
   let multiplier = getWeightedMultiplier();
   let prizeAmount = currentBet * multiplier;
-
   if (prizeAmount > currentBet * 20) prizeAmount = currentBet * 20;
 
-  setTimeout(async () => {
-    centerBox.classList.remove('spinning');
-    qMark.style.display = 'none';
-    resultText.style.display = 'block';
+  // Start the running light animation
+  startSpinAnimation(multiplier, async () => {
     
-    //  USING DYNAMIC SYMBOL
+    // Animation is done, show result
+    resultText.style.display = 'block';
+    centerBox.classList.add('result-pop');
+    
     if (prizeAmount >= currentBet) {
       resultText.style.color = '#4ade80';
-      resultText.innerHTML = `${currencySymbol}${prizeAmount.toFixed(2)}<br><span style="font-size:12px;">(${multiplier}x)</span>`;
+      resultText.innerHTML = `${currencySymbol}${prizeAmount.toFixed(2)}<br><span style="font-size:14px;">(${multiplier}x)</span>`;
     } else {
       resultText.style.color = '#ef4444';
-      resultText.innerHTML = `${currencySymbol}${prizeAmount.toFixed(2)}<br><span style="font-size:12px;">(${multiplier}x)</span>`;
+      resultText.innerHTML = `${currencySymbol}${prizeAmount.toFixed(2)}<br><span style="font-size:14px;">(${multiplier}x)</span>`;
     }
 
     try {
@@ -417,7 +484,7 @@ window.spin = async () => {
       document.getElementById('spinBtn').disabled = false;
       document.getElementById('spinBtn').textContent = `Play (${currentBet} Coins)`;
     }
-  }, 1500);
+  });
 };
 </script>
 </body>

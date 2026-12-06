@@ -128,7 +128,49 @@
         .card-text p { font-size: 13px; color: var(--muted); }
 
         /* =========================================
-           5. LEAVE GROUP BUTTON
+           5. MEMBERS LIST
+           ========================================= */
+        #members-list-container {
+            display: none;
+            width: 100%; max-width: 500px; padding: 0 20px; margin-top: 10px;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .members-header {
+            font-size: 14px; font-weight: 700; color: var(--muted);
+            margin-bottom: 8px; padding-left: 5px; text-transform: uppercase; letter-spacing: 0.5px;
+        }
+
+        .member-row {
+            display: flex; align-items: center; gap: 15px; padding: 12px 18px;
+            border-bottom: 1px solid var(--border); background: var(--card);
+        }
+        .member-row:first-child { border-radius: 16px 16px 0 0; }
+        .member-row:last-child { border-bottom: none; border-radius: 0 0 16px 16px; }
+        .member-row:only-child { border-radius: 16px; }
+
+        .member-avatar {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: var(--green-light); color: var(--green);
+            display: grid; place-items: center; font-weight: 700;
+            overflow: hidden; flex-shrink: 0; font-size: 16px;
+        }
+        .member-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+        .member-info { flex: 1; }
+        .member-name { font-size: 15px; font-weight: 600; color: var(--text); }
+        .member-role { font-size: 12px; color: var(--muted); margin-top: 2px; }
+        .admin-badge {
+            font-size: 10px; background: var(--green-light); color: var(--green);
+            padding: 2px 6px; border-radius: 4px; font-weight: 700; margin-left: 8px;
+        }
+
+        /* =========================================
+           6. LEAVE GROUP BUTTON
            ========================================= */
         .leave-btn {
             width: 100%; max-width: 500px; margin-top: 25px;
@@ -184,7 +226,8 @@
             <!-- Options -->
             <div class="cards-container">
                 
-                <div class="card" onclick="alert('Member list feature coming soon!')">
+                <!-- View Members Card (Toggles List) -->
+                <div class="card" onclick="toggleMembersList()">
                     <div class="card-icon">
                         <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
                     </div>
@@ -206,6 +249,14 @@
 
             </div>
 
+            <!-- Members List (Hidden by default) -->
+            <div id="members-list-container">
+                <div class="members-header">Group Members</div>
+                <div id="members-list" style="background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;">
+                    <!-- Members will be injected here -->
+                </div>
+            </div>
+
             <!-- Leave Group Button -->
             <button class="leave-btn" onclick="leaveGroup()" style="width: calc(100% - 40px);">
                 <svg viewBox="0 0 24 24"><path d="M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5c-1.11 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
@@ -224,7 +275,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
-        import { getFirestore, doc, collection, query, where, getDocs, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+        import { getFirestore, doc, collection, query, where, getDocs, getDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
@@ -241,6 +292,7 @@
 
         let currentUser = null;
         let roomId = null;
+        let currentGroupData = null;
 
         // Apply Theme
         if (localStorage.getItem('mychat_theme') === 'light') {
@@ -260,10 +312,10 @@
             currentUser = user;
 
             loadGroupDetails();
-            loadMemberCount();
+            loadMembers();
         });
 
-        // THIS IS WHERE IT PULLS THE ADMIN'S IMAGE
+        // Fetch Group Details (Admin Image, Name)
         function loadGroupDetails() {
             onSnapshot(doc(db, 'chat_groups', roomId), (docSnap) => {
                 document.getElementById('loading-spinner').style.display = 'none';
@@ -271,6 +323,7 @@
 
                 if (docSnap.exists()) {
                     const data = docSnap.data();
+                    currentGroupData = data;
                     
                     // 1. Set Group Name
                     document.getElementById('group-name').innerText = data.name || 'Unnamed Group';
@@ -281,7 +334,6 @@
                         document.getElementById('group-avatar-img').style.display = 'block';
                         document.getElementById('group-avatar-initial').style.display = 'none';
                     } else {
-                        // Fallback if admin didn't upload an image
                         document.getElementById('group-avatar-initial').innerText = (data.name || 'G').charAt(0).toUpperCase();
                     }
                 } else {
@@ -291,8 +343,8 @@
             });
         }
 
-        // Load Member Count
-        async function loadMemberCount() {
+        // Fetch All Members and their Profiles
+        async function loadMembers() {
             try {
                 const membersQuery = query(collection(db, 'chat_group_members'), where('groupId', '==', roomId));
                 const membersSnap = await getDocs(membersQuery);
@@ -300,11 +352,55 @@
 
                 document.getElementById('member-count').innerText = `Group · ${count} ${count === 1 ? 'member' : 'members'}`;
                 document.getElementById('card-member-count').innerText = `${count} participants`;
+
+                const listContainer = document.getElementById('members-list');
+                listContainer.innerHTML = '';
+                
+                // Fetch each member's profile data
+                for (const docSnap of membersSnap.docs) {
+                    const memberData = docSnap.data();
+                    const uid = memberData.uid;
+                    
+                    const userDoc = await getDoc(doc(db, 'users', uid));
+                    let name = 'User';
+                    let pic = null;
+                    if (userDoc.exists()) {
+                        const u = userDoc.data();
+                        name = u.fullName || 'User';
+                        pic = u.profilePicUrl || null;
+                    }
+                    
+                    const isAdmin = currentGroupData && currentGroupData.createdBy === uid;
+                    const initial = name.charAt(0).toUpperCase();
+                    const avatarHtml = pic ? `<img src="${pic}">` : initial;
+                    
+                    listContainer.innerHTML += `
+                        <div class="member-row">
+                            <div class="member-avatar">${avatarHtml}</div>
+                            <div class="member-info">
+                                <div class="member-name">
+                                    ${name} ${isAdmin ? '<span class="admin-badge">Admin</span>' : ''}
+                                </div>
+                                <div class="member-role">${uid === currentUser.uid ? 'You' : 'Member'}</div>
+                            </div>
+                        </div>
+                    `;
+                }
             } catch (e) {
                 console.error("Error loading members:", e);
                 document.getElementById('member-count').innerText = `Group`;
             }
         }
+
+        // Toggle Members List Visibility
+        window.toggleMembersList = () => {
+            const list = document.getElementById('members-list-container');
+            if (list.style.display === 'none' || list.style.display === '') {
+                list.style.display = 'block';
+            } else {
+                list.style.display = 'none';
+            }
+        };
 
         // Open full screen image
         window.openImageViewer = () => {
@@ -323,7 +419,6 @@
             if (!confirm("Are you sure you want to leave this group?")) return;
 
             try {
-                // Remove user from chat_group_members
                 const memberDocId = `${currentUser.uid}_${roomId}`;
                 await deleteDoc(doc(db, 'chat_group_members', memberDocId));
                 
