@@ -576,6 +576,12 @@ let taskRewardMoney = 0;
 let maxWatchedTime = 0;
 let videoEnded = false;
 
+/* ⭐ FIX: track whether current video has been counted yet.
+   Prevents double-counting when BOTH the 'ended' event AND the
+   countdown-driven playNextVideo() try to record the same watch. */
+let currentVideoCounted = false;
+let navigatedAway = false;
+
 /* Up-next countdown */
 let nextVideoTriggered = false;
 let countdownTriggered = false;
@@ -658,12 +664,23 @@ onAuthStateChanged(auth, async (user) => {
 async function initPlayer() {
   let movieId = urlParams.get('movieId');
 
+  // ⭐ FIX: fetch all movies and filter in JS. This avoids the
+  // `where('status','==','published')` filter that silently excluded
+  // every older movie missing the `status` field, and drops the
+  // `limit(1)` that could grab an anchor movie instead of a real one.
   if (!movieId) {
     try {
-      const q = query(collection(db, 'watch_movies'), where('status', '==', 'published'), limit(1));
-      const snap = await getDocs(q);
-      if (!snap.empty) movieId = snap.docs[0].id;
-    } catch (e) {}
+      const snap = await getDocs(collection(db, 'watch_movies'));
+      const candidates = snap.docs
+        .map(d => ({ id: d.id, ...d.data() }))
+        .filter(m => {
+          if (m.type === 'anchor') return false;
+          if (m.status === 'draft' || m.status === 'disabled' || m.status === 'archived') return false;
+          if (!m.videoUrl) return false;
+          return true;
+        });
+      if (candidates.length > 0) movieId = candidates[0].id;
+    } catch (e) { console.warn('fallback movie pick failed:', e); }
   }
 
   if (!movieId) { showError('No movies available.'); return; }
@@ -727,16 +744,22 @@ async function initPlayer() {
       const sessionData = getSessionData();
       videosWatchedToday = sessionData.count;
 
-      /* Check Firestore 24h limit */
+      /* ⭐ FIX: 24h check — query by uid only (no composite index needed),
+         then filter by createdAt + isPackage + claimed in JS. This works
+         even for old history docs and doesn't silently fail on missing index. */
       try {
-        const time24hAgo = new Date(Date.now() - 86400000);
         const hq = query(
           collection(db, 'watch_history'),
-          where('uid', '==', currentUser.uid),
-          where('createdAt', '>=', time24hAgo)
+          where('uid', '==', currentUser.uid)
         );
         const hs = await getDocs(hq);
-        const freeWatches = hs.docs.filter(d => d.data().isPackage === false);
+        const cutoff = Date.now() - 86400000;
+        const recentDocs = hs.docs.filter(d => {
+          const ts = d.data().createdAt;
+          const ms = (ts && typeof ts.toMillis === 'function') ? ts.toMillis() : 0;
+          return ms >= cutoff;
+        });
+        const freeWatches = recentDocs.filter(d => d.data().isPackage === false);
         const unclaimed = freeWatches.filter(d => !d.data().claimed);
 
         freeUnclaimedInFirestore = unclaimed.length;
@@ -807,6 +830,42 @@ function updateProgressUI() {
     document.getElementById('btnClaim').classList.remove('show');
     document.getElementById('progressText').textContent = `Free Video ${videosWatchedToday + 1} of ${FREE_VIDEOS_PER_DAY}`;
   }
+}
+
+/* ==========================================
+   ⭐ FIX: SINGLE SOURCE OF TRUTH FOR COUNTING
+   This is called by BOTH the 'ended' event and playNextVideo().
+   Guarded with `currentVideoCounted` so a single video is never
+   counted twice — even if both paths run.
+   ========================================== */
+async function countFreeVideoIfNeeded() {
+  if (isTaskMode) return;
+  if (currentVideoCounted) return;
+  if (!currentMovie) return;
+  currentVideoCounted = true;
+
+  const sessionData = getSessionData();
+  const alreadyWatched = sessionData.movieIds.includes(currentMovie.id);
+
+  if (!alreadyWatched) {
+    try {
+      await addDoc(collection(db, 'watch_history'), {
+        uid: currentUser.uid,
+        movieId: currentMovie.id,
+        isPackage: false,
+        status: 'completed',
+        earnedDiamonds: FREE_DIAMONDS_PER_VIDEO,
+        earnedMoney: 0,
+        claimed: false,
+        createdAt: serverTimestamp()
+      });
+    } catch (e) { console.warn('History log failed:', e); }
+  }
+
+  /* Always sync from the real session count — never use `++` because
+     that drifts away from what the next page will read. */
+  videosWatchedToday = markVideoWatched(currentMovie.id);
+  updateProgressUI();
 }
 
 /* ==========================================
@@ -960,8 +1019,7 @@ window.toggleFullscreen = () => {
    VIDEO END — count once, log, chain or prompt claim
    ==========================================
    Task mode: log history, increment videosClaimed, return to tasks
-   Free mode: log history, increment counter, auto-chain next
-              video — stop when 2/2 reached
+   Free mode: use countFreeVideoIfNeeded() (guarded), then chain
    ========================================== */
 video.addEventListener('ended', async () => {
   videoEnded = true;
@@ -1009,27 +1067,8 @@ video.addEventListener('ended', async () => {
   }
 
   /* ─────── FREE MODE ─────── */
-  const sessionData = getSessionData();
-  const alreadyWatched = sessionData.movieIds.includes(currentMovie.id);
-
-  if (!alreadyWatched) {
-    try {
-      await addDoc(collection(db, 'watch_history'), {
-        uid: currentUser.uid,
-        movieId: currentMovie.id,
-        isPackage: false,
-        status: 'completed',
-        earnedDiamonds: FREE_DIAMONDS_PER_VIDEO,
-        earnedMoney: 0,
-        claimed: false,
-        createdAt: serverTimestamp()
-      });
-    } catch (e) { console.warn('History log failed:', e); }
-
-    markVideoWatched(currentMovie.id);
-    videosWatchedToday++;
-    updateProgressUI();
-  }
+  /* ⭐ Count this video through the single shared function. */
+  await countFreeVideoIfNeeded();
 
   if (videosWatchedToday >= FREE_VIDEOS_PER_DAY) {
     upNextOverlay.classList.remove('show');
@@ -1046,9 +1085,34 @@ video.addEventListener('ended', async () => {
 
 /* ==========================================
    AUTO-CHAIN (free mode)
+   ==========================================
+   ⭐ FIX: This is now async and counts the current video BEFORE
+   navigating away. Previously the 8-second countdown would call
+   this and jump pages before the 'ended' event fired — so the
+   video never got counted. The `navigatedAway` flag prevents
+   double-navigation if 'ended' also fires shortly after.
    ========================================== */
-window.playNextVideo = () => {
+window.playNextVideo = async () => {
+  if (navigatedAway) return;
+  navigatedAway = true;
+
   if (countdownTimer) clearInterval(countdownTimer);
+
+  /* CRITICAL: count the current video before we leave. If the
+     countdown fired first (before 'ended'), this is the only
+     place the video gets credited. */
+  if (!isTaskMode) {
+    await countFreeVideoIfNeeded();
+
+    if (videosWatchedToday >= FREE_VIDEOS_PER_DAY) {
+      /* Reached the daily limit — DON'T chain. Show claim instead. */
+      upNextOverlay.classList.remove('show');
+      try { video.pause(); } catch(_) {}
+      document.getElementById('btnClaim').classList.add('show');
+      document.getElementById('progressText').textContent = 'All free videos completed! Claim your diamonds.';
+      return;
+    }
+  }
 
   if (nextVideoData) {
     window.location.href = `movie-player.html?movieId=${nextVideoData.id}`;
@@ -1084,18 +1148,24 @@ window.claimRewards = async () => {
       });
     }
 
-    /* 2. Mark this user's free history entries as claimed */
+    /* 2. ⭐ FIX: mark this user's free history entries as claimed.
+       Query by uid only (no composite index), filter in JS. */
     try {
-      const time24hAgo = new Date(Date.now() - 86400000);
       const unclaimedQ = query(
         collection(db, 'watch_history'),
-        where('uid', '==', currentUser.uid),
-        where('isPackage', '==', false),
-        where('claimed', '==', false),
-        where('createdAt', '>=', time24hAgo)
+        where('uid', '==', currentUser.uid)
       );
-      const unclaimedSnap = await getDocs(unclaimedQ);
-      for (const d of unclaimedSnap.docs) {
+      const allHistory = await getDocs(unclaimedQ);
+      const cutoffClaim = Date.now() - 86400000;
+      const unclaimedDocs = allHistory.docs.filter(d => {
+        const data = d.data();
+        if (data.isPackage !== false) return false;
+        if (data.claimed !== false) return false;
+        const ts = data.createdAt;
+        const ms = (ts && typeof ts.toMillis === 'function') ? ts.toMillis() : 0;
+        return ms >= cutoffClaim;
+      });
+      for (const d of unclaimedDocs) {
         await updateDoc(d.ref, { claimed: true, claimedAt: serverTimestamp() });
       }
     } catch (e) { console.warn('Claim marking failed:', e); }
@@ -1140,13 +1210,22 @@ window.exitPlayer = () => {
 
 /* ==========================================
    RANDOM FREE MOVIE (for auto-chain)
+   ==========================================
+   ⭐ FIX: removed `where('status','==','published')` + `limit(50)`.
+   Both excluded older movies (no status field) and truncated results.
+   Now: fetch all, filter/validate in JS.
    ========================================== */
 async function getRandomFreeMovie(excludeId) {
   try {
-    const q = query(collection(db, 'watch_movies'), where('status', '==', 'published'), limit(50));
-    const snap = await getDocs(q);
+    const snap = await getDocs(collection(db, 'watch_movies'));
     let pool = snap.docs
       .map(d => ({ id: d.id, ...d.data() }))
+      .filter(m => {
+        if (m.type === 'anchor') return false;
+        if (m.status === 'draft' || m.status === 'disabled' || m.status === 'archived') return false;
+        if (!m.videoUrl) return false;
+        return true;
+      })
       .filter(m => m.id !== excludeId)
       .filter(m => {
         const at = m.accessType === 'upgrade' ? 'upgrade' : 'free';
