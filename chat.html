@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <!-- ✅ ③ Clean viewport meta: no user-scalable=no, no maximum-scale -->
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+    <!-- ✅ Proper viewport meta for keyboards -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
     <title>MyChat - Chat</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
@@ -14,68 +14,11 @@
                     document.documentElement.classList.add('light-mode');
                 }
             } catch(e) {}
-
-            /* ============================================================
-               ✅ VISUAL VIEWPORT RESIZE
-               Runs SYNCHRONOUSLY on every resize/scroll event so the app
-               height is already correct by the time the keyboard paints.
-               ============================================================ */
-            (function setupViewport() {
-                const root = document.documentElement;
-                const vv = window.visualViewport;
-                let lastH = 0, lastT = 0;
-
-                function apply() {
-                    let h, t;
-                    if (vv) {
-                        h = vv.height;
-                        t = vv.offsetTop;
-                    } else {
-                        h = window.innerHeight;
-                        t = 0;
-                    }
-                    // Guard against invalid values
-                    if (!h || !isFinite(h) || h < 1) h = window.innerHeight;
-                    if (!t || !isFinite(t) || t < 0) t = 0;
-
-                    const hPx = Math.round(h);
-                    const tPx = Math.round(t);
-                    if (hPx === lastH && tPx === lastT) return;
-                    lastH = hPx; lastT = tPx;
-
-                    root.style.setProperty('--app-height', hPx + 'px');
-                    root.style.setProperty('--app-top', tPx + 'px');
-                }
-
-                if (vv) {
-                    vv.addEventListener('resize', apply);
-                    vv.addEventListener('scroll', apply);
-                }
-                window.addEventListener('resize', apply);
-                window.addEventListener('orientationchange', () => {
-                    setTimeout(apply, 100);
-                    setTimeout(apply, 300);
-                });
-                apply();
-
-                /* Re-pin to bottom after keyboard settles */
-                let pending = null;
-                function kick() {
-                    clearTimeout(pending);
-                    pending = setTimeout(() => {
-                        if (typeof window.scrollToBottom === 'function') window.scrollToBottom();
-                    }, 60);
-                }
-                if (vv) vv.addEventListener('resize', kick);
-            })();
         })();
     </script>
 
     <style>
         :root {
-            --app-height: 100dvh;
-            --app-top: 0px;
-
             --bg-surface: #0B141A;
             --chat-bg: #0B141A;
             --text-primary: #FFFFFF;
@@ -107,13 +50,14 @@
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
 
-        /* ✅ ① Pinning the page stops iOS from scrolling it, so offsetTop stays 0 */
+        /* ✅ 100dvh automatically resizes when the mobile keyboard opens */
         html, body {
             height: 100%;
+            height: 100dvh;
+            margin: 0;
+            padding: 0;
             overflow: hidden;
             overscroll-behavior: none;
-            position: fixed;
-            width: 100%;
         }
         body {
             background-color: var(--chat-bg);
@@ -122,18 +66,13 @@
             -webkit-text-size-adjust: 100%;
         }
 
-        /* ✅ ② App fills the VISIBLE viewport, not the layout viewport */
         .app {
-            position: fixed;
-            left: 0;
-            right: 0;
-            top: var(--app-top, 0px);
-            height: var(--app-height, 100dvh);
             display: flex;
             flex-direction: column;
+            width: 100%;
+            height: 100%;
             overflow: hidden;
             background: var(--chat-bg);
-            will-change: height;
         }
 
         .chat-header {
@@ -235,9 +174,6 @@
         .message-row.received .message-time { color: rgba(255,255,255,0.5); }
         html.light-mode .message-row.received .message-time { color: #999; }
 
-        /* ============================================================
-           COMPOSER
-           ============================================================ */
         .chat-input-area {
             display: flex;
             align-items: flex-end;
@@ -281,7 +217,6 @@
             background: rgba(239, 68, 68, 0.08);
         }
 
-        /* ✅ ③ font-size: 16px — the single most important line for iOS */
         .chat-input {
             flex: 1;
             min-width: 0;
@@ -421,8 +356,8 @@
         <div class="chat-title-area" onclick="viewProfile()">
             <div class="chat-avatar-header" id="header-avatar">?</div>
             <div class="chat-title-text">
-                <h3 id="header-name">Loading...</h3>
-                <p id="header-status">Connecting...</p>
+                <h3 id="header-name">Chat</h3>
+                <p id="header-status">Online</p>
             </div>
         </div>
         <div class="header-actions">
@@ -596,12 +531,13 @@
     activeRoomId = urlParams.get('roomId');
     let chatName = urlParams.get('name') || 'Chat';
 
+    document.getElementById('header-name').innerText = chatName;
+    document.getElementById('header-avatar').innerText = chatName.charAt(0).toUpperCase();
+
     if (!activeRoomId) {
         window.location.replace('dashboard.html');
     } else {
         isGroupChat = !activeRoomId.startsWith('private_');
-        document.getElementById('header-name').innerText = chatName;
-        document.getElementById('header-avatar').innerText = chatName.charAt(0).toUpperCase();
     }
 
     function hasText() { return inputEl.value.trim().length > 0; }
@@ -637,7 +573,6 @@
 
     inputEl.addEventListener('input', () => { autoGrow(); syncButton(); });
 
-    /* ✅ ④ Extra safety: re-pin to bottom after focus + keyboard animation */
     inputEl.addEventListener('focus', () => {
         setTimeout(() => window.scrollToBottom(), 100);
         setTimeout(() => window.scrollToBottom(), 350);
@@ -791,7 +726,8 @@
         try {
             await setDoc(doc(db, 'chat_groups', activeRoomId), {
                 lastMessage: preview,
-                lastMessageTime: serverTimestamp()
+                lastMessageTime: serverTimestamp(),
+                lastSenderUid: currentUser.uid // ✅ ADDED THIS LINE
             }, { merge: true });
         } catch (e) { console.warn('updateLastMessage:', e); }
     }
@@ -826,7 +762,7 @@
                     if (data.avatarUrl) avatarEl.innerHTML = `<img src="${data.avatarUrl}" alt="Group">`;
                     else avatarEl.innerText = newName.charAt(0).toUpperCase();
                 }
-            });
+            }, (error) => console.warn("Group snapshot error:", error));
         } else if (otherUid) {
             onSnapshot(doc(db, 'users', otherUid), (otherDoc) => {
                 if (otherDoc.exists()) {
@@ -835,7 +771,12 @@
                     if (data.profilePicUrl) avatarEl.innerHTML = `<img src="${data.profilePicUrl}" alt="Avatar">`;
                     else avatarEl.innerText = (data.fullName || chatName).charAt(0).toUpperCase();
                     if (data.fullName) document.getElementById('header-name').innerText = data.fullName;
+                } else {
+                    document.getElementById('header-name').innerText = chatName;
                 }
+            }, (error) => {
+                console.warn("User snapshot error:", error);
+                document.getElementById('header-name').innerText = chatName;
             });
         }
 

@@ -455,7 +455,7 @@
         let currentUserId = null;
         let allChats = [];
         let currentFilter = 'all'; 
-        let userProfileCache = {}; // Stores other user's profile data to prevent slow loading
+        let userProfileCache = {};
 
         if (localStorage.getItem('mychat_theme') === 'dark') {
             document.documentElement.classList.add('dark-mode');
@@ -481,11 +481,8 @@
         });
 
         function setupRealTimeListeners() {
-            // ✅ Listen ONLY to chats where the current user is a participant
-            const groupsQuery = query(
-                collection(db, 'chat_groups'),
-                where('uids', 'array-contains', currentUserId)
-            );
+            // ✅ FIX 1: Restored the old group logic (fetches all groups so admin-created groups appear immediately)
+            const groupsQuery = query(collection(db, 'chat_groups'));
 
             onSnapshot(groupsQuery, async (snapshot) => {
                 let chats = [];
@@ -503,9 +500,11 @@
 
                     // If it's a private chat, find the other user's details
                     if (!isGroup) {
+                        // Ensure the private chat actually belongs to the current user
+                        if (data.uids && !data.uids.includes(currentUserId)) continue;
+
                         const otherUid = data.uids.find(id => id !== currentUserId);
                         
-                        // Check cache first, if not, fetch user data
                         if (userProfileCache[otherUid]) {
                             chatName = userProfileCache[otherUid].fullName || 'User';
                             avatarUrl = userProfileCache[otherUid].profilePicUrl || null;
@@ -522,12 +521,21 @@
                         }
                     }
 
-                    // ✅ Unread Logic (WhatsApp style)
+                    // ✅ FIX 2: Correct Unread Logic (WhatsApp style)
                     const lastMsgMs = data.lastMessageTime.toMillis();
                     const lastReadMs = parseInt(localStorage.getItem(`read_${groupId}`) || "0");
-                    const isUnread = lastMsgMs > lastReadMs;
+                    const lastSenderUid = data.lastSenderUid;
+                    
+                    let isUnread = false;
+                    if (lastMsgMs > lastReadMs) {
+                        // If the last message was sent by ME, it is NOT unread
+                        if (lastSenderUid && lastSenderUid === currentUserId) {
+                            isUnread = false;
+                        } else {
+                            isUnread = true;
+                        }
+                    }
 
-                    // Format the time nicely
                     const date = new Date(lastMsgMs);
                     let timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
                     if (date.toDateString() !== new Date().toDateString()) {
@@ -541,7 +549,7 @@
                         avatarUrl: avatarUrl,
                         time: timeStr,
                         message: data.lastMessage || 'Tap to open',
-                        unread: isUnread ? 1 : 0, // Shows a green '1' badge if unread
+                        unread: isUnread ? 1 : 0,
                         rawTime: lastMsgMs
                     });
                 }
