@@ -483,9 +483,38 @@
         function setupRealTimeListeners() {
             const groupsQuery = query(collection(db, 'chat_groups'));
 
-            onSnapshot(groupsQuery, (snapshot) => {
+            onSnapshot(groupsQuery, async (snapshot) => {
                 let chats = [];
-                
+                let missingUids = new Set();
+
+                // First Pass: Find all missing profiles that need to be fetched
+                snapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    const groupId = docSnap.id;
+                    let isGroup = groupId.startsWith('group_') || data.type === 'group';
+
+                    if (!isGroup && data.uids) {
+                        const otherUid = data.uids.find(id => id !== currentUserId);
+                        if (otherUid && !userProfileCache[otherUid]) {
+                            missingUids.add(otherUid);
+                        }
+                    }
+                });
+
+                // ✅ FIX: Fetch ALL missing profiles BEFORE rendering the list
+                if (missingUids.size > 0) {
+                    const uidsToFetch = Array.from(missingUids);
+                    await Promise.all(uidsToFetch.map(async (uid) => {
+                        try {
+                            const userDoc = await getDoc(doc(db, 'users', uid));
+                            if (userDoc.exists()) {
+                                userProfileCache[uid] = userDoc.data();
+                            }
+                        } catch (e) { console.warn("User fetch failed:", e); }
+                    }));
+                }
+
+                // Second Pass: Now build the chats array using the fully populated cache
                 snapshot.forEach((docSnap) => {
                     const data = docSnap.data();
                     const groupId = docSnap.id;
@@ -502,13 +531,6 @@
                         if (otherUid && userProfileCache[otherUid]) {
                             chatName = userProfileCache[otherUid].fullName || 'User';
                             avatarUrl = userProfileCache[otherUid].profilePicUrl || null;
-                        } else if (otherUid) {
-                            getDoc(doc(db, 'users', otherUid)).then(userDoc => {
-                                if (userDoc.exists()) {
-                                    userProfileCache[otherUid] = userDoc.data();
-                                    renderChats(); 
-                                }
-                            }).catch(e => console.warn("User fetch failed:", e));
                         }
                     }
 
@@ -525,7 +547,11 @@
                         }
                     }
                     
-                    const lastReadMs = parseInt(localStorage.getItem(`read_${groupId}`) || "0");
+                    let lastReadMs = 0;
+                    if (data.readStatus && data.readStatus[currentUserId]) {
+                        lastReadMs = data.readStatus[currentUserId];
+                    }
+                    
                     const lastSenderUid = data.lastSenderUid;
                     
                     let isUnread = false;
@@ -607,6 +633,7 @@
                 if (chat.type === 'group') avatarClass += ' group-avatar';
 
                 if (chat.avatarUrl) {
+                    // Render image, if it fails to load, fallback to initial
                     avatarInner = `<img src="${chat.avatarUrl}" alt="${chat.name}" onerror="this.style.display='none'; this.parentElement.textContent='${initial}';">`;
                 } else if (chat.type === 'group') {
                     avatarStyle = 'background: var(--primary-green); color: white;';
@@ -641,7 +668,6 @@
             });
         }
 
-        // ✅ FORCE RE-RENDER WHEN RETURNING TO APP
         window.addEventListener('focus', () => { if (currentUserId) renderChats(); });
         document.addEventListener('visibilitychange', () => { 
             if (document.visibilityState === 'visible' && currentUserId) renderChats(); 

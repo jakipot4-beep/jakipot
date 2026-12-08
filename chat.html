@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <!-- ✅ Proper viewport meta for keyboards -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
     <title>MyChat - Chat</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
     <script>
+        // ✅ Quick load from local storage to prevent white flash
         (function() {
             try {
                 if (localStorage.getItem('mychat_theme') === 'light') {
@@ -50,7 +50,6 @@
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
 
-        /* ✅ FIX 1: Lock body to prevent scrolling when keyboard opens */
         html, body {
             height: 100%;
             margin: 0;
@@ -64,7 +63,6 @@
             color: var(--text-primary);
         }
 
-        /* ✅ FIX 2: Fixed app container controlled by JavaScript visualViewport */
         .app {
             display: flex;
             flex-direction: column;
@@ -74,7 +72,7 @@
             position: fixed;
             top: 0;
             left: 0;
-            height: 100dvh; /* Fallback */
+            height: 100dvh;
         }
 
         .chat-header {
@@ -117,6 +115,7 @@
             -webkit-overflow-scrolling: touch;
             overscroll-behavior: contain;
             min-height: 0;
+            transition: background-color 0.3s;
         }
 
         .date-divider {
@@ -363,7 +362,7 @@
     const appContainer = document.getElementById('appContainer');
     const MAX_TEXTAREA_HEIGHT = 120;
 
-    // ✅ FIX 3: Bulletproof Keyboard Resize using visualViewport
+    // ✅ Bulletproof Keyboard Resize using visualViewport
     function handleViewportResize() {
         if (window.visualViewport) {
             appContainer.style.height = window.visualViewport.height + 'px';
@@ -375,24 +374,7 @@
         window.visualViewport.addEventListener('scroll', handleViewportResize);
     }
     window.addEventListener('resize', handleViewportResize);
-    handleViewportResize(); // Run once
-
-    function applyPreferences() {
-        if (localStorage.getItem('mychat_theme') === 'light') {
-            document.documentElement.classList.add('light-mode');
-        }
-        const wpBg = localStorage.getItem('mychat_wallpaper_bg');
-        const wpColor = localStorage.getItem('mychat_wallpaper_color');
-        if (messagesEl) {
-            if (wpBg) {
-                messagesEl.style.backgroundImage = wpBg;
-                messagesEl.style.backgroundSize = wpBg.includes('data:image') ? '150px 150px' : 'cover';
-                messagesEl.style.backgroundPosition = 'center';
-            }
-            if (wpColor) messagesEl.style.backgroundColor = wpColor;
-        }
-    }
-    applyPreferences();
+    handleViewportResize();
 
     window.scrollToBottom = () => {
         if (messagesEl) messagesEl.scrollTop = messagesEl.scrollHeight;
@@ -482,7 +464,6 @@
 
     inputEl.addEventListener('input', () => { autoGrow(); syncButton(); });
 
-    // ✅ Scroll on focus
     inputEl.addEventListener('focus', () => {
         setTimeout(() => window.scrollToBottom(), 100);
         setTimeout(() => window.scrollToBottom(), 300);
@@ -636,12 +617,11 @@
             await setDoc(doc(db, 'chat_groups', activeRoomId), {
                 lastMessage: preview,
                 lastMessageTime: serverTimestamp(),
-                lastSenderUid: currentUser.uid // ✅ ADDED THIS LINE
+                lastSenderUid: currentUser.uid
             }, { merge: true });
         } catch (e) { console.warn('updateLastMessage:', e); }
     }
 
-    // ✅ FIX 4: Verify the user is actually in this chat before loading messages
     async function verifyMembership() {
         if (isGroupChat) return true;
         try {
@@ -660,7 +640,13 @@
     onAuthStateChanged(auth, async (user) => {
         if (!user) { window.location.replace('login.html'); return; }
         currentUser = user;
-        localStorage.setItem(`read_${activeRoomId}`, Date.now());
+
+        // ✅ Save read status to DATABASE
+        if (activeRoomId) {
+            setDoc(doc(db, 'chat_groups', activeRoomId), {
+                readStatus: { [user.uid]: Date.now() }
+            }, { merge: true }).catch(e => console.warn("Read status save failed:", e));
+        }
 
         if (!isGroupChat) {
             const uids = activeRoomId.replace('private_', '').split('_');
@@ -671,10 +657,40 @@
 
         try {
             const myDoc = await getDoc(doc(db, 'users', user.uid));
-            if (myDoc.exists()) currentUserData = myDoc.data();
-        } catch (e) {}
+            if (myDoc.exists()) {
+                currentUserData = myDoc.data();
+                
+                // ✅ FIX: APPLY THEME AND WALLPAPER FROM FIRESTORE
+                if (currentUserData.theme === 'light') {
+                    document.documentElement.classList.add('light-mode');
+                    localStorage.setItem('mychat_theme', 'light');
+                } else if (currentUserData.theme === 'dark') {
+                    document.documentElement.classList.remove('light-mode');
+                    localStorage.setItem('mychat_theme', 'dark');
+                }
 
-        // Check if user is part of this chat
+                // Apply Custom Wallpaper Background
+                if (currentUserData.wallpaperBg) {
+                    messagesEl.style.backgroundImage = currentUserData.wallpaperBg;
+                    messagesEl.style.backgroundSize = currentUserData.wallpaperBg.includes('data:image') ? '150px 150px' : 'cover';
+                    messagesEl.style.backgroundPosition = 'center';
+                    localStorage.setItem('mychat_wallpaper_bg', currentUserData.wallpaperBg);
+                } else {
+                    messagesEl.style.backgroundImage = ''; // Use default SVG
+                    localStorage.removeItem('mychat_wallpaper_bg');
+                }
+
+                // Apply Custom Background Color
+                if (currentUserData.wallpaperColor) {
+                    messagesEl.style.backgroundColor = currentUserData.wallpaperColor;
+                    localStorage.setItem('mychat_wallpaper_color', currentUserData.wallpaperColor);
+                } else {
+                    messagesEl.style.backgroundColor = ''; // Use default color
+                    localStorage.removeItem('mychat_wallpaper_color');
+                }
+            }
+        } catch (e) { console.warn("Theme fetch failed:", e); }
+
         const isMember = await verifyMembership();
         if (!isMember) {
             messagesEl.innerHTML = '<div style="text-align: center; color: #ef4444; margin-top: 20px; font-weight: bold;">Access Denied. You are not part of this conversation.</div>';
@@ -784,7 +800,11 @@
             msgs.sort((a, b) => a._time - b._time);
 
             if (msgs.length > 0) {
-                localStorage.setItem(`read_${activeRoomId}`, Date.now());
+                // ✅ Keep updating read status in DATABASE while user is inside
+                setDoc(doc(db, 'chat_groups', activeRoomId), {
+                    readStatus: { [currentUser.uid]: Date.now() }
+                }, { merge: true }).catch(e => console.warn("Read status save failed:", e));
+
                 const last = msgs[msgs.length - 1];
                 if (lastMessageId && last._id !== lastMessageId && last.uid !== currentUser.uid) {
                     playSound('receive');
