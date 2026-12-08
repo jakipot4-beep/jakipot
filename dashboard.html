@@ -484,15 +484,12 @@
             // ✅ FIX 1: Restored the old group logic (fetches all groups so admin-created groups appear immediately)
             const groupsQuery = query(collection(db, 'chat_groups'));
 
-            onSnapshot(groupsQuery, async (snapshot) => {
+            onSnapshot(groupsQuery, (snapshot) => {
                 let chats = [];
                 
-                for (const docSnap of snapshot.docs) {
+                snapshot.forEach((docSnap) => {
                     const data = docSnap.data();
                     const groupId = docSnap.id;
-
-                    // Skip if it's an empty ghost chat
-                    if (!data.lastMessageTime) continue;
 
                     let chatName = data.name || 'Chat';
                     let avatarUrl = data.avatarUrl || null;
@@ -501,37 +498,44 @@
                     // If it's a private chat, find the other user's details
                     if (!isGroup) {
                         // Ensure the private chat actually belongs to the current user
-                        if (data.uids && !data.uids.includes(currentUserId)) continue;
+                        if (data.uids && !data.uids.includes(currentUserId)) return;
 
-                        const otherUid = data.uids.find(id => id !== currentUserId);
+                        const otherUid = data.uids ? data.uids.find(id => id !== currentUserId) : null;
                         
-                        if (userProfileCache[otherUid]) {
+                        if (otherUid && userProfileCache[otherUid]) {
                             chatName = userProfileCache[otherUid].fullName || 'User';
                             avatarUrl = userProfileCache[otherUid].profilePicUrl || null;
-                        } else {
-                            try {
-                                const userDoc = await getDoc(doc(db, 'users', otherUid));
+                        } else if (otherUid) {
+                            // ✅ FIX 2: Fetch in background without blocking the UI
+                            getDoc(doc(db, 'users', otherUid)).then(userDoc => {
                                 if (userDoc.exists()) {
-                                    const uData = userDoc.data();
-                                    userProfileCache[otherUid] = uData;
-                                    chatName = uData.fullName || 'User';
-                                    avatarUrl = uData.profilePicUrl || null;
+                                    userProfileCache[otherUid] = userDoc.data();
+                                    renderChats(); // Re-render silently when fetched
                                 }
-                            } catch (e) { console.warn("User fetch failed:", e); }
+                            }).catch(e => console.warn("User fetch failed:", e));
                         }
                     }
 
-                    // ✅ FIX 2: Correct Unread Logic (WhatsApp style)
-                    const lastMsgMs = data.lastMessageTime.toMillis();
+                    // ✅ FIX 3: Safe timestamp parsing to prevent crashes on new groups
+                    let lastMsgMs = Date.now();
+                    if (data.lastMessageTime) {
+                        if (typeof data.lastMessageTime.toMillis === 'function') {
+                            lastMsgMs = data.lastMessageTime.toMillis();
+                        } else if (data.lastMessageTime.seconds) {
+                            lastMsgMs = data.lastMessageTime.seconds * 1000;
+                        } else if (typeof data.lastMessageTime === 'number') {
+                            lastMsgMs = data.lastMessageTime;
+                        } else if (typeof data.lastMessageTime === 'string') {
+                            lastMsgMs = new Date(data.lastMessageTime).getTime();
+                        }
+                    }
+                    
                     const lastReadMs = parseInt(localStorage.getItem(`read_${groupId}`) || "0");
                     const lastSenderUid = data.lastSenderUid;
                     
                     let isUnread = false;
                     if (lastMsgMs > lastReadMs) {
-                        // If the last message was sent by ME, it is NOT unread
-                        if (lastSenderUid && lastSenderUid === currentUserId) {
-                            isUnread = false;
-                        } else {
+                        if (!lastSenderUid || lastSenderUid !== currentUserId) {
                             isUnread = true;
                         }
                     }
@@ -552,7 +556,7 @@
                         unread: isUnread ? 1 : 0,
                         rawTime: lastMsgMs
                     });
-                }
+                });
 
                 // Sort: Unread first, then most recent
                 chats.sort((a, b) => {
@@ -562,6 +566,10 @@
 
                 allChats = chats;
                 renderChats();
+            }, (error) => {
+                // ✅ FIX 4: Added error handler so it doesn't hang silently on permission issues
+                console.error("Snapshot error:", error);
+                document.getElementById('real-chat-list').innerHTML = `<div class="loading-spinner" style="color:red; text-align:center;">Failed to load chats.<br>Check permissions.</div>`;
             });
         }
 
