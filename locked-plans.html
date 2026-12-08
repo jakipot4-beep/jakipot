@@ -164,6 +164,9 @@
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
         import { getFirestore, doc, collection, query, where, onSnapshot, writeBatch, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
+        /* ⭐ CURRENCY MODULE ⭐ */
+        import { getCurrencyMeta } from "./currency.js";
+
         const firebaseConfig = {
             apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
             authDomain: "jakipot.firebaseapp.com",
@@ -186,14 +189,6 @@
         let investedPlanIds = new Set(); 
         let isProcessing = false;
 
-        const CURRENCY_MAP = {
-            'ZMW': 'K', 'USD': '$', 'NGN': '₦', 'EUR': '€', 'GBP': '£', 
-            'ZAR': 'R', 'KES': 'KSh', 'GHS': 'GH₵', 'TZS': 'TSh', 
-            'UGX': 'USh', 'BWP': 'P', 'MWK': 'MK', 'MZN': 'MT', 
-            'NAD': 'N$', 'AOA': 'Kz', 'PHP': '₱', 'IDR': 'Rp', 
-            'PKR': '₨', 'BDT': '৳'
-        };
-
         onAuthStateChanged(auth, (user) => {
             if (!user) { window.location.replace('login.html'); return; }
             currentUser = user;
@@ -201,7 +196,15 @@
             onSnapshot(doc(db, 'users', user.uid), (snap) => {
                 if (snap.exists()) {
                     userCurrency = snap.data().currency || 'ZMW';
-                    currencySymbol = CURRENCY_MAP[userCurrency] || userCurrency;
+                    
+                    // ✅ FIX: Use the exact same logic as tasks.html and my-wallet.html
+                    const meta = getCurrencyMeta(userCurrency);
+                    if (meta && meta.symbol) {
+                        currencySymbol = meta.symbol;
+                    } else {
+                        currencySymbol = userCurrency;
+                    }
+                    
                     updateUI();
                 }
             });

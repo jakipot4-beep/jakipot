@@ -207,6 +207,9 @@
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
         import { getFirestore, doc, collection, writeBatch, serverTimestamp, increment, onSnapshot, addDoc } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
+        /* ⭐ CURRENCY MODULE ⭐ */
+        import { getCurrencyMeta } from "./currency.js";
+
         const firebaseConfig = {
             apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
             authDomain: "jakipot.firebaseapp.com",
@@ -273,14 +276,6 @@
         let failedAttempts = parseInt(localStorage.getItem(WATCHDOG_KEY) || '0');
         let lockoutInterval = null;
 
-        const CURRENCY_MAP = {
-            'ZMW': 'K', 'USD': '$', 'NGN': '₦', 'EUR': '€', 'GBP': '£',
-            'ZAR': 'R', 'KES': 'KSh', 'GHS': 'GH₵', 'TZS': 'TSh',
-            'UGX': 'USh', 'BWP': 'P', 'MWK': 'MK', 'MZN': 'MT',
-            'NAD': 'N$', 'AOA': 'Kz', 'PHP': '₱', 'IDR': 'Rp',
-            'PKR': '₨', 'BDT': '৳'
-        };
-
         /* ============================================================
          * AUTH + DATA LOADING
          * ========================================================== */
@@ -298,7 +293,10 @@
                 if (snap.exists()) {
                     const data = snap.data();
                     currentCurrencyCode = data.currency || 'ZMW';
-                    currencySymbol = CURRENCY_MAP[currentCurrencyCode] || currentCurrencyCode;
+
+                    // ✅ FIX: Use the centralized currency module for symbol
+                    const meta = getCurrencyMeta(currentCurrencyCode);
+                    currencySymbol = meta && meta.symbol ? meta.symbol : currentCurrencyCode;
 
                     document.getElementById('currency-symbol').innerText = currencySymbol;
                     if (data.phone) {

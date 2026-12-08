@@ -475,6 +475,9 @@
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
         import { getFirestore, doc, getDoc, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
+        /* ⭐ CURRENCY MODULE ⭐ */
+        import { getCurrencyMeta } from "./currency.js";
+
         const firebaseConfig = {
             apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
             authDomain: "jakipot.firebaseapp.com",
@@ -504,14 +507,6 @@
             'RW': { name: 'Rwanda',       flag: '🇷🇼', networks: ['MTN', 'AIRTEL'] },
             'CM': { name: 'Cameroon',     flag: '🇨🇲', networks: ['MTN'] },
             'ZA': { name: 'South Africa', flag: '🇿🇦', networks: ['MTN'] }
-        };
-
-        const CURRENCY_MAP = {
-            'ZMW': 'K', 'USD': '$', 'NGN': '₦', 'EUR': '€', 'GBP': '£',
-            'ZAR': 'R', 'KES': 'KSh', 'GHS': 'GH₵', 'TZS': 'TSh',
-            'UGX': 'USh', 'BWP': 'P', 'MWK': 'MK', 'MZN': 'MT',
-            'NAD': 'N$', 'AOA': 'Kz', 'PHP': '₱', 'IDR': 'Rp',
-            'PKR': '₨', 'BDT': '৳'
         };
 
         /* Real MTN logo — yellow oval with black MTN text */
@@ -623,7 +618,15 @@
                 if (snap.exists()) {
                     const data = snap.data();
                     userCurrencyCode = data.currency || 'ZMW';
-                    userCurrencySymbol = CURRENCY_MAP[userCurrencyCode] || 'K';
+
+                    // ✅ FIX: Use the centralized currency module
+                    const meta = getCurrencyMeta(userCurrencyCode);
+                    if (meta && meta.symbol) {
+                        userCurrencySymbol = meta.symbol;
+                    } else {
+                        userCurrencySymbol = userCurrencyCode;
+                    }
+
                     document.getElementById('currency-symbol').innerText = userCurrencySymbol;
 
                     if (data.phone) {
@@ -649,9 +652,6 @@
             } catch (e) { console.warn('Security log failed', e); }
         }
 
-        /* ============================================================
-         * NEXT → Show network loader → redirect to deposit2.html
-         * ========================================================== */
         window.goToNext = () => {
             const btn = document.getElementById('btn-next');
             const network = document.getElementById('network-select').value;

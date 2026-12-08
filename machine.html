@@ -123,6 +123,9 @@
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
         import { getFirestore, doc, getDoc, writeBatch, collection, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
+        /* ⭐ CURRENCY MODULE ⭐ */
+        import { getCurrencyMeta } from "./currency.js";
+
         const firebaseConfig = {
             apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
             authDomain: "jakipot.firebaseapp.com",
@@ -131,14 +134,6 @@
             messagingSenderId: "396191754293",
             appId: "1:396191754293:web:5b11a11d82e773d19ee97c",
             measurementId: "G-L1CLB5TDHV"
-        };
-
-        const CURRENCY_MAP = { 
-            'ZMW': 'K', 'USD': '$', 'NGN': '₦', 'EUR': '€', 'GBP': '£', 
-            'ZAR': 'R', 'KES': 'KSh', 'GHS': 'GH₵', 'TZS': 'TSh', 
-            'UGX': 'USh', 'BWP': 'P', 'MWK': 'MK', 'MZN': 'MT', 
-            'NAD': 'N$', 'AOA': 'Kz', 'PHP': '₱', 'IDR': 'Rp', 
-            'PKR': '₨', 'BDT': '৳'
         };
 
         const app = initializeApp(firebaseConfig);
@@ -168,12 +163,17 @@
                 if (!user) { window.location.replace('login.html'); return; }
                 currentUser = user;
 
-                // 1. Get User Currency
+                // ✅ FIX: Use the centralized currency module
                 try {
                     const userSnap = await getDoc(doc(db, 'users', user.uid));
                     if (userSnap.exists()) {
                         const cCode = userSnap.data().currency || 'ZMW';
-                        currencySymbol = CURRENCY_MAP[cCode] || cCode;
+                        const meta = getCurrencyMeta(cCode);
+                        if (meta && meta.symbol) {
+                            currencySymbol = meta.symbol;
+                        } else {
+                            currencySymbol = cCode;
+                        }
                     }
                 } catch (e) { console.warn("Could not fetch currency", e); }
 
