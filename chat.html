@@ -50,29 +50,31 @@
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
 
-        /* ✅ 100dvh automatically resizes when the mobile keyboard opens */
+        /* ✅ FIX 1: Lock body to prevent scrolling when keyboard opens */
         html, body {
             height: 100%;
-            height: 100dvh;
             margin: 0;
             padding: 0;
             overflow: hidden;
-            overscroll-behavior: none;
+            position: fixed;
+            width: 100%;
         }
         body {
             background-color: var(--chat-bg);
             color: var(--text-primary);
-            transition: background-color .3s, color .3s;
-            -webkit-text-size-adjust: 100%;
         }
 
+        /* ✅ FIX 2: Fixed app container controlled by JavaScript visualViewport */
         .app {
             display: flex;
             flex-direction: column;
             width: 100%;
-            height: 100%;
             overflow: hidden;
             background: var(--chat-bg);
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100dvh; /* Fallback */
         }
 
         .chat-header {
@@ -193,9 +195,7 @@
             background: transparent;
             display: grid; place-items: center;
             cursor: pointer;
-            transition: transform .15s ease;
         }
-        .attach-btn:active { transform: scale(.9); }
         .attach-btn svg { width: 24px; height: 24px; fill: var(--text-secondary); }
 
         .input-shell {
@@ -209,13 +209,10 @@
             background: var(--input-bg);
             border: 1.5px solid transparent;
             border-radius: 22px;
-            transition: border-color .2s ease, background .2s ease;
+            transition: border-color .2s ease;
         }
         .input-shell:focus-within { border-color: var(--accent); }
-        .input-shell.recording {
-            border-color: var(--danger);
-            background: rgba(239, 68, 68, 0.08);
-        }
+        .input-shell.recording { border-color: var(--danger); background: rgba(239, 68, 68, 0.08); }
 
         .chat-input {
             flex: 1;
@@ -227,117 +224,46 @@
             border: 0;
             outline: 0;
             resize: none;
-            font-family: inherit;
             font-size: 16px;
             line-height: 1.4;
             color: var(--text-primary);
             overflow-y: auto;
-            scrollbar-width: none;
-            -webkit-appearance: none;
-            transition: opacity .15s ease;
         }
-        .chat-input::-webkit-scrollbar { display: none; }
         .chat-input::placeholder { color: var(--text-secondary); }
 
         .recording-bar {
             position: absolute;
-            left: 16px;
-            right: 8px;
-            top: 50%;
+            left: 16px; right: 8px; top: 50%;
             transform: translateY(-50%);
-            display: none;
-            align-items: center;
-            gap: 10px;
-            pointer-events: none;
+            display: none; align-items: center; gap: 10px;
         }
         .input-shell.recording .recording-bar { display: flex; }
         .input-shell.recording .chat-input { opacity: 0; }
 
-        .rec-dot {
-            width: 8px; height: 8px; border-radius: 50%;
-            background: var(--danger);
-            animation: blink 1s ease-in-out infinite;
-            flex: 0 0 auto;
-        }
-        .rec-time {
-            font-size: 14px;
-            font-weight: 600;
-            font-variant-numeric: tabular-nums;
-            color: var(--danger);
-            min-width: 38px;
-        }
+        .rec-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--danger); animation: blink 1s infinite; }
+        .rec-time { font-size: 14px; font-weight: 600; color: var(--danger); min-width: 38px; }
         .rec-wave { display: flex; align-items: center; gap: 2px; height: 20px; flex: 1; overflow: hidden; }
-        .rec-wave i {
-            display: block; width: 3px; border-radius: 2px;
-            background: var(--danger);
-            animation: wave 1s ease-in-out infinite;
-        }
-        .rec-wave i:nth-child(1){ animation-delay:-.9s } .rec-wave i:nth-child(2){ animation-delay:-.7s }
-        .rec-wave i:nth-child(3){ animation-delay:-.5s } .rec-wave i:nth-child(4){ animation-delay:-.3s }
-        .rec-wave i:nth-child(5){ animation-delay:-.8s } .rec-wave i:nth-child(6){ animation-delay:-.6s }
-        .rec-wave i:nth-child(7){ animation-delay:-.4s } .rec-wave i:nth-child(8){ animation-delay:-.2s }
-        .rec-wave i:nth-child(9){ animation-delay:-.75s } .rec-wave i:nth-child(10){ animation-delay:-.55s }
-        .rec-wave i:nth-child(11){ animation-delay:-.35s } .rec-wave i:nth-child(12){ animation-delay:-.15s }
-
-        .rec-cancel {
-            pointer-events: auto;
-            flex: 0 0 auto;
-            width: 26px; height: 26px;
-            border: 0; border-radius: 50%;
-            display: grid; place-items: center;
-            background: rgba(239, 68, 68, 0.18);
-            color: var(--danger);
-            cursor: pointer;
-            font-size: 13px;
-            line-height: 1;
-        }
-        .rec-cancel:active { transform: scale(.9); }
+        .rec-wave i { display: block; width: 3px; border-radius: 2px; background: var(--danger); animation: wave 1s infinite; }
+        .rec-cancel { width: 26px; height: 26px; border: 0; border-radius: 50%; display: grid; place-items: center; background: rgba(239, 68, 68, 0.18); color: var(--danger); cursor: pointer; font-size: 13px; }
 
         .morph-btn {
-            position: relative;
-            width: 46px; height: 46px;
-            flex: 0 0 auto;
-            border: 0; border-radius: 50%;
-            display: grid; place-items: center;
-            color: #fff;
-            cursor: pointer;
+            position: relative; width: 46px; height: 46px; flex: 0 0 auto;
+            border: 0; border-radius: 50%; display: grid; place-items: center;
+            color: #fff; cursor: pointer;
             background: linear-gradient(135deg, var(--accent), var(--accent-2));
             box-shadow: 0 6px 16px rgba(0, 168, 132, .38);
-            transition: transform .16s cubic-bezier(.2,.9,.3,1.2),
-                        box-shadow .2s ease,
-                        background .25s ease;
-            -webkit-tap-highlight-color: transparent;
         }
-        .morph-btn:active { transform: scale(.9); }
-        .morph-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-
         .icon-wrap { position: relative; width: 22px; height: 22px; display: block; }
-        .icon {
-            position: absolute; inset: 0;
-            width: 22px; height: 22px;
-            transition: opacity .16s ease, transform .24s cubic-bezier(.2,.9,.3,1.3);
-            will-change: transform, opacity;
-        }
+        .icon { position: absolute; inset: 0; width: 22px; height: 22px; transition: opacity .16s ease, transform .24s cubic-bezier(.2,.9,.3,1.3); }
         .icon--mic { opacity: 1; transform: scale(1) rotate(0deg); }
         .icon--arrow { opacity: 0; transform: scale(.35) rotate(-50deg); }
         .morph-btn.is-send .icon--mic { opacity: 0; transform: scale(.35) rotate(50deg); }
         .morph-btn.is-send .icon--arrow { opacity: 1; transform: scale(1) rotate(0deg); }
-        .morph-btn.is-recording {
-            background: linear-gradient(135deg, #ff5f6d, #ff2d55);
-            box-shadow: 0 0 0 0 rgba(255, 77, 94, .55);
-            animation: pulseRing 1.4s ease-out infinite;
-        }
+        .morph-btn.is-recording { background: linear-gradient(135deg, #ff5f6d, #ff2d55); animation: pulseRing 1.4s infinite; }
 
         @keyframes wave { 0%,100% { height: 5px; } 50% { height: 18px; } }
         @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
-        @keyframes pulseRing {
-            0%   { box-shadow: 0 0 0 0 rgba(255,77,94,.55); }
-            70%  { box-shadow: 0 0 0 14px rgba(255,77,94,0); }
-            100% { box-shadow: 0 0 0 0 rgba(255,77,94,0); }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
-        }
+        @keyframes pulseRing { 0% { box-shadow: 0 0 0 0 rgba(255,77,94,.55); } 70% { box-shadow: 0 0 0 14px rgba(255,77,94,0); } 100% { box-shadow: 0 0 0 0 rgba(255,77,94,0); } }
 
         #image-viewer { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.95); z-index: 9999; justify-content: center; align-items: center; }
         #image-viewer.active { display: flex; }
@@ -348,7 +274,7 @@
 </head>
 <body>
 
-<div class="app">
+<div class="app" id="appContainer">
     <header class="chat-header">
         <button class="back-btn" onclick="history.back()">
             <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
@@ -376,50 +302,25 @@
         </div>
 
         <div class="chat-input-area">
-            <button class="attach-btn" type="button" aria-label="Attach image"
-                    onclick="document.getElementById('image-upload').click()">
+            <button class="attach-btn" type="button" onclick="document.getElementById('image-upload').click()">
                 <svg viewBox="0 0 24 24"><path d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5c0-1.38 1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z"/></svg>
             </button>
             <input type="file" id="image-upload" accept="image/*" hidden onchange="uploadImage(this)">
 
             <div class="input-shell" id="inputShell">
-                <textarea
-                    id="chat-input"
-                    class="chat-input"
-                    rows="1"
-                    placeholder="Message"
-                    enterkeyhint="send"
-                    autocomplete="off"
-                    spellcheck="true"
-                    aria-label="Message"></textarea>
-
+                <textarea id="chat-input" class="chat-input" rows="1" placeholder="Message" enterkeyhint="send" autocomplete="off"></textarea>
                 <div class="recording-bar" id="recordingBar" aria-hidden="true">
                     <span class="rec-dot"></span>
                     <span class="rec-time" id="recTime">0:00</span>
-                    <span class="rec-wave" aria-hidden="true">
-                        <i></i><i></i><i></i><i></i><i></i><i></i>
-                        <i></i><i></i><i></i><i></i><i></i><i></i>
-                    </span>
-                    <button class="rec-cancel" id="recCancel" type="button" aria-label="Cancel recording">✕</button>
+                    <span class="rec-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                    <button class="rec-cancel" id="recCancel" type="button">✕</button>
                 </div>
             </div>
 
-            <button class="morph-btn" id="actionBtn" type="button" aria-label="Record voice note">
+            <button class="morph-btn" id="actionBtn" type="button">
                 <span class="icon-wrap">
-                    <svg class="icon icon--mic" viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="2"
-                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <rect x="9" y="2" width="6" height="12" rx="3"/>
-                        <path d="M5 11a7 7 0 0 0 14 0"/>
-                        <line x1="12" y1="18" x2="12" y2="22"/>
-                        <line x1="8" y1="22" x2="16" y2="22"/>
-                    </svg>
-                    <svg class="icon icon--arrow" viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="2.4"
-                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <line x1="12" y1="19" x2="12" y2="5"/>
-                        <polyline points="5 12 12 5 19 12"/>
-                    </svg>
+                    <svg class="icon icon--mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+                    <svg class="icon icon--arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
                 </span>
             </button>
         </div>
@@ -427,9 +328,7 @@
 </div>
 
 <div id="image-viewer" onclick="closeImageViewer()">
-    <button class="close-viewer" onclick="closeImageViewer()">
-        <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
-    </button>
+    <button class="close-viewer" onclick="closeImageViewer()"><svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
     <img id="viewer-img" src="" alt="Full screen image" onclick="event.stopPropagation()">
 </div>
 
@@ -461,8 +360,22 @@
     const recTimeEl    = document.getElementById('recTime');
     const recCancelBtn = document.getElementById('recCancel');
     const messagesEl   = document.getElementById('messages-container');
-
+    const appContainer = document.getElementById('appContainer');
     const MAX_TEXTAREA_HEIGHT = 120;
+
+    // ✅ FIX 3: Bulletproof Keyboard Resize using visualViewport
+    function handleViewportResize() {
+        if (window.visualViewport) {
+            appContainer.style.height = window.visualViewport.height + 'px';
+            appContainer.style.top = window.visualViewport.offsetTop + 'px';
+        }
+    }
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', handleViewportResize);
+        window.visualViewport.addEventListener('scroll', handleViewportResize);
+    }
+    window.addEventListener('resize', handleViewportResize);
+    handleViewportResize(); // Run once
 
     function applyPreferences() {
         if (localStorage.getItem('mychat_theme') === 'light') {
@@ -547,10 +460,6 @@
         actionBtn.classList.toggle('is-send', showArrow);
         actionBtn.classList.toggle('is-recording', isRecording);
         inputShell.classList.toggle('recording', isRecording);
-        actionBtn.setAttribute('aria-label',
-            isRecording ? 'Send voice note'
-            : hasText()  ? 'Send message'
-            : 'Record voice note');
     }
 
     function autoGrow() {
@@ -573,9 +482,10 @@
 
     inputEl.addEventListener('input', () => { autoGrow(); syncButton(); });
 
+    // ✅ Scroll on focus
     inputEl.addEventListener('focus', () => {
         setTimeout(() => window.scrollToBottom(), 100);
-        setTimeout(() => window.scrollToBottom(), 350);
+        setTimeout(() => window.scrollToBottom(), 300);
     });
 
     inputEl.addEventListener('keydown', (e) => {
@@ -583,7 +493,6 @@
             e.preventDefault();
             if (hasText()) window.sendMessage();
         }
-        if (e.key === 'Escape' && isRecording) window.stopRecording(false);
     });
 
     actionBtn.addEventListener('click', () => {
@@ -732,6 +641,22 @@
         } catch (e) { console.warn('updateLastMessage:', e); }
     }
 
+    // ✅ FIX 4: Verify the user is actually in this chat before loading messages
+    async function verifyMembership() {
+        if (isGroupChat) return true;
+        try {
+            const groupRef = doc(db, 'chat_groups', activeRoomId);
+            const groupSnap = await getDoc(groupRef);
+            if (groupSnap.exists()) {
+                const data = groupSnap.data();
+                if (data.uids && !data.uids.includes(currentUser.uid)) {
+                    return false;
+                }
+            }
+        } catch (e) { console.warn("Verification error:", e); }
+        return true;
+    }
+
     onAuthStateChanged(auth, async (user) => {
         if (!user) { window.location.replace('login.html'); return; }
         currentUser = user;
@@ -749,6 +674,14 @@
             if (myDoc.exists()) currentUserData = myDoc.data();
         } catch (e) {}
 
+        // Check if user is part of this chat
+        const isMember = await verifyMembership();
+        if (!isMember) {
+            messagesEl.innerHTML = '<div style="text-align: center; color: #ef4444; margin-top: 20px; font-weight: bold;">Access Denied. You are not part of this conversation.</div>';
+            document.getElementById('chat-input-area').style.display = 'none';
+            return;
+        }
+
         ensureChatMembership();
         ensureChatGroupDoc();
 
@@ -762,7 +695,7 @@
                     if (data.avatarUrl) avatarEl.innerHTML = `<img src="${data.avatarUrl}" alt="Group">`;
                     else avatarEl.innerText = newName.charAt(0).toUpperCase();
                 }
-            }, (error) => console.warn("Group snapshot error:", error));
+            });
         } else if (otherUid) {
             onSnapshot(doc(db, 'users', otherUid), (otherDoc) => {
                 if (otherDoc.exists()) {
@@ -774,9 +707,6 @@
                 } else {
                     document.getElementById('header-name').innerText = chatName;
                 }
-            }, (error) => {
-                console.warn("User snapshot error:", error);
-                document.getElementById('header-name').innerText = chatName;
             });
         }
 
@@ -940,8 +870,7 @@
         }, (error) => {
             console.error("Message listener error:", error);
             container.innerHTML = `<div style="color:#ef4444; padding:20px; text-align:center; font-size:13px;">
-                ⚠️ Could not load messages.<br>
-                <small style="color:var(--text-secondary);">${error.message}</small>
+                ⚠️ Could not load messages.<br><small>${error.message}</small>
             </div>`;
         });
     }
@@ -969,7 +898,7 @@
             playSound('sent');
         } catch (error) {
             console.error("Message send FAILED:", error);
-            alert("Failed to send: " + error.message + "\n\nTry refreshing if this keeps happening.");
+            alert("Failed to send: " + error.message);
             inputEl.value = text;
             autoGrow();
             syncButton();
@@ -978,8 +907,6 @@
 
         updateLastMessage(text);
     };
-
-    window.toggleSendButton = syncButton;
 
     window.uploadImage = async (input) => {
         const file = input.files[0];

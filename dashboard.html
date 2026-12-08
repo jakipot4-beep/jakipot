@@ -481,7 +481,6 @@
         });
 
         function setupRealTimeListeners() {
-            // ✅ FIX 1: Restored the old group logic (fetches all groups so admin-created groups appear immediately)
             const groupsQuery = query(collection(db, 'chat_groups'));
 
             onSnapshot(groupsQuery, (snapshot) => {
@@ -495,9 +494,7 @@
                     let avatarUrl = data.avatarUrl || null;
                     let isGroup = groupId.startsWith('group_') || data.type === 'group';
 
-                    // If it's a private chat, find the other user's details
                     if (!isGroup) {
-                        // Ensure the private chat actually belongs to the current user
                         if (data.uids && !data.uids.includes(currentUserId)) return;
 
                         const otherUid = data.uids ? data.uids.find(id => id !== currentUserId) : null;
@@ -506,17 +503,15 @@
                             chatName = userProfileCache[otherUid].fullName || 'User';
                             avatarUrl = userProfileCache[otherUid].profilePicUrl || null;
                         } else if (otherUid) {
-                            // ✅ FIX 2: Fetch in background without blocking the UI
                             getDoc(doc(db, 'users', otherUid)).then(userDoc => {
                                 if (userDoc.exists()) {
                                     userProfileCache[otherUid] = userDoc.data();
-                                    renderChats(); // Re-render silently when fetched
+                                    renderChats(); 
                                 }
                             }).catch(e => console.warn("User fetch failed:", e));
                         }
                     }
 
-                    // ✅ FIX 3: Safe timestamp parsing to prevent crashes on new groups
                     let lastMsgMs = Date.now();
                     if (data.lastMessageTime) {
                         if (typeof data.lastMessageTime.toMillis === 'function') {
@@ -558,7 +553,6 @@
                     });
                 });
 
-                // Sort: Unread first, then most recent
                 chats.sort((a, b) => {
                     if (a.unread !== b.unread) return b.unread - a.unread;
                     return b.rawTime - a.rawTime;
@@ -567,7 +561,6 @@
                 allChats = chats;
                 renderChats();
             }, (error) => {
-                // ✅ FIX 4: Added error handler so it doesn't hang silently on permission issues
                 console.error("Snapshot error:", error);
                 document.getElementById('real-chat-list').innerHTML = `<div class="loading-spinner" style="color:red; text-align:center;">Failed to load chats.<br>Check permissions.</div>`;
             });
@@ -647,6 +640,12 @@
                 `;
             });
         }
+
+        // ✅ FORCE RE-RENDER WHEN RETURNING TO APP
+        window.addEventListener('focus', () => { if (currentUserId) renderChats(); });
+        document.addEventListener('visibilitychange', () => { 
+            if (document.visibilityState === 'visible' && currentUserId) renderChats(); 
+        });
     </script>
 </body>
 </html>

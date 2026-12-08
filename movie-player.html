@@ -659,10 +659,11 @@ async function refreshMoneyDisplays() {
   }
 }
 
+// ✅ FIX: Use localStorage instead of sessionStorage so it doesn't clear when app closes
 function getSessionData() {
   const today = new Date().toDateString();
   try {
-    const raw = sessionStorage.getItem(sessionKey);
+    const raw = localStorage.getItem(sessionKey);
     if (!raw) return { date: today, count: 0, movieIds: [] };
     const data = JSON.parse(raw);
     if (data.date !== today) return { date: today, count: 0, movieIds: [] };
@@ -670,7 +671,7 @@ function getSessionData() {
   } catch { return { date: today, count: 0, movieIds: [] }; }
 }
 function saveSessionData(data) {
-  try { sessionStorage.setItem(sessionKey, JSON.stringify(data)); } catch {}
+  try { localStorage.setItem(sessionKey, JSON.stringify(data)); } catch {}
 }
 function markVideoWatched(movieId) {
   const data = getSessionData();
@@ -822,22 +823,30 @@ async function initPlayer() {
       try {
         const hq = query(collection(db, 'watch_history'), where('uid', '==', currentUser.uid));
         const hs = await getDocs(hq);
-        const cutoff = Date.now() - 86400000;
-        const recentDocs = hs.docs.filter(d => {
+        
+        // ✅ FIX: Reset at midnight (local time) instead of last 24 hours
+        const startOfToday = new Date();
+        startOfToday.setHours(0,0,0,0);
+        const cutoff = startOfToday.getTime();
+        
+        const todayDocs = hs.docs.filter(d => {
           const ts = d.data().createdAt;
           const ms = (ts && typeof ts.toMillis === 'function') ? ts.toMillis() : 0;
           return ms >= cutoff;
         });
-        const freeWatches = recentDocs.filter(d => d.data().isPackage === false);
+        const freeWatches = todayDocs.filter(d => d.data().isPackage === false);
         const unclaimed = freeWatches.filter(d => !d.data().claimed);
 
         freeUnclaimedInFirestore = unclaimed.length;
 
-        if (freeWatches.length >= FREE_VIDEOS_PER_DAY && unclaimed.length === 0) {
+        // ✅ FIX: If they watched 2 videos today (whether claimed or not), the limit is hit.
+        if (freeWatches.length >= FREE_VIDEOS_PER_DAY) {
           firestoreLimitHit = true;
         }
-        videosWatchedToday = Math.max(videosWatchedToday, unclaimed.length);
-      } catch (e) { console.warn("24h check failed:", e); }
+        
+        // ✅ FIX: Set videosWatchedToday to the total number of free videos watched today
+        videosWatchedToday = Math.max(videosWatchedToday, freeWatches.length);
+      } catch (e) { console.warn("Daily check failed:", e); }
 
       nextVideoData = await getRandomFreeMovie(currentMovie.id);
     }
@@ -903,7 +912,6 @@ async function logTaskVideoCompletion() {
   currentVideoCounted = true;
 
   try {
-    // Prevent Firestore from rejecting the save due to NaN or invalid rewards
     let safeReward = Number(taskRewardMoney);
     if (isNaN(safeReward)) safeReward = 0;
 
@@ -914,7 +922,7 @@ async function logTaskVideoCompletion() {
       dailyTaskId: taskId,
       isPackage: true,
       status: 'completed',
-      earnedDiamonds: 5, // ⭐ Sending 5 diamonds per movie (4 x 5 = 20 total)
+      earnedDiamonds: 5,
       earnedMoney: safeReward,
       claimed: false,
       createdAt: serverTimestamp()
@@ -951,10 +959,13 @@ async function countFreeVideoIfNeeded() {
         claimed: false,
         createdAt: serverTimestamp()
       });
+      videosWatchedToday += 1; // ✅ Increment here
     } catch (e) { console.warn('History log failed:', e); }
   }
-
-  videosWatchedToday = markVideoWatched(currentMovie.id);
+  
+  const sessionCount = markVideoWatched(currentMovie.id);
+  videosWatchedToday = Math.max(videosWatchedToday, sessionCount);
+  
   updateProgressUI();
 }
 
@@ -1106,7 +1117,6 @@ window.toggleFullscreen = () => {
   else document.exitFullscreen();
 };
 
-// ⭐ FIXED: Instantly logs history the moment video ends, before countdown finishes
 video.addEventListener('ended', async () => {
   videoEnded = true;
   maxWatchedTime = video.duration;
@@ -1169,8 +1179,6 @@ window.playNextVideo = async () => {
 
   if (countdownTimer) clearInterval(countdownTimer);
 
-  // ⭐ STRONG FIX: If the user taps the Up Next card to skip the last few seconds,
-  // check if they've watched at least 85% of it. If so, log it BEFORE changing the video.
   if (isTaskMode && !currentVideoCounted && video.duration > 0 && (maxWatchedTime / video.duration) >= 0.85) {
       await logTaskVideoCompletion();
   }
@@ -1267,7 +1275,7 @@ window.claimRewards = async () => {
       });
     } catch (e) { console.warn('Tx log failed:', e); }
 
-    try { sessionStorage.removeItem(sessionKey); } catch {}
+    try { localStorage.removeItem(sessionKey); } catch {}
 
     alert(`🎉 Successfully claimed! You earned ${totalClaimed} Diamonds.`);
     window.location.href = 'eflicks2.html';
