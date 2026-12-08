@@ -6,7 +6,6 @@
     <title>Activate Account - Jakipot</title>
     <style>
         :root {
-            /* ===== JAKIPOT THEME ===== */
             --bg-dark: #060b18;
             --bg-card: #16112b;
             --bg-card-2: #1a1335;
@@ -34,7 +33,6 @@
             --danger: #ef4444;
             --warning: #f59e0b;
 
-            /* Legacy aliases — keep existing rules & inline SVG fills working */
             --emerald: #7c3aed;
             --emerald-glow: rgba(124, 58, 237, 0.35);
             --light-blue: #a78bfa;
@@ -95,7 +93,6 @@
             margin-bottom: 20px;
         }
 
-        /* Status banners — semantic colors preserved */
         .status-banner {
             display: none; padding: 20px 15px; border-radius: 12px;
             margin-bottom: 20px; font-size: 14px; font-weight: 600;
@@ -123,7 +120,6 @@
             text-shadow: 0 0 12px rgba(245, 158, 11, 0.5);
         }
 
-        /* ===== FEE CARD — SINGLE AMOUNT ONLY ===== */
         .fee-card {
             text-align: center;
             background: var(--bg-elevated);
@@ -306,7 +302,6 @@
             background: rgba(124, 58, 237, 0.06);
         }
 
-        /* Yellow main CTA */
         .btn-primary {
             width: 100%; padding: 16px;
             background: linear-gradient(135deg, var(--yellow) 0%, #e0a91e 100%);
@@ -393,7 +388,8 @@
 <body>
 
     <div class="nav-bar">
-        <a href="activation.html" class="back-link" id="back-btn">
+        <!-- FIXED: Changed to point back to proof.html -->
+        <a href="proof.html" class="back-link" id="back-btn">
             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
             Back
         </a>
@@ -408,7 +404,6 @@
 
     <div id="payment-form-card" class="card">
 
-        <!-- ⭐ SINGLE AMOUNT DISPLAY — converted via currency.js ⭐ -->
         <div class="fee-card">
             <h3>Activation Fee</h3>
             <div class="fee-amount" id="fee-amount">Loading…</div>
@@ -451,7 +446,7 @@
             </div>
         </div>
 
-        <button class="btn-primary" id="submit-btn" onclick="submitPayment()">SUBMIT PAYMENT FOR REVIEW →</button>
+        <button class="btn-primary" id="submit-btn">SUBMIT PAYMENT FOR REVIEW →</button>
         <div id="error-msg" class="error"></div>
     </div>
 
@@ -468,7 +463,7 @@
             <input type="password" inputmode="numeric" maxlength="1" class="code-box">
         </div>
 
-        <button class="btn-primary" id="verify-btn" onclick="verifyCode()">VERIFY CODE</button>
+        <button class="btn-primary" id="verify-btn">VERIFY CODE</button>
         <div id="code-error" class="error"></div>
     </div>
 
@@ -479,7 +474,7 @@
         <h3 style="color: var(--white); font-size: 18px; font-weight: 800; margin-bottom: 8px;">Account Activated!</h3>
         <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 20px;">Your payment has been verified successfully. You can now start using JAKIPOT.</p>
 
-        <button class="btn-primary" id="start-btn" onclick="startApp()">START JAKIPOT →</button>
+        <button class="btn-primary" id="start-btn">START JAKIPOT →</button>
     </div>
 
     <div id="loading-overlay">
@@ -498,7 +493,7 @@
     </div>
 
     <script type="module">
-        // Firebase
+        // Firebase - LOCKED TO 13.1.0
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
         import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-analytics.js";
         import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app-check.js";
@@ -549,7 +544,6 @@
         let countdownInterval = null;
         let isPaymentSetup = false;
 
-        // Track the resolved currency once, so the deposit record stores the same value
         let resolvedUserCurrency = null;
         let resolvedDisplayAmount = null;
 
@@ -614,7 +608,6 @@
         async function loadState() {
             const userRef = doc(db, 'users', currentUser.uid);
 
-            // Real-time listener
             onSnapshot(userRef, (snap) => {
                 if (snap.exists()) {
                     userDocData = snap.data();
@@ -622,7 +615,7 @@
 
                     if (paymentFormCard.style.display !== 'none' && !isPaymentSetup) {
                         setupPaymentNetwork();
-                        updateFeeDisplay();  // uses currency.js
+                        updateFeeDisplay();
                         isPaymentSetup = true;
                     }
                 } else {
@@ -633,16 +626,11 @@
             });
         }
 
-        /* ============================================================
-         * ⭐ CURRENCY.JS INTEGRATION — SINGLE AMOUNT ⭐
-         * ========================================================== */
-
         function resolveUserCurrency() {
-            // Priority: currency.js → sessionStorage → user doc → ZMW
             try {
                 const fromLib = getCurrency();
                 if (fromLib) return fromLib;
-            } catch (e) { /* ignore */ }
+            } catch (e) { }
             return sessionStorage.getItem('signupCurrency')
                 || userDocData?.currency
                 || 'ZMW';
@@ -655,7 +643,6 @@
             const amountEl = document.getElementById('fee-amount');
             const rateEl = document.getElementById('exchange-rate');
 
-            // Local Zambian user — force fixed K5 (exact base fee)
             if (userCurrency === 'ZMW') {
                 amountEl.textContent = 'K5.00 ZMW';
                 rateEl.textContent = 'Base activation fee';
@@ -670,7 +657,6 @@
                 const formatted = formatAmount(converted, userCurrency, { withCode: true });
                 amountEl.textContent = formatted;
 
-                // Show useful rate info (single reference line, no dual amounts)
                 const rate = converted / BASE_FEE_ZMW;
                 rateEl.textContent = `Live rate · 1 ZMW = ${rate.toFixed(4)} ${userCurrency}`;
             } catch (err) {
@@ -681,9 +667,6 @@
             }
         }
 
-        /* ============================================================
-         * PAYMENT NETWORK (MTN / Airtel alternating)
-         * ========================================================== */
         function setupPaymentNetwork() {
             let lastNetwork = localStorage.getItem('lastPaymentNetwork') || 'airtel';
             let currentNetwork = lastNetwork === 'mtn' ? 'airtel' : 'mtn';
@@ -736,9 +719,6 @@
             }
         }
 
-        /* ============================================================
-         * UI STATE MACHINE
-         * ========================================================== */
         function updateUIState(data) {
             if (countdownInterval) clearInterval(countdownInterval);
             paymentFormCard.style.display = 'none';
@@ -802,9 +782,6 @@
             countdownInterval = setInterval(timerUpdate, 1000);
         }
 
-        /* ============================================================
-         * SCREENSHOT UPLOAD
-         * ========================================================== */
         window.triggerUpload = () => {
             if (isSubmitting) return;
             document.getElementById('screenshot-input').click();
@@ -839,7 +816,8 @@
                 xhr.onload = () => {
                     if (xhr.status >= 200 && xhr.status < 300) {
                         const data = JSON.parse(xhr.responseText);
-                        resolve({ publicId: data.public_id, format: data.format, bytes: data.bytes });
+                        // ADDED secure_url HERE SO ADMIN CAN SEE THE IMAGE
+                        resolve({ publicId: data.public_id, format: data.format, bytes: data.bytes, secure_url: data.secure_url });
                     } else {
                         reject(new Error('Upload failed'));
                     }
@@ -854,10 +832,7 @@
             });
         }
 
-        /* ============================================================
-         * SUBMIT PAYMENT
-         * ========================================================== */
-        window.submitPayment = async () => {
+        submitBtn.addEventListener('click', async () => {
             if (isSubmitting) return;
             errorDiv.innerText = "";
             const smsText = document.getElementById('payment-sms').value.trim();
@@ -876,21 +851,21 @@
             try {
                 const uploadResult = await uploadScreenshot(screenshotFile);
 
-                // Base ZMW always preserved; user-currency amount stored for display
                 const userCurrency = resolvedUserCurrency || 'ZMW';
                 const userAmount = resolvedDisplayAmount != null ? resolvedDisplayAmount : BASE_FEE_ZMW;
 
+                // ADMIN DASHBOARD READS THIS COLLECTION
                 const depositRef = await addDoc(collection(db, 'deposits'), {
                     type: 'activation',
                     uid: currentUser.uid,
                     email: currentUser.email,
                     network: localStorage.getItem('lastPaymentNetwork'),
                     recipient: selectedRecipient,
-                    amountZMW: BASE_FEE_ZMW,                 // ← admin base, never changed
+                    amountZMW: BASE_FEE_ZMW,
                     amountConverted: Number(userAmount.toFixed ? userAmount.toFixed(2) : userAmount),
                     currency: userCurrency,
                     smsText: smsText,
-                    screenshot: uploadResult,
+                    screenshot: uploadResult, // Now includes secure_url
                     status: 'pending',
                     createdAt: serverTimestamp()
                 });
@@ -913,7 +888,6 @@
                 document.getElementById('loading-overlay').classList.remove('show');
                 isSubmitting = false;
                 submitBtn.disabled = false;
-                // updateUIState auto-triggers via onSnapshot
             } catch (err) {
                 console.error('[Payment Error]', err);
                 document.getElementById('loading-overlay').classList.remove('show');
@@ -922,11 +896,8 @@
                 errorDiv.innerText = err.message || 'Submission failed. Please try again.';
                 aiSpeak("Oops, something went wrong. Please try again.");
             }
-        };
+        });
 
-        /* ============================================================
-         * VERIFICATION CODE ENTRY
-         * ========================================================== */
         const codeInputs = document.querySelectorAll('.code-box');
         codeInputs.forEach((input, index) => {
             input.addEventListener('input', (e) => {
@@ -959,7 +930,7 @@
             });
         });
 
-        window.verifyCode = async () => {
+        document.getElementById('verify-btn').addEventListener('click', async () => {
             codeError.innerText = "";
             let enteredCode = "";
             codeInputs.forEach(input => enteredCode += input.value);
@@ -1003,15 +974,15 @@
                 document.getElementById('loading-overlay').classList.remove('show');
                 document.getElementById('verify-btn').disabled = false;
             }
-        };
+        });
 
-        window.startApp = () => {
+        document.getElementById('start-btn').addEventListener('click', () => {
             document.getElementById('loading-overlay').classList.add('show');
             document.getElementById('loading-title').innerText = "Welcome to JAKIPOT";
             document.getElementById('loading-text').innerText = "Loading your dashboard...";
             aiSpeak("Welcome to Jakipot! Loading your dashboard...");
             setTimeout(() => { window.location.replace('home.html'); }, 2000);
-        };
+        });
     </script>
 </body>
 </html>

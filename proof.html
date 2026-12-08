@@ -6,7 +6,6 @@
     <title>Identity Verification - Jakipot</title>
     <style>
         :root {
-            /* ===== JAKIPOT THEME (matches register.html) ===== */
             --bg-dark: #060b18;
             --bg-card: #16112b;
             --bg-card-2: #1a1335;
@@ -30,10 +29,9 @@
             --text-muted: #9ca3af;
             --danger: #ef4444;
 
-            /* Legacy names kept so inline SVG fills (var(--light-blue), etc.) keep working */
-            --emerald: #7c3aed;                      /* now purple */
+            --emerald: #7c3aed;
             --emerald-glow: rgba(124, 58, 237, 0.35);
-            --light-blue: #a78bfa;                   /* now purple-light */
+            --light-blue: #a78bfa;
             --border-color: rgba(124, 58, 237, 0.28);
         }
 
@@ -54,17 +52,14 @@
                 radial-gradient(circle at 50% 50%, rgba(70, 184, 255, 0.05) 0%, transparent 55%);
         }
 
-        /* Nav */
         .nav-bar { width: 100%; max-width: 500px; display: flex; justify-content: flex-start; align-items: center; margin-top: 10px; margin-bottom: 25px; animation: slideDownFade 0.6s ease; }
         .back-link { color: var(--text-muted); text-decoration: none; font-size: 14px; display: flex; align-items: center; gap: 5px; transition: color 0.3s; }
         .back-link:hover { color: var(--purple-light); }
 
-        /* Header */
         .header { text-align: center; margin-bottom: 25px; animation: slideUpFade 0.7s ease; }
         .header h1 { font-size: 22px; font-weight: 900; letter-spacing: 1px; color: var(--white); }
         .header p { font-size: 14px; color: var(--purple-light); margin-top: 8px; font-weight: 500; max-width: 400px; line-height: 1.4; margin-left: auto; margin-right: auto; }
 
-        /* Trust banner */
         .trust-banner {
             width: 100%;
             max-width: 500px;
@@ -84,7 +79,6 @@
         .trust-banner-text { font-size: 13px; color: #ddd4fc; line-height: 1.5; }
         .trust-banner-text b { color: var(--white); }
 
-        /* Why we ask */
         .why-we-ask {
             background: var(--bg-elevated);
             border: 1px solid var(--purple-border);
@@ -98,7 +92,6 @@
         .why-text { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
         .why-text b { color: var(--white); }
 
-        /* Card */
         .card {
             background: linear-gradient(160deg, var(--bg-card-2) 0%, var(--bg-card) 100%);
             padding: 25px 20px;
@@ -106,16 +99,12 @@
             width: 100%;
             max-width: 500px;
             border: 1px solid var(--purple-border);
-            box-shadow:
-                0 15px 40px rgba(0, 0, 0, 0.65),
-                0 0 60px rgba(124, 58, 237, 0.12),
-                inset 0 1px 0 rgba(255, 255, 255, 0.04);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.65), 0 0 60px rgba(124, 58, 237, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.04);
             animation: slideUpFade 0.7s ease 0.3s forwards;
             opacity: 0;
             transform: translateY(20px);
         }
 
-        /* Section titles */
         .section-title {
             font-size: 13px;
             font-weight: 800;
@@ -131,7 +120,6 @@
         .section-title svg { width: 16px; height: 16px; fill: var(--purple-light); }
         .section-title:first-child { margin-top: 0; }
 
-        /* Doc type grid */
         .doc-type-grid { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
         .doc-type-card {
             padding: 16px 20px;
@@ -155,7 +143,6 @@
         }
         .doc-type-card::after { content: '→'; color: var(--purple-light); font-weight: 900; }
 
-        /* Change doc button */
         .change-doc-btn {
             display: inline-flex;
             align-items: center;
@@ -172,7 +159,6 @@
             text-underline-offset: 2px;
         }
 
-        /* Upload boxes */
         .upload-box {
             border: 2px dashed #4b3a7a;
             border-radius: 14px;
@@ -212,7 +198,6 @@
         .preview-btn svg { width: 15px; height: 15px; fill: var(--white); }
         .preview-btn.danger:hover { background: rgba(239,68,68,0.85); }
 
-        /* Selfie instructions */
         .selfie-instructions {
             background: rgba(124, 58, 237, 0.08);
             border: 1px solid rgba(124, 58, 237, 0.28);
@@ -244,7 +229,6 @@
         .selfie-preview.show { display: block; }
         .selfie-preview img { width: 100%; height: 100%; object-fit: cover; }
 
-        /* Selfie action buttons */
         .selfie-actions { display: flex; gap: 10px; margin-bottom: 15px; }
         .selfie-btn {
             flex: 1;
@@ -269,7 +253,6 @@
         }
         .selfie-btn svg { width: 18px; height: 18px; fill: var(--purple-light); }
 
-        /* Yellow main CTA button */
         .btn-continue {
             width: 100%;
             padding: 16px;
@@ -296,14 +279,11 @@
         .btn-continue:active:not(:disabled) { transform: scale(0.98); }
         .btn-continue:disabled { opacity: 0.55; cursor: not-allowed; background: #334155; box-shadow: none; color: #94a3b8; }
 
-        /* Privacy footer */
         .privacy-footer { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 20px; font-size: 11px; color: var(--text-muted); text-align: center; }
         .privacy-footer svg { width: 14px; height: 14px; fill: var(--text-muted); }
 
-        /* Error */
         .error { color: var(--danger); margin-top: 12px; font-size: 13px; text-align: center; min-height: 18px; font-weight: 500; line-height: 1.4; }
 
-        /* Camera modal */
         #camera-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 200; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
         #camera-modal.show { display: flex; }
         #camera-video { width: 100%; max-width: 400px; border-radius: 20px; border: 2px solid var(--purple); background: #000; box-shadow: 0 0 40px rgba(124, 58, 237, 0.30); }
@@ -314,7 +294,6 @@
         .camera-btn svg { width: 28px; height: 28px; }
         .camera-btn.close svg { fill: var(--white); width: 20px; height: 20px; }
 
-        /* Loading overlay */
         #loading-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: rgba(6, 11, 24, 0.98); z-index: 9999; flex-direction: column; justify-content: center; align-items: center; backdrop-filter: blur(8px); }
         #loading-overlay.show { display: flex; }
         .bird-container { position: relative; width: 100%; height: 100px; overflow: hidden; margin-bottom: 20px; }
@@ -324,7 +303,6 @@
         .progress-bar-bg { width: 250px; height: 4px; background: #1e1b3a; border-radius: 2px; margin-top: 20px; overflow: hidden; }
         .progress-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--yellow), var(--purple)); border-radius: 2px; transition: width 0.4s ease; box-shadow: 0 0 12px rgba(245, 197, 66, 0.5); }
 
-        /* Success overlay */
         #success-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: rgba(6, 11, 24, 0.98); z-index: 9999; flex-direction: column; justify-content: center; align-items: center; backdrop-filter: blur(8px); text-align: center; padding: 20px; }
         #success-overlay.show { display: flex; }
         .success-check { width: 80px; height: 80px; margin-bottom: 15px; filter: drop-shadow(0 0 22px rgba(245, 197, 66, 0.5)); }
@@ -333,68 +311,15 @@
         .success-title { color: var(--white); font-size: 20px; font-weight: 900; margin-bottom: 8px; }
         .success-text { color: var(--text-muted); font-size: 14px; line-height: 1.5; max-width: 300px; }
 
-        /* AI FAB (purple themed) */
-        .ai-fab {
-            position: fixed;
-            bottom: 25px;
-            right: 25px;
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            background: var(--bg-card);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            cursor: pointer;
-            z-index: 1000;
-            box-shadow: 0 4px 20px var(--purple-glow);
-            border: 2px solid var(--purple);
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
+        .ai-fab { position: fixed; bottom: 25px; right: 25px; width: 60px; height: 60px; border-radius: 50%; background: var(--bg-card); display: flex; justify-content: center; align-items: center; cursor: pointer; z-index: 1000; box-shadow: 0 4px 20px var(--purple-glow); border: 2px solid var(--purple); transition: transform 0.2s, box-shadow 0.2s; }
         .ai-fab:hover { transform: scale(1.05); box-shadow: 0 6px 25px rgba(124, 58, 237, 0.6); }
         .ai-fab:active { transform: scale(0.92); }
-        .ai-ring {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            background: conic-gradient(from 0deg, transparent, var(--purple), var(--yellow), var(--purple), transparent);
-            animation: spin 3s linear infinite;
-            position: relative;
-        }
+        .ai-ring { width: 36px; height: 36px; border-radius: 50%; background: conic-gradient(from 0deg, transparent, var(--purple), var(--yellow), var(--purple), transparent); animation: spin 3s linear infinite; position: relative; }
         .ai-ring::after { content: ''; position: absolute; inset: 4px; background: var(--bg-card); border-radius: 50%; }
-        .ai-bubble {
-            position: fixed;
-            bottom: 95px;
-            right: 25px;
-            max-width: 280px;
-            background: var(--bg-card-2);
-            color: var(--white);
-            padding: 14px 18px;
-            border-radius: 18px 18px 0 18px;
-            font-size: 13.5px;
-            line-height: 1.5;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-            border: 1px solid var(--purple-border);
-            z-index: 999;
-            opacity: 0;
-            transform: translateY(10px);
-            transition: opacity 0.3s, transform 0.3s;
-            pointer-events: none;
-        }
+        .ai-bubble { position: fixed; bottom: 95px; right: 25px; max-width: 280px; background: var(--bg-card-2); color: var(--white); padding: 14px 18px; border-radius: 18px 18px 0 18px; font-size: 13.5px; line-height: 1.5; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); border: 1px solid var(--purple-border); z-index: 999; opacity: 0; transform: translateY(10px); transition: opacity 0.3s, transform 0.3s; pointer-events: none; }
         .ai-bubble.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
-        .ai-bubble::before {
-            content: '';
-            position: absolute;
-            bottom: -8px;
-            right: 20px;
-            width: 0;
-            height: 0;
-            border-left: 10px solid transparent;
-            border-right: 10px solid transparent;
-            border-top: 10px solid var(--bg-card-2);
-        }
+        .ai-bubble::before { content: ''; position: absolute; bottom: -8px; right: 20px; width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 10px solid var(--bg-card-2); }
 
-        /* Animations */
         @keyframes slideUpFade { 0% { opacity: 0; transform: translateY(20px); } 100% { opacity: 1; transform: translateY(0); } }
         @keyframes slideDownFade { 0% { opacity: 0; transform: translateY(-10px); } 100% { opacity: 1; transform: translateY(0); } }
         @keyframes flyAcross { 0% { left: -20%; transform: translateY(-50%) scale(0.8) rotate(10deg); } 50% { transform: translateY(-60%) scale(1.1) rotate(-5deg); } 100% { left: 120%; transform: translateY(-50%) scale(0.8) rotate(10deg); } }
@@ -407,7 +332,6 @@
 <body>
 
     <div class="nav-bar">
-        <!-- CHANGED: Back link now goes to password-set-up.html (previous step) -->
         <a href="password-set-up.html" class="back-link">
             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
             Back
@@ -556,7 +480,8 @@
 
             <input type="file" id="selfie-input" accept="image/jpeg,image/jpg,image/png" capture="user" hidden>
 
-            <button class="btn-continue" id="submit-btn" onclick="submitVerification()" disabled>
+            <!-- CHANGED: Removed inline onclick, added type="submit" to prevent double clicks -->
+            <button type="button" class="btn-continue" id="submit-btn" disabled>
                 SUBMIT VERIFICATION →
             </button>
 
@@ -739,7 +664,6 @@
                 if (kycDoc.exists()) {
                     const status = kycDoc.data().status;
                     if (status === 'pending_review' || status === 'approved') {
-                        /* CHANGED: was password-set-up.html — now goes to pay.html since proof comes before pay in the new flow */
                         window.location.replace('pay.html');
                         return;
                     }
@@ -909,7 +833,6 @@
                 xhr.onload = () => {
                     if (xhr.status >= 200 && xhr.status < 300) {
                         const data = JSON.parse(xhr.responseText);
-                        // ADDED secure_url HERE SO ADMIN CAN SEE IT
                         resolve({ publicId: data.public_id, format: data.format, bytes: data.bytes, secure_url: data.secure_url });
                     } else {
                         let msg = 'Upload failed';
@@ -930,8 +853,8 @@
             });
         }
 
-        // SUBMIT
-        window.submitVerification = async () => {
+        // SUBMIT (Attached via Event Listener)
+        submitBtn.addEventListener('click', async () => {
             if (state.uploading) return;
             errorDiv.innerText = "";
 
@@ -997,7 +920,7 @@
                 // SAVE KYC
                 await setDoc(doc(db, 'kyc_documents', state.user.uid), kycDoc, { merge: true });
 
-                // UPDATE USER PROFILE (MATCHES STRICT RULES)
+                // UPDATE USER PROFILE
                 await setDoc(doc(db, 'users', state.user.uid), {
                     kycStatus: 'pending',
                     signupStage: 'password_setup',
@@ -1013,7 +936,6 @@
                 document.getElementById('loading-overlay').classList.remove('show');
                 document.getElementById('success-overlay').classList.add('show');
 
-                /* CHANGED: was password-set-up.html — now goes to pay.html */
                 setTimeout(() => {
                     window.location.replace('pay.html');
                 }, 2500);
@@ -1026,7 +948,7 @@
                 errorDiv.innerText = err.message || 'Upload failed. Please check your connection and try again.';
                 logGuardianEvent('kyc_upload_failed', { reason: err.message });
             }
-        };
+        });
     </script>
 </body>
 </html>

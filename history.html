@@ -186,8 +186,13 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-analytics.js";
+        import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app-check.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
         import { getFirestore, doc, collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+
+        // ⭐ ADDED: Use the centralized currency system
+        import { getCurrencyMeta } from './currency.js';
 
         const firebaseConfig = {
             apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
@@ -200,6 +205,18 @@
         };
 
         const app = initializeApp(firebaseConfig);
+        try { getAnalytics(app); } catch (e) { }
+
+        // ⭐ ADDED: App Check (Required for Firestore to allow reading the history)
+        const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+        if (isLocal) self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+        try { 
+            initializeAppCheck(app, { 
+                provider: new ReCaptchaV3Provider('6LdTwQsuAAAAAITxU1ur4P5_lw3Qg3pltPqO3D3H'), 
+                isTokenAutoRefreshEnabled: true 
+            }); 
+        } catch (e) { console.warn("App Check init failed", e); }
+
         const auth = getAuth(app);
         const db = getFirestore(app);
 
@@ -217,13 +234,14 @@
             other: parseInt(localStorage.getItem('history_viewed_other') || "0")
         };
 
-        const CURRENCY_MAP = {
-            'ZMW': 'K', 'USD': '$', 'NGN': '₦', 'EUR': '€', 'GBP': '£', 
-            'ZAR': 'R', 'KES': 'KSh', 'GHS': 'GH₵', 'TZS': 'TSh', 
-            'UGX': 'USh', 'BWP': 'P', 'MWK': 'MK', 'MZN': 'MT', 
-            'NAD': 'N$', 'AOA': 'Kz', 'PHP': '₱', 'IDR': 'Rp', 
-            'PKR': '₨', 'BDT': '৳'
-        };
+        // ⭐ Helper to get correct currency symbol
+        function getSymbol(currencyCode) {
+            try {
+                const meta = getCurrencyMeta(currencyCode);
+                if (meta && meta.symbol) return meta.symbol;
+            } catch (e) {}
+            return currencyCode || 'K';
+        }
 
         const TYPE_LABELS = {
             'deposit': { label: 'Deposit', icon: '💰', category: 'deposit' },
@@ -286,7 +304,8 @@
             onSnapshot(doc(db, 'users', user.uid), (snap) => {
                 if (snap.exists()) {
                     const curr = snap.data().currency || 'ZMW';
-                    currencySymbol = CURRENCY_MAP[curr] || curr;
+                    // ⭐ Use centralized helper
+                    currencySymbol = getSymbol(curr);
                     renderTransactions();
                 }
             });

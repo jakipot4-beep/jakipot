@@ -35,7 +35,9 @@ body{
 }
 a{color:inherit;text-decoration:none;}
 
-/* TOP HEADER */
+/* =========================================
+   TOP HEADER
+   ========================================= */
 .top-header{
   position:fixed;top:0;left:0;right:0;height:var(--header-h);
   display:flex;align-items:center;gap:12px;
@@ -58,7 +60,9 @@ a{color:inherit;text-decoration:none;}
 .efl-logo .E{font-size:20px;color:var(--gold);letter-spacing:-1px;text-shadow: 0 0 10px rgba(212,175,55,0.4);}
 .efl-logo .FLICKS{font-size:12px;color:var(--text);letter-spacing:1px;}
 
-/* MAIN CONTENT */
+/* =========================================
+   MAIN CONTENT
+   ========================================= */
 main{
   padding-top:calc(var(--header-h) + 10px);
   max-width:600px;
@@ -66,7 +70,9 @@ main{
   width:100%;
 }
 
-/*  VIP ACTIVE PACKAGE SUMMARY */
+/* =========================================
+   VIP ACTIVE PACKAGE SUMMARY
+   ========================================= */
 .active-summary{
   margin:0 16px 16px;
   background:linear-gradient(135deg, rgba(212,175,55,0.1), rgba(20,20,20,0.8));
@@ -79,12 +85,16 @@ main{
   overflow: hidden;
 }
 .active-summary::before {
-  content: '';
+  content: '';
   position: absolute;
   top: -10px; right: -10px;
-  font-size: 80px;
+  width: 80px; height: 80px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23D4AF37' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h12l4 6-10 12L2 9z'/%3E%3Cpath d='M11 3 8 9l4 12 4-12-3-6'/%3E%3Cpath d='M2 9h20'/%3E%3C/svg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
   opacity: 0.05;
   transform: rotate(15deg);
+  pointer-events: none;
 }
 .active-summary.show{display:block;}
 .as-label{
@@ -97,7 +107,9 @@ main{
 .as-stat-lbl{font-size:9px;font-weight:800;color:var(--muted);text-transform:uppercase;}
 .as-stat-val{font-size:14px;font-weight:900;color:var(--gold);}
 
-/* TABS */
+/* =========================================
+   TABS
+   ========================================= */
 .tabs-container{
   display:flex;
   gap:8px;
@@ -126,7 +138,9 @@ main{
   box-shadow: 0 4px 15px rgba(212,175,55,0.3);
 }
 
-/* HISTORY LIST */
+/* =========================================
+   HISTORY LIST
+   ========================================= */
 .history-list{
   padding:0 16px;
   display:flex;
@@ -154,12 +168,25 @@ main{
   width:44px;height:44px;
   border-radius:50%;
   display:grid;place-items:center;
-  font-size:20px;
   flex-shrink:0;
 }
+.tx-icon-wrap svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .tx-icon-wrap.purchase { background:rgba(212,175,55,0.1); border:1px solid rgba(212,175,55,0.3); }
+.tx-icon-wrap.purchase svg { stroke: var(--gold); }
+
 .tx-icon-wrap.reward { background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); }
+.tx-icon-wrap.reward svg { stroke: var(--emerald); }
+
 .tx-icon-wrap.claim { background:rgba(59,130,246,0.1); border:1px solid rgba(59,130,246,0.3); }
+.tx-icon-wrap.claim svg { stroke: var(--blue-hi); }
 
 .tx-details{flex:1;min-width:0;}
 
@@ -203,7 +230,9 @@ main{
 .tx-status.completed{ background:rgba(16,185,129,0.15); color:var(--emerald); }
 .tx-status.pending{ background:rgba(212,175,55,0.15); color:var(--gold); }
 
-/* EMPTY & LOADING STATES */
+/* =========================================
+   EMPTY & LOADING STATES
+   ========================================= */
 .empty-state{
   display:none;
   flex-direction:column;align-items:center;justify-content:center;
@@ -211,7 +240,18 @@ main{
 }
 .empty-state.show{display:flex;}
 .empty-icon{
-  font-size:48px;margin-bottom:16px;opacity:0.5;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 16px;
+  opacity: 0.5;
+}
+.empty-icon svg {
+  width: 100%; height: 100%;
+  stroke: var(--gold);
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .empty-title{font-size:18px;font-weight:900;margin-bottom:8px;color:var(--gold-bright);}
 .empty-desc{font-size:13px;color:var(--muted);line-height:1.4;}
@@ -242,9 +282,9 @@ main{
 
 <main>
 
-  <!--  VIP ACTIVE PACKAGE SUMMARY  -->
+  <!-- VIP ACTIVE PACKAGE SUMMARY -->
   <div class="active-summary" id="activeSummary">
-    <div class="as-label"> ACTIVE VIP PACKAGE</div>
+    <div class="as-label">ACTIVE VIP PACKAGE</div>
     <div class="as-title" id="asTitle">-</div>
     <div class="as-stats">
       <div class="as-stat">
@@ -279,7 +319,13 @@ main{
 
   <!-- Empty State -->
   <div class="empty-state" id="emptyState">
-    <div class="empty-icon"></div>
+    <div class="empty-icon">
+      <svg viewBox="0 0 24 24">
+        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+        <line x1="12" y1="22.08" x2="12" y2="12"></line>
+      </svg>
+    </div>
     <div class="empty-title">No History Found</div>
     <div class="empty-desc">You don't have any E-FLICKS transactions in this category yet.</div>
   </div>
@@ -293,7 +339,7 @@ import {
   getFirestore, collection, query, where, onSnapshot, doc, getDoc, getDocs, limit 
 } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
-/*  Currency Module  */
+/* Currency Module */
 import { getCurrencyMeta } from "./currency.js";
 
 const firebaseConfig = {
@@ -303,7 +349,7 @@ const firebaseConfig = {
   storageBucket: "jakipot.firebasestorage.app",
   messagingSenderId: "396191754293",
   appId: "1:396191754293:web:5b11a11d82e773d19ee97c",
-  measurementId: "G-L1CL5TDHV"
+  measurementId: "G-L1CLB5TDHV"
 };
 
 const app = initializeApp(firebaseConfig);
@@ -327,6 +373,15 @@ let activeInvestments = [];
 let unsubWatchTx = null;
 let unsubRegularTx = null;
 let unsubInvestments = null;
+
+/* ============================================================
+   CUSTOM SVG ICONS
+   ============================================================ */
+const SVG_ICONS = {
+  purchase: `<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="2" y1="7" x2="7" y2="7"></line><line x1="2" y1="17" x2="7" y2="17"></line><line x1="17" y1="17" x2="22" y2="17"></line><line x1="17" y1="7" x2="22" y2="7"></line></svg>`,
+  reward: `<svg viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect><line x1="12" y1="22" x2="12" y2="7"></line><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path></svg>`,
+  claim: `<svg viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path></svg>`
+};
 
 onAuthStateChanged(auth, async (user) => {
   if (!user) { window.location.replace('login.html'); return; }
@@ -367,29 +422,7 @@ function listenToActiveInvestments() {
     
     activeInvestments = active;
     renderActiveSummary();
-    
-    // If active investments exist but no purchase transaction, add synthetic entry
-    if (active.length > 0) {
-      const hasPurchaseTx = regularTxList.some(tx => 
-        tx.type === 'watch_investment' || tx.type === 'investment'
-      );
-      
-      if (!hasPurchaseTx) {
-        // Add synthetic purchase entries from investments
-        active.forEach(inv => {
-          mergedList.push({
-            id: inv.id,
-            type: 'watch_investment',
-            amount: inv.amountPaid || 0,
-            description: `Purchased ${inv.packageTitle || 'Movie Package'}`,
-            status: 'completed',
-            createdAt: inv.createdAt || inv.startDate,
-            _synthetic: true
-          });
-        });
-        mergeAndRender();
-      }
-    }
+    mergeAndRender();
   }, (err) => {
     console.warn('Investments listener error:', err);
   });
@@ -560,7 +593,7 @@ function renderHistory() {
   list.innerHTML = '';
 
   filteredData.forEach((tx, index) => {
-    let icon = '';
+    let iconSvg = SVG_ICONS.purchase;
     let iconClass = 'purchase';
     let title = 'Transaction';
     let amountClass = 'negative';
@@ -568,7 +601,7 @@ function renderHistory() {
     let displayAmount = tx.amount || 0;
 
     if (tx.type === 'watch_investment' || tx.type === 'investment') {
-      icon = '';
+      iconSvg = SVG_ICONS.purchase;
       iconClass = 'purchase';
       title = 'VIP Package Purchased';
       amountClass = 'negative';
@@ -576,7 +609,7 @@ function renderHistory() {
       displayAmount = Math.abs(displayAmount);
     } 
     else if (tx.type === 'video_reward_claim' || tx.type === 'daily_reward') {
-      icon = '';
+      iconSvg = SVG_ICONS.reward;
       iconClass = 'reward';
       title = 'Daily Reward';
       amountClass = 'positive';
@@ -584,7 +617,7 @@ function renderHistory() {
       displayAmount = Math.abs(displayAmount);
     } 
     else if (tx.type === 'wallet_withdrawal' || tx.type === 'claim_to_wallet' || tx.type === 'watch_withdrawal') {
-      icon = '';
+      iconSvg = SVG_ICONS.claim;
       iconClass = 'claim';
       title = 'Claimed to Wallet';
       amountClass = 'positive';
@@ -605,7 +638,7 @@ function renderHistory() {
       }
     }
 
-    //  Use dynamic currency symbol here
+    // Use dynamic currency symbol here
     const amountStr = `${currencySymbol}${displayAmount.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
     
     const statusClass = tx.status === 'pending' ? 'pending' : 'completed';
@@ -616,7 +649,7 @@ function renderHistory() {
     card.style.animationDelay = `${index * 0.05}s`; 
     
     card.innerHTML = `
-      <div class="tx-icon-wrap ${iconClass}">${icon}</div>
+      <div class="tx-icon-wrap ${iconClass}">${iconSvg}</div>
       <div class="tx-details">
         <div class="tx-title">${title}</div>
         <div class="tx-desc">${tx.description || 'E-FLICKS Activity'}</div>

@@ -6,7 +6,6 @@
     <title>Complete Profile - Jakipot</title>
     <style>
         :root {
-            /* === MATCHES register.html theme === */
             --bg-dark: #060b18;
             --bg-card: #16112b;
             --bg-card-2: #1a1335;
@@ -45,18 +44,15 @@
             overflow-x: hidden;
         }
 
-        /* Nav */
         .nav-bar { width: 100%; max-width: 450px; display: flex; justify-content: flex-start; align-items: center; margin-top: 10px; margin-bottom: 30px; animation: slideDownFade 0.6s ease; }
         .back-link { color: var(--text-muted); text-decoration: none; font-size: 14px; display: flex; align-items: center; gap: 5px; transition: color 0.3s; }
         .back-link:hover { color: var(--purple-light); }
 
-        /* Header */
         .header { text-align: center; margin-bottom: 30px; animation: slideUpFade 0.7s ease; }
         .logo-svg { width: 70px; height: 70px; filter: drop-shadow(0 0 18px rgba(0, 230, 160, 0.45)) drop-shadow(0 0 36px rgba(70, 184, 255, 0.20)); margin-bottom: 15px; }
         .header h1 { font-size: 22px; font-weight: 900; letter-spacing: 1px; color: var(--white); }
         .header p { font-size: 14px; color: var(--blue); margin-top: 8px; font-weight: 500; max-width: 320px; line-height: 1.4; margin-left: auto; margin-right: auto; }
 
-        /* Card */
         .card {
             background: linear-gradient(160deg, var(--bg-card-2) 0%, var(--bg-card) 100%);
             padding: 30px 25px;
@@ -64,16 +60,12 @@
             width: 100%;
             max-width: 450px;
             border: 1px solid var(--purple-border);
-            box-shadow:
-                0 15px 40px rgba(0, 0, 0, 0.65),
-                0 0 60px rgba(124, 58, 237, 0.12),
-                inset 0 1px 0 rgba(255, 255, 255, 0.04);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.65), 0 0 60px rgba(124, 58, 237, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.04);
             animation: slideUpFade 0.7s ease 0.1s forwards;
             opacity: 0;
             transform: translateY(20px);
         }
 
-        /* Inputs */
         .input-group { position: relative; margin-bottom: 18px; }
         .input-field {
             width: 100%;
@@ -95,7 +87,6 @@
         .name-row { display: flex; gap: 12px; }
         .name-row .input-group { flex: 1; margin-bottom: 18px; }
 
-        /* Selects */
         .select-wrapper { position: relative; margin-bottom: 18px; }
         .select-icon {
             position: absolute;
@@ -134,7 +125,6 @@
         }
         .select-wrapper:focus-within .select-icon { fill: var(--purple-light); }
 
-        /* Currency helper text */
         .currency-hint {
             margin: -10px 0 18px;
             padding: 10px 14px;
@@ -150,7 +140,6 @@
         }
         .currency-hint svg { flex-shrink: 0; }
 
-        /* Button (Yellow) */
         .btn-continue {
             width: 100%;
             padding: 16px;
@@ -179,7 +168,6 @@
 
         .error { color: var(--danger); margin-top: 12px; font-size: 13px; text-align: center; min-height: 18px; font-weight: 500; line-height: 1.4; }
 
-        /* Loading overlay */
         #loading-overlay {
             display: none;
             position: fixed;
@@ -208,7 +196,6 @@
             text-shadow: 0 0 20px rgba(245, 197, 66, 0.35);
         }
 
-        /* AI WIDGET (purple themed) */
         .ai-fab {
             position: fixed;
             bottom: 25px;
@@ -297,10 +284,14 @@
     </div>
 
     <div class="card">
-        <form id="profile-form" onsubmit="handleFormSubmit(event)">
+        <form id="profile-form">
             <div class="name-row">
-                <div class="input-group"><input type="text" id="first-name" class="input-field" placeholder="Real first name" required autocomplete="given-name"></div>
-                <div class="input-group"><input type="text" id="last-name" class="input-field" placeholder="Real last name" required autocomplete="family-name"></div>
+                <div class="input-group">
+                    <input type="text" id="first-name" class="input-field" placeholder="Real first name" value="Dorothy" required autocomplete="given-name">
+                </div>
+                <div class="input-group">
+                    <input type="text" id="last-name" class="input-field" placeholder="Real last name" value="Mwansa" required autocomplete="family-name">
+                </div>
             </div>
 
             <div class="select-wrapper">
@@ -313,7 +304,6 @@
                 <select id="currency-select" class="custom-select" required></select>
             </div>
 
-            <!-- Live currency preview -->
             <div class="currency-hint" id="currency-hint">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
                 <span id="currency-hint-text">Choose a currency to see how prices will display.</span>
@@ -329,7 +319,6 @@
         <div class="loading-text">Creating your secure account...</div>
     </div>
 
-    <!-- AI WIDGET -->
     <div id="ai-fab" class="ai-fab" onclick="toggleAI()">
         <div class="ai-ring"></div>
     </div>
@@ -338,12 +327,13 @@
     </div>
 
     <script type="module">
-        // Firebase — locked to 13.1.0 as requested
+        // Kept at 13.1.0 as requested
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-analytics.js";
+        import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app-check.js";
         import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, updateProfile } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
         import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
-        // Central currency system
         import {
             getCurrency,
             setCurrency,
@@ -363,6 +353,18 @@
         };
 
         const app = initializeApp(firebaseConfig);
+        try { getAnalytics(app); } catch (e) { }
+
+        // ADDED: App Check Logic from your "safe" file
+        const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+        if (isLocal) self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+        try { 
+            initializeAppCheck(app, { 
+                provider: new ReCaptchaV3Provider('6LdTwQsuAAAAAITxU1ur4P5_lw3Qg3pltPqO3D3H'), 
+                isTokenAutoRefreshEnabled: true 
+            }); 
+        } catch (e) { console.warn("App Check init failed", e); }
+
         const auth = getAuth(app);
         const db = getFirestore(app);
         const errorDiv = document.getElementById('error-msg');
@@ -397,7 +399,6 @@
         onAuthStateChanged(auth, (user) => {
             currentUser = user;
             const method = sessionStorage.getItem('signupMethod');
-            if (!method) { window.location.replace('register.html'); return; }
             if (method === 'google' && user && user.displayName) {
                 const nameParts = user.displayName.trim().split(/\s+/);
                 if (nameParts.length > 1) {
@@ -434,8 +435,6 @@
         ];
 
         /* ---------------- CURRENCY LIST ---------------- */
-        // Merge register2's richer currency list (incl. African currencies) with
-        // currency.js-supported ones. Symbols come from currency.js meta where possible.
         const CURRENCIES_RAW = [
             { code: "USD", name: "US Dollar" },
             { code: "EUR", name: "Euro" },
@@ -462,7 +461,7 @@
             try {
                 const meta = getCurrencyMeta(c.code);
                 if (meta && meta.symbol) symbol = meta.symbol;
-            } catch (_) { /* currency.js not available or code unknown */ }
+            } catch (_) { }
             return { ...c, symbol };
         });
 
@@ -486,8 +485,6 @@
         });
 
         /* ---------------- PRE-SELECT SAVED CURRENCY ---------------- */
-        // If the user has a currency saved via currency.js, respect it and
-        // prevent country auto-fill from overriding their explicit choice.
         try {
             const saved = getCurrency();
             if (saved && Array.from(currencySelect.options).some(o => o.value === saved)) {
@@ -495,7 +492,7 @@
                 currencySelect.dataset.touched = "true";
             }
         } catch (e) {
-            console.warn('[register2] Could not read saved currency:', e);
+            console.warn('Could not read saved currency:', e);
         }
 
         /* ---------------- LIVE PREVIEW VIA CURRENCY.JS ---------------- */
@@ -508,7 +505,6 @@
                 return;
             }
             try {
-                // Example: show how a K100 admin price will look in this currency.
                 const converted = await convertFromZMW(100, code);
                 const formatted = formatAmount(converted, code, { withCode: true });
                 hintText.textContent = `Example: K100 (ZMW) will display as ${formatted}`;
@@ -540,8 +536,8 @@
             return false;
         }
 
-        /* ---------------- SUBMIT ---------------- */
-        window.handleFormSubmit = async (e) => {
+        /* ---------------- SUBMIT FORM ---------------- */
+        document.getElementById('profile-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             if (isSubmitting) return;
             errorDiv.innerText = "";
@@ -579,7 +575,6 @@
             let user = currentUser;
 
             try {
-                // 1) Create Auth user if email method
                 if (method === 'email' && !user) {
                     if (!email || !password) throw new Error("Missing email or password. Please start over.");
                     const cred = await createUserWithEmailAndPassword(auth, email, password);
@@ -587,10 +582,8 @@
                 }
                 if (!user) throw new Error("Authentication failed.");
 
-                // 2) Auth display name
                 await updateProfile(user, { displayName: `${firstName} ${lastName}` });
 
-                // 3) Firestore user doc — role:'user' required for security rules
                 const userRef = doc(db, 'users', user.uid);
                 await setDoc(userRef, {
                     uid: user.uid,
@@ -611,7 +604,6 @@
                     updatedAt: serverTimestamp()
                 }, { merge: true });
 
-                // 4) Initial wallet doc
                 const walletRef = doc(db, 'wallets', user.uid);
                 await setDoc(walletRef, {
                     balance: 0,
@@ -619,17 +611,14 @@
                     updatedAt: serverTimestamp()
                 }, { merge: true });
 
-                // 5) Persist currency via central module for cross-page use
                 try { setCurrency(currency); } catch (e) { console.warn('[register2] setCurrency failed:', e); }
 
-                // 6) Save to session for later pages
                 sessionStorage.setItem('signupFirstName', firstName);
                 sessionStorage.setItem('signupLastName', lastName);
                 sessionStorage.setItem('signupFullName', `${firstName} ${lastName}`);
                 sessionStorage.setItem('signupCountry', country);
                 sessionStorage.setItem('signupCurrency', currency);
 
-                // 7) Redirect to activation.html
                 setTimeout(() => {
                     window.location.replace('activation.html');
                 }, 1500);
@@ -645,7 +634,7 @@
                     errorDiv.innerText = err.message || "Failed to create account. Try again.";
                 }
             }
-        };
+        });
     </script>
 </body>
 </html>
