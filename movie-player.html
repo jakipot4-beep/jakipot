@@ -25,7 +25,16 @@
 }
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Inter',sans-serif;-webkit-tap-highlight-color:transparent;}
 html,body{height:100%;}
-body{ background:var(--bg-deep); color:var(--text); overflow-x:hidden; min-height:100vh; padding-bottom:40px; }
+body{ 
+  background:var(--bg-deep); 
+  color:var(--text); 
+  overflow-x:hidden; 
+  min-height:100vh; 
+  padding-bottom:40px;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
 .movie-info { -webkit-user-select: none; user-select: none; }
 
 /* HEADER */
@@ -467,7 +476,7 @@ input[type="range"].timeline::-webkit-slider-thumb{
       <svg class="eflicks-symbol" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z"/>
       </svg>
-      <span class="eflicks-wordmark">E-FLICKS</span>
+      <span class="eflicks-wordmark">SUBSCRIBE</span>
     </div>
 
     <div class="spinner" id="spinner"></div>
@@ -494,9 +503,6 @@ input[type="range"].timeline::-webkit-slider-thumb{
           <span class="time-display" id="timeDisplay">0:00 / 0:00</span>
         </div>
         <div class="controls-right">
-          <button class="ctrl-btn" id="downloadBtn" onclick="downloadVideo()" title="Download video" aria-label="Download video">
-            <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
-          </button>
           <button class="ctrl-btn" onclick="toggleFullscreen()" title="Fullscreen" aria-label="Fullscreen">
             <svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
           </button>
@@ -637,6 +643,25 @@ let countdownTriggered = false;
 let countdownTimer = null;
 let hideControlsTimer = null;
 
+// ✅ STRONG BLOCK: Disable right-click (context menu) globally
+document.addEventListener('contextmenu', event => event.preventDefault());
+
+// ✅ STRONG BLOCK: Disable keyboard shortcuts for saving, inspecting, or downloading
+document.addEventListener('keydown', (e) => {
+    // Block Ctrl+S (Save), Ctrl+U (View Source)
+    if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S' || e.key === 'u' || e.key === 'U')) {
+        e.preventDefault();
+        alert('Saving or viewing source is not allowed on E-FLICKS.');
+        return false;
+    }
+    // Block F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+Shift+C (DevTools)
+    if (e.key === 'F12' || 
+        ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'I' || e.key === 'i' || e.key === 'J' || e.key === 'j' || e.key === 'C' || e.key === 'c'))) {
+        e.preventDefault();
+        return false;
+    }
+});
+
 function showError(msg) {
   spinner.classList.remove('show');
   prePlayOverlay.classList.add('hide');
@@ -659,7 +684,6 @@ async function refreshMoneyDisplays() {
   }
 }
 
-// ✅ FIX: Use localStorage instead of sessionStorage so it doesn't clear when app closes
 function getSessionData() {
   const today = new Date().toDateString();
   try {
@@ -824,7 +848,6 @@ async function initPlayer() {
         const hq = query(collection(db, 'watch_history'), where('uid', '==', currentUser.uid));
         const hs = await getDocs(hq);
         
-        // ✅ FIX: Reset at midnight (local time) instead of last 24 hours
         const startOfToday = new Date();
         startOfToday.setHours(0,0,0,0);
         const cutoff = startOfToday.getTime();
@@ -839,12 +862,10 @@ async function initPlayer() {
 
         freeUnclaimedInFirestore = unclaimed.length;
 
-        // ✅ FIX: If they watched 2 videos today (whether claimed or not), the limit is hit.
         if (freeWatches.length >= FREE_VIDEOS_PER_DAY) {
           firestoreLimitHit = true;
         }
         
-        // ✅ FIX: Set videosWatchedToday to the total number of free videos watched today
         videosWatchedToday = Math.max(videosWatchedToday, freeWatches.length);
       } catch (e) { console.warn("Daily check failed:", e); }
 
@@ -959,7 +980,7 @@ async function countFreeVideoIfNeeded() {
         claimed: false,
         createdAt: serverTimestamp()
       });
-      videosWatchedToday += 1; // ✅ Increment here
+      videosWatchedToday += 1;
     } catch (e) { console.warn('History log failed:', e); }
   }
   
@@ -1065,31 +1086,6 @@ document.addEventListener('keydown', (e) => {
     if (blockedKeys.includes(e.key)) e.preventDefault();
   }
 });
-
-window.downloadVideo = async () => {
-  if (!currentMovie || !currentMovie.videoUrl) { alert('No video available.'); return; }
-  const url = currentMovie.videoUrl;
-  const safeName = (currentMovie.title || 'E-FLICKS-video').replace(/[^\w\-]+/g, '_').slice(0, 60);
-  const filename = `${safeName}.mp4`;
-  const btn = document.getElementById('downloadBtn');
-  const originalHTML = btn.innerHTML;
-  btn.innerHTML = '<svg viewBox="0 0 24 24" style="fill:#F5D76E;"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>';
-  try {
-    const res = await fetch(url, { mode: 'cors' });
-    if (!res.ok) throw new Error('Fetch failed');
-    const blob = await res.blob();
-    if (!blob || blob.size < 1000) throw new Error('Empty blob');
-    const blobUrl = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = blobUrl; a.download = filename; a.style.display = 'none';
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
-  } catch (e) {
-    window.open(url, '_blank', 'noopener');
-  } finally {
-    btn.innerHTML = originalHTML;
-  }
-};
 
 function showControls() {
   customControls.classList.remove('hide');

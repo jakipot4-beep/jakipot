@@ -609,7 +609,6 @@ async function loadWallets() {
 }
 
 async function loadInvestmentsAndHistory() {
-  // 1. Fetch Investments
   let invSnap;
   try {
     invSnap = await getDocs(query(collection(db, 'watch_investments'), where('uid', '==', currentUser.uid)));
@@ -644,7 +643,6 @@ async function loadInvestmentsAndHistory() {
     return;
   }
 
-  // 2. Fetch Packages and History
   const pkgIds = [...new Set(investments.map(i => i.packageId).filter(Boolean))];
   const pkgMap = {};
   for (let i = 0; i < pkgIds.length; i += 30) {
@@ -656,7 +654,6 @@ async function loadInvestmentsAndHistory() {
     } catch (e) { console.warn('[E-FLICKS] Package batch load failed:', e); }
   }
 
-  // ⭐ CRITICAL FIX: Fetch actual history to accurately calculate completed/claimed days
   let allHistory = [];
   try {
       const historyQ = query(collection(db, 'watch_history'), where('uid', '==', currentUser.uid));
@@ -680,7 +677,6 @@ async function loadInvestmentsAndHistory() {
     const pkgDailyReward = Number(pkg.dailyReward || 0);
     const pkgVideosPerDay = Number(pkg.videosPerDay || inv.videosPerDay || 4);
 
-    // ⭐ CRITICAL FIX: Calculate progress from actual watch_history
     const invHistory = allHistory.filter(h => h.investmentId === inv.id);
     const taskGroups = {};
     invHistory.forEach(h => {
@@ -727,7 +723,6 @@ async function loadInvestmentsAndHistory() {
 
     const demoEarnedZMW = pkgDailyReward * completedDays;
 
-    // Only lock money that has actually been claimed into the store wallet and belongs to an active package
     if (!isExpired) {
         totalLockedZMW += (pkgDailyReward * claimedDays);
     }
@@ -819,7 +814,6 @@ async function updateTransferUI(totalLockedZMW) {
     }
 }
 
-// ⭐ CRITICAL FIX: batch.update replaced with batch.set({merge:true}) to prevent crashes for new users
 window.transferToRealWallet = async () => {
     if (globalClaimableAmount <= 0) return;
 
@@ -830,16 +824,19 @@ window.transferToRealWallet = async () => {
     try {
         const batch = writeBatch(db);
         
+        // Create transaction reference FIRST so we can link it
+        const txRef = doc(collection(db, 'transactions'));
+        
         // 1. Deduct from watch wallet (store)
         const watchWalletRef = doc(db, 'watch_wallet', currentUser.uid);
         batch.update(watchWalletRef, {
             balance: increment(-globalClaimableAmount),
-            updatedAt: serverTimestamp()
+            updatedAt: serverTimestamp(),
+            lastTxId: txRef.id // <--- CRITICAL FIX: Links to transaction for rules validation
         });
 
-        // 2. Add to real wallet safely (creates doc if it doesn't exist)
+        // 2. Add to real wallet safely
         const walletRef = doc(db, 'wallets', currentUser.uid);
-        const txRef = doc(collection(db, 'transactions'));
         batch.set(walletRef, {
             balance: increment(globalClaimableAmount),
             lastTxId: txRef.id
