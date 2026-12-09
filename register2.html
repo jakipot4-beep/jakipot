@@ -398,7 +398,7 @@
             currentUser = user;
             
             if (user) {
-                // 🚨 SECURITY GUARD: If this is an old user or admin trying to access this page, kick them out!
+                // If this is an old user or admin trying to access this page, kick them out!
                 try {
                     const userDoc = await getDoc(doc(db, 'users', user.uid));
                     if (userDoc.exists()) {
@@ -588,14 +588,26 @@
             const phone = sessionStorage.getItem('signupPhone');
             const referral = sessionStorage.getItem('signupReferral');
 
-            let user = currentUser;
+            let user = null;
 
             try {
-                if (method === 'email' && !user) {
+                // 🚨 CRITICAL FIX: ALWAYS create a new user for email signup, ignore any active session!
+                if (method === 'google') {
+                    user = currentUser;
+                    if (!user) throw new Error("Google authentication failed. Please go back and try again.");
+                    
+                    // Safety check: Ensure the email matches the Google session
+                    if (user.email.toLowerCase() !== email.toLowerCase()) {
+                        throw new Error("Email mismatch. Please start over.");
+                    }
+                } else {
+                    // Email Flow: Force creation of a fresh account.
+                    // This completely prevents overwriting an existing Admin/User account.
                     if (!email || !password) throw new Error("Missing email or password. Please start over.");
                     const cred = await createUserWithEmailAndPassword(auth, email, password);
                     user = cred.user;
                 }
+
                 if (!user) throw new Error("Authentication failed.");
 
                 await updateProfile(user, { displayName: `${firstName} ${lastName}` });
@@ -606,7 +618,7 @@
                     firstName: firstName,
                     lastName: lastName,
                     fullName: `${firstName} ${lastName}`,
-                    email: user.email, // 🚨 FIXED: Always use Auth email, never sessionStorage
+                    email: user.email,
                     phone: phone || null,
                     country: country,
                     currency: currency,
@@ -620,7 +632,7 @@
                     updatedAt: serverTimestamp()
                 }, { merge: true });
 
-                // 🚨 FIXED: DO NOT WIPE BALANCE IF WALLET ALREADY EXISTS 🚨
+                // DO NOT WIPE BALANCE IF WALLET ALREADY EXISTS 
                 const walletRef = doc(db, 'wallets', user.uid);
                 const walletSnap = await getDoc(walletRef);
                 
@@ -631,7 +643,6 @@
                         updatedAt: serverTimestamp()
                     });
                 } else {
-                    // If wallet exists, only update currency, DO NOT touch balance
                     await setDoc(walletRef, {
                         currency: currency,
                         updatedAt: serverTimestamp()

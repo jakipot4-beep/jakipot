@@ -202,32 +202,41 @@
                     await updateDoc(docRef, { lastActive: serverTimestamp() });
                 } catch (e) { console.warn('Could not update lastActive:', e.message); }
 
-                // 👑 ADMIN ROUTING (UPDATED TO admin-dashboard.html)
+                // 👑 ADMIN ROUTING (Standardized to home.html to match other files)
                 if (data.role === 'admin') {
-                    window.location.replace('admin-dashboard.html');
+                    window.location.replace('home.html');
                     return;
                 }
 
+                // 🚦 CORRECTED ONBOARDING ROUTING FLOW
                 if (data.status === 'activated') {
                     window.location.replace('home.html');
-                } else if (data.status === 'pending_review') {
+                } else if (data.status === 'pending_review' || data.status === 'approved') {
                     window.location.replace('pay.html');
-                } else if (data.status === 'approved') {
+                } else if (data.signupStage === 'payment_submitted' || data.signupStage === 'payment') {
                     window.location.replace('pay.html');
-                } else if (data.signupStage === 'proof' || data.signupStage === 'kyc') {
-                    window.location.replace('proof.html');
                 } else if (data.signupStage === 'password_setup') {
+                    // This stage is set by proof.html at the very end
+                    window.location.replace('pay.html'); 
+                } else if (data.signupStage === 'verified') {
+                    // This stage is set by password-set-up.html
+                    window.location.replace('proof.html');
+                } else if (data.signupStage === 'verification') {
+                    // This stage is set by activation.html
                     window.location.replace('password-set-up.html');
-                } else if (data.signupStage === 'payment' || data.signupStage === 'payment_submitted') {
-                    window.location.replace('pay.html');
-                } else if (data.signupStage === 'verified' || data.status === 'incomplete') {
+                } else if (data.signupStage === 'proof' || data.signupStage === 'kyc') {
+                    // This stage is set by register2.html
+                    window.location.replace('activation.html'); 
+                } else if (data.status === 'incomplete') {
+                    // Fresh account, hasn't set name/country yet
                     window.location.replace('register2.html');
                 } else {
-                    window.location.replace('home.html');
+                    window.location.replace('home.html'); // Fallback
                 }
             } catch (err) {
                 console.error('Routing error:', err);
-                showError("Connection error. Please check your internet and try again.");
+                // This error will now only trigger on REAL network issues, not routing bugs
+                showError("Network connection issue. Please check your internet and try again.");
                 document.getElementById('loading-overlay').classList.remove('show');
                 submitBtn.disabled = false;
                 submitBtn.innerText = 'LOGIN →';

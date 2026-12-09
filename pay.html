@@ -727,7 +727,13 @@
             statusBanner.innerText = '';
             backBtn.style.display = 'flex';
 
-            // 🚨 CRITICAL FIX: If they are already activated, kick them straight to home!
+            // 🚨 CRITICAL FIX: Kick out admins immediately!
+            if (data.role === 'admin') {
+                window.location.replace('home.html');
+                return;
+            }
+
+            // If they are already activated, kick them straight to home!
             if (data.status === 'activated') {
                 window.location.replace('home.html');
                 return;

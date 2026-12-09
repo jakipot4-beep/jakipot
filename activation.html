@@ -225,7 +225,7 @@
         termsCheckbox.addEventListener('change', () => { if (termsCheckbox.checked) aiSpeak("Terms accepted. You're almost ready!"); });
 
         /* ========================================================
-         * AUTH STATE - FIXED ROUTING
+         * AUTH STATE - FIXED ROUTING (ADDED ADMIN GUARD)
          * ====================================================== */
         onAuthStateChanged(auth, async (user) => {
             if (!user) { window.location.replace('login.html'); return; }
@@ -236,8 +236,11 @@
                 if (snap.exists()) {
                     const d = snap.data();
                     
-                    // If old user is already activated, push them to home immediately
-                    if (d.status === 'activated') { window.location.replace('home.html'); return; }
+                    // 🚨 CRITICAL FIX: If the user is an Admin or already activated, kick them out!
+                    if (d.role === 'admin' || d.status === 'activated') { 
+                        window.location.replace('home.html'); 
+                        return; 
+                    }
                     
                     // If old user is approved or under review, they need to be on pay.html
                     if (d.status === 'approved' || d.status === 'pending_review') { window.location.replace('pay.html'); return; }

@@ -215,7 +215,6 @@
             box-shadow: 0 0 0 3px rgba(0, 230, 160, 0.12);
         }
 
-        /* Google status badge */
         .google-status {
             display: none;
             margin: -8px 0 14px;
@@ -636,16 +635,12 @@
             if (!/^\d{6}$/.test(pin)) return true;
             if (/^(\d)\1{5}$/.test(pin)) return true; // all same digit
 
-            // Sequential (any 6 consecutive ascending / descending)
             if ('0123456789'.includes(pin) || '9876543210'.includes(pin)) return true;
 
-            // Pair repeated 3x (e.g., 121212)
             if (/^(\d{2})\1\1$/.test(pin)) return true;
 
-            // 3-digit block repeated 2x (e.g., 123123)
             if (/^(\d{3})\1$/.test(pin)) return true;
 
-            // aabbcc / cbbaa with incrementing pairs
             const pm = pin.match(/^(\d)\1(\d)\2(\d)\3$/);
             if (pm) {
                 const [_, a, b, c] = pm;
@@ -905,8 +900,6 @@
 
         // ==========================================
         // Google Sign-In
-        //   After success: populate email + password inputs,
-        //   do NOT redirect — user must fill phone + referral.
         // ==========================================
         window.signInWithGoogle = async () => {
             if (isSubmitting || googleAuthUser) return;
@@ -927,20 +920,16 @@
 
                 googleAuthUser = { email: googleEmail, name: googleName, uid: result.user.uid };
 
-                // Populate email input (read-only)
                 const emailInput = document.getElementById('reg-email');
                 emailInput.value = googleEmail;
                 emailInput.readOnly = true;
 
-                // Generate & populate secure 6-digit PIN (read-only)
                 const pin = generateSecurePin();
                 pwdField.value = pin;
                 pwdField.readOnly = true;
 
-                // Reveal status badge
                 document.getElementById('google-status').classList.add('show');
 
-                // Update Google button label
                 googleBtn.classList.add('signed-in');
                 googleBtnLabel.textContent = `Signed in as ${googleEmail}`;
 
@@ -962,9 +951,9 @@
         };
 
         // ==========================================
-        // Submit (email OR Google flow)
+        // Submit (email OR Google flow) - FIXED to prevent overwriting admin!
         // ==========================================
-        window.handleEmailSubmit = (e) => {
+        window.handleEmailSubmit = async (e) => { // ADDED ASYNC HERE
             e.preventDefault();
             if (isSubmitting) return;
             errorDiv.innerText = "";
@@ -978,14 +967,12 @@
             const phone = phoneInput.value.replace(/\D/g, '');
             const referral = refInput.value.trim().toUpperCase();
 
-            // Email
             if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
                 errorDiv.innerText = 'Please enter a valid email address.';
                 emailInput.focus();
                 return;
             }
 
-            // Password — 6 digits, not weak (Google PIN is auto-safe)
             if (!/^\d{6}$/.test(password)) {
                 errorDiv.innerText = 'PIN must be exactly 6 digits (numbers only).';
                 pwdField.focus();
@@ -997,7 +984,6 @@
                 return;
             }
 
-            // Phone — per-country length
             const required = nationalLengths[countryCode];
             if (required) {
                 if (phone.length !== required) {
@@ -1013,7 +999,6 @@
                 }
             }
 
-            // Referral — required
             if (!referral || referral.length < 3) {
                 errorDiv.innerText = 'A referral code is required to register. Ask your inviter for their code.';
                 refInput.focus();
@@ -1029,10 +1014,22 @@
             const fullPhone = saveDial + phone;
 
             if (googleAuthUser) {
+                // Google Auth Flow: The user is already authenticated with the NEW Google account.
                 sessionStorage.setItem('signupMethod', 'google');
                 sessionStorage.setItem('signupEmail', googleAuthUser.email);
                 if (googleAuthUser.name) sessionStorage.setItem('signupName', googleAuthUser.name);
             } else {
+                // Email Registration Flow: CRITICAL FIX
+                // Sign out any user currently logged in (like Admin) before proceeding.
+                // If we don't do this, register2.html will overwrite the Admin's data!
+                try {
+                    if (auth.currentUser) {
+                        await signOut(auth);
+                    }
+                } catch (err) {
+                    console.warn("Error signing out previous session:", err);
+                }
+                
                 sessionStorage.setItem('signupMethod', 'email');
                 sessionStorage.setItem('signupEmail', email);
             }
