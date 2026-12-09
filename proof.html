@@ -480,7 +480,6 @@
 
             <input type="file" id="selfie-input" accept="image/jpeg,image/jpg,image/png" capture="user" hidden>
 
-            <!-- CHANGED: Removed inline onclick, added type="submit" to prevent double clicks -->
             <button type="button" class="btn-continue" id="submit-btn" disabled>
                 SUBMIT VERIFICATION →
             </button>
@@ -539,7 +538,6 @@
     </div>
 
     <script type="module">
-        // LOCKED TO 13.1.0
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
         import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-analytics.js";
         import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app-check.js";
@@ -659,6 +657,26 @@
         onAuthStateChanged(auth, async (user) => {
             if (!user) { window.location.replace('login.html'); return; }
             state.user = user;
+
+            // 🚨 SECURITY BOUNCE: Kicks activated/approved users away from the KYC page
+            try {
+                const userDoc = await getDoc(doc(db, 'users', user.uid));
+                if (userDoc.exists()) {
+                    const udata = userDoc.data();
+                    if (udata.status === 'activated') {
+                        window.location.replace('home.html');
+                        return;
+                    }
+                    if (udata.status === 'approved' || udata.status === 'pending_review') {
+                        window.location.replace('pay.html');
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.warn("Could not check user status", e);
+            }
+
+            // Normal KYC check
             try {
                 const kycDoc = await getDoc(doc(db, 'kyc_documents', user.uid));
                 if (kycDoc.exists()) {

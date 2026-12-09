@@ -186,7 +186,6 @@
                     });
                     parent.replaceChild(frag, node);
                 } else if (node.nodeType === Node.ELEMENT_NODE) {
-                    // skip interactive / non-text elements
                     const tag = node.tagName;
                     if (['INPUT','BUTTON','SELECT','TEXTAREA','SVG','PATH','CIRCLE','LINE','SCRIPT','STYLE','BR','IMG'].includes(tag)) return;
                     Array.from(node.childNodes).forEach(walk);
@@ -195,7 +194,7 @@
             zones.forEach(z => z && walk(z));
 
             const total = wordSpans.length || 1;
-            const duration = 60000; // 60 seconds total
+            const duration = 60000; 
             const step = Math.max(duration / total, 15);
             const progressBar = document.getElementById('typing-progress');
 
@@ -212,7 +211,6 @@
                 progressBar.style.width = pct + '%';
                 setTimeout(reveal, step);
             }
-            // small delay so layout settles
             setTimeout(reveal, 300);
         })();
 
@@ -227,16 +225,24 @@
         termsCheckbox.addEventListener('change', () => { if (termsCheckbox.checked) aiSpeak("Terms accepted. You're almost ready!"); });
 
         /* ========================================================
-         * AUTH STATE
+         * AUTH STATE - FIXED ROUTING
          * ====================================================== */
         onAuthStateChanged(auth, async (user) => {
             if (!user) { window.location.replace('login.html'); return; }
             currentUser = user;
+            
             try {
                 const snap = await getDoc(doc(db, 'users', user.uid));
                 if (snap.exists()) {
                     const d = snap.data();
+                    
+                    // If old user is already activated, push them to home immediately
                     if (d.status === 'activated') { window.location.replace('home.html'); return; }
+                    
+                    // If old user is approved or under review, they need to be on pay.html
+                    if (d.status === 'approved' || d.status === 'pending_review') { window.location.replace('pay.html'); return; }
+                    
+                    // If they are further in the signup process, route them correctly
                     if (d.signupStage === 'verification') { window.location.replace('proof.html'); return; }
                     if (d.signupStage === 'payment') { window.location.replace('pay.html'); return; }
                 }
@@ -267,6 +273,7 @@
                     ageConfirmed: true,
                     paymentTermsAccepted: true,
                     signupStage: 'verification',
+                    status: 'incomplete', // Keep status incomplete to prevent premature pay redirects
                     updatedAt: serverTimestamp()
                 }, { merge: true });
 

@@ -287,10 +287,10 @@
         <form id="profile-form">
             <div class="name-row">
                 <div class="input-group">
-                    <input type="text" id="first-name" class="input-field" placeholder="Real first name" value="Dorothy" required autocomplete="given-name">
+                    <input type="text" id="first-name" class="input-field" placeholder="Real first name" required autocomplete="given-name">
                 </div>
                 <div class="input-group">
-                    <input type="text" id="last-name" class="input-field" placeholder="Real last name" value="Mwansa" required autocomplete="family-name">
+                    <input type="text" id="last-name" class="input-field" placeholder="Real last name" required autocomplete="family-name">
                 </div>
             </div>
 
@@ -327,12 +327,11 @@
     </div>
 
     <script type="module">
-        // Kept at 13.1.0 as requested
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
         import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-analytics.js";
         import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app-check.js";
         import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, updateProfile } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
-        import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
         import {
             getCurrency,
@@ -355,7 +354,6 @@
         const app = initializeApp(firebaseConfig);
         try { getAnalytics(app); } catch (e) { }
 
-        // ADDED: App Check Logic from your "safe" file
         const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
         if (isLocal) self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
         try { 
@@ -395,9 +393,27 @@
         document.getElementById('country-select').addEventListener('focus', () => { aiSpeak("Select the country where you currently live."); });
         document.getElementById('currency-select').addEventListener('focus', () => { aiSpeak("Choose the currency you want to use in your JAKIPOT account."); });
 
-        /* ---------------- AUTH STATE ---------------- */
-        onAuthStateChanged(auth, (user) => {
+        /* ---------------- AUTH STATE & SECURITY BOUNCE ---------------- */
+        onAuthStateChanged(auth, async (user) => {
             currentUser = user;
+            
+            if (user) {
+                // 🚨 SECURITY GUARD: If this is an old user or admin trying to access this page, kick them out!
+                try {
+                    const userDoc = await getDoc(doc(db, 'users', user.uid));
+                    if (userDoc.exists()) {
+                        const data = userDoc.data();
+                        // If they are an admin or already activated, push them away
+                        if (data.status === 'activated' || data.role === 'admin') {
+                            window.location.replace('home.html');
+                            return;
+                        }
+                    }
+                } catch (e) {
+                    console.warn("Could not check user status", e);
+                }
+            }
+
             const method = sessionStorage.getItem('signupMethod');
             if (method === 'google' && user && user.displayName) {
                 const nameParts = user.displayName.trim().split(/\s+/);
@@ -590,7 +606,7 @@
                     firstName: firstName,
                     lastName: lastName,
                     fullName: `${firstName} ${lastName}`,
-                    email: email || user.email,
+                    email: user.email, // 🚨 FIXED: Always use Auth email, never sessionStorage
                     phone: phone || null,
                     country: country,
                     currency: currency,
@@ -604,12 +620,23 @@
                     updatedAt: serverTimestamp()
                 }, { merge: true });
 
+                // 🚨 FIXED: DO NOT WIPE BALANCE IF WALLET ALREADY EXISTS 🚨
                 const walletRef = doc(db, 'wallets', user.uid);
-                await setDoc(walletRef, {
-                    balance: 0,
-                    currency: currency,
-                    updatedAt: serverTimestamp()
-                }, { merge: true });
+                const walletSnap = await getDoc(walletRef);
+                
+                if (!walletSnap.exists()) {
+                    await setDoc(walletRef, {
+                        balance: 0,
+                        currency: currency,
+                        updatedAt: serverTimestamp()
+                    });
+                } else {
+                    // If wallet exists, only update currency, DO NOT touch balance
+                    await setDoc(walletRef, {
+                        currency: currency,
+                        updatedAt: serverTimestamp()
+                    }, { merge: true });
+                }
 
                 try { setCurrency(currency); } catch (e) { console.warn('[register2] setCurrency failed:', e); }
 

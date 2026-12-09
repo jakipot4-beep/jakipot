@@ -388,7 +388,6 @@
 <body>
 
     <div class="nav-bar">
-        <!-- FIXED: Changed to point back to proof.html -->
         <a href="proof.html" class="back-link" id="back-btn">
             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
             Back
@@ -728,6 +727,12 @@
             statusBanner.innerText = '';
             backBtn.style.display = 'flex';
 
+            // 🚨 CRITICAL FIX: If they are already activated, kick them straight to home!
+            if (data.status === 'activated') {
+                window.location.replace('home.html');
+                return;
+            }
+
             if (!data.status || data.status === 'incomplete' || data.status === 'pending_payment') {
                 paymentFormCard.style.display = 'block';
             } else if (data.status === 'pending_review') {
@@ -750,12 +755,6 @@
                 const codeToShow = data.verificationCode || '******';
                 statusBanner.innerHTML = `Your payment has been approved! Your code is <b style="font-size: 18px; color: #fff;">${codeToShow}</b>. Enter it below to activate your account.`;
                 aiSpeak(`Hello 👋 your payment is approved! Here is your code: <b>${codeToShow}</b>`);
-            } else if (data.status === 'activated') {
-                backBtn.style.display = 'none';
-                startCard.style.display = 'block';
-                statusBanner.classList.add('activated');
-                statusBanner.innerHTML = `Your account is fully activated. Welcome to JAKIPOT!`;
-                aiSpeak("Welcome to Jakipot! Let's get started.");
             }
         }
 
@@ -816,7 +815,6 @@
                 xhr.onload = () => {
                     if (xhr.status >= 200 && xhr.status < 300) {
                         const data = JSON.parse(xhr.responseText);
-                        // ADDED secure_url HERE SO ADMIN CAN SEE THE IMAGE
                         resolve({ publicId: data.public_id, format: data.format, bytes: data.bytes, secure_url: data.secure_url });
                     } else {
                         reject(new Error('Upload failed'));
@@ -854,7 +852,6 @@
                 const userCurrency = resolvedUserCurrency || 'ZMW';
                 const userAmount = resolvedDisplayAmount != null ? resolvedDisplayAmount : BASE_FEE_ZMW;
 
-                // ADMIN DASHBOARD READS THIS COLLECTION
                 const depositRef = await addDoc(collection(db, 'deposits'), {
                     type: 'activation',
                     uid: currentUser.uid,
@@ -865,7 +862,7 @@
                     amountConverted: Number(userAmount.toFixed ? userAmount.toFixed(2) : userAmount),
                     currency: userCurrency,
                     smsText: smsText,
-                    screenshot: uploadResult, // Now includes secure_url
+                    screenshot: uploadResult, 
                     status: 'pending',
                     createdAt: serverTimestamp()
                 });
