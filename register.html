@@ -503,7 +503,7 @@
             <!-- Google status -->
             <div id="google-status" class="google-status">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="#00e6a0"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-                <span>Signed in with Google — fill phone to continue</span>
+                <span>Signed in with Google — fill phone &amp; referral to continue</span>
             </div>
 
             <!-- Password (6-digit numeric PIN) -->
@@ -535,10 +535,10 @@
                 </div>
             </div>
 
-            <!-- Referral (NOW OPTIONAL) -->
+            <!-- Referral (required) -->
             <div class="input-group">
                 <svg class="input-icon" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
-                <input type="text" id="reg-referral" class="input-field" placeholder="Enter referral code (optional)" autocomplete="off" style="text-transform: uppercase;">
+                <input type="text" id="reg-referral" class="input-field" placeholder="Enter referral code (required)" required autocomplete="off" style="text-transform: uppercase;">
             </div>
 
             <button type="submit" id="submit-btn" class="btn-continue">CONTINUE →</button>
@@ -625,7 +625,7 @@
             aiSpeak("Scroll to find your country code here.");
         });
         document.getElementById('reg-referral').addEventListener('focus', () => {
-            aiSpeak("You can enter a referral code here if you have one, but it is optional.");
+            aiSpeak("A referral code is required. Ask your inviter for their code.");
         });
 
         // ==========================================
@@ -933,7 +933,7 @@
                 googleBtn.classList.add('signed-in');
                 googleBtnLabel.textContent = `Signed in as ${googleEmail}`;
 
-                aiSpeak(`Welcome ${googleName || googleEmail}! Fill in your phone number to continue.`);
+                aiSpeak(`Welcome ${googleName || googleEmail}! Fill in your phone number and referral code to continue.`);
             } catch (error) {
                 console.error('[Google Auth]', error);
                 if (error.code === 'auth/popup-blocked') {
@@ -951,9 +951,9 @@
         };
 
         // ==========================================
-        // Submit (email OR Google flow)
+        // Submit (email OR Google flow) - FIXED to prevent overwriting admin!
         // ==========================================
-        window.handleEmailSubmit = async (e) => {
+        window.handleEmailSubmit = async (e) => { // ADDED ASYNC HERE
             e.preventDefault();
             if (isSubmitting) return;
             errorDiv.innerText = "";
@@ -999,7 +999,11 @@
                 }
             }
 
-            // Removed the required referral check block here
+            if (!referral || referral.length < 3) {
+                errorDiv.innerText = 'A referral code is required to register. Ask your inviter for their code.';
+                refInput.focus();
+                return;
+            }
 
             isSubmitting = true;
             const submitBtn = document.getElementById('submit-btn');
@@ -1010,10 +1014,14 @@
             const fullPhone = saveDial + phone;
 
             if (googleAuthUser) {
+                // Google Auth Flow: The user is already authenticated with the NEW Google account.
                 sessionStorage.setItem('signupMethod', 'google');
                 sessionStorage.setItem('signupEmail', googleAuthUser.email);
                 if (googleAuthUser.name) sessionStorage.setItem('signupName', googleAuthUser.name);
             } else {
+                // Email Registration Flow: CRITICAL FIX
+                // Sign out any user currently logged in (like Admin) before proceeding.
+                // If we don't do this, register2.html will overwrite the Admin's data!
                 try {
                     if (auth.currentUser) {
                         await signOut(auth);
@@ -1027,7 +1035,7 @@
             }
             sessionStorage.setItem('signupPassword', password);
             sessionStorage.setItem('signupPhone', fullPhone);
-            sessionStorage.setItem('signupReferral', referral); // Saves as empty string if left blank
+            sessionStorage.setItem('signupReferral', referral);
 
             setTimeout(() => {
                 window.location.href = 'register2.html';
