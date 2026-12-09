@@ -542,6 +542,9 @@
         let isSubmitting = false;
         let countdownInterval = null;
         let isPaymentSetup = false;
+        
+        // 🚨 NEW FIX: Flag to show the success screen before redirecting
+        let justActivated = false; 
 
         let resolvedUserCurrency = null;
         let resolvedDisplayAmount = null;
@@ -733,9 +736,13 @@
                 return;
             }
 
-            // If they are already activated, kick them straight to home!
+            // 🚨 NEW FIX: If they just activated on this screen, show the success card instead of redirecting immediately
             if (data.status === 'activated') {
-                window.location.replace('home.html');
+                if (justActivated) {
+                    startCard.style.display = 'block';
+                } else {
+                    window.location.replace('home.html');
+                }
                 return;
             }
 
@@ -947,6 +954,9 @@
 
             try {
                 if (userDocData && userDocData.verificationCode === enteredCode) {
+                    // 🚨 NEW FIX: Set flag so the UI shows the Start Card
+                    justActivated = true; 
+                    
                     await setDoc(doc(db, 'users', currentUser.uid), {
                         status: 'activated',
                         updatedAt: serverTimestamp()
