@@ -568,7 +568,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
 /* ⭐ Currency Module ⭐ */
-import { getCurrencyMeta } from "./currency.js";
+import { convertFromZMW, formatAmount } from "./currency.js";
 
 /* ---------- CONFIG ---------- */
 const firebaseConfig = {
@@ -596,7 +596,7 @@ const FEATURED_COUNT = 6;
 
 /* ---------- STATE ---------- */
 let currentUser = null;
-let currencySymbol = 'K'; // Default
+let userCurrencyCode = 'ZMW'; 
 let allPackages = [];
 let allMovies = [];
 let featuredMovies = [];
@@ -618,11 +618,19 @@ onAuthStateChanged(auth, async (user) => {
     // 1. Fetch User Profile for Currency
     const uSnap = await getDoc(doc(db, 'users', user.uid));
     if (uSnap.exists() && uSnap.data().currency) {
-        const meta = getCurrencyMeta(uSnap.data().currency);
-        if (meta && meta.symbol) currencySymbol = meta.symbol;
+        userCurrencyCode = uSnap.data().currency;
     }
 
     await loadAllData();
+
+    // ⭐ 2. Pre-process Package Prices
+    for (let pkg of allPackages) {
+        try {
+            pkg.investmentAmountLocal = await convertFromZMW(pkg.investmentAmount || 0, userCurrencyCode);
+        } catch (e) {
+            pkg.investmentAmountLocal = pkg.investmentAmount || 0;
+        }
+    }
 
     document.getElementById('skeletonContainer').style.display = 'none';
 
@@ -821,7 +829,8 @@ function buildPackageCard(pkg) {
   const card = document.createElement('div');
   card.className = 'movie-card vip';
   
-  const priceStr = `${currencySymbol}${Number(pkg.investmentAmount || 0).toLocaleString('en-US', {minimumFractionDigits: 0})}`;
+  // ⭐ FIXED: Use the converted local amount and formatAmount
+  const priceStr = formatAmount(pkg.investmentAmountLocal, userCurrencyCode);
 
   card.innerHTML = `
     <div class="movie-poster">

@@ -162,7 +162,7 @@
         .adj-btn:disabled { color: #475569; }
         .amount-input-wrap { display: flex; align-items: center; gap: 5px; }
         .currency-symbol { font-size: 18px; font-weight: 800; color: var(--gold); }
-        .amount-input { background: transparent; border: none; color: var(--white); font-size: 24px; font-weight: 900; width: 120px; text-align: center; outline: none; }
+        .amount-input { background: transparent; border: none; color: var(--white); font-size: 24px; font-weight: 900; width: 140px; text-align: center; outline: none; }
         .quick-bets { display: flex; gap: 8px; }
         .q-btn { flex: 1; background: rgba(255,255,255,0.05); border: 1px solid var(--border-light); color: var(--text-muted); padding: 8px 0; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
         
@@ -185,15 +185,15 @@
         <div class="amount-panel" id="amount-panel" style="display: none;">
             <div class="amount-label" id="amount-label">Select a country first</div>
             <div class="input-row">
-                <button class="adj-btn" id="btn-minus" onclick="adjustAmount(-100)" disabled>−</button>
+                <button class="adj-btn" id="btn-minus" onclick="adjustAmount(-1)" disabled>−</button>
                 <div class="amount-input-wrap"><span class="currency-symbol" id="currency-symbol">K</span><input type="number" id="amount-input" class="amount-input" value="100" readonly></div>
-                <button class="adj-btn" id="btn-plus" onclick="adjustAmount(100)" disabled>+</button>
+                <button class="adj-btn" id="btn-plus" onclick="adjustAmount(1)" disabled>+</button>
             </div>
             <div class="quick-bets">
-                <button class="q-btn" onclick="setAmount(100)" disabled>100</button>
-                <button class="q-btn" onclick="setAmount(500)" disabled>500</button>
-                <button class="q-btn" onclick="setAmount(1000)" disabled>1K</button>
-                <button class="q-btn" onclick="setAmount(5000)" disabled>5K</button>
+                <button class="q-btn" id="qb-0" disabled>100</button>
+                <button class="q-btn" id="qb-1" disabled>500</button>
+                <button class="q-btn" id="qb-2" disabled>1K</button>
+                <button class="q-btn" id="qb-3" disabled>5K</button>
             </div>
         </div>
     </main>
@@ -208,7 +208,7 @@
         import { getFirestore, doc, collection, serverTimestamp, increment, writeBatch, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
         /* ⭐ CURRENCY MODULE ⭐ */
-        import { getCurrencyMeta } from "./currency.js";
+        import { convertFromZMW, formatAmount, getCurrencyMeta } from "./currency.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
@@ -227,10 +227,9 @@
         let currentUser = null;
         let userBalance = 0;
         let userCurrency = 'ZMW';
-        let currencySymbol = 'K';
         
         let selectedCountry = null;
-        let currentAmount = 100;
+        let currentAmount = 100; // Will be in local currency
         let machines = [];
         let activeInvestmentsMap = {}; 
 
@@ -241,15 +240,6 @@
             onSnapshot(doc(db, 'users', user.uid), (snap) => {
                 if (snap.exists()) {
                     userCurrency = snap.data().currency || 'ZMW';
-                    
-                    // ✅ FIX: Use the centralized currency module
-                    const meta = getCurrencyMeta(userCurrency);
-                    if (meta && meta.symbol) {
-                        currencySymbol = meta.symbol;
-                    } else {
-                        currencySymbol = userCurrency;
-                    }
-                    
                     updateCurrencyUI();
                 }
             });
@@ -262,9 +252,37 @@
             });
 
             const q = query(collection(db, 'trending_machines'), where('isActive', '==', true));
-            onSnapshot(q, (snap) => {
-                machines = [];
-                snap.forEach(d => machines.push({ id: d.id, ...d.data() }));
+            onSnapshot(q, async (snap) => {
+                const rawMachines = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                
+                // ⭐ Pre-convert all machine values to local currency
+                const processed = [];
+                for (const m of rawMachines) {
+                    try {
+                        const minLocal = await convertFromZMW(m.minAmount || 0, userCurrency);
+                        const maxLocal = await convertFromZMW(m.maxAmount || 0, userCurrency);
+                        let returnLocal = 0;
+                        if (m.totalReturnAmount) {
+                            returnLocal = await convertFromZMW(m.totalReturnAmount, userCurrency);
+                        }
+                        processed.push({
+                            ...m,
+                            minAmountLocal: minLocal,
+                            maxAmountLocal: maxLocal,
+                            totalReturnLocal: returnLocal
+                        });
+                    } catch (err) {
+                        console.warn("Currency conversion failed for machine", m.id, err);
+                        // Fallback
+                        processed.push({
+                            ...m,
+                            minAmountLocal: m.minAmount || 0,
+                            maxAmountLocal: m.maxAmount || 0,
+                            totalReturnLocal: m.totalReturnAmount || 0
+                        });
+                    }
+                }
+                machines = processed;
                 renderMachines();
             });
 
@@ -279,19 +297,12 @@
         });
 
         function updateCurrencyUI() {
-            document.getElementById('currency-symbol').innerText = currencySymbol;
-            document.getElementById('wallet-balance').innerText = `${currencySymbol}${userBalance.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+            document.getElementById('wallet-balance').innerText = formatAmount(userBalance, userCurrency);
             
-            document.querySelectorAll('.q-btn').forEach((btn, index) => {
-                const amounts = [100, 500, 1000, 5000];
-                if (amounts[index]) {
-                    const displayAmt = amounts[index] >= 1000 ? (amounts[index]/1000) + 'K' : amounts[index];
-                    btn.innerText = `${currencySymbol}${displayAmt}`;
-                }
-            });
-
             if (selectedCountry) {
-                document.getElementById('amount-label').innerText = `Amount for ${selectedCountry.countryName} (${currencySymbol}${selectedCountry.minAmount} - ${currencySymbol}${selectedCountry.maxAmount})`;
+                const minStr = formatAmount(selectedCountry.minAmountLocal, userCurrency);
+                const maxStr = formatAmount(selectedCountry.maxAmountLocal, userCurrency);
+                document.getElementById('amount-label').innerText = `Amount for ${selectedCountry.countryName} (${minStr} - ${maxStr})`;
             }
             updateTrendButton();
         }
@@ -323,7 +334,9 @@
                     ? `background-image: url('${m.imageUrl}'); background-size: cover; background-position: center;` 
                     : `background: linear-gradient(135deg, #1e293b, #040b16);`;
                 
-                // 👇 ONLY MIN INVESTMENT AND DAYS ARE SHOWN. MAX IS REMOVED. 👇
+                // ⭐ Use formatAmount for the min investment display
+                const minInvestStr = formatAmount(m.minAmountLocal, userCurrency);
+                
                 card.innerHTML = `
                     <div class="card-cover" style="${coverStyle}">
                         <div class="status-pill ${hasActiveInv ? 'status-open' : (m.isActive ? 'status-open' : 'status-closed')}">${hasActiveInv ? 'Active' : (m.isActive ? 'Available' : 'Closed')}</div>
@@ -337,7 +350,7 @@
                         <div class="seller-name">👤 ${m.sellerName || 'Official Seller'}</div>
                         
                         <div class="c-stats">
-                            <div>Min Invest: <b>${currencySymbol}${m.minAmount}</b></div>
+                            <div>Min Invest: <b>${minInvestStr}</b></div>
                         </div>
                         
                         <div class="c-duration">⏱️ ${m.durationDays} Days</div>
@@ -353,7 +366,7 @@
             });
         }
 
-        function selectCountry(machine) {
+        async function selectCountry(machine) {
             selectedCountry = machine;
             renderMachines();
             
@@ -362,35 +375,58 @@
             
             document.getElementById('btn-minus').disabled = false;
             document.getElementById('btn-plus').disabled = false;
-            document.querySelectorAll('.q-btn').forEach(b => b.disabled = false);
             
-            if (currentAmount < machine.minAmount) { currentAmount = machine.minAmount; }
-            else if (currentAmount > machine.maxAmount) { currentAmount = machine.maxAmount; }
-            document.getElementById('amount-input').value = currentAmount;
+            // ⭐ Convert quick bet amounts to local currency dynamically
+            const baseZMWs = [100, 500, 1000, 5000];
+            for (let i = 0; i < 4; i++) {
+                const btn = document.getElementById(`qb-${i}`);
+                btn.disabled = false;
+                try {
+                    const converted = await convertFromZMW(baseZMWs[i], userCurrency);
+                    btn.innerText = formatAmount(converted, userCurrency);
+                    btn.onclick = () => setAmount(converted);
+                } catch (e) {
+                    btn.innerText = formatAmount(baseZMWs[i], userCurrency);
+                    btn.onclick = () => setAmount(baseZMWs[i]);
+                }
+            }
+            
+            if (currentAmount < machine.minAmountLocal) { currentAmount = machine.minAmountLocal; }
+            else if (currentAmount > machine.maxAmountLocal) { currentAmount = machine.maxAmountLocal; }
+            
+            setAmount(currentAmount);
             updateCurrencyUI();
         }
 
-        function adjustAmount(val) {
+        function adjustAmount(direction) {
             if (!selectedCountry) return;
-            let newVal = currentAmount + val;
-            if (newVal < selectedCountry.minAmount) newVal = selectedCountry.minAmount;
-            if (newVal > selectedCountry.maxAmount) newVal = selectedCountry.maxAmount;
+            // ⭐ Step size: 10% of min amount, or a minimum of 1
+            const step = Math.max(1, selectedCountry.minAmountLocal * 0.1);
+            let newVal = currentAmount + (step * direction);
+            
+            if (newVal < selectedCountry.minAmountLocal) newVal = selectedCountry.minAmountLocal;
+            if (newVal > selectedCountry.maxAmountLocal) newVal = selectedCountry.maxAmountLocal;
+            
+            // Round to 2 decimal places
+            newVal = Math.round(newVal * 100) / 100;
             setAmount(newVal);
         }
 
         function setAmount(val) {
             if (!selectedCountry) return;
-            if (val < selectedCountry.minAmount || val > selectedCountry.maxAmount) return;
+            if (val < selectedCountry.minAmountLocal || val > selectedCountry.maxAmountLocal) return;
             currentAmount = val;
-            document.getElementById('amount-input').value = currentAmount;
+            // Display the raw number in the input, but formatted
+            document.getElementById('amount-input').value = currentAmount.toFixed(2);
             updateTrendButton();
         }
 
         function updateTrendButton() {
             const btn = document.getElementById('btn-trend');
-            if (selectedCountry && currentAmount >= selectedCountry.minAmount && currentAmount <= selectedCountry.maxAmount) {
+            if (selectedCountry && currentAmount >= selectedCountry.minAmountLocal && currentAmount <= selectedCountry.maxAmountLocal) {
                 btn.disabled = false;
-                btn.innerText = `TREND ${selectedCountry.countryName.toUpperCase()} - ${currencySymbol}${currentAmount}`;
+                // ⭐ Format the button text with the local currency
+                btn.innerText = `TREND ${selectedCountry.countryName.toUpperCase()} - ${formatAmount(currentAmount, userCurrency)}`;
             } else {
                 btn.disabled = true;
                 btn.innerText = "SELECT PLAN TO CONTINUE";
@@ -410,18 +446,20 @@
                 
                 const walletRef = doc(db, 'wallets', currentUser.uid);
                 const txRef = doc(collection(db, 'transactions'));
+                
+                // ⭐ Deduct local amount
                 batch.update(walletRef, { balance: increment(-currentAmount), lastTxId: txRef.id });
-                batch.set(txRef, { uid: currentUser.uid, type: 'investment', amount: -currentAmount, status: 'completed', createdAt: serverTimestamp() });
+                batch.set(txRef, { uid: currentUser.uid, type: 'investment', amount: -currentAmount, currency: userCurrency, status: 'completed', createdAt: serverTimestamp() });
 
                 const endDate = new Date();
                 endDate.setDate(endDate.getDate() + selectedCountry.durationDays);
                 
-                // SILENTLY CALCULATE PROFIT USING PAYOUT MULTIPLIER
-                let claimableAmount = selectedCountry.totalReturnAmount;
+                // ⭐ Calculate total claimable in local currency
+                let claimableAmount = selectedCountry.totalReturnLocal;
                 if (!claimableAmount && selectedCountry.payoutMultiplier) {
                     claimableAmount = currentAmount * selectedCountry.payoutMultiplier;
                 } else if (!claimableAmount) {
-                    claimableAmount = currentAmount; // Fallback
+                    claimableAmount = currentAmount; 
                 }
 
                 const invRef = doc(collection(db, 'user_trending_investments'));
@@ -430,8 +468,9 @@
                     machineId: selectedCountry.id,
                     countryName: selectedCountry.countryName,
                     countryCode: selectedCountry.countryCode || 'un',
-                    amountInvested: currentAmount,
-                    totalClaimable: claimableAmount, // Saved in DB, hidden from user until they claim!
+                    amountInvested: currentAmount, // local
+                    totalClaimable: claimableAmount, // local
+                    currency: userCurrency,
                     durationDays: selectedCountry.durationDays,
                     status: 'active',
                     startTime: serverTimestamp(),
@@ -446,7 +485,7 @@
                 console.error(e);
                 alert("Investment failed. Please try again.");
                 btn.disabled = false;
-                btn.innerText = `TREND ${selectedCountry.countryName.toUpperCase()} - ${currencySymbol}${currentAmount}`;
+                btn.innerText = `TREND ${selectedCountry.countryName.toUpperCase()} - ${formatAmount(currentAmount, userCurrency)}`;
             }
         };
     </script>
