@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>JAKIPOT - Trending Machine</title>
+    <title>JAKIPOT - Buy and Sell</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -226,7 +226,7 @@
 <body>
     <header class="top-header">
         <button class="back-btn" onclick="window.location.href='home.html'"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button>
-        <div class="header-title">Trending Machine</div>
+        <div class="header-title">Buy and Sell</div>
         <div class="wallet-balance" id="wallet-balance">Loading...</div>
     </header>
     
@@ -260,7 +260,7 @@
             <div class="modal-icon">
                 <svg viewBox="0 0 24 24"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/></svg>
             </div>
-            <h2 class="modal-title">Confirm Investment</h2>
+            <h2 class="modal-title">Confirm Purchase</h2>
             <p class="modal-desc">Please review your market details before proceeding.</p>
             
             <div class="modal-details">
@@ -269,7 +269,7 @@
                     <span id="modal-market">Congo</span>
                 </div>
                 <div class="modal-row">
-                    <span>Amount</span>
+                    <span>Buy Amount</span>
                     <span id="modal-amount" class="gold">$9.82</span>
                 </div>
                 <div class="modal-row">
@@ -280,7 +280,7 @@
             
             <div class="modal-actions">
                 <button class="btn-cancel" onclick="closeConfirmModal()">CANCEL</button>
-                <button class="btn-confirm" id="btn-confirm-invest" onclick="processTrend()">CONFIRM</button>
+                <button class="btn-confirm" id="btn-confirm-invest" onclick="processTrend()">CONFIRM BUY</button>
             </div>
         </div>
     </div>
@@ -376,7 +376,6 @@
             });
         });
 
-        // ⭐ FIXED: Now correctly updates the K symbol to $/£/etc
         function updateCurrencyUI() {
             document.getElementById('wallet-balance').innerText = formatAmount(userBalance, userCurrency);
             
@@ -386,7 +385,7 @@
             if (selectedCountry) {
                 const minStr = formatAmount(selectedCountry.minAmountLocal, userCurrency);
                 const maxStr = formatAmount(selectedCountry.maxAmountLocal, userCurrency);
-                document.getElementById('amount-label').innerText = `Amount for ${selectedCountry.countryName} (${minStr} - ${maxStr})`;
+                document.getElementById('amount-label').innerText = `Buy Amount for ${selectedCountry.countryName} (${minStr} - ${maxStr})`;
             }
             updateTrendButton();
         }
@@ -408,7 +407,7 @@
                 
                 let actionHtml = '';
                 if (hasActiveInv) {
-                    actionHtml = `<button class="btn-view" onclick="event.stopPropagation(); window.location.href='machine.html?id=${hasActiveInv}'">VIEW ACTIVE TREND</button>`;
+                    actionHtml = `<button class="btn-view" onclick="event.stopPropagation(); window.location.href='machine.html?id=${hasActiveInv}'">VIEW ACTIVE PURCHASE</button>`;
                 }
                 
                 const countryCode = (m.countryCode || 'un').toLowerCase();
@@ -418,7 +417,7 @@
                     ? `background-image: url('${m.imageUrl}'); background-size: cover; background-position: center;` 
                     : `background: linear-gradient(135deg, #1e293b, #040b16);`;
                 
-                const minInvestStr = formatAmount(m.minAmountLocal, userCurrency);
+                const minBuyStr = formatAmount(m.minAmountLocal, userCurrency);
                 
                 card.innerHTML = `
                     <div class="card-cover" style="${coverStyle}">
@@ -433,7 +432,7 @@
                         <div class="seller-name">👤 ${m.sellerName || 'Official Seller'}</div>
                         
                         <div class="c-stats">
-                            <div>Min Invest: <b>${minInvestStr}</b></div>
+                            <div>Min Buy: <b>${minBuyStr}</b></div>
                         </div>
                         
                         <div class="c-duration">⏱️ ${m.durationDays} Days</div>
@@ -492,7 +491,6 @@
             setAmount(newVal);
         }
 
-        // ⭐ FIXED: Removes the decimal formatting logic here so it just displays the raw number safely
         function setAmount(val) {
             if (!selectedCountry) return;
             if (val < selectedCountry.minAmountLocal || val > selectedCountry.maxAmountLocal) return;
@@ -505,14 +503,13 @@
             const btn = document.getElementById('btn-trend');
             if (selectedCountry && currentAmount >= selectedCountry.minAmountLocal && currentAmount <= selectedCountry.maxAmountLocal) {
                 btn.disabled = false;
-                btn.innerText = `TREND ${selectedCountry.countryName.toUpperCase()} - ${formatAmount(currentAmount, userCurrency)}`;
+                btn.innerText = `BUY ${selectedCountry.countryName.toUpperCase()} - ${formatAmount(currentAmount, userCurrency)}`;
             } else {
                 btn.disabled = true;
                 btn.innerText = "SELECT PLAN TO CONTINUE";
             }
         }
 
-        // ⭐ NEW: Open the clean confirmation modal
         window.openConfirmModal = () => {
             if (!selectedCountry || !currentUser) return;
             if (currentAmount > userBalance) { alert("Insufficient wallet balance."); return; }
@@ -528,7 +525,6 @@
             document.getElementById('confirm-modal').classList.remove('active');
         };
 
-        // ⭐ Renamed from startTrend, called when user clicks CONFIRM in modal
         window.processTrend = async () => {
             closeConfirmModal();
 
@@ -536,7 +532,7 @@
 
             const btn = document.getElementById('btn-trend');
             btn.disabled = true;
-            btn.innerText = "PROCESSING...";
+            btn.innerText = "BUYING...";
 
             try {
                 const batch = writeBatch(db);
@@ -578,9 +574,9 @@
 
             } catch (e) {
                 console.error(e);
-                alert("Investment failed. Please try again.");
+                alert("Purchase failed. Please try again.");
                 btn.disabled = false;
-                btn.innerText = `TREND ${selectedCountry.countryName.toUpperCase()} - ${formatAmount(currentAmount, userCurrency)}`;
+                btn.innerText = `BUY ${selectedCountry.countryName.toUpperCase()} - ${formatAmount(currentAmount, userCurrency)}`;
             }
         };
     </script>

@@ -21,7 +21,6 @@
         .asset-info { display: flex; flex-direction: column; align-items: center; }
         .asset-name { font-size: 16px; font-weight: 800; color: var(--white); display: flex; align-items: center; gap: 8px; text-transform: capitalize; }
         
-        /* ⭐ Flag Image Styling */
         .flag-wrap { width: 24px; height: 16px; border-radius: 3px; overflow: hidden; border: 1px solid rgba(255,255,255,0.2); box-shadow: 0 2px 4px rgba(0,0,0,0.5); }
         .flag-wrap img { width: 100%; height: 100%; object-fit: cover; }
         
@@ -67,8 +66,20 @@
 
         .bottom-panel { background: #0a0f1a; padding: 20px; border-top: 1px solid rgba(255,255,255,0.05); flex-shrink: 0; text-align: center; z-index: 10; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 140px; gap: 10px; }
         
-        .status-text { font-size: 14px; font-weight: 700; color: var(--cyan); margin-bottom: 5px; text-shadow: 0 0 10px rgba(0, 217, 255, 0.4); }
+        /* ⭐ Live Tracking Status Text */
+        .status-text { 
+            font-size: 14px; font-weight: 700; color: var(--cyan); 
+            margin-bottom: 5px; text-shadow: 0 0 10px rgba(0, 217, 255, 0.4);
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            transition: transform 0.3s ease;
+        }
+        .status-text svg { width: 18px; height: 18px; fill: var(--cyan); animation: pulse-loc 1.5s infinite; }
         .status-text span { color: #fff; font-weight: 900; text-transform: uppercase; }
+        
+        @keyframes pulse-loc {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.6; }
+        }
         
         .result-box { display: none; width: 100%; text-align: center; margin-bottom: 5px; }
         .result-box p { font-size: 26px; font-weight: 900; color: var(--text-white); }
@@ -108,7 +119,11 @@
     </div>
 
     <div class="bottom-panel">
-        <div class="status-text" id="status-text">Loading market data...</div>
+        <!-- ⭐ UPDATED STATUS TEXT WITH LIVE LOCATION ICON -->
+        <div class="status-text" id="status-text">
+            <svg id="status-icon" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+            <span id="status-text-inner">Loading market data...</span>
+        </div>
         <div class="result-box" id="result-box"><p id="result-amount">K 0.00</p></div>
         
         <div class="button-row" id="button-row">
@@ -145,11 +160,27 @@
         let canvas, ctx, timerInterval = null, graphInterval = null;
         let isCompleted = false;
         
-        // ⭐ Store dynamic currency data
         let userCurrency = 'ZMW';
         let localClaimableAmount = 0; 
 
         let chartPoints = [], currentPrice = 100.00, basePrice = 100.00, momentum = 0, maxPrice = 105.00, minPrice = 95.00;
+
+        // ⭐ Location Simulation Data
+        let locationInterval = null;
+        let currentCityIndex = 0;
+        let isInTransit = false;
+        let cities = [];
+        let currentCountry = '';
+
+        const countryCities = {
+            'ZM': ['Lusaka', 'Kitwe', 'Ndola', 'Chingola', 'Livingstone'],
+            'US': ['New York', 'Chicago', 'Houston', 'Los Angeles', 'Miami'],
+            'CD': ['Kinshasa', 'Lubumbashi', 'Goma'],
+            'NG': ['Lagos', 'Abuja', 'Kano'],
+            'ZA': ['Johannesburg', 'Cape Town', 'Durban'],
+            'KE': ['Nairobi', 'Mombasa', 'Kisumu'],
+            'default': ['Capital City', 'Major Hub', 'Distribution Center']
+        };
 
         window.addEventListener('load', async () => {
             const urlParams = new URLSearchParams(window.location.search);
@@ -165,7 +196,6 @@
                 if (!user) { window.location.replace('login.html'); return; }
                 currentUser = user;
 
-                // ✅ Fetch User Currency
                 try {
                     const userSnap = await getDoc(doc(db, 'users', user.uid));
                     if (userSnap.exists()) {
@@ -173,7 +203,6 @@
                     }
                 } catch (e) { console.warn("Could not fetch currency", e); }
 
-                // 2. Get Investment Data
                 const invRef = doc(db, 'user_trending_investments', investmentId);
                 const invSnap = await getDoc(invRef);
 
@@ -185,17 +214,14 @@
 
                 investmentData = invSnap.data();
 
-                // 3. Check if already claimed
                 if (investmentData.status === 'claimed') {
                     alert("You have already sold/claimed the funds for this EV trend.");
                     window.location.href = 'trending-machine.html';
                     return;
                 }
 
-                // 4. Setup UI
                 document.getElementById('asset-name').innerText = `${investmentData.countryName} EV`;
                 
-                // ⭐ Flag API based on country code
                 const cCode = (investmentData.countryCode || 'un').toLowerCase();
                 document.getElementById('flag-wrap').innerHTML = `<img src="https://flagcdn.com/w40/${cCode}.png" alt="Flag" onerror="this.src='https://flagcdn.com/w40/un.png'">`;
 
@@ -204,7 +230,6 @@
                 resizeCanvas();
                 window.addEventListener('resize', resizeCanvas);
 
-                // 5. Start Logic
                 await checkStatus();
                 if (!isCompleted) startGraphEngine();
             });
@@ -229,15 +254,17 @@
                 isCompleted = true;
                 if (graphInterval) clearInterval(graphInterval);
                 if (timerInterval) clearInterval(timerInterval);
+                if (locationInterval) clearInterval(locationInterval); // Stop location tracking
                 
                 document.getElementById('timer-value').innerText = "COMPLETED";
                 document.getElementById('timer-value').style.color = "var(--emerald)";
                 document.getElementById('asset-status').innerText = "EV MARKET CLOSED";
                 document.getElementById('asset-status').style.color = "var(--text-muted)";
                 
-                document.getElementById('status-text').innerText = "EV Market is closed. Sell your profit below.";
+                // Change text for completion
+                document.getElementById('status-icon').style.display = 'none';
+                document.getElementById('status-text-inner').innerHTML = "EV Market is closed. Sell your profit below.";
                 
-                // ⭐ Convert the base ZMW totalClaimable to the user's local currency
                 const rawZMW = investmentData.totalClaimable || 0;
                 localClaimableAmount = await convertFromZMW(rawZMW, userCurrency);
                 
@@ -247,7 +274,6 @@
                 const btnRed = document.getElementById('btn-red');
                 const btnGreen = document.getElementById('btn-green');
                 
-                // ⭐ Update button text with dynamic currency
                 if (rawZMW <= 2500) {
                     btnRed.className = 'btn btn-red big';
                     btnRed.innerHTML = `SELL FAIR PROFIT<br>${formatAmount(localClaimableAmount, userCurrency)}`;
@@ -269,9 +295,64 @@
                 drawFinalGraph();
 
             } else {
-                document.getElementById('status-text').innerHTML = `EV Trading is active in <span>${investmentData.countryName}</span>`;
+                // Start the live location tracking
+                startLocationTracking(investmentData.countryName, investmentData.countryCode);
                 startCountdown(endTime);
             }
+        }
+
+        // ⭐ LOCATION TRACKING LOGIC
+        function startLocationTracking(countryName, countryCode) {
+            currentCountry = countryName;
+            const code = (countryCode || 'default').toUpperCase();
+            cities = countryCities[code] || countryCities['default'];
+            currentCityIndex = 0;
+            isInTransit = false;
+            
+            updateLocationUI(); // Initial display
+            
+            if (locationInterval) clearInterval(locationInterval);
+            
+            // Update every 10 seconds to simulate movement
+            locationInterval = setInterval(() => {
+                if (isCompleted) {
+                    clearInterval(locationInterval);
+                    return;
+                }
+                
+                if (isInTransit) {
+                    // Arrived at destination
+                    isInTransit = false;
+                    updateLocationUI();
+                } else {
+                    // Start moving to next destination
+                    if (currentCityIndex < cities.length - 1) {
+                        currentCityIndex++;
+                        isInTransit = true;
+                        updateLocationUI();
+                    }
+                }
+            }, 10000); // 10 seconds per movement step
+        }
+
+        function updateLocationUI() {
+            const textEl = document.getElementById('status-text-inner');
+            const container = document.getElementById('status-text');
+            const city = cities[currentCityIndex];
+            
+            if (isInTransit) {
+                textEl.innerHTML = `Your EV is in transit to <span>${city}</span>...`;
+            } else {
+                if (currentCityIndex === 0) {
+                    textEl.innerHTML = `Your purchase is confirmed in <span>${currentCountry}</span>.`;
+                } else {
+                    textEl.innerHTML = `Your EV is currently in <span>${city}</span>.`;
+                }
+            }
+            
+            // Pulse effect on text update
+            container.style.transform = 'scale(1.05)';
+            setTimeout(() => { container.style.transform = 'scale(1)'; }, 300);
         }
 
         function startCountdown(endTime) {
@@ -307,18 +388,14 @@
             
             btnRed.disabled = true;
             btnGreen.disabled = true;
-            document.getElementById('status-text').innerText = "Processing EV Sale...";
-            document.getElementById('status-text').style.color = "var(--text-white)";
-            document.getElementById('status-text').style.display = 'block';
-
+            document.getElementById('status-text-inner').innerText = "Processing EV Sale...";
+            
             try {
                 const batch = writeBatch(db);
                 
-                // 1. Update Investment Status to 'claimed'
                 const invRef = doc(db, 'user_trending_investments', investmentId);
                 batch.update(invRef, { status: 'claimed' });
 
-                // 2. Add Winnings to Wallet (⭐ using the converted LOCAL amount)
                 const walletRef = doc(db, 'wallets', currentUser.uid);
                 const txRef = doc(collection(db, 'transactions'));
                 
@@ -327,7 +404,6 @@
                     lastTxId: txRef.id 
                 });
 
-                // 3. Create Ledger Receipt
                 batch.set(txRef, {
                     uid: currentUser.uid, 
                     type: 'payout', 
@@ -347,7 +423,6 @@
                 alert("Sale failed. Please try again.");
                 btnRed.disabled = false;
                 btnGreen.disabled = false;
-                document.getElementById('status-text').style.display = 'none';
             }
         };
 
