@@ -361,7 +361,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
 /* ⭐ Currency Module ⭐ */
-import { getCurrencyMeta } from "./currency.js";
+import { convertFromZMW, formatAmount } from "./currency.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
@@ -382,18 +382,25 @@ let currentUser = null;
 let currentPackage = null;
 let packageId = null;
 let userBalance = 0;
-let currencySymbol = 'K'; // Default fallback
+let currentCurrencyCode = 'ZMW'; 
+
+// ⭐ Store converted local amounts here
+let localAmounts = {
+    invest: 0,
+    daily: 0,
+    total: 0,
+    rewardPerVideo: 0
+};
 
 onAuthStateChanged(auth, async (user) => {
   if (!user) { window.location.replace('login.html'); return; }
   currentUser = user;
 
   try {
-    // Fetch User Currency
+    // Fetch User Currency Code
     const uSnap = await getDoc(doc(db, 'users', user.uid));
     if (uSnap.exists() && uSnap.data().currency) {
-        const meta = getCurrencyMeta(uSnap.data().currency);
-        if (meta && meta.symbol) currencySymbol = meta.symbol;
+        currentCurrencyCode = uSnap.data().currency;
     }
   } catch (e) {
     console.warn("Could not fetch user currency", e);
@@ -439,28 +446,34 @@ async function loadPackage() {
   const days = currentPackage.durationDays || 0;
   const videosPerDay = currentPackage.videosPerDay || 0;
   const totalVideos = days * videosPerDay;
-  const investAmount = currentPackage.investmentAmount || 0;
-  const dailyReward = currentPackage.dailyReward || 0;
-  const totalReturn = currentPackage.totalReturn || 0;
-  const rewardPerVideo = currentPackage.rewardPerVideo || 0;
 
-  // Format using dynamic currency
-  const fmt = (num) => currencySymbol + Number(num).toLocaleString('en-US', {minimumFractionDigits: 2});
+  // ⭐ Base ZMW amounts
+  const investAmountZMW = currentPackage.investmentAmount || 0;
+  const dailyRewardZMW = currentPackage.dailyReward || 0;
+  const totalReturnZMW = currentPackage.totalReturn || 0;
+  const rewardPerVideoZMW = currentPackage.rewardPerVideo || 0;
 
-  document.getElementById('pkgPriceBadge').textContent = fmt(investAmount);
+  // ⭐ Convert to User's Local Currency
+  localAmounts.invest = await convertFromZMW(investAmountZMW, currentCurrencyCode);
+  localAmounts.daily = await convertFromZMW(dailyRewardZMW, currentCurrencyCode);
+  localAmounts.total = await convertFromZMW(totalReturnZMW, currentCurrencyCode);
+  localAmounts.rewardPerVideo = await convertFromZMW(rewardPerVideoZMW, currentCurrencyCode);
+
+  // ⭐ Format and update UI
+  document.getElementById('pkgPriceBadge').textContent = formatAmount(localAmounts.invest, currentCurrencyCode);
   document.getElementById('pkgDays').textContent = days;
   document.getElementById('pkgVideosDay').textContent = videosPerDay;
   document.getElementById('pkgTotalVideos').textContent = totalVideos;
-  document.getElementById('pkgRewardVideo').textContent = fmt(rewardPerVideo);
+  document.getElementById('pkgRewardVideo').textContent = formatAmount(localAmounts.rewardPerVideo, currentCurrencyCode);
 
-  document.getElementById('finInvest').textContent = fmt(investAmount);
-  document.getElementById('finDaily').textContent = fmt(dailyReward);
-  document.getElementById('finTotal').textContent = fmt(totalReturn);
+  document.getElementById('finInvest').textContent = formatAmount(localAmounts.invest, currentCurrencyCode);
+  document.getElementById('finDaily').textContent = formatAmount(localAmounts.daily, currentCurrencyCode);
+  document.getElementById('finTotal').textContent = formatAmount(localAmounts.total, currentCurrencyCode);
 
-  document.getElementById('modalInvest').textContent = fmt(investAmount);
-  document.getElementById('modalDaily').textContent = fmt(dailyReward);
+  document.getElementById('modalInvest').textContent = formatAmount(localAmounts.invest, currentCurrencyCode);
+  document.getElementById('modalDaily').textContent = formatAmount(localAmounts.daily, currentCurrencyCode);
   document.getElementById('modalTotalMovies').textContent = totalVideos;
-  document.getElementById('modalTotal').textContent = fmt(totalReturn);
+  document.getElementById('modalTotal').textContent = formatAmount(localAmounts.total, currentCurrencyCode);
 
   document.getElementById('loadingState').style.display = 'none';
   document.getElementById('contentState').style.display = 'block';
@@ -471,10 +484,11 @@ async function loadWallet() {
   if (wSnap.exists()) {
     userBalance = wSnap.data().balance || 0;
     
-    // Format using dynamic currency
-    document.getElementById('userBalance').textContent = currencySymbol + userBalance.toLocaleString('en-US', {minimumFractionDigits: 2});
+    // ⭐ Format wallet balance dynamically
+    document.getElementById('userBalance').textContent = formatAmount(userBalance, currentCurrencyCode);
     
-    if (userBalance < currentPackage.investmentAmount) {
+    // ⭐ Compare with local converted investment amount
+    if (userBalance < localAmounts.invest) {
       document.getElementById('balanceWarn').style.display = 'block';
       document.getElementById('btnContinue').disabled = true;
       document.getElementById('btnContinue').textContent = 'INSUFFICIENT FUNDS';
@@ -530,43 +544,47 @@ window.processInvestment = async () => {
       if (!walletDoc.exists()) throw new Error("Wallet not found.");
       
       const currentBalance = walletDoc.data().balance || 0;
-      if (currentBalance < currentPackage.investmentAmount) {
+      
+      // ⭐ Ensure they have the LOCAL amount
+      if (currentBalance < localAmounts.invest) {
         throw new Error("Insufficient funds.");
       }
 
-      // Deduct Balance from Main Wallet
+      // ⭐ Deduct LOCAL Amount from Main Wallet
       transaction.update(walletRef, {
-        balance: currentBalance - currentPackage.investmentAmount,
+        balance: currentBalance - localAmounts.invest,
         lastTxId: txRef.id,
         updatedAt: serverTimestamp()
       });
 
-      // Log Transaction
+      // Log Transaction (using local amount)
       transaction.set(txRef, {
         uid: currentUser.uid,
         type: 'watch_investment',
-        amount: -currentPackage.investmentAmount,
+        amount: -localAmounts.invest,
+        currency: currentCurrencyCode,
         status: 'completed',
         createdAt: serverTimestamp()
       });
 
-      // Create Investment Record
+      // Create Investment Record (saving local amounts so tasks.html knows how much to pay)
       transaction.set(invRef, {
         uid: currentUser.uid,
         packageId: packageId,
         packageTitle: currentPackage.title,
         anchorImage: currentPackage.thumbnail || '',
         anchorMovieId: currentPackage.anchorMovieId || '', 
-        amountPaid: currentPackage.investmentAmount,
-        dailyReward: currentPackage.dailyReward,
-        rewardPerVideo: currentPackage.rewardPerVideo,
+        amountPaid: localAmounts.invest,
+        dailyReward: localAmounts.daily,
+        rewardPerVideo: localAmounts.rewardPerVideo,
+        totalReturn: localAmounts.total,
         videosPerDay: currentPackage.videosPerDay,
         durationDays: currentPackage.durationDays,
-        totalReturn: currentPackage.totalReturn,
         startDate: startDate,
         endDate: endDate,
         daysCompleted: 0,
         totalClaimed: 0,
+        currency: currentCurrencyCode,
         status: 'active',
         createdAt: serverTimestamp()
       });

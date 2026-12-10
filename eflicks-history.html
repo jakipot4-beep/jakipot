@@ -340,7 +340,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
 /* Currency Module */
-import { getCurrencyMeta } from "./currency.js";
+import { getCurrencyMeta, formatAmount } from "./currency.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
@@ -359,7 +359,7 @@ const db = getFirestore(app);
 
 let currentUser = null;
 let currentFilter = 'all';
-let currencySymbol = 'K'; // Default, dynamically updated
+let currentCurrencyCode = 'ZMW'; // Default, dynamically updated
 
 // Data sources
 let watchTxList = [];        // From watch_transactions (rewards, claims)
@@ -391,8 +391,7 @@ onAuthStateChanged(auth, async (user) => {
   try {
     const uSnap = await getDoc(doc(db, 'users', user.uid));
     if (uSnap.exists() && uSnap.data().currency) {
-        const meta = getCurrencyMeta(uSnap.data().currency);
-        if (meta && meta.symbol) currencySymbol = meta.symbol;
+        currentCurrencyCode = uSnap.data().currency;
     }
   } catch (e) { console.warn("Currency fetch failed", e); }
 
@@ -638,8 +637,8 @@ function renderHistory() {
       }
     }
 
-    // Use dynamic currency symbol here
-    const amountStr = `${currencySymbol}${displayAmount.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+    //  FIX: Use the centralized formatAmount function
+    const amountStr = formatAmount(displayAmount, currentCurrencyCode);
     
     const statusClass = tx.status === 'pending' ? 'pending' : 'completed';
     const txId = (tx.id || '').slice(-8).toUpperCase() || 'UNKNOWN';

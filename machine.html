@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>JAKIPOT - Live Market Trend</title>
+    <title>JAKIPOT - EV Buy & Sell</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -21,7 +21,7 @@
         .asset-info { display: flex; flex-direction: column; align-items: center; }
         .asset-name { font-size: 16px; font-weight: 800; color: var(--white); display: flex; align-items: center; gap: 8px; text-transform: capitalize; }
         
-        /* ⭐ NEW: Flag Image Styling */
+        /* ⭐ Flag Image Styling */
         .flag-wrap { width: 24px; height: 16px; border-radius: 3px; overflow: hidden; border: 1px solid rgba(255,255,255,0.2); box-shadow: 0 2px 4px rgba(0,0,0,0.5); }
         .flag-wrap img { width: 100%; height: 100%; object-fit: cover; }
         
@@ -32,7 +32,7 @@
 
         .graph-area { flex: 1; position: relative; background: #050a12; overflow: hidden; display: flex; flex-direction: column; }
         
-        /* ⭐ NEW: Map Background */
+        /* Map Background */
         .map-bg {
             position: absolute;
             inset: 0;
@@ -45,7 +45,7 @@
             pointer-events: none;
         }
         
-        /* Added cyberpunk grid overlay on top of the map */
+        /* Cyberpunk grid overlay */
         .graph-area::before {
             content: '';
             position: absolute;
@@ -67,7 +67,6 @@
 
         .bottom-panel { background: #0a0f1a; padding: 20px; border-top: 1px solid rgba(255,255,255,0.05); flex-shrink: 0; text-align: center; z-index: 10; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 140px; gap: 10px; }
         
-        /* ⭐ NEW: Status Text Styling */
         .status-text { font-size: 14px; font-weight: 700; color: var(--cyan); margin-bottom: 5px; text-shadow: 0 0 10px rgba(0, 217, 255, 0.4); }
         .status-text span { color: #fff; font-weight: 900; text-transform: uppercase; }
         
@@ -93,7 +92,7 @@
         <button class="back-btn" onclick="window.location.href='trending-machine.html'"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button>
         <div class="asset-info">
             <div class="asset-name"><div class="flag-wrap" id="flag-wrap"></div><span id="asset-name">Loading...</span></div>
-            <div class="asset-status" id="asset-status">LIVE MARKET</div>
+            <div class="asset-status" id="asset-status">EV LIVE MARKET</div>
         </div>
         <div class="timer-box"><div class="t-label">Duration</div><div class="t-value" id="timer-value">00:00:00</div></div>
     </header>
@@ -102,7 +101,7 @@
         <div class="map-bg"></div>
         <canvas id="graph-canvas"></canvas>
         <div class="market-value-display">
-            <div class="mv-label">Trend Value</div>
+            <div class="mv-label">EV Trend Value</div>
             <div class="mv-price" id="market-price">0.00</div>
             <div class="mv-change" id="market-change"><svg viewBox="0 0 24 24"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/></svg><span>0.00%</span></div>
         </div>
@@ -113,8 +112,8 @@
         <div class="result-box" id="result-box"><p id="result-amount">K 0.00</p></div>
         
         <div class="button-row" id="button-row">
-            <button class="btn btn-red small" id="btn-red" onclick="claimFunds('red')">FAIR PROFIT<br>(WAITING)</button>
-            <button class="btn btn-green small" id="btn-green" onclick="claimFunds('green')">HIGH PROFIT<br>(WAITING)</button>
+            <button class="btn btn-red small" id="btn-red" onclick="claimFunds('red')">SELL FAIR PROFIT<br>(WAITING)</button>
+            <button class="btn btn-green small" id="btn-green" onclick="claimFunds('green')">SELL HIGH PROFIT<br>(WAITING)</button>
         </div>
     </div>
 
@@ -124,7 +123,7 @@
         import { getFirestore, doc, getDoc, writeBatch, collection, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
         /* ⭐ CURRENCY MODULE ⭐ */
-        import { getCurrencyMeta } from "./currency.js";
+        import { convertFromZMW, formatAmount } from "./currency.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
@@ -145,7 +144,10 @@
         let investmentData = null;
         let canvas, ctx, timerInterval = null, graphInterval = null;
         let isCompleted = false;
-        let currencySymbol = 'K'; 
+        
+        // ⭐ Store dynamic currency data
+        let userCurrency = 'ZMW';
+        let localClaimableAmount = 0; 
 
         let chartPoints = [], currentPrice = 100.00, basePrice = 100.00, momentum = 0, maxPrice = 105.00, minPrice = 95.00;
 
@@ -154,7 +156,7 @@
             investmentId = urlParams.get('id');
 
             if (!investmentId) {
-                alert("No active trend found. Redirecting to board.");
+                alert("No active EV trend found. Redirecting to board.");
                 window.location.href = 'trending-machine.html';
                 return;
             }
@@ -163,17 +165,11 @@
                 if (!user) { window.location.replace('login.html'); return; }
                 currentUser = user;
 
-                // ✅ FIX: Use the centralized currency module
+                // ✅ Fetch User Currency
                 try {
                     const userSnap = await getDoc(doc(db, 'users', user.uid));
                     if (userSnap.exists()) {
-                        const cCode = userSnap.data().currency || 'ZMW';
-                        const meta = getCurrencyMeta(cCode);
-                        if (meta && meta.symbol) {
-                            currencySymbol = meta.symbol;
-                        } else {
-                            currencySymbol = cCode;
-                        }
+                        userCurrency = userSnap.data().currency || 'ZMW';
                     }
                 } catch (e) { console.warn("Could not fetch currency", e); }
 
@@ -182,7 +178,7 @@
                 const invSnap = await getDoc(invRef);
 
                 if (!invSnap.exists() || invSnap.data().uid !== user.uid) {
-                    alert("Invalid trend or unauthorized access.");
+                    alert("Invalid EV trend or unauthorized access.");
                     window.location.href = 'trending-machine.html';
                     return;
                 }
@@ -191,15 +187,15 @@
 
                 // 3. Check if already claimed
                 if (investmentData.status === 'claimed') {
-                    alert("You have already claimed the funds for this trend.");
+                    alert("You have already sold/claimed the funds for this EV trend.");
                     window.location.href = 'trending-machine.html';
                     return;
                 }
 
                 // 4. Setup UI
-                document.getElementById('asset-name').innerText = `${investmentData.countryName} Market`;
+                document.getElementById('asset-name').innerText = `${investmentData.countryName} EV`;
                 
-                // ⭐ NEW: Use live Flag API based on country code
+                // ⭐ Flag API based on country code
                 const cCode = (investmentData.countryCode || 'un').toLowerCase();
                 document.getElementById('flag-wrap').innerHTML = `<img src="https://flagcdn.com/w40/${cCode}.png" alt="Flag" onerror="this.src='https://flagcdn.com/w40/un.png'">`;
 
@@ -209,7 +205,7 @@
                 window.addEventListener('resize', resizeCanvas);
 
                 // 5. Start Logic
-                checkStatus();
+                await checkStatus();
                 if (!isCompleted) startGraphEngine();
             });
         });
@@ -225,7 +221,7 @@
             if (isCompleted) drawFinalGraph(); else drawGraph();
         }
 
-        function checkStatus() {
+        async function checkStatus() {
             const endTime = investmentData.endDate.toMillis();
             const now = Date.now();
 
@@ -236,23 +232,25 @@
                 
                 document.getElementById('timer-value').innerText = "COMPLETED";
                 document.getElementById('timer-value').style.color = "var(--emerald)";
-                document.getElementById('asset-status').innerText = "MARKET CLOSED";
+                document.getElementById('asset-status').innerText = "EV MARKET CLOSED";
                 document.getElementById('asset-status').style.color = "var(--text-muted)";
                 
-                // ⭐ NEW: Change text when market closes
-                document.getElementById('status-text').innerText = "Market is closed. Claim your profit below.";
+                document.getElementById('status-text').innerText = "EV Market is closed. Sell your profit below.";
                 
-                const finalAmount = investmentData.totalClaimable;
+                // ⭐ Convert the base ZMW totalClaimable to the user's local currency
+                const rawZMW = investmentData.totalClaimable || 0;
+                localClaimableAmount = await convertFromZMW(rawZMW, userCurrency);
                 
                 document.getElementById('result-box').style.display = 'block';
-                document.getElementById('result-amount').innerText = `${currencySymbol} ${finalAmount.toFixed(2)}`;
+                document.getElementById('result-amount').innerText = formatAmount(localClaimableAmount, userCurrency);
                 
                 const btnRed = document.getElementById('btn-red');
                 const btnGreen = document.getElementById('btn-green');
                 
-                if (finalAmount <= 2500) {
+                // ⭐ Update button text with dynamic currency
+                if (rawZMW <= 2500) {
                     btnRed.className = 'btn btn-red big';
-                    btnRed.innerHTML = `CLAIM FAIR PROFIT<br>${currencySymbol}${finalAmount.toFixed(2)}`;
+                    btnRed.innerHTML = `SELL FAIR PROFIT<br>${formatAmount(localClaimableAmount, userCurrency)}`;
                     btnRed.disabled = false;
 
                     btnGreen.className = 'btn btn-green small';
@@ -260,7 +258,7 @@
                     btnGreen.disabled = true;
                 } else {
                     btnGreen.className = 'btn btn-green big';
-                    btnGreen.innerHTML = `CLAIM HIGH PROFIT<br>${currencySymbol}${finalAmount.toFixed(2)}`;
+                    btnGreen.innerHTML = `SELL HIGH PROFIT<br>${formatAmount(localClaimableAmount, userCurrency)}`;
                     btnGreen.disabled = false;
 
                     btnRed.className = 'btn btn-red small';
@@ -271,8 +269,7 @@
                 drawFinalGraph();
 
             } else {
-                // ⭐ NEW: Show the dynamic location text
-                document.getElementById('status-text').innerHTML = `Your trending is in <span>${investmentData.countryName}</span>`;
+                document.getElementById('status-text').innerHTML = `EV Trading is active in <span>${investmentData.countryName}</span>`;
                 startCountdown(endTime);
             }
         }
@@ -310,7 +307,7 @@
             
             btnRed.disabled = true;
             btnGreen.disabled = true;
-            document.getElementById('status-text').innerText = "Processing claim...";
+            document.getElementById('status-text').innerText = "Processing EV Sale...";
             document.getElementById('status-text').style.color = "var(--text-white)";
             document.getElementById('status-text').style.display = 'block';
 
@@ -321,28 +318,33 @@
                 const invRef = doc(db, 'user_trending_investments', investmentId);
                 batch.update(invRef, { status: 'claimed' });
 
-                // 2. Add Winnings to Wallet
+                // 2. Add Winnings to Wallet (⭐ using the converted LOCAL amount)
                 const walletRef = doc(db, 'wallets', currentUser.uid);
                 const txRef = doc(collection(db, 'transactions'));
                 
                 batch.update(walletRef, { 
-                    balance: increment(investmentData.totalClaimable),
+                    balance: increment(localClaimableAmount),
                     lastTxId: txRef.id 
                 });
 
                 // 3. Create Ledger Receipt
                 batch.set(txRef, {
-                    uid: currentUser.uid, type: 'payout', amount: investmentData.totalClaimable, status: 'completed', createdAt: serverTimestamp()
+                    uid: currentUser.uid, 
+                    type: 'payout', 
+                    amount: localClaimableAmount, 
+                    currency: userCurrency,
+                    status: 'completed', 
+                    createdAt: serverTimestamp()
                 });
 
                 await batch.commit();
 
-                alert(`Successfully claimed ${currencySymbol}${investmentData.totalClaimable.toFixed(2)}! Funds added to your wallet.`);
+                alert(`Successfully sold! ${formatAmount(localClaimableAmount, userCurrency)} added to your wallet.`);
                 window.location.href = 'trending-machine.html';
 
             } catch (e) {
                 console.error(e);
-                alert("Claim failed. Please try again.");
+                alert("Sale failed. Please try again.");
                 btnRed.disabled = false;
                 btnGreen.disabled = false;
                 document.getElementById('status-text').style.display = 'none';

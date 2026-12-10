@@ -126,7 +126,7 @@
         .tx-amount.neutral { color: var(--text-muted); }
         
         .tx-status { font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
-        .status-completed { background: rgba(16, 185, 129, 0.15); color: var(--emerald); }
+        .status-completed { background: rgba(16, 185, 129, 0.15); color: var(--emerald); } /* Used for APPROVED/COMPLETED */
         .status-pending { background: rgba(251, 191, 36, 0.15); color: var(--gold); }
         .status-failed { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
 
@@ -158,7 +158,7 @@
         <div class="wallet-balance" id="wallet-balance">Loading...</div>
     </header>
 
-    <!-- ✅ TABS FOR SEPARATION -->
+    <!-- TABS FOR SEPARATION -->
     <div class="tabs-container">
         <div class="tab-btn active" id="tab-all" onclick="switchTab('all')">
             All
@@ -191,8 +191,8 @@
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
         import { getFirestore, doc, collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
-        // ⭐ ADDED: Use the centralized currency system
-        import { getCurrencyMeta } from './currency.js';
+        // ⭐ Central currency system
+        import { formatAmount } from './currency.js';
 
         const firebaseConfig = {
             apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
@@ -207,7 +207,6 @@
         const app = initializeApp(firebaseConfig);
         try { getAnalytics(app); } catch (e) { }
 
-        // ⭐ ADDED: App Check (Required for Firestore to allow reading the history)
         const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
         if (isLocal) self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
         try { 
@@ -221,7 +220,7 @@
         const db = getFirestore(app);
 
         let currentUser = null;
-        let currencySymbol = 'K';
+        let currentCurrencyCode = 'ZMW'; // Default, dynamically updated
         let allTransactions = [];
         let unsubscribeHistory = null;
         let currentTab = 'all';
@@ -233,15 +232,6 @@
             withdrawal: parseInt(localStorage.getItem('history_viewed_withdrawal') || "0"),
             other: parseInt(localStorage.getItem('history_viewed_other') || "0")
         };
-
-        // ⭐ Helper to get correct currency symbol
-        function getSymbol(currencyCode) {
-            try {
-                const meta = getCurrencyMeta(currencyCode);
-                if (meta && meta.symbol) return meta.symbol;
-            } catch (e) {}
-            return currencyCode || 'K';
-        }
 
         const TYPE_LABELS = {
             'deposit': { label: 'Deposit', icon: '💰', category: 'deposit' },
@@ -303,19 +293,18 @@
 
             onSnapshot(doc(db, 'users', user.uid), (snap) => {
                 if (snap.exists()) {
-                    const curr = snap.data().currency || 'ZMW';
-                    // ⭐ Use centralized helper
-                    currencySymbol = getSymbol(curr);
-                    renderTransactions();
+                    currentCurrencyCode = snap.data().currency || 'ZMW';
+                    renderTransactions(); // Re-render to update symbols
                 }
             });
 
             onSnapshot(doc(db, 'wallets', user.uid), (snap) => {
                 if (snap.exists()) {
                     const bal = snap.data().balance || 0;
-                    document.getElementById('wallet-balance').innerText = `${currencySymbol}${bal.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+                    // ⭐ Use central formatter for wallet balance
+                    document.getElementById('wallet-balance').innerText = formatAmount(bal, currentCurrencyCode);
                 } else {
-                    document.getElementById('wallet-balance').innerText = `${currencySymbol}0.00`;
+                    document.getElementById('wallet-balance').innerText = formatAmount(0, currentCurrencyCode);
                 }
             });
 
@@ -392,7 +381,9 @@
                 const isPositive = amount > 0;
                 const isNeutral = amount === 0;
                 const sign = isPositive ? '+' : (amount < 0 ? '-' : '');
-                const amountFormatted = `${sign}${currencySymbol}${Math.abs(amount).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+                
+                // ⭐ Use centralized currency formatter
+                const amountFormatted = `${sign}${formatAmount(Math.abs(amount), currentCurrencyCode)}`;
                 
                 let dateStr = 'Just now';
                 try {
@@ -411,15 +402,30 @@
                     displayIcon = '🎮';
                 }
 
-                let status = tx.status || 'completed';
-                let statusClass = 'status-completed';
-                let statusText = status.toUpperCase();
-                if (status === 'pending') statusClass = 'status-pending';
-                if (status === 'failed' || status === 'rejected') { statusClass = 'status-failed'; statusText = 'FAILED'; }
+                // ⭐ FIXED STATUS LOGIC
+                let status = (tx.status || 'completed').toLowerCase();
+                let statusClass = 'status-completed'; // Default to green
+                let statusText = 'COMPLETED';
+
+                if (status === 'pending') {
+                    statusClass = 'status-pending';
+                    statusText = 'PENDING';
+                } else if (status === 'approved') {
+                    statusClass = 'status-completed'; // Use green for approved
+                    statusText = 'APPROVED';
+                } else if (status === 'completed' || status === 'success') {
+                    statusClass = 'status-completed';
+                    statusText = 'COMPLETED';
+                } else if (status === 'failed' || status === 'rejected' || status === 'cancelled') {
+                    statusClass = 'status-failed';
+                    statusText = 'FAILED';
+                }
 
                 let detailsHtml = '';
                 if (tx.betAmount && tx.payoutAmount !== undefined) {
-                    detailsHtml = `<div class="tx-details">Bet: ${currencySymbol}${Number(tx.betAmount).toLocaleString()} → Payout: ${currencySymbol}${Number(tx.payoutAmount).toLocaleString()}</div>`;
+                    const betStr = formatAmount(Number(tx.betAmount), currentCurrencyCode);
+                    const payStr = formatAmount(Number(tx.payoutAmount), currentCurrencyCode);
+                    detailsHtml = `<div class="tx-details">Bet: ${betStr} → Payout: ${payStr}</div>`;
                 }
 
                 // Check if this specific transaction is unread (newer than last viewed for its category)

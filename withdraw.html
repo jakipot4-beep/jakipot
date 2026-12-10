@@ -132,11 +132,11 @@
     </header>
 
     <main class="content-area">
-        <div class="section-label">Enter Amount to Withdraw (Min: 15)</div>
+        <div class="section-label" id="amount-label">Enter Amount to Withdraw</div>
         <div class="input-box">
             <div class="amount-input-wrap">
                 <span class="currency-symbol" id="currency-symbol">K</span>
-                <input type="number" id="withdraw-amount" class="main-input" placeholder="0.00" min="15">
+                <input type="number" id="withdraw-amount" class="main-input" placeholder="0.00">
             </div>
         </div>
 
@@ -146,7 +146,7 @@
                 <span id="calc-amount">K0.00</span>
             </div>
             <div class="fee-row">
-                <span id="fee-label">Processing Fee (5%)</span>
+                <span id="fee-label">Processing Fee</span>
                 <span id="calc-fee" style="color: var(--danger);">-K0.00</span>
             </div>
             <div class="fee-row total">
@@ -201,7 +201,8 @@
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
         import { getFirestore, doc, collection, writeBatch, serverTimestamp, increment, onSnapshot, addDoc } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
-        import { getCurrencyMeta } from "./currency.js";
+        /* ⭐ CURRENCY MODULE ⭐ */
+        import { getCurrencyMeta, formatAmount, convertFromZMW } from "./currency.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
@@ -218,9 +219,12 @@
 
         let currentUser = null;
         let userBalance = 0;
-        let currencySymbol = 'K';
         let currentCurrencyCode = 'ZMW';
         let isProcessing = false;
+
+        // Base ZMW minimum - gets converted to local on load
+        const BASE_MIN_WITHDRAWAL_ZMW = 15;
+        let minWithdrawalLocal = 15; 
 
         const FEE_RATES = {
             'ZMW': 0.05,   
@@ -254,7 +258,6 @@
             return `International transfer to <b>${currencyCode}</b> may take up to <b>72 hours</b> to reach your bank/mobile money.`;
         }
 
-        const MIN_WITHDRAWAL = 15;
         const WATCHDOG_KEY = 'jakipot_withdraw_fails';
         let failedAttempts = parseInt(localStorage.getItem(WATCHDOG_KEY) || '0');
         let lockoutInterval = null;
@@ -268,15 +271,22 @@
 
             checkWatchdog();
 
-            onSnapshot(doc(db, 'users', user.uid), (snap) => {
+            onSnapshot(doc(db, 'users', user.uid), async (snap) => {
                 if (snap.exists()) {
                     const data = snap.data();
                     currentCurrencyCode = data.currency || 'ZMW';
 
-                    const meta = getCurrencyMeta(currentCurrencyCode);
-                    currencySymbol = meta && meta.symbol ? meta.symbol : currentCurrencyCode;
+                    // ⭐ Convert the base ZMW minimum to the user's local currency
+                    try {
+                        minWithdrawalLocal = await convertFromZMW(BASE_MIN_WITHDRAWAL_ZMW, currentCurrencyCode);
+                    } catch (e) {
+                        minWithdrawalLocal = BASE_MIN_WITHDRAWAL_ZMW;
+                    }
 
-                    document.getElementById('currency-symbol').innerText = currencySymbol;
+                    // Update dynamic text
+                    document.getElementById('amount-label').innerHTML = `Enter Amount to Withdraw (Min: ${formatAmount(minWithdrawalLocal, currentCurrencyCode)})`;
+                    document.getElementById('currency-symbol').innerText = getCurrencyMeta(currentCurrencyCode).symbol || currentCurrencyCode;
+                    
                     if (data.phone) {
                         document.getElementById('withdraw-phone').value = data.phone;
                     }
@@ -287,8 +297,8 @@
             onSnapshot(doc(db, 'wallets', user.uid), (snap) => {
                 if (snap.exists()) {
                     userBalance = snap.data().balance || 0;
-                    document.getElementById('header-balance').innerText =
-                        `${currencySymbol}${userBalance.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+                    // ⭐ Use formatAmount for the header balance
+                    document.getElementById('header-balance').innerText = formatAmount(userBalance, currentCurrencyCode);
                 }
             });
         });
@@ -313,9 +323,10 @@
             const net = amount - fee;
 
             feeBreakdown.classList.add('show');
-            document.getElementById('calc-amount').innerText = `${currencySymbol}${amount.toFixed(2)}`;
-            document.getElementById('calc-fee').innerText = `-${currencySymbol}${fee.toFixed(2)}`;
-            document.getElementById('calc-net').innerText = `${currencySymbol}${net.toFixed(2)}`;
+            // ⭐ Use formatAmount for all calculations
+            document.getElementById('calc-amount').innerText = formatAmount(amount, currentCurrencyCode);
+            document.getElementById('calc-fee').innerText = `-${formatAmount(fee, currentCurrencyCode)}`;
+            document.getElementById('calc-net').innerText = formatAmount(net, currentCurrencyCode);
         }
 
         amountInput.addEventListener('input', updateFeeBreakdown);
@@ -364,8 +375,9 @@
             const amount = parseFloat(document.getElementById('withdraw-amount').value);
             const phone = document.getElementById('withdraw-phone').value;
 
-            if (!amount || amount < MIN_WITHDRAWAL) {
-                alert(`Minimum withdrawal is ${currencySymbol}${MIN_WITHDRAWAL}.`);
+            // ⭐ Use the converted dynamic minimum
+            if (!amount || amount < minWithdrawalLocal) {
+                alert(`Minimum withdrawal is ${formatAmount(minWithdrawalLocal, currentCurrencyCode)}.`);
                 return;
             }
             if (amount > userBalance) {
@@ -415,7 +427,6 @@
         function checkPinComplete() {
             let pin = "";
             pinBoxes.forEach(box => pin += box.value);
-            // Only enable if not in a wait state
             if (btnConfirmPin.innerText === "Confirm") {
                 btnConfirmPin.disabled = pin.length !== 4;
             }
@@ -436,7 +447,6 @@
             pinBoxes.forEach(box => pin += box.value);
             if (pin.length !== 4) return;
 
-            // FIXED: Moved amount and phone outside the try block so catch() can use them
             const rawAmount = document.getElementById('withdraw-amount').value;
             const amount = Math.round(parseFloat(rawAmount) * 100) / 100;
             const phone = document.getElementById('withdraw-phone').value;
@@ -459,13 +469,16 @@
 
                 batch.update(walletRef, {
                     balance: increment(-amount),
-                    lastTxId: txRef.id
+                    lastTxId: txRef.id,
+                    updatedAt: serverTimestamp() // Added for rules
                 });
 
+                // ⭐ Ensure transaction saves the currency code
                 batch.set(txRef, {
                     uid: currentUser.uid,
                     type: 'withdrawal',
                     amount: -amount,
+                    currency: currentCurrencyCode,
                     status: 'pending',
                     createdAt: serverTimestamp()
                 });
@@ -510,7 +523,6 @@
                         pinBoxes[0].focus();
                     }, 1000);
 
-                    // FIXED: Button lockout logic
                     if (failedAttempts >= 3 && failedAttempts < 5) {
                         let timeLeft = 30;
                         btnConfirmPin.disabled = true;
@@ -523,17 +535,17 @@
                             if (timeLeft <= 0) {
                                 clearInterval(lockoutInterval);
                                 btnConfirmPin.innerText = "Confirm";
-                                btnConfirmPin.disabled = true; // Stay disabled until new PIN entered
+                                btnConfirmPin.disabled = true; 
                             }
                         }, 1000);
                     } else {
                         btnConfirmPin.innerText = "Confirm";
-                        btnConfirmPin.disabled = true; // Stay disabled until new PIN entered
+                        btnConfirmPin.disabled = true; 
                     }
                 } else {
                     pinError.innerText = "Failed to submit. Check your connection.";
                     btnConfirmPin.innerText = "Confirm";
-                    btnConfirmPin.disabled = false; // Allow retry on network error
+                    btnConfirmPin.disabled = false; 
                 }
             }
         };

@@ -790,7 +790,7 @@
         }
 
         /* ============================================================
-         * SESSION INTEGRITY
+         * SESSION INTEGRITY — FIXED for foreign currencies
          * ========================================================== */
         async function checkSessionIntegrity() {
             if (!amountStr || !phone) {
@@ -804,7 +804,9 @@
                 return false;
             }
             const amount = parseFloat(amountStr);
-            if (isNaN(amount) || amount < 10) {
+            // ✅ FIX: Removed the hardcoded `< 10`. 
+            // deposit.html already validated the local minimum. We just check for positive numbers here.
+            if (isNaN(amount) || amount <= 0) {
                 await logSecurityEvent('invalid_amount', { amount: amountStr });
                 alert("Invalid deposit amount. Please try again.");
                 window.location.replace('deposit.html');
@@ -864,10 +866,7 @@
             if (!user) { window.location.replace('login.html'); return; }
             currentUser = user;
 
-            const valid = await checkSessionIntegrity();
-            if (!valid) return;
-
-            // ⭐ Fetch user's chosen currency from Firestore
+            // 1. Fetch user's chosen currency from Firestore FIRST
             try {
                 const userSnap = await getDoc(doc(db, 'users', user.uid));
                 if (userSnap.exists()) {
@@ -878,11 +877,16 @@
                     currencySymbol = meta && meta.symbol ? meta.symbol : currentCurrencyCode;
                 }
             } catch (e) {
-                console.warn("Could not fetch user currency, using fallback", e);
+                console.warn("Could not fetch user currency, using session fallback", e);
                 currencySymbol = sessionStorage.getItem('dep_currency') || 'K';
                 currentCurrencyCode = sessionStorage.getItem('dep_currency_code') || 'ZMW';
             }
 
+            // 2. Now validate the session amount (using the fixed logic)
+            const valid = await checkSessionIntegrity();
+            if (!valid) return;
+
+            // 3. Render the UI
             applyTheme(selectedMethod);
             populateUI(selectedMethod);
         });

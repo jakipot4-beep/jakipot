@@ -297,7 +297,7 @@ import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/
 import { getFirestore, doc, getDoc, collection, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
 /* ⭐ Currency Module ⭐ */
-import { getCurrencyMeta } from "./currency.js";
+import { convertFromZMW, formatAmount } from "./currency.js";
 
 /* ---------- CONFIG ---------- */
 const firebaseConfig = {
@@ -320,18 +320,17 @@ let currentUser = null;
 let currentPackage = null;
 let packageId = null;
 let userBalance = 0;
-let currencySymbol = 'K'; // Default
+let currentCurrencyCode = 'ZMW'; 
 
 onAuthStateChanged(auth, async (user) => {
   if (!user) { window.location.replace('login.html'); return; }
   currentUser = user;
 
   try {
-    // Fetch User Currency
+    // Fetch User Currency Code
     const uSnap = await getDoc(doc(db, 'users', user.uid));
     if (uSnap.exists() && uSnap.data().currency) {
-        const meta = getCurrencyMeta(uSnap.data().currency);
-        if (meta && meta.symbol) currencySymbol = meta.symbol;
+        currentCurrencyCode = uSnap.data().currency;
     }
   } catch (e) { console.warn("Currency fetch failed", e); }
 
@@ -369,23 +368,33 @@ async function loadData() {
     userBalance = walletSnap.data().balance || 0;
   }
 
-  // 3. Populate UI with Dynamic Currency
-  const fmt = (num) => currencySymbol + Number(num).toLocaleString('en-US', {minimumFractionDigits: 2});
-  
+  // ⭐ 3. Base ZMW amounts
+  const investAmountZMW = currentPackage.investmentAmount || 0;
+  const dailyRewardZMW = currentPackage.dailyReward || 0;
+  const totalReturnZMW = currentPackage.totalReturn || 0;
+  const rewardPerVideoZMW = currentPackage.rewardPerVideo || 0;
+
+  // ⭐ 4. Convert to User's Local Currency and save to package object
+  currentPackage.investmentAmountLocal = await convertFromZMW(investAmountZMW, currentCurrencyCode);
+  currentPackage.dailyRewardLocal = await convertFromZMW(dailyRewardZMW, currentCurrencyCode);
+  currentPackage.totalReturnLocal = await convertFromZMW(totalReturnZMW, currentCurrencyCode);
+  currentPackage.rewardPerVideoLocal = await convertFromZMW(rewardPerVideoZMW, currentCurrencyCode);
+
+  // ⭐ 5. Populate UI with Dynamic Currency
   document.getElementById('pkgCover').src = currentPackage.thumbnail || '';
   document.getElementById('pkgTitle').textContent = currentPackage.title || 'Untitled Package';
-  document.getElementById('walletBalance').textContent = fmt(userBalance);
+  document.getElementById('walletBalance').textContent = formatAmount(userBalance, currentCurrencyCode);
   
-  document.getElementById('sumPrice').textContent = fmt(currentPackage.investmentAmount);
-  document.getElementById('sumDaily').textContent = fmt(currentPackage.dailyReward);
+  document.getElementById('sumPrice').textContent = formatAmount(currentPackage.investmentAmountLocal, currentCurrencyCode);
+  document.getElementById('sumDaily').textContent = formatAmount(currentPackage.dailyRewardLocal, currentCurrencyCode);
   document.getElementById('sumDays').textContent = `${currentPackage.durationDays} Days`;
   document.getElementById('sumTasks').textContent = `${currentPackage.videosPerDay} Videos`;
-  document.getElementById('sumTotal').textContent = fmt(currentPackage.totalReturn);
+  document.getElementById('sumTotal').textContent = formatAmount(currentPackage.totalReturnLocal, currentCurrencyCode);
   
-  document.getElementById('modalPrice').textContent = fmt(currentPackage.investmentAmount);
+  document.getElementById('modalPrice').textContent = formatAmount(currentPackage.investmentAmountLocal, currentCurrencyCode);
 
-  // 4. Check Balance locally (UX Only)
-  if (userBalance < currentPackage.investmentAmount) {
+  // ⭐ 6. Check Balance locally using LOCAL amount
+  if (userBalance < currentPackage.investmentAmountLocal) {
     const btn = document.getElementById('btnConfirm');
     btn.disabled = true;
     btn.textContent = 'INSUFFICIENT FUNDS';
@@ -437,43 +446,47 @@ window.processPurchase = async () => {
       if (!walletDoc.exists()) throw new Error("Wallet not found.");
       
       const currentBalance = walletDoc.data().balance || 0;
-      if (currentBalance < currentPackage.investmentAmount) {
+      
+      // ⭐ Ensure they have the LOCAL amount
+      if (currentBalance < currentPackage.investmentAmountLocal) {
         throw new Error("Insufficient funds.");
       }
 
-      // Deduct Balance
+      // ⭐ Deduct LOCAL Amount from Main Wallet
       transaction.update(walletRef, {
-        balance: currentBalance - currentPackage.investmentAmount,
+        balance: currentBalance - currentPackage.investmentAmountLocal,
         lastTxId: txRef.id,
         updatedAt: serverTimestamp()
       });
 
-      // Log Transaction
+      // ⭐ Log Transaction (using local amount and currency code)
       transaction.set(txRef, {
         uid: currentUser.uid,
         type: 'watch_investment',
-        amount: -currentPackage.investmentAmount,
+        amount: -currentPackage.investmentAmountLocal,
+        currency: currentCurrencyCode,
         status: 'completed',
         createdAt: serverTimestamp()
       });
 
-      // Create Investment Record
+      // ⭐ Create Investment Record (saving local amounts so tasks.html knows how much to pay)
       transaction.set(invRef, {
         uid: currentUser.uid,
         packageId: packageId,
         packageTitle: currentPackage.title,
         anchorImage: currentPackage.thumbnail || '',
         anchorMovieId: currentPackage.anchorMovieId || '', 
-        amountPaid: currentPackage.investmentAmount,
-        dailyReward: currentPackage.dailyReward,
-        rewardPerVideo: currentPackage.rewardPerVideo,
+        amountPaid: currentPackage.investmentAmountLocal,
+        dailyReward: currentPackage.dailyRewardLocal,
+        rewardPerVideo: currentPackage.rewardPerVideoLocal,
+        totalReturn: currentPackage.totalReturnLocal,
         videosPerDay: currentPackage.videosPerDay,
         durationDays: currentPackage.durationDays,
-        totalReturn: currentPackage.totalReturn,
         startDate: startDate,
         endDate: endDate,
         daysCompleted: 0,
         totalClaimed: 0,
+        currency: currentCurrencyCode,
         status: 'active',
         createdAt: serverTimestamp()
       });

@@ -93,13 +93,6 @@
         .wallet-amount .currency-symbol { font-size: 24px; font-weight: 800; color: var(--cyan); margin-top: 8px; }
         .wallet-currency { font-size: 13px; font-weight: 700; color: var(--text-muted); margin-top: 10px; position: relative; z-index: 1; letter-spacing: 1px;}
 
-        /* Small live rate line under balance */
-        .rate-line {
-            font-size: 10px; font-weight: 600; color: var(--text-muted);
-            margin-top: 4px; letter-spacing: 0.3px; opacity: 0.75;
-            position: relative; z-index: 1;
-        }
-
         .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding: 0 5px;}
         .section-title { font-size: 14px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
         .see-all { font-size: 12px; font-weight: 800; color: var(--cyan); text-decoration: none; background: rgba(0, 217, 255, 0.1); padding: 4px 10px; border-radius: 8px; border: 1px solid var(--cyan-glow);}
@@ -159,7 +152,6 @@
             </div>
             
             <div class="wallet-currency" id="wallet-currency">ZMW</div>
-            <div class="rate-line" id="rate-line"></div>
         </div>
 
         <div class="section-header">
@@ -180,8 +172,7 @@
         import { getFirestore, doc, collection, query, where, orderBy, limit, onSnapshot } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
         /* ⭐ CURRENCY MODULE ⭐ */
-        import { formatZMWPrice, getCurrencyMeta, warmupCurrency, setCurrency } from "./currency.js";
-        warmupCurrency();
+        import { formatAmount, getCurrencyMeta, setCurrency } from "./currency.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
@@ -199,9 +190,7 @@
 
         let currentUser = null;
         let rawBalance = 0;
-        let walletCurrency = 'ZMW';
         let displayCurrency = 'ZMW';
-        let currencySymbol = 'K';
         let recentTransactions = [];
 
         let unsubUser = null;
@@ -224,56 +213,47 @@
             }
         })();
 
+        // ⭐ Set the wallet display using the exact module formatting
         function setBalanceDisplay(amount, currencyCode) {
             const meta = getCurrencyMeta(currencyCode);
             const symbol = meta && meta.symbol ? meta.symbol : currencyCode;
             
+            // Format amount without the symbol for the large display
+            const formatted = formatAmount(amount, currencyCode, { withSymbol: false });
+            
             document.getElementById('currency-symbol').innerText = symbol;
-            document.getElementById('balance-value').innerText = amount.toLocaleString('en-US', {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            });
+            document.getElementById('balance-value').innerText = formatted;
             document.getElementById('wallet-currency').innerText = currencyCode;
 
             try {
-                sessionStorage.setItem(CACHE_KEY_VALUE, amount.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}));
+                sessionStorage.setItem(CACHE_KEY_VALUE, formatted);
                 sessionStorage.setItem(CACHE_KEY_SYMBOL, symbol);
                 sessionStorage.setItem(CACHE_KEY_CURRENCY, currencyCode);
             } catch (e) { /* ignore */ }
         }
 
-        async function refreshBalanceDisplay() {
-            try {
-                const formatted = await formatZMWPrice(rawBalance, displayCurrency, { withSymbol: false });
-                setBalanceDisplay(Number(formatted.replace(/,/g, '')), displayCurrency);
-            } catch (err) {
-                console.warn('[wallet] Balance format failed:', err);
-                setBalanceDisplay(rawBalance, displayCurrency);
-            }
+        function refreshBalanceDisplay() {
+            setBalanceDisplay(rawBalance, displayCurrency);
         }
 
-        async function renderTransactions() {
+        function renderTransactions() {
             const list = document.getElementById('recent-tx-list');
 
             if (recentTransactions.length === 0) {
                 list.innerHTML = `<div style="text-align:center; padding: 20px; color: var(--text-muted); font-size: 13px;">No recent activity.</div>`;
                 return;
             }
-
-            const meta = getCurrencyMeta(displayCurrency);
-            const symbol = meta && meta.symbol ? meta.symbol : displayCurrency;
             
             list.innerHTML = '';
 
-            for (const tx of recentTransactions) {
+            recentTransactions.forEach((tx) => {
                 const sign = (tx.amount || 0) >= 0 ? '+' : '-';
                 const absAmount = Math.abs(tx.amount || 0);
-
-                let amountFormatted = `${sign}${symbol}${absAmount.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
-                try {
-                    const converted = await formatZMWPrice(absAmount, displayCurrency, { withSymbol: false });
-                    amountFormatted = `${sign}${symbol}${converted}`;
-                } catch (e) { /* fallback */ }
+                
+                // ⭐ CRITICAL FIX: Transactions are already saved in local currency.
+                // Use tx.currency if it exists, otherwise fallback to displayCurrency.
+                const txCurrency = tx.currency || displayCurrency;
+                const amountFormatted = `${sign}${formatAmount(absAmount, txCurrency)}`;
 
                 let dateStr = 'Just now';
                 if (tx.createdAt && typeof tx.createdAt.toDate === 'function') {
@@ -306,7 +286,7 @@
                     </div>
                 `;
                 list.appendChild(card);
-            }
+            });
         }
 
         onAuthStateChanged(auth, (user) => {
@@ -326,8 +306,7 @@
             unsubWallet = onSnapshot(doc(db, 'wallets', user.uid), (snap) => {
                 if (!snap.exists()) return;
                 const data = snap.data();
-                rawBalance     = Number(data.balance) || 0;
-                walletCurrency = data.currency || 'ZMW';
+                rawBalance = Number(data.balance) || 0;
 
                 refreshBalanceDisplay();
             });

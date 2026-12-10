@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>JAKIPOT - Locked Plans</title>
+    <title>JAKIPOT - Electric Vehicles</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -130,12 +130,12 @@
         <button class="back-btn" onclick="window.location.href='home.html'">
             <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
         </button>
-        <div class="header-title">Locked Plans</div>
+        <div class="header-title">Electric Vehicles</div>
         <div class="wallet-balance" id="wallet-balance">Loading...</div>
     </header>
 
     <main class="content-area">
-        <div class="section-title">Available Investment Plans</div>
+        <div class="section-title">Available Electric Vehicles</div>
         <div class="plans-grid" id="plans-grid">
             <div class="loader-wrap"><div class="spinner"></div></div>
         </div>
@@ -143,18 +143,18 @@
 
     <div class="success-overlay" id="success-overlay">
         <div class="success-card">
-            <div class="success-icon">🎇</div>
-            <div class="success-title">Investment Successful!</div>
-            <div class="success-text">You have successfully locked your funds. Your daily returns will begin shortly.</div>
+            <div class="success-icon">🚗</div>
+            <div class="success-title">EV Purchase Successful!</div>
+            <div class="success-text">You have successfully purchased an Electric Vehicle. Your daily returns will begin shortly.</div>
             
             <div class="receipt-box">
-                <div class="receipt-row"><span class="r-label">Plan</span><span class="r-val" id="success-plan-name">Bronze Starter</span></div>
-                <div class="receipt-row"><span class="r-label">Invested</span><span class="r-val" id="success-invested">K 500</span></div>
+                <div class="receipt-row"><span class="r-label">Vehicle</span><span class="r-val" id="success-plan-name">Bronze Starter</span></div>
+                <div class="receipt-row"><span class="r-label">Amount Paid</span><span class="r-val" id="success-invested">K 500</span></div>
                 <div class="receipt-row"><span class="r-label">Duration</span><span class="r-val" id="success-duration">10 Days</span></div>
                 <div class="receipt-row"><span class="r-label">Total Return</span><span class="r-val highlight" id="success-total">K 600</span></div>
             </div>
 
-            <div class="redirect-text">Redirecting to your orders...</div>
+            <div class="redirect-text">Redirecting to your vehicles...</div>
         </div>
     </div>
 
@@ -165,7 +165,7 @@
         import { getFirestore, doc, collection, query, where, onSnapshot, writeBatch, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
         /* ⭐ CURRENCY MODULE ⭐ */
-        import { getCurrencyMeta } from "./currency.js";
+        import { convertFromZMW, formatAmount } from "./currency.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
@@ -184,10 +184,14 @@
         let currentUser = null;
         let userBalance = 0;
         let userCurrency = 'ZMW';
-        let currencySymbol = 'K';
         let availablePlans = [];
         let investedPlanIds = new Set(); 
         let isProcessing = false;
+
+        // We need to wait for BOTH user currency and plans to be fetched before showing
+        let currencyLoaded = false;
+        let plansLoaded = false;
+        let rawPlans = []; // Store the base ZMW plans here
 
         onAuthStateChanged(auth, (user) => {
             if (!user) { window.location.replace('login.html'); return; }
@@ -196,16 +200,8 @@
             onSnapshot(doc(db, 'users', user.uid), (snap) => {
                 if (snap.exists()) {
                     userCurrency = snap.data().currency || 'ZMW';
-                    
-                    // ✅ FIX: Use the exact same logic as tasks.html and my-wallet.html
-                    const meta = getCurrencyMeta(userCurrency);
-                    if (meta && meta.symbol) {
-                        currencySymbol = meta.symbol;
-                    } else {
-                        currencySymbol = userCurrency;
-                    }
-                    
-                    updateUI();
+                    currencyLoaded = true;
+                    processPlansAndRender();
                 }
             });
 
@@ -220,35 +216,75 @@
             onSnapshot(invQ, (snap) => {
                 investedPlanIds.clear();
                 snap.forEach(doc => investedPlanIds.add(doc.data().planId));
-                renderPlans();
+                renderPlans(); // Re-render to show "OWNED"
             });
 
             const plansQ = query(collection(db, 'plans'), where('isActive', '==', true));
             onSnapshot(plansQ, (snap) => {
-                availablePlans = [];
-                snap.forEach(doc => availablePlans.push({ id: doc.id, ...doc.data() }));
-                renderPlans();
+                rawPlans = [];
+                snap.forEach(doc => rawPlans.push({ id: doc.id, ...doc.data() }));
+                plansLoaded = true;
+                processPlansAndRender();
             });
         });
 
         function updateUI() {
-            document.getElementById('wallet-balance').innerText = `${currencySymbol}${userBalance.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            document.getElementById('wallet-balance').innerText = formatAmount(userBalance, userCurrency);
             renderPlans();
+        }
+
+        // ⭐ This function converts the raw ZMW plans into local currency
+        async function processPlansAndRender() {
+            if (!currencyLoaded || !plansLoaded) return;
+            
+            // If already processed, just render
+            if (availablePlans.length > 0) {
+                renderPlans();
+                return;
+            }
+
+            const grid = document.getElementById('plans-grid');
+            grid.innerHTML = `<div class="loader-wrap"><div class="spinner"></div></div>`;
+
+            try {
+                availablePlans = [];
+                for (const plan of rawPlans) {
+                    // Convert all financial values from ZMW to local currency
+                    const localInvest = await convertFromZMW(plan.investAmount, userCurrency);
+                    const localDaily = await convertFromZMW(plan.dailyIncome, userCurrency);
+                    
+                    // Calculate total (either from DB in ZMW, or calculated)
+                    const baseTotalZMW = plan.totalIncome || (plan.dailyIncome * plan.durationDays);
+                    const localTotal = await convertFromZMW(baseTotalZMW, userCurrency);
+
+                    availablePlans.push({
+                        ...plan,
+                        investAmountLocal: localInvest,
+                        dailyIncomeLocal: localDaily,
+                        totalIncomeLocal: localTotal
+                    });
+                }
+                renderPlans();
+            } catch (err) {
+                console.error("Currency conversion failed", err);
+                grid.innerHTML = `<div style="grid-column: span 2; text-align: center; color: var(--danger); padding: 20px;">Failed to load exchange rates. Please refresh.</div>`;
+            }
         }
 
         function renderPlans() {
             const grid = document.getElementById('plans-grid');
             
             if (availablePlans.length === 0) {
-                grid.innerHTML = `<div style="grid-column: span 2; text-align: center; color: var(--text-muted); padding: 20px;">No active plans available right now.</div>`;
+                if(currencyLoaded && plansLoaded) {
+                    grid.innerHTML = `<div style="grid-column: span 2; text-align: center; color: var(--text-muted); padding: 20px;">No vehicles available right now.</div>`;
+                }
                 return;
             }
 
             grid.innerHTML = '';
-            const fallbackImage = 'https://images.unsplash.com/photo-1621504450181-5d356f61d307?w=400&q=80';
+            const fallbackImage = 'https://images.unsplash.com/photo-1593941707882-a5bba14938c7?w=400&q=80'; 
 
             availablePlans.forEach(plan => {
-                const totalIncome = plan.totalIncome || (plan.dailyIncome * plan.durationDays);
                 const isInvested = investedPlanIds.has(plan.id);
                 
                 const card = document.createElement('div');
@@ -264,12 +300,12 @@
                         <div class="plan-name">${plan.name}</div>
                         
                         <div class="info-item">
-                            <span class="info-label">Invest</span>
-                            <span class="info-value gold">${currencySymbol}${plan.investAmount.toLocaleString()}</span>
+                            <span class="info-label">Price</span>
+                            <span class="info-value gold">${formatAmount(plan.investAmountLocal, userCurrency)}</span>
                         </div>
                         <div class="info-item">
                             <span class="info-label">Daily</span>
-                            <span class="info-value highlight">${currencySymbol}${plan.dailyIncome.toLocaleString()}</span>
+                            <span class="info-value highlight">${formatAmount(plan.dailyIncomeLocal, userCurrency)}</span>
                         </div>
                         <div class="info-item">
                             <span class="info-label">Duration</span>
@@ -277,12 +313,12 @@
                         </div>
 
                         <div class="total-income-bar">
-                            <span class="ti-label">Total Income</span>
-                            <span class="ti-value">${currencySymbol}${totalIncome.toLocaleString()}</span>
+                            <span class="ti-label">Total Return</span>
+                            <span class="ti-value">${formatAmount(plan.totalIncomeLocal, userCurrency)}</span>
                         </div>
 
                         <button class="btn-invest ${isInvested ? 'invested' : ''}" onclick="investInPlan('${plan.id}')" ${isInvested || isProcessing ? 'disabled' : ''}>
-                            ${isInvested ? 'INVESTED ✓' : 'INVEST NOW'}
+                            ${isInvested ? 'OWNED ✓' : 'BUY NOW'}
                         </button>
                     </div>
                 `;
@@ -297,9 +333,9 @@
             const plan = availablePlans.find(p => p.id === planId);
             if (!plan) return;
 
-            // Check balance
-            if (userBalance < plan.investAmount) {
-                alert("Insufficient wallet balance to invest in this plan.");
+            // ⭐ Check balance using LOCAL converted amount
+            if (userBalance < plan.investAmountLocal) {
+                alert(`Insufficient wallet balance. You need ${formatAmount(plan.investAmountLocal, userCurrency)}.`);
                 return;
             }
 
@@ -312,9 +348,9 @@
                 const walletRef = doc(db, 'wallets', currentUser.uid);
                 const txRef = doc(collection(db, 'transactions'));
                 
-                // FIXED: Added updatedAt to pass Firestore Rules
+                // ⭐ Deduct LOCAL amount from wallet
                 batch.update(walletRef, { 
-                    balance: increment(-plan.investAmount),
+                    balance: increment(-plan.investAmountLocal),
                     lastTxId: txRef.id,
                     updatedAt: serverTimestamp() 
                 });
@@ -322,7 +358,8 @@
                 batch.set(txRef, {
                     uid: currentUser.uid, 
                     type: 'investment', 
-                    amount: -plan.investAmount, 
+                    amount: -plan.investAmountLocal, 
+                    currency: userCurrency,
                     status: 'completed', 
                     createdAt: serverTimestamp()
                 });
@@ -331,16 +368,17 @@
                 const endDate = new Date();
                 endDate.setDate(startDate.getDate() + plan.durationDays);
 
-                // Create investment record
+                // ⭐ Save LOCAL amounts to user_investments so the payout system is accurate
                 const invRef = doc(collection(db, 'user_investments'));
                 batch.set(invRef, {
                     uid: currentUser.uid,
                     planId: plan.id,
                     planName: plan.name,
-                    investAmount: plan.investAmount,
-                    dailyIncome: plan.dailyIncome,
+                    investAmount: plan.investAmountLocal,
+                    dailyIncome: plan.dailyIncomeLocal,
                     durationDays: plan.durationDays,
-                    totalReturn: plan.totalIncome || (plan.dailyIncome * plan.durationDays),
+                    totalReturn: plan.totalIncomeLocal,
+                    currency: userCurrency,
                     status: 'active',
                     startDate: serverTimestamp(),
                     lastClaimedAt: serverTimestamp(), 
@@ -354,32 +392,28 @@
 
             } catch (e) {
                 console.error(e);
-                alert("Investment failed. " + e.message);
+                alert("Purchase failed. " + e.message);
                 isProcessing = false;
                 renderPlans();
             }
         };
 
         function showSuccessModal(plan) {
-            // Reset processing state so buttons work if they come back
             isProcessing = false;
             renderPlans(); 
 
-            const totalIncome = plan.totalIncome || (plan.dailyIncome * plan.durationDays);
-            
             document.getElementById('success-plan-name').innerText = plan.name;
-            document.getElementById('success-invested').innerText = `${currencySymbol} ${plan.investAmount.toLocaleString()}`;
+            document.getElementById('success-invested').innerText = formatAmount(plan.investAmountLocal, userCurrency);
             document.getElementById('success-duration').innerText = `${plan.durationDays} Days`;
-            document.getElementById('success-total').innerText = `${currencySymbol} ${totalIncome.toLocaleString()}`;
+            document.getElementById('success-total').innerText = formatAmount(plan.totalIncomeLocal, userCurrency);
 
             const overlay = document.getElementById('success-overlay');
             overlay.classList.add('active');
 
             startFireworks();
 
-            // Redirect to orders after 4 seconds
             setTimeout(() => {
-                window.location.href = 'orders.html';
+                window.location.href = 'orders.html'; 
             }, 4000);
         }
 

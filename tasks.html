@@ -248,7 +248,7 @@ import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/
 import { getFirestore, doc, getDoc, setDoc, collection, query, where, getDocs, updateDoc, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
 /* ⭐ CURRENCY MODULE ⭐ */
-import { getCurrencyMeta } from "./currency.js";
+import { formatAmount } from "./currency.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
@@ -264,7 +264,7 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 let currentUser = null;
-let currencySymbol = 'K';
+let userCurrency = 'ZMW'; // Default, dynamically updated
 
 onAuthStateChanged(auth, async (user) => {
     if (!user) { window.location.replace('login.html'); return; }
@@ -273,8 +273,7 @@ onAuthStateChanged(auth, async (user) => {
     try {
         const uSnap = await getDoc(doc(db, 'users', user.uid));
         if (uSnap.exists() && uSnap.data().currency) {
-            const meta = getCurrencyMeta(uSnap.data().currency);
-            if (meta && meta.symbol) currencySymbol = meta.symbol;
+            userCurrency = uSnap.data().currency;
         }
     } catch(e) { console.warn("Currency fetch failed", e); }
 
@@ -348,7 +347,6 @@ async function loadTasks() {
                 safeVideosPerDay = 4;
             }
 
-            // ⭐ STRONG FIX: Aggregate today's tasks to handle any DB duplicates
             const todayTasks = allTasks
                 .filter(t => t.date === todayStr && t.investmentId === inv.id)
                 .sort((a, b) => {
@@ -417,12 +415,15 @@ async function loadTasks() {
             const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
             const currentDay = Math.min(diffDays, pkg.durationDays || 1);
 
+            // ⭐ Determine the currency for this specific investment
+            const invCurrency = inv.currency || userCurrency;
+
             renderTaskCard(container, inv, pkg, {
                 videosRequired: taskRequired,
                 videosClaimed: watched,
                 status: isClaimed ? 'claimed' : 'pending',
                 allTaskIds: allTaskIds
-            }, taskId, currentDay, anchorMovieId, hasWatchedAnchor);
+            }, taskId, currentDay, anchorMovieId, hasWatchedAnchor, invCurrency);
         }
 
     } catch (e) {
@@ -433,7 +434,7 @@ async function loadTasks() {
     }
 }
 
-function renderTaskCard(container, inv, pkg, taskData, taskId, currentDay, anchorMovieId, hasWatchedAnchor) {
+function renderTaskCard(container, inv, pkg, taskData, taskId, currentDay, anchorMovieId, hasWatchedAnchor, invCurrency) {
     const watched = taskData.videosClaimed || 0;
     const required = taskData.videosRequired || 4;
     const isClaimed = taskData.status === 'claimed';
@@ -443,12 +444,15 @@ function renderTaskCard(container, inv, pkg, taskData, taskId, currentDay, ancho
     const allTaskIds = taskData.allTaskIds || [taskId];
     const taskIdsCsv = allTaskIds.join(',');
 
+    // ⭐ Format the reward using the centralized module
+    const formattedReward = formatAmount(rewardAmount, invCurrency);
+
     let btnHtml = '';
 
     if (isClaimed) {
         btnHtml = `<button class="btn-task btn-done" disabled>COMPLETED TODAY</button>`;
     } else if (watched >= required) {
-        btnHtml = `<button class="btn-task btn-claim" onclick="claimReward('${inv.id}', '${taskIdsCsv}', ${rewardAmount}, this)">CLAIM INCOME (${currencySymbol}${rewardAmount})</button>`;
+        btnHtml = `<button class="btn-task btn-claim" onclick="claimReward('${inv.id}', '${taskIdsCsv}', ${rewardAmount}, '${invCurrency}', this)">CLAIM INCOME (${formattedReward})</button>`;
     } else {
         const safeAnchorId = anchorMovieId || '';
         btnHtml = `<button class="btn-task btn-watch" onclick="goToPlayer('${taskId}', '${inv.id}', '${safeAnchorId}', ${hasWatchedAnchor})">WATCH VIDEOS</button>`;
@@ -462,7 +466,7 @@ function renderTaskCard(container, inv, pkg, taskData, taskId, currentDay, ancho
             <div class="tc-info">
                 <div class="tc-title">${pkg.title || 'Movie Package'}</div>
                 <div class="tc-days">Day ${currentDay} of ${pkg.durationDays || '?'}</div>
-                <div class="tc-reward">Daily Income: ${currencySymbol}${rewardAmount}</div>
+                <div class="tc-reward">Daily Income: ${formattedReward}</div>
             </div>
         </div>
         
@@ -489,7 +493,7 @@ window.goToPlayer = (taskId, invId, anchorMovieId, hasWatchedAnchor) => {
     }
 };
 
-window.claimReward = async (invId, taskIdsCsv, rewardAmount, btn) => {
+window.claimReward = async (invId, taskIdsCsv, rewardAmount, invCurrency, btn) => {
     if (!btn) return;
     const originalText = btn.innerText;
     btn.innerHTML = `<div class="spinner"></div> CLAIMING...`;
@@ -517,7 +521,7 @@ window.claimReward = async (invId, taskIdsCsv, rewardAmount, btn) => {
             await updateDoc(hDoc.ref, { claimed: true, claimedAt: serverTimestamp() });
 
             const earnedMoney = hData.earnedMoney || 0;
-            // ⭐ FIXED: Fallback to 5 to perfectly match the Security Rules
+            // ⭐ Fallback to 5 to perfectly match Security Rules
             const earnedDiamonds = hData.earnedDiamonds || 5; 
             
             totalMoneyToAdd += earnedMoney;
@@ -525,7 +529,7 @@ window.claimReward = async (invId, taskIdsCsv, rewardAmount, btn) => {
 
             const walletSnap = await getDoc(walletRef);
             if (!walletSnap.exists()) {
-                // ⭐ FIXED: Must create with 0,0 to pass Security Rules
+                // ⭐ Must create with 0,0 to pass Security Rules
                 await setDoc(walletRef, { balance: 0, diamonds: 0, updatedAt: serverTimestamp() });
             }
             
@@ -537,7 +541,9 @@ window.claimReward = async (invId, taskIdsCsv, rewardAmount, btn) => {
             });
         }
 
-        alert(`🎉 Successfully claimed ${currencySymbol}${totalMoneyToAdd} and ${totalDiamondsToAdd} Diamonds!`);
+        // ⭐ Format the total money using the centralized module
+        const formattedTotal = formatAmount(totalMoneyToAdd, invCurrency);
+        alert(`🎉 Successfully claimed ${formattedTotal} and ${totalDiamondsToAdd} Diamonds!`);
         window.location.reload(); 
 
     } catch (e) {

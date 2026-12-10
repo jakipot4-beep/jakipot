@@ -456,10 +456,10 @@
         <div class="input-box">
             <div class="amount-input-wrap">
                 <span class="currency-symbol" id="currency-symbol">K</span>
-                <input type="number" id="deposit-amount" class="main-input" placeholder="0.00" min="10">
+                <input type="number" id="deposit-amount" class="main-input" placeholder="0.00">
             </div>
         </div>
-        <div class="field-hint">Minimum deposit: 10</div>
+        <div class="field-hint" id="min-deposit-hint">Minimum deposit: Loading...</div>
 
         <div class="section-label"><span class="num">4</span> Your Registered Phone Number</div>
         <div class="input-box">
@@ -476,7 +476,7 @@
         import { getFirestore, doc, getDoc, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
         /* ⭐ CURRENCY MODULE ⭐ */
-        import { getCurrencyMeta } from "./currency.js";
+        import { getCurrencyMeta, convertFromZMW, formatAmount } from "./currency.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
@@ -496,6 +496,14 @@
         let lastClickTime = 0;
         let userCurrencyCode = 'ZMW';
         let userCurrencySymbol = 'K';
+        
+        // Base limits in ZMW (Admin controlled)
+        const MIN_DEPOSIT_ZMW = 10;
+        const MAX_DEPOSIT_ZMW = 1000000;
+
+        // Converted limits for validation
+        let minDepositLocal = 10;
+        let maxDepositLocal = 1000000;
 
         const PROVIDER_DATA = {
             'ZM': { name: 'Zambia',       flag: '🇿🇲', networks: ['MTN', 'AIRTEL'] },
@@ -619,7 +627,7 @@
                     const data = snap.data();
                     userCurrencyCode = data.currency || 'ZMW';
 
-                    // ✅ FIX: Use the centralized currency module
+                    // ✅ Use the centralized currency module
                     const meta = getCurrencyMeta(userCurrencyCode);
                     if (meta && meta.symbol) {
                         userCurrencySymbol = meta.symbol;
@@ -628,6 +636,23 @@
                     }
 
                     document.getElementById('currency-symbol').innerText = userCurrencySymbol;
+
+                    // ✅ Convert the base ZMW minimum and maximum to the user's local currency
+                    if (userCurrencyCode !== 'ZMW') {
+                        try {
+                            minDepositLocal = await convertFromZMW(MIN_DEPOSIT_ZMW, userCurrencyCode);
+                            maxDepositLocal = await convertFromZMW(MAX_DEPOSIT_ZMW, userCurrencyCode);
+                        } catch (e) {
+                            console.warn("Currency conversion failed", e);
+                        }
+                    } else {
+                        minDepositLocal = MIN_DEPOSIT_ZMW;
+                        maxDepositLocal = MAX_DEPOSIT_ZMW;
+                    }
+
+                    // ✅ Update the UI hint with the converted minimum amount
+                    const minFormatted = formatAmount(minDepositLocal, userCurrencyCode);
+                    document.getElementById('min-deposit-hint').innerText = `Minimum deposit: ${minFormatted}`;
 
                     if (data.phone) {
                         originalPhone = data.phone;
@@ -685,10 +710,15 @@
                 return;
             }
 
-            if (!amount || isNaN(amount) || amount < 10) { alert("Minimum deposit is 10."); return; }
-            if (amount > 1000000) {
+            // ✅ Use the converted minimum and maximum validation
+            if (!amount || isNaN(amount) || amount < minDepositLocal) { 
+                alert(`Minimum deposit is ${formatAmount(minDepositLocal, userCurrencyCode)}`); 
+                return; 
+            }
+            
+            if (amount > maxDepositLocal) {
                 alert("Maximum deposit limit exceeded. Please contact support for large deposits.");
-                logSecurityEvent('high_deposit_attempt', { amount });
+                logSecurityEvent('high_deposit_attempt', { amount, currency: userCurrencyCode });
                 return;
             }
 

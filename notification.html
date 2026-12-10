@@ -350,7 +350,10 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
-        import { getFirestore, collection, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+        import { getFirestore, collection, query, orderBy, onSnapshot, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+
+        /* ⭐ CURRENCY MODULE ⭐ */
+        import { convertFromZMW, formatAmount } from "./currency.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
@@ -378,6 +381,10 @@
         let allMessages = [];
         let isDetailOpen = false;
         let lastViewedTimestamp = parseInt(localStorage.getItem('jakipot_last_notif_view') || '0');
+        
+        // ⭐ Currency State
+        let userCurrency = 'ZMW';
+        let currentUser = null;
 
         // Apply Theme
         if (localStorage.getItem('mychat_theme') === 'dark') {
@@ -421,6 +428,44 @@
                 hour: '2-digit',
                 minute: '2-digit'
             });
+        }
+
+        // ==========================================
+        // ⭐ HELPERS: Process Currencies in Text
+        // ==========================================
+        async function processTextCurrencies(text) {
+            if (!text || userCurrency === 'ZMW') return text;
+            
+            // Regex to match "500 ZMW", "500 Kwacha", "ZMW 500"
+            // We use a loop to handle multiple matches in one message
+            const regex = /\b(?:ZMW\s*(\d+(?:,\d{3})*(?:\.\d{2})?)|(\d+(?:,\d{3})*(?:\.\d{2})?)\s*(?:ZMW|Kwacha))\b/gi;
+            
+            let processedText = text;
+            let match;
+            
+            // We have to use a while loop with exec because of async/await
+            // To avoid infinite loops with async, we collect the matches first
+            const matches = [...text.matchAll(regex)];
+            
+            for (const m of matches) {
+                const fullMatch = m[0];
+                // The amount is either in group 1 or group 2 depending on the format
+                const amountStr = m[1] || m[2]; 
+                
+                if (!amountStr) continue;
+                
+                const amountNum = parseFloat(amountStr.replace(/,/g, ''));
+                if (isNaN(amountNum)) continue;
+
+                try {
+                    const converted = await convertFromZMW(amountNum, userCurrency);
+                    const formatted = formatAmount(converted, userCurrency);
+                    processedText = processedText.replace(fullMatch, formatted);
+                } catch (e) {
+                    console.warn("Currency conversion failed in text:", e);
+                }
+            }
+            return processedText;
         }
 
         // ==========================================
@@ -475,6 +520,8 @@
                 const timeStr = formatInboxTime(timeMs);
                 const isUnread = timeMs > lastViewedTimestamp;
                 const title = data.title || 'Untitled Update';
+                
+                // For preview, we don't convert currency to keep it fast and simple
                 const body = data.body || data.message || '';
                 const preview = body.length > 80 ? body.substring(0, 80) + '...' : body;
 
@@ -503,15 +550,19 @@
         // ==========================================
         // OPEN MESSAGE DETAIL
         // ==========================================
-        function openMessageDetail(msg) {
+        async function openMessageDetail(msg) {
             const data = msg.data;
             const timeMs = data.createdAt ? data.createdAt.toMillis() : Date.now();
             const fullDate = formatDetailDate(timeMs);
             const title = data.title || 'Untitled Update';
-            const body = data.body || data.message || '';
+            const rawBody = data.body || data.message || '';
 
+            // ⭐ Process currencies in the body
+            const processedBody = await processTextCurrencies(rawBody);
+
+            // ⭐ FIX: Only show link if linkUrl exists and is not empty
             let linkHtml = '';
-            if (data.linkUrl) {
+            if (data.linkUrl && typeof data.linkUrl === 'string' && data.linkUrl.trim() !== '') {
                 linkHtml = `
                     <a href="${data.linkUrl}" target="_blank" class="detail-link">
                         ${LINK_ICON} ${data.linkText || 'Open Link'}
@@ -532,7 +583,7 @@
                 </div>
 
                 <div class="detail-title">${title}</div>
-                <div class="detail-body">${body}</div>
+                <div class="detail-body">${processedBody}</div>
                 ${linkHtml}
             `;
 
@@ -548,8 +599,17 @@
         // ==========================================
         // FIREBASE LISTENER
         // ==========================================
-        onAuthStateChanged(auth, (user) => {
+        onAuthStateChanged(auth, async (user) => {
             if (!user) { window.location.replace('login.html'); return; }
+            currentUser = user;
+
+            // ⭐ Fetch User Currency
+            try {
+                const userSnap = await getDoc(doc(db, 'users', user.uid));
+                if (userSnap.exists() && userSnap.data().currency) {
+                    userCurrency = userSnap.data().currency;
+                }
+            } catch (e) { console.warn("Currency fetch failed", e); }
 
             // Listen to system_messages, newest first
             const q = query(collection(db, 'system_messages'), orderBy('createdAt', 'desc'));
@@ -564,12 +624,10 @@
                 });
 
                 // Update last viewed time to NOW when user lands on this page
-                // This clears the bell badge on home.html for future visits
                 setTimeout(() => {
                     localStorage.setItem('jakipot_last_notif_view', String(Date.now()));
                 }, 500);
 
-                // Re-render inbox
                 renderInbox();
             }, (error) => {
                 console.error("Firestore error:", error);
