@@ -94,12 +94,24 @@ video{
 }
 
 /* ⭐ STRONG BLOCK: Hide native media controls and download buttons */
-video::-webkit-media-controls { display: none !important; }
-video::-webkit-media-controls-enclosure { display: none !important; }
-video::-webkit-media-controls-panel { display: none !important; }
-video::-webkit-media-controls-play-button { display: none !important; }
-video::-webkit-media-controls-start-playback-button { display: none !important; }
-video::-webkit-media-controls-download-button { display: none !important; }
+video::-webkit-media-controls {
+  display: none !important;
+}
+video::-webkit-media-controls-enclosure {
+  display: none !important;
+}
+video::-webkit-media-controls-panel {
+  display: none !important;
+}
+video::-webkit-media-controls-play-button {
+  display: none !important;
+}
+video::-webkit-media-controls-start-playback-button {
+  display: none !important;
+}
+video::-webkit-media-controls-download-button {
+  display: none !important;
+}
 
 .eflicks-watermark{
   position:absolute; top:12px; right:12px;
@@ -134,6 +146,15 @@ video::-webkit-media-controls-download-button { display: none !important; }
 @keyframes efWordShimmer {
   0%, 100% { background-position: 200% 50%; }
   50%      { background-position: 0% 50%; }
+}
+@media (prefers-reduced-motion: reduce){
+  .eflicks-symbol { animation:none; filter:drop-shadow(0 0 4px rgba(245,215,110,0.7)); }
+  .eflicks-wordmark {
+    animation:none;
+    background: linear-gradient(90deg, #D4AF37, #F5D76E);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
 }
 
 /* PRE-PLAY */
@@ -609,19 +630,6 @@ const pauseIcon = document.getElementById('pauseIcon');
 const errorOverlay = document.getElementById('errorOverlay');
 const upNextOverlay = document.getElementById('upNextOverlay');
 
-// ⭐ Catch actual video loading errors and show them
-video.addEventListener('error', (e) => {
-    console.error("Video Error Object:", video.error);
-    if (video.error) {
-        let msg = 'Video unavailable.';
-        if (video.error.code === 1) msg = 'Playback aborted by the browser.';
-        if (video.error.code === 2) msg = 'Network error. Please check your connection.';
-        if (video.error.code === 3) msg = 'Video decoding failed.';
-        if (video.error.code === 4) msg = 'Video format not supported or the URL is broken.';
-        showError(msg);
-    }
-});
-
 const urlParams = new URLSearchParams(window.location.search);
 const taskId = urlParams.get('taskId') || null;
 const investmentId = urlParams.get('investmentId') || null;
@@ -680,6 +688,7 @@ function showError(msg) {
   errorOverlay.querySelector('p').textContent = msg;
 }
 
+// ⭐ FIXED: Use formatAmount directly since the wallet is ALREADY in local currency
 async function refreshMoneyDisplays() {
   document.getElementById('headerMoney').textContent = '$0.00';
   document.getElementById('walletMoneyVal').textContent = '$0.00';
@@ -741,15 +750,6 @@ onAuthStateChanged(auth, async (user) => {
 
   initPlayer();
 });
-
-// ⭐ THE FIX: Use Media Fragment URI to hide download button without breaking streaming
-function setVideoSource(url) {
-  spinner.classList.add('show');
-  // The "#t=0.001" forces the browser to treat it as a media stream, hiding the download button
-  // but still allowing instant playback.
-  video.src = url + "#t=0.001"; 
-  video.load();
-}
 
 async function initPlayer() {
   try {
@@ -841,6 +841,7 @@ async function initPlayer() {
 
           nextVideoData = await getRandomFreeMovie(currentMovie.id);
 
+          // ⭐ FIXED: Use inv.dailyReward directly because it is ALREADY in local currency
           if (investmentId) {
             const invSnap = await getDoc(doc(db, 'watch_investments', investmentId));
             if (invSnap.exists()) {
@@ -897,9 +898,7 @@ async function initPlayer() {
 
     if (!currentMovie.videoUrl) { showError('Video URL is missing.'); return; }
 
-    // ⭐ Use the Stream Hack here
-    setVideoSource(currentMovie.videoUrl);
-    
+    video.src = currentMovie.videoUrl;
     prePlayOverlay.style.backgroundImage = `url('${currentMovie.thumbnail || ''}')`;
     prePlayTitle.textContent = currentMovie.title || 'Untitled';
 
@@ -1145,7 +1144,6 @@ video.addEventListener('ended', async () => {
   await playNextVideo();
 });
 
-// ⭐ Removed async since we aren't using the Blob fetcher anymore
 function loadNextVideoInPlace(movie) {
   currentMovie = movie;
   currentVideoCounted = false;
@@ -1168,8 +1166,8 @@ function loadNextVideoInPlace(movie) {
   document.getElementById('catBadge').textContent = (currentMovie.category || 'General').toUpperCase();
   prePlayOverlay.style.backgroundImage = `url('${currentMovie.thumbnail || ''}')`;
 
-  // ⭐ Direct Stream with Hack
-  setVideoSource(currentMovie.videoUrl);
+  video.src = currentMovie.videoUrl;
+  video.load();
   
   prePlayOverlay.classList.add('hide');
   video.play().catch(() => {
