@@ -94,24 +94,12 @@ video{
 }
 
 /* ⭐ STRONG BLOCK: Hide native media controls and download buttons */
-video::-webkit-media-controls {
-  display: none !important;
-}
-video::-webkit-media-controls-enclosure {
-  display: none !important;
-}
-video::-webkit-media-controls-panel {
-  display: none !important;
-}
-video::-webkit-media-controls-play-button {
-  display: none !important;
-}
-video::-webkit-media-controls-start-playback-button {
-  display: none !important;
-}
-video::-webkit-media-controls-download-button {
-  display: none !important;
-}
+video::-webkit-media-controls { display: none !important; }
+video::-webkit-media-controls-enclosure { display: none !important; }
+video::-webkit-media-controls-panel { display: none !important; }
+video::-webkit-media-controls-play-button { display: none !important; }
+video::-webkit-media-controls-start-playback-button { display: none !important; }
+video::-webkit-media-controls-download-button { display: none !important; }
 
 .eflicks-watermark{
   position:absolute; top:12px; right:12px;
@@ -146,15 +134,6 @@ video::-webkit-media-controls-download-button {
 @keyframes efWordShimmer {
   0%, 100% { background-position: 200% 50%; }
   50%      { background-position: 0% 50%; }
-}
-@media (prefers-reduced-motion: reduce){
-  .eflicks-symbol { animation:none; filter:drop-shadow(0 0 4px rgba(245,215,110,0.7)); }
-  .eflicks-wordmark {
-    animation:none;
-    background: linear-gradient(90deg, #D4AF37, #F5D76E);
-    -webkit-background-clip: text; background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
 }
 
 /* PRE-PLAY */
@@ -751,6 +730,25 @@ onAuthStateChanged(auth, async (user) => {
   initPlayer();
 });
 
+/* ⭐ THE MAGIC BULLET: Fetch video as Blob to hide direct URL ⭐ */
+async function setVideoSource(url) {
+  spinner.classList.add('show');
+  try {
+    // Fetch the video file into memory
+    const response = await fetch(url);
+    if (!response.ok) throw new Error('Network response was not ok');
+    const blob = await response.blob();
+    // Create a temporary in-memory URL
+    const blobUrl = URL.createObjectURL(blob);
+    video.src = blobUrl;
+  } catch (error) {
+    console.warn("Blob fetch failed, falling back to direct URL", error);
+    video.src = url; // Fallback if CORS blocks the fetch
+  } finally {
+    spinner.classList.remove('show');
+  }
+}
+
 async function initPlayer() {
   try {
     let movieId = urlParams.get('movieId');
@@ -898,7 +896,9 @@ async function initPlayer() {
 
     if (!currentMovie.videoUrl) { showError('Video URL is missing.'); return; }
 
-    video.src = currentMovie.videoUrl;
+    // ⭐ Use the Blob Loader here
+    await setVideoSource(currentMovie.videoUrl);
+    
     prePlayOverlay.style.backgroundImage = `url('${currentMovie.thumbnail || ''}')`;
     prePlayTitle.textContent = currentMovie.title || 'Untitled';
 
@@ -1144,7 +1144,8 @@ video.addEventListener('ended', async () => {
   await playNextVideo();
 });
 
-function loadNextVideoInPlace(movie) {
+/* ⭐ Made async to use Blob loader */
+async function loadNextVideoInPlace(movie) {
   currentMovie = movie;
   currentVideoCounted = false;
   navigatedAway = false;
@@ -1166,8 +1167,8 @@ function loadNextVideoInPlace(movie) {
   document.getElementById('catBadge').textContent = (currentMovie.category || 'General').toUpperCase();
   prePlayOverlay.style.backgroundImage = `url('${currentMovie.thumbnail || ''}')`;
 
-  video.src = currentMovie.videoUrl;
-  video.load();
+  // ⭐ Use the Blob Loader here too
+  await setVideoSource(currentMovie.videoUrl);
   
   prePlayOverlay.classList.add('hide');
   video.play().catch(() => {
@@ -1222,7 +1223,7 @@ window.playNextVideo = async () => {
   }
 
   if (nextVideoData) {
-    loadNextVideoInPlace(nextVideoData);
+    await loadNextVideoInPlace(nextVideoData);
   } else {
     window.location.href = isTaskMode ? 'tasks.html' : 'eflicks2.html';
   }

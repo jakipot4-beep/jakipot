@@ -169,6 +169,58 @@
         .bottom-action-bar { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--bg-card); border-top: 1px solid var(--border-light); padding: 15px 20px 25px 20px; z-index: 20; }
         .btn-trend { width: 100%; padding: 18px; border-radius: 14px; border: none; background: var(--cyan); color: #000; font-size: 16px; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 20px var(--cyan-glow); }
         .btn-trend:disabled { background: var(--bg-elevated); color: var(--text-muted); cursor: not-allowed; box-shadow: none; border: 1px solid var(--border-light); }
+
+        /* ⭐ CLEAN CONFIRMATION MODAL ⭐ */
+        .modal-overlay {
+            position: fixed; inset: 0;
+            background: rgba(4, 11, 22, 0.85);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 1000; opacity: 0; pointer-events: none;
+            transition: opacity 0.3s ease; padding: 20px;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal-content {
+            background: var(--bg-card); border: 1px solid var(--border-light);
+            border-radius: 24px; width: 100%; max-width: 400px;
+            padding: 30px 24px; text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            transform: translateY(20px) scale(0.95);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .modal-overlay.active .modal-content { transform: translateY(0) scale(1); }
+        .modal-icon {
+            width: 64px; height: 64px;
+            background: rgba(0, 217, 255, 0.1);
+            border: 1px solid rgba(0, 217, 255, 0.3);
+            border-radius: 50%; display: grid; place-items: center;
+            margin: 0 auto 20px auto;
+        }
+        .modal-icon svg { width: 32px; height: 32px; fill: var(--cyan); }
+        .modal-title { font-size: 20px; font-weight: 900; color: var(--text-white); margin-bottom: 8px; }
+        .modal-desc { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; }
+        .modal-details {
+            background: var(--bg-elevated); border-radius: 16px;
+            padding: 16px; margin-bottom: 24px;
+        }
+        .modal-row {
+            display: flex; justify-content: space-between;
+            padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+            font-size: 14px; font-weight: 600; color: var(--text-muted);
+        }
+        .modal-row:last-child { border-bottom: none; padding-bottom: 0; }
+        .modal-row:first-child { padding-top: 0; }
+        .modal-row span:last-child { color: var(--text-white); font-weight: 800; }
+        .modal-row span.gold { color: var(--gold); }
+        .modal-actions { display: flex; gap: 12px; }
+        .modal-actions button {
+            flex: 1; padding: 16px; border-radius: 12px;
+            font-size: 14px; font-weight: 900; cursor: pointer;
+            border: none; transition: transform 0.2s;
+        }
+        .modal-actions button:active { transform: scale(0.97); }
+        .btn-cancel { background: rgba(255,255,255,0.05); color: var(--text-muted); }
+        .btn-confirm { background: var(--cyan); color: #000; box-shadow: 0 4px 15px var(--cyan-glow); }
     </style>
 </head>
 <body>
@@ -199,7 +251,38 @@
     </main>
     
     <div class="bottom-action-bar" id="bottom-bar" style="display: none;">
-        <button class="btn-trend" id="btn-trend" onclick="startTrend()" disabled>SELECT PLAN TO CONTINUE</button>
+        <button class="btn-trend" id="btn-trend" onclick="openConfirmModal()" disabled>SELECT PLAN TO CONTINUE</button>
+    </div>
+
+    <!-- CONFIRMATION MODAL -->
+    <div class="modal-overlay" id="confirm-modal">
+        <div class="modal-content">
+            <div class="modal-icon">
+                <svg viewBox="0 0 24 24"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/></svg>
+            </div>
+            <h2 class="modal-title">Confirm Investment</h2>
+            <p class="modal-desc">Please review your market details before proceeding.</p>
+            
+            <div class="modal-details">
+                <div class="modal-row">
+                    <span>Market</span>
+                    <span id="modal-market">Congo</span>
+                </div>
+                <div class="modal-row">
+                    <span>Amount</span>
+                    <span id="modal-amount" class="gold">$9.82</span>
+                </div>
+                <div class="modal-row">
+                    <span>Duration</span>
+                    <span id="modal-duration">25 Days</span>
+                </div>
+            </div>
+            
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeConfirmModal()">CANCEL</button>
+                <button class="btn-confirm" id="btn-confirm-invest" onclick="processTrend()">CONFIRM</button>
+            </div>
+        </div>
     </div>
 
     <script type="module">
@@ -229,7 +312,7 @@
         let userCurrency = 'ZMW';
         
         let selectedCountry = null;
-        let currentAmount = 100; // Will be in local currency
+        let currentAmount = 100; 
         let machines = [];
         let activeInvestmentsMap = {}; 
 
@@ -255,7 +338,6 @@
             onSnapshot(q, async (snap) => {
                 const rawMachines = snap.docs.map(d => ({ id: d.id, ...d.data() }));
                 
-                // ⭐ Pre-convert all machine values to local currency
                 const processed = [];
                 for (const m of rawMachines) {
                     try {
@@ -272,8 +354,6 @@
                             totalReturnLocal: returnLocal
                         });
                     } catch (err) {
-                        console.warn("Currency conversion failed for machine", m.id, err);
-                        // Fallback
                         processed.push({
                             ...m,
                             minAmountLocal: m.minAmount || 0,
@@ -296,9 +376,13 @@
             });
         });
 
+        // ⭐ FIXED: Now correctly updates the K symbol to $/£/etc
         function updateCurrencyUI() {
             document.getElementById('wallet-balance').innerText = formatAmount(userBalance, userCurrency);
             
+            const meta = getCurrencyMeta(userCurrency);
+            document.getElementById('currency-symbol').innerText = meta.symbol || userCurrency;
+
             if (selectedCountry) {
                 const minStr = formatAmount(selectedCountry.minAmountLocal, userCurrency);
                 const maxStr = formatAmount(selectedCountry.maxAmountLocal, userCurrency);
@@ -334,7 +418,6 @@
                     ? `background-image: url('${m.imageUrl}'); background-size: cover; background-position: center;` 
                     : `background: linear-gradient(135deg, #1e293b, #040b16);`;
                 
-                // ⭐ Use formatAmount for the min investment display
                 const minInvestStr = formatAmount(m.minAmountLocal, userCurrency);
                 
                 card.innerHTML = `
@@ -376,7 +459,6 @@
             document.getElementById('btn-minus').disabled = false;
             document.getElementById('btn-plus').disabled = false;
             
-            // ⭐ Convert quick bet amounts to local currency dynamically
             const baseZMWs = [100, 500, 1000, 5000];
             for (let i = 0; i < 4; i++) {
                 const btn = document.getElementById(`qb-${i}`);
@@ -400,24 +482,22 @@
 
         function adjustAmount(direction) {
             if (!selectedCountry) return;
-            // ⭐ Step size: 10% of min amount, or a minimum of 1
             const step = Math.max(1, selectedCountry.minAmountLocal * 0.1);
             let newVal = currentAmount + (step * direction);
             
             if (newVal < selectedCountry.minAmountLocal) newVal = selectedCountry.minAmountLocal;
             if (newVal > selectedCountry.maxAmountLocal) newVal = selectedCountry.maxAmountLocal;
             
-            // Round to 2 decimal places
             newVal = Math.round(newVal * 100) / 100;
             setAmount(newVal);
         }
 
+        // ⭐ FIXED: Removes the decimal formatting logic here so it just displays the raw number safely
         function setAmount(val) {
             if (!selectedCountry) return;
             if (val < selectedCountry.minAmountLocal || val > selectedCountry.maxAmountLocal) return;
             currentAmount = val;
-            // Display the raw number in the input, but formatted
-            document.getElementById('amount-input').value = currentAmount.toFixed(2);
+            document.getElementById('amount-input').value = formatAmount(currentAmount, userCurrency, { withSymbol: false });
             updateTrendButton();
         }
 
@@ -425,7 +505,6 @@
             const btn = document.getElementById('btn-trend');
             if (selectedCountry && currentAmount >= selectedCountry.minAmountLocal && currentAmount <= selectedCountry.maxAmountLocal) {
                 btn.disabled = false;
-                // ⭐ Format the button text with the local currency
                 btn.innerText = `TREND ${selectedCountry.countryName.toUpperCase()} - ${formatAmount(currentAmount, userCurrency)}`;
             } else {
                 btn.disabled = true;
@@ -433,9 +512,27 @@
             }
         }
 
-        window.startTrend = async () => {
+        // ⭐ NEW: Open the clean confirmation modal
+        window.openConfirmModal = () => {
             if (!selectedCountry || !currentUser) return;
             if (currentAmount > userBalance) { alert("Insufficient wallet balance."); return; }
+            
+            document.getElementById('modal-market').innerText = selectedCountry.countryName;
+            document.getElementById('modal-amount').innerText = formatAmount(currentAmount, userCurrency);
+            document.getElementById('modal-duration').innerText = `${selectedCountry.durationDays} Days`;
+            
+            document.getElementById('confirm-modal').classList.add('active');
+        };
+
+        window.closeConfirmModal = () => {
+            document.getElementById('confirm-modal').classList.remove('active');
+        };
+
+        // ⭐ Renamed from startTrend, called when user clicks CONFIRM in modal
+        window.processTrend = async () => {
+            closeConfirmModal();
+
+            if (!selectedCountry || !currentUser) return;
 
             const btn = document.getElementById('btn-trend');
             btn.disabled = true;
@@ -447,14 +544,12 @@
                 const walletRef = doc(db, 'wallets', currentUser.uid);
                 const txRef = doc(collection(db, 'transactions'));
                 
-                // ⭐ Deduct local amount
                 batch.update(walletRef, { balance: increment(-currentAmount), lastTxId: txRef.id });
                 batch.set(txRef, { uid: currentUser.uid, type: 'investment', amount: -currentAmount, currency: userCurrency, status: 'completed', createdAt: serverTimestamp() });
 
                 const endDate = new Date();
                 endDate.setDate(endDate.getDate() + selectedCountry.durationDays);
                 
-                // ⭐ Calculate total claimable in local currency
                 let claimableAmount = selectedCountry.totalReturnLocal;
                 if (!claimableAmount && selectedCountry.payoutMultiplier) {
                     claimableAmount = currentAmount * selectedCountry.payoutMultiplier;
@@ -468,8 +563,8 @@
                     machineId: selectedCountry.id,
                     countryName: selectedCountry.countryName,
                     countryCode: selectedCountry.countryCode || 'un',
-                    amountInvested: currentAmount, // local
-                    totalClaimable: claimableAmount, // local
+                    amountInvested: currentAmount, 
+                    totalClaimable: claimableAmount, 
                     currency: userCurrency,
                     durationDays: selectedCountry.durationDays,
                     status: 'active',

@@ -17,6 +17,9 @@
             --text-muted: #a3a3a3;
             --white: #ffffff;
             --border-light: rgba(255, 255, 255, 0.08);
+            --electric-blue: #00d4ff;
+            --electric-glow: rgba(0, 212, 255, 0.4);
+            --trading-green: #10b981;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -30,66 +33,150 @@
             overflow-x: hidden;
             background-image: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.05) 0%, transparent 50%);
             background-attachment: fixed;
-            opacity: 0; /* Hidden until auth is confirmed */
+            opacity: 0; 
             transition: opacity 0.5s ease;
         }
 
         /* ==========================================
-           JAKI VOLT LOADER (DIAMOND TITANIUM)
+           JAKI VOLT PREMIUM LOADER
            ========================================== */
         .loader-overlay {
             position: fixed; inset: 0;
-            background: #121212;
+            background: radial-gradient(circle at 50% 40%, #1a1a1a 0%, #050505 100%);
             z-index: 9999;
             display: flex; flex-direction: column; justify-content: center; align-items: center;
-            transition: opacity 0.6s ease, visibility 0.6s ease;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+            overflow: hidden;
         }
         .loader-overlay.hidden {
             opacity: 0;
             visibility: hidden;
+            pointer-events: none;
         }
         
+        /* Moving Grid Background */
+        .loader-overlay::before {
+            content: '';
+            position: absolute; inset: 0;
+            background-image: 
+                linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            animation: gridMove 20s linear infinite;
+            pointer-events: none;
+        }
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(40px, 40px); }
+        }
+
+        /* Spinning Lightning Icon */
+        .volt-icon-wrap {
+            position: relative;
+            width: 120px; height: 120px;
+            display: flex; justify-content: center; align-items: center;
+            margin-bottom: 30px;
+        }
+        .volt-icon-wrap::before {
+            content: '';
+            position: absolute; inset: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--electric-glow) 0%, transparent 70%);
+            animation: pulseHalo 2s ease-in-out infinite;
+        }
+        .volt-icon-wrap::after {
+            content: '';
+            position: absolute; inset: 10px;
+            border: 2px dashed rgba(0, 212, 255, 0.4);
+            border-radius: 50%;
+            animation: spinRing 4s linear infinite;
+        }
+        .volt-icon {
+            font-size: 56px;
+            position: relative; z-index: 2;
+            animation: boltFloat 2.5s ease-in-out infinite;
+            filter: drop-shadow(0 0 20px rgba(0, 212, 255, 0.8)) drop-shadow(0 0 40px rgba(0, 212, 255, 0.4));
+        }
+        @keyframes pulseHalo {
+            0%, 100% { transform: scale(0.9); opacity: 0.5; }
+            50% { transform: scale(1.3); opacity: 1; }
+        }
+        @keyframes spinRing {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes boltFloat {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-10px) scale(1.1); }
+        }
+
+        /* Shimmering Titanium Gradient Text */
         .loader-logo {
-            font-size: 42px; 
-            font-weight: 900;
-            background: linear-gradient(135deg, #ffffff, #a3a3a3, #525252);
-            -webkit-background-clip: text; 
-            background-clip: text;
+            font-size: 46px; font-weight: 900;
+            background: linear-gradient(90deg, #525252 0%, #ffffff 25%, #00d4ff 50%, #ffffff 75%, #525252 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text; background-clip: text;
             -webkit-text-fill-color: transparent;
-            letter-spacing: 2px;
-            margin-bottom: 8px;
-            filter: drop-shadow(0 0 15px rgba(255,255,255,0.15));
+            letter-spacing: 4px; margin-bottom: 12px;
+            animation: shimmerText 3s linear infinite;
+            filter: drop-shadow(0 0 20px rgba(255,255,255,0.2));
+        }
+        @keyframes shimmerText {
+            0% { background-position: 200% center; }
+            100% { background-position: -200% center; }
         }
 
         .loader-subtitle {
-            font-size: 16px; 
-            font-weight: 700; 
-            color: #d4d4d4;
-            letter-spacing: 1px; 
-            margin-bottom: 4px;
+            font-size: 14px; font-weight: 700; color: #d4d4d4;
+            letter-spacing: 4px; text-transform: uppercase;
+            margin-bottom: 40px; position: relative; z-index: 2;
+        }
+        .loader-subtitle span { color: var(--electric-blue); text-shadow: 0 0 10px var(--electric-glow); }
+
+        /* Sleek Cycle Bar */
+        .loader-progress-wrap {
+            width: 240px; height: 5px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 5px; overflow: hidden;
+            margin-bottom: 12px; position: relative; z-index: 2;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.5);
+        }
+        .loader-progress-bar {
+            height: 100%; width: 0%;
+            background: linear-gradient(90deg, #00d4ff, #ffffff, #00d4ff);
+            background-size: 200% 100%;
+            border-radius: 5px;
+            animation: progressFill 2.5s ease-in-out forwards, shimmerBar 1.5s linear infinite;
+            box-shadow: 0 0 15px var(--electric-glow);
+        }
+        @keyframes progressFill {
+            0% { width: 0%; }
+            50% { width: 75%; }
+            100% { width: 100%; }
+        }
+        @keyframes shimmerBar {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
         }
 
-        .loader-desc {
-            font-size: 12px; 
-            font-weight: 500; 
-            color: #737373;
-            letter-spacing: 0.5px; 
-            margin-bottom: 30px;
+        .loader-status {
+            font-size: 11px; font-weight: 600; color: #737373;
+            letter-spacing: 1px; text-transform: uppercase; position: relative; z-index: 2;
+        }
+        .loader-status::after {
+            content: '...'; animation: dots 1.5s steps(4, end) infinite;
+            display: inline-block; width: 20px; text-align: left;
+        }
+        @keyframes dots {
+            0%, 20% { content: ''; }
+            40% { content: '.'; }
+            60% { content: '..'; }
+            80%, 100% { content: '...'; }
         }
 
-        .loader-spinner {
-            width: 36px; height: 36px;
-            border: 3px solid rgba(255,255,255,0.05);
-            border-top-color: #e5e5e5;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-
-        /* HEADER */
+        /* ==========================================
+           HEADER
+           ========================================== */
         .top-header {
             display: flex; align-items: center; gap: 15px;
             padding: 20px; 
@@ -102,195 +189,221 @@
             background: rgba(255,255,255,0.05); border: 1px solid var(--border-light);
             width: 40px; height: 40px; border-radius: 50%;
             display: grid; place-items: center; cursor: pointer;
-            transition: 0.2s; color: var(--white);
-            text-decoration: none;
+            transition: 0.2s; color: var(--white); text-decoration: none;
         }
         .back-btn:hover { background: rgba(255,255,255,0.1); }
         .back-btn svg { width: 20px; height: 20px; fill: currentColor; }
-        .header-title { font-size: 20px; font-weight: 900; letter-spacing: 0.5px; color: var(--platinum); }
+        .header-title { 
+            font-size: 20px; font-weight: 900; letter-spacing: 0.5px; color: var(--platinum);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .header-title span { font-size: 14px; color: var(--electric-blue); }
 
-        /* MAIN CONTENT */
+        /* ==========================================
+           MAIN CONTENT
+           ========================================== */
         .main-content {
             padding: 20px 15px 50px 15px;
-            max-width: 600px;
-            margin: 0 auto;
-            width: 100%;
-            flex: 1;
+            max-width: 600px; margin: 0 auto; width: 100%; flex: 1;
         }
 
         /* ==========================================
-           TOP FEATURES GRID
+           AUTO-SCROLLING CAROUSEL (EV & TRADING)
            ========================================== */
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 12px;
-            margin-bottom: 30px;
-        }
-
-        .feature-box {
+        .hero-carousel {
             position: relative;
-            border-radius: 16px;
+            width: 100%;
+            height: 220px;
+            border-radius: 24px;
             overflow: hidden;
-            aspect-ratio: 16 / 9;
+            margin-bottom: 25px;
             border: 1px solid var(--border-light);
-            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
         }
-
-        .feature-box img {
+        .carousel-track {
+            display: flex;
+            height: 100%;
+            transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .carousel-slide {
+            min-width: 100%;
+            height: 100%;
+            position: relative;
+        }
+        .carousel-slide img {
             width: 100%;
             height: 100%;
             object-fit: cover;
-            transition: transform 0.4s ease;
         }
-
-        .feature-box:hover img {
-            transform: scale(1.1);
-        }
-
-        .feature-overlay {
+        .carousel-overlay {
             position: absolute;
             inset: 0;
-            background: linear-gradient(180deg, transparent 20%, rgba(10, 10, 10, 0.95) 100%);
+            background: linear-gradient(90deg, rgba(10,10,10,0.9) 0%, rgba(10,10,10,0.4) 60%, transparent 100%);
             display: flex;
-            align-items: flex-end;
-            padding: 12px;
+            flex-direction: column;
+            justify-content: center;
+            padding: 24px;
         }
-
-        .feature-text {
-            font-size: 13px;
-            font-weight: 800;
+        .carousel-tag {
+            background: rgba(0, 212, 255, 0.15);
+            border: 1px solid var(--electric-blue);
+            color: var(--electric-blue);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 900;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            color: var(--platinum);
+            width: fit-content;
+            margin-bottom: 8px;
         }
-        .feature-text span { font-size: 16px; }
-
-        .section-heading {
-            font-size: 18px; 
-            font-weight: 900; 
-            margin-bottom: 15px;
+        .carousel-title {
+            font-size: 22px;
+            font-weight: 900;
+            color: #fff;
+            line-height: 1.1;
+            margin-bottom: 6px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+        }
+        .carousel-title span { color: var(--electric-blue); }
+        .carousel-desc {
+            font-size: 12px;
+            color: #d4d4d4;
+            max-width: 220px;
+            line-height: 1.4;
+        }
+        
+        /* Carousel Indicators */
+        .carousel-dots {
+            position: absolute;
+            bottom: 15px;
+            right: 20px;
             display: flex;
+            gap: 6px;
+            z-index: 10;
+        }
+        .c-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            transition: 0.3s;
+        }
+        .c-dot.active {
+            background: var(--electric-blue);
+            width: 20px;
+            border-radius: 3px;
+            box-shadow: 0 0 10px var(--electric-glow);
+        }
+
+        /* ==========================================
+           SVG FEATURE GRID
+           ========================================== */
+        .svg-features-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        .svg-feature-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            padding: 15px 5px;
+            display: flex;
+            flex-direction: column;
             align-items: center;
+            justify-content: center;
             gap: 8px;
-            color: var(--platinum);
+            cursor: pointer;
+            transition: 0.3s;
+            text-decoration: none;
+        }
+        .svg-feature-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+        }
+        .svg-icon-wrap {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(0, 212, 255, 0.1);
+            display: grid;
+            place-items: center;
+            border: 1px solid rgba(0, 212, 255, 0.2);
+        }
+        .svg-icon-wrap svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--electric-blue);
+        }
+        .svg-feature-text {
+            font-size: 10px;
+            font-weight: 700;
+            color: #a3a3a3;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        /* ==========================================
+           SECTION HEADINGS
+           ========================================== */
+        .section-heading {
+            font-size: 18px; font-weight: 900; margin-bottom: 15px;
+            display: flex; align-items: center; gap: 8px; color: var(--platinum);
         }
         .section-heading::after {
-            content: '';
-            flex: 1;
-            height: 1px;
+            content: ''; flex: 1; height: 1px;
             background: linear-gradient(90deg, var(--border-light), transparent);
             margin-left: 10px;
         }
 
         /* ==========================================
-           EV IMAGE SLIDER
-           ========================================== */
-        .ev-slider-section {
-            width: 100%;
-            overflow: hidden;
-            border-radius: 20px;
-            margin-bottom: 20px;
-            border: 1px solid var(--border-light);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            position: relative;
-        }
-        .ev-slider-track {
-            display: flex;
-            width: calc(100% * 6);
-            animation: scrollSlider 20s linear infinite;
-        }
-        .ev-slider-track img {
-            width: calc(100% / 6);
-            height: 180px;
-            object-fit: cover;
-            flex-shrink: 0;
-        }
-        @keyframes scrollSlider {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(-50%); }
-        }
-
-        /* ==========================================
-           INVESTMENT CARDS (DIAMOND TITANIUM)
+           INVESTMENT CARDS
            ========================================== */
         .investment-list {
-            display: flex; flex-direction: column; gap: 18px;
+            display: flex; flex-direction: column; gap: 18px; margin-bottom: 30px;
         }
-
         .inv-card {
-            position: relative;
-            border-radius: 20px;
-            overflow: hidden;
+            position: relative; border-radius: 20px; overflow: hidden;
             text-decoration: none; color: var(--white);
-            min-height: 140px;
-            display: flex;
-            flex-direction: column;
-            justify-content: flex-end;
+            min-height: 150px; display: flex; flex-direction: column; justify-content: flex-end;
             border: 1px solid var(--border-light);
             transition: transform 0.3s, box-shadow 0.3s;
             isolation: isolate;
         }
-
         .inv-card-bg {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            z-index: -2;
-            transition: transform 0.5s ease;
+            position: absolute; inset: 0; width: 100%; height: 100%;
+            object-fit: cover; z-index: -2; transition: transform 0.5s ease;
         }
-
-        .inv-card:hover .inv-card-bg {
-            transform: scale(1.05);
-        }
-
+        .inv-card:hover .inv-card-bg { transform: scale(1.08); }
         .inv-card-overlay {
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(90deg, rgba(10, 10, 10, 0.95) 0%, rgba(10, 10, 10, 0.7) 50%, transparent 100%);
+            position: absolute; inset: 0;
+            background: linear-gradient(90deg, rgba(10, 10, 10, 0.95) 0%, rgba(10, 10, 10, 0.7) 60%, transparent 100%);
             z-index: -1;
         }
-
         .inv-content {
-            padding: 24px 20px;
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            width: 100%;
+            padding: 24px 20px; display: flex; align-items: center; gap: 15px; width: 100%;
         }
-
         .inv-icon {
-            width: 50px; height: 50px;
-            border-radius: 14px;
-            display: grid; place-items: center;
-            font-size: 24px;
-            backdrop-filter: blur(10px);
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            flex-shrink: 0;
-            color: var(--platinum);
+            width: 54px; height: 54px; border-radius: 14px;
+            display: grid; place-items: center; font-size: 26px;
+            backdrop-filter: blur(10px); background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2); flex-shrink: 0;
+            color: var(--platinum); box-shadow: 0 4px 15px rgba(0,0,0,0.3);
         }
-
         .inv-info { flex: 1; }
         .inv-info h3 { font-size: 18px; font-weight: 900; margin-bottom: 4px; text-shadow: 0 2px 4px rgba(0,0,0,0.8); color: var(--platinum); }
         .inv-info p { font-size: 12px; color: #a3a3a3; font-weight: 500; line-height: 1.4; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
-
-        /* Card Themes (Silver/Titanium) */
-        .ev-plans:hover { box-shadow: 0 10px 30px rgba(0,0,0,0.6), 0 0 20px rgba(212, 212, 212, 0.2); border-color: var(--silver); transform: translateY(-3px); }
-        .ev-plans .inv-icon { color: #60a5fa; }
-
-        .trending-machine:hover { box-shadow: 0 10px 30px rgba(0,0,0,0.6), 0 0 20px rgba(212, 212, 212, 0.2); border-color: var(--silver); transform: translateY(-3px); }
-        .trending-machine .inv-icon { color: #a3a3a3; }
+        
+        .ev-plans:hover { box-shadow: 0 10px 30px rgba(0,0,0,0.6), 0 0 25px var(--electric-glow); border-color: var(--electric-blue); transform: translateY(-3px); }
+        .ev-plans .inv-icon { color: var(--electric-blue); border-color: rgba(0, 212, 255, 0.3); }
+        
+        .trending-machine:hover { box-shadow: 0 10px 30px rgba(0,0,0,0.6), 0 0 25px rgba(16, 185, 129, 0.4); border-color: var(--trading-green); transform: translateY(-3px); }
+        .trending-machine .inv-icon { color: var(--trading-green); border-color: rgba(16, 185, 129, 0.3); }
 
         .inv-arrow {
-            font-size: 22px; color: #fff;
-            opacity: 0.5;
-            transition: 0.2s;
+            font-size: 24px; color: #fff; opacity: 0.5; transition: 0.2s;
         }
         .inv-card:hover .inv-arrow { opacity: 1; transform: translateX(5px); }
 
@@ -298,12 +411,19 @@
 </head>
 <body>
 
-    <!-- JAKI VOLT LOADER -->
+    <!-- ==========================================
+         JAKI VOLT PREMIUM LOADER
+         ========================================== -->
     <div class="loader-overlay" id="loader">
+        <div class="volt-icon-wrap">
+            <div class="volt-icon">⚡</div>
+        </div>
         <div class="loader-logo">JAKI VOLT</div>
-        <div class="loader-subtitle">Trade, Buy & Sell</div>
-        <div class="loader-desc">Invest in Electric Vehicles</div>
-        <div class="loader-spinner"></div>
+        <div class="loader-subtitle">Trade · Buy · Sell <span>EV</span></div>
+        <div class="loader-progress-wrap">
+            <div class="loader-progress-bar"></div>
+        </div>
+        <div class="loader-status" id="loaderStatus">Initializing</div>
     </div>
 
     <!-- MAIN APP CONTENT -->
@@ -311,61 +431,103 @@
         <a href="home.html" class="back-btn">
             <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
         </a>
-        <div class="header-title">Investment Hub</div>
+        <div class="header-title">JAKI VOLT <span>Hub</span></div>
     </header>
 
     <main class="main-content">
         
-        <!-- TOP FEATURES (Family, Market, Trends, Buy/Sell) -->
-        <div class="features-grid">
-            <div class="feature-box">
-                <img src="https://images.unsplash.com/photo-1511895426328-dc8714191300?q=80&w=400&auto=format&fit=crop" alt="Family">
-                <div class="feature-overlay">
-                    <div class="feature-text"><span>👨‍👩‍👧‍👦</span> Family</div>
+        <!-- AUTO-SCROLLING CAROUSEL -->
+        <div class="hero-carousel">
+            <div class="carousel-track" id="carouselTrack">
+                
+                <!-- Slide 1: Electric Vehicle -->
+                <div class="carousel-slide">
+                    <img src="https://images.unsplash.com/photo-1560958089-b8a1929cea89?q=80&w=800&auto=format&fit=crop" alt="Electric Vehicle">
+                    <div class="carousel-overlay">
+                        <div class="carousel-tag">Electric Vehicles</div>
+                        <div class="carousel-title">Drive the <span>Future</span></div>
+                        <div class="carousel-desc">Invest in premium EV plans and earn guaranteed daily returns.</div>
+                    </div>
                 </div>
-            </div>
-            <div class="feature-box">
-                <img src="https://images.unsplash.com/photo-1472851294608-062f824d29cc?q=80&w=400&auto=format&fit=crop" alt="Marketplace">
-                <div class="feature-overlay">
-                    <div class="feature-text"><span>🛒</span> Marketplace</div>
+
+                <!-- Slide 2: Trading -->
+                <div class="carousel-slide">
+                    <img src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?q=80&w=800&auto=format&fit=crop" alt="Trading Market">
+                    <div class="carousel-overlay">
+                        <div class="carousel-tag" style="color: var(--trading-green); border-color: var(--trading-green); background: rgba(16, 185, 129, 0.15);">Live Trading</div>
+                        <div class="carousel-title">Master the <span style="color: var(--trading-green);">Trends</span></div>
+                        <div class="carousel-desc">Trade live market trends and earn high-yield multipliers.</div>
+                    </div>
                 </div>
-            </div>
-            <div class="feature-box">
-                <img src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?q=80&w=400&auto=format&fit=crop" alt="Live Trend">
-                <div class="feature-overlay">
-                    <div class="feature-text"><span>📈</span> Live Trend</div>
+
+                <!-- Slide 3: Electric Vehicle (Charging) -->
+                <div class="carousel-slide">
+                    <img src="https://images.unsplash.com/photo-1593941707882-a5bba14938c7?q=80&w=800&auto=format&fit=crop" alt="EV Charging">
+                    <div class="carousel-overlay">
+                        <div class="carousel-tag">Premium EVs</div>
+                        <div class="carousel-title">The New <span>Standard</span></div>
+                        <div class="carousel-desc">Join the electric revolution with our top-tier investment packages.</div>
+                    </div>
                 </div>
-            </div>
-            <div class="feature-box">
-                <img src="https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?q=80&w=400&auto=format&fit=crop" alt="Buy and Sell">
-                <div class="feature-overlay">
-                    <div class="feature-text"><span>💸</span> Buy & Sell</div>
+
+                <!-- Slide 4: Trading Graph -->
+                <div class="carousel-slide">
+                    <img src="https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?q=80&w=800&auto=format&fit=crop" alt="Trading Graph">
+                    <div class="carousel-overlay">
+                        <div class="carousel-tag" style="color: var(--trading-green); border-color: var(--trading-green); background: rgba(16, 185, 129, 0.15);">Market Insight</div>
+                        <div class="carousel-title">Smart <span style="color: var(--trading-green);">Investments</span></div>
+                        <div class="carousel-desc">Use our AI trending machine to maximize your portfolio.</div>
+                    </div>
                 </div>
+
             </div>
+            
+            <!-- Indicators -->
+            <div class="carousel-dots">
+                <div class="c-dot active"></div>
+                <div class="c-dot"></div>
+                <div class="c-dot"></div>
+                <div class="c-dot"></div>
+            </div>
+        </div>
+
+        <!-- SVG FEATURE GRID -->
+        <div class="svg-features-grid">
+            <a href="#" class="svg-feature-card">
+                <div class="svg-icon-wrap">
+                    <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                </div>
+                <div class="svg-feature-text">Family</div>
+            </a>
+            <a href="#" class="svg-feature-card">
+                <div class="svg-icon-wrap">
+                    <svg viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+                </div>
+                <div class="svg-feature-text">Market</div>
+            </a>
+            <a href="#" class="svg-feature-card">
+                <div class="svg-icon-wrap">
+                    <svg viewBox="0 0 24 24"><path d="M3.5 18.49l6-6.01 4 4L22 6.92l-1.41-1.41-7.09 7.97-4-4L2 16.99z"/></svg>
+                </div>
+                <div class="svg-feature-text">Trends</div>
+            </a>
+            <a href="#" class="svg-feature-card">
+                <div class="svg-icon-wrap">
+                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                </div>
+                <div class="svg-feature-text">Buy / Sell</div>
+            </a>
         </div>
 
         <div class="section-heading">
-            <span>⚡</span> Electric Vehicle Hub
-        </div>
-
-        <!-- EV IMAGE SLIDER -->
-        <div class="ev-slider-section">
-            <div class="ev-slider-track">
-                <img src="https://images.unsplash.com/photo-1593941707882-a5bba14938c7?q=80&w=800&auto=format&fit=crop" alt="EV 1">
-                <img src="https://images.unsplash.com/photo-1560958089-b8a1929cea89?q=80&w=800&auto=format&fit=crop" alt="EV 2">
-                <img src="https://images.unsplash.com/photo-1617788138017-80ad40651399?q=80&w=800&auto=format&fit=crop" alt="EV 3">
-                <!-- Duplicated for seamless scrolling -->
-                <img src="https://images.unsplash.com/photo-1593941707882-a5bba14938c7?q=80&w=800&auto=format&fit=crop" alt="EV 1">
-                <img src="https://images.unsplash.com/photo-1560958089-b8a1929cea89?q=80&w=800&auto=format&fit=crop" alt="EV 2">
-                <img src="https://images.unsplash.com/photo-1617788138017-80ad40651399?q=80&w=800&auto=format&fit=crop" alt="EV 3">
-            </div>
+            <span>💼</span> Investment Markets
         </div>
 
         <div class="investment-list">
             
             <!-- 1. ELECTRIC VEHICLE (EV) -->
             <a href="locked-plans.html" class="inv-card ev-plans">
-                <img src="https://images.unsplash.com/photo-1593941707882-a5bba14938c7?q=80&w=800&auto=format&fit=crop" class="inv-card-bg" alt="Electric Vehicle">
+                <img src="https://images.unsplash.com/photo-1617788138017-80ad40651399?q=80&w=800&auto=format&fit=crop" class="inv-card-bg" alt="Electric Vehicle">
                 <div class="inv-card-overlay"></div>
                 <div class="inv-content">
                     <div class="inv-icon">⚡</div>
@@ -377,15 +539,15 @@
                 </div>
             </a>
 
-            <!-- 2. TRENDING MACHINE -->
+            <!-- 2. TRENDING MACHINE (TRADING) -->
             <a href="trending-machine.html" class="inv-card trending-machine">
-                <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=800&auto=format&fit=crop" class="inv-card-bg" alt="Trending Machine">
+                <img src="https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?q=80&w=800&auto=format&fit=crop" class="inv-card-bg" alt="Trading Market">
                 <div class="inv-card-overlay"></div>
                 <div class="inv-content">
-                    <div class="inv-icon">🤖</div>
+                    <div class="inv-icon">📈</div>
                     <div class="inv-info">
                         <h3>Trending Machine</h3>
-                        <p>Invest in market trends and earn high yield multipliers.</p>
+                        <p>Trade live market trends and earn high-yield multipliers on your investments.</p>
                     </div>
                     <div class="inv-arrow">›</div>
                 </div>
@@ -394,7 +556,7 @@
         </div>
     </main>
 
-    <!-- Firebase Auth Check -->
+    <!-- Firebase Auth Check & Carousel Logic -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
@@ -411,19 +573,51 @@
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
 
-        // Check Authentication
+        // --- Carousel Logic ---
+        const track = document.getElementById('carouselTrack');
+        const dots = document.querySelectorAll('.c-dot');
+        const totalSlides = 4;
+        let currentSlide = 0;
+
+        function moveToSlide(index) {
+            track.style.transform = `translateX(-${index * 100}%)`;
+            dots.forEach((dot, i) => {
+                dot.classList.toggle('active', i === index);
+            });
+        }
+
+        // Auto-scroll every 4 seconds
+        setInterval(() => {
+            currentSlide = (currentSlide + 1) % totalSlides;
+            moveToSlide(currentSlide);
+        }, 4000);
+
+        // --- Premium Loader Logic (Forces 2.5 second delay) ---
+        const minLoaderTime = 2500; // 2.5 seconds
+        const startTime = Date.now();
+
+        function hideLoader(redirectUrl) {
+            const elapsed = Date.now() - startTime;
+            const remaining = Math.max(0, minLoaderTime - elapsed);
+            
+            setTimeout(() => {
+                if (redirectUrl) {
+                    window.location.replace(redirectUrl);
+                } else {
+                    document.getElementById('loader').classList.add('hidden');
+                    document.body.style.opacity = '1';
+                }
+            }, remaining);
+        }
+
         onAuthStateChanged(auth, (user) => {
             if (!user) {
-                // Not logged in -> Redirect to login
-                window.location.replace('login.html');
-                return;
+                // Force loader to show for 2.5s before redirecting
+                hideLoader('login.html');
+            } else {
+                // Force loader to show for 2.5s before showing content
+                hideLoader();
             }
-            
-            // Logged in -> Fade out loader and show content
-            setTimeout(() => {
-                document.getElementById('loader').classList.add('hidden');
-                document.body.style.opacity = '1';
-            }, 1500); 
         });
     </script>
 </body>
