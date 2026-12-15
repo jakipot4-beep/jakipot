@@ -12,17 +12,8 @@
             --text-white: #ffffff; --text-muted: #8b9bb4; --border-light: rgba(255, 255, 255, 0.08);
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
-        
-        html, body { 
-            height: 100%; 
-            height: 100dvh;
-            margin: 0; padding: 0; overflow: hidden; overscroll-behavior: none;
-        }
-
-        body { 
-            background: var(--bg-deep); color: var(--text-white); display: flex; flex-direction: column; 
-            transition: background-color 0.3s;
-        }
+        html, body { height: 100%; height: 100dvh; margin: 0; padding: 0; overflow: hidden; overscroll-behavior: none; }
+        body { background: var(--bg-deep); color: var(--text-white); display: flex; flex-direction: column; transition: background-color 0.3s; }
 
         .top-header { background: var(--bg-card); border-bottom: 1px solid var(--border-light); display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; height: 70px; flex-shrink: 0; }
         .logo-area { font-size: 20px; font-weight: 900; display: flex; align-items: center; gap: 10px; }
@@ -83,44 +74,19 @@
         .img-preview-box img { width: 100%; height: 100%; object-fit: cover; }
         .img-preview-badge { position: absolute; top: 8px; left: 8px; background: rgba(16, 185, 129, 0.9); color: #fff; padding: 3px 8px; border-radius: 6px; font-size: 10px; font-weight: 800; }
 
-        /* ---------- WATCH & EARN — Video Upload ---------- */
-        .video-preview-box {
-            margin-top: 10px; display: none;
-            border-radius: 12px; overflow: hidden;
-            border: 1px solid var(--border-light);
-            background: #000; position: relative; height: 180px;
-        }
+        .video-preview-box { margin-top: 10px; display: none; border-radius: 12px; overflow: hidden; border: 1px solid var(--border-light); background: #000; position: relative; height: 180px; }
         .video-preview-box.show { display: block; }
         .video-preview-box video { width: 100%; height: 100%; object-fit: contain; background: #000; }
-        .video-preview-badge {
-            position: absolute; top: 8px; left: 8px;
-            background: rgba(0, 217, 255, 0.9); color: #000;
-            padding: 3px 8px; border-radius: 6px;
-            font-size: 10px; font-weight: 800; z-index: 2;
-        }
+        .video-preview-badge { position: absolute; top: 8px; left: 8px; background: rgba(0, 217, 255, 0.9); color: #000; padding: 3px 8px; border-radius: 6px; font-size: 10px; font-weight: 800; z-index: 2; }
 
-        .upload-progress {
-            width: 100%; height: 6px;
-            background: var(--bg-elevated); border-radius: 3px;
-            overflow: hidden; margin-top: 8px; display: none;
-        }
+        .upload-progress { width: 100%; height: 6px; background: var(--bg-elevated); border-radius: 3px; overflow: hidden; margin-top: 8px; display: none; }
         .upload-progress.show { display: block; }
-        .upload-progress-bar {
-            height: 100%; background: var(--cyan);
-            width: 0%; transition: width 0.2s ease;
-        }
+        .upload-progress-bar { height: 100%; background: var(--cyan); width: 0%; transition: width 0.2s ease; }
 
-        .file-hint {
-            font-size: 11px; color: var(--text-muted);
-            margin-top: 4px; font-weight: 600;
-        }
+        .file-hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; font-weight: 600; }
         .file-hint.warn { color: var(--gold); }
 
-        /* ============================================================
-           CHAT DESIGN — Responsive Drill-Down Layout
-           ============================================================ */
         .chat-container { display: flex; height: calc(100dvh - 220px); background: var(--bg-card); border-radius: 16px; border: 1px solid var(--border-light); overflow: hidden; position: relative; }
-        
         .chat-sidebar { width: 300px; border-right: 1px solid var(--border-light); overflow-y: auto; background: rgba(0,0,0,0.2); flex-shrink: 0; transition: transform 0.3s ease; }
         .chat-sidebar::-webkit-scrollbar { width: 4px; }
         .chat-sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
@@ -133,7 +99,6 @@
         .chat-avatar-circle { width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; font-weight: 900; font-size: 16px; background: var(--bg-elevated); color: var(--text-white); overflow: hidden; border: 2px solid rgba(255,255,255,0.1); position: relative; }
         .chat-avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
         .chat-avatar-circle.global { background: linear-gradient(135deg, var(--cyan), var(--emerald)); border-color: var(--cyan); box-shadow: 0 0 15px rgba(0, 217, 255, 0.4); font-size: 22px; }
-
         .unread-dot { position: absolute; top: 0; right: 0; width: 12px; height: 12px; background: var(--emerald); border-radius: 50%; border: 2px solid var(--bg-card); box-shadow: 0 0 8px var(--emerald); display: none; }
 
         .chat-preview { flex: 1; min-width: 0; }
@@ -143,10 +108,8 @@
         .chat-time-badge { font-size: 10px; color: var(--text-muted); flex-shrink: 0; align-self: flex-start; margin-top: 3px; }
 
         .chat-main { flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--bg-card); transition: transform 0.3s ease; }
-        
         .chat-header { display: flex; align-items: center; gap: 12px; padding: 15px 20px; background: rgba(0,0,0,0.2); border-bottom: 1px solid var(--border-light); flex-shrink: 0; }
         .mobile-back-btn { display: none; background: transparent; border: none; color: var(--cyan); font-size: 20px; cursor: pointer; padding: 5px 15px 5px 0; font-weight: 900; }
-        
         .chat-header-avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; background: var(--bg-elevated); overflow: hidden; border: 2px solid var(--cyan); }
         .chat-header-avatar img { width: 100%; height: 100%; object-fit: cover; }
         .chat-header-info h3 { font-size: 15px; font-weight: 800; color: var(--text-white); }
@@ -373,7 +336,8 @@
                     <div class="input-group"><label>Duration (Days)</label><input type="number" id="plan-duration" placeholder="10"></div>
                     <div class="input-group"><label>Total Income</label><input type="number" id="plan-total" placeholder="e.g. 1100"></div>
                 </div>
-                <button class="btn btn-approve" style="width: 100%; padding: 16px; font-size: 16px; margin-top: 15px;" onclick="createPlan()">CREATE PLAN</button>
+                <button class="btn btn-approve" id="plan-submit-btn" style="width: 100%; padding: 16px; font-size: 16px; margin-top: 15px;" onclick="createPlan()">CREATE PLAN</button>
+                <button class="btn btn-neutral" id="plan-cancel-edit-btn" style="display: none; width: 100%; padding: 16px; font-size: 16px; margin-top: 10px;" onclick="cancelPlanEdit()">✖ Cancel Edit</button>
             </div>
 
             <div class="page-title" style="margin-top: 30px;">Manage Existing Plans</div>
@@ -423,7 +387,6 @@
             </div>
         </div>
 
-        <!-- 🎬 CREATE INVEST PACKAGE TAB -->
         <div class="tab-panel" id="tab-packages">
             <div class="page-title">Create Invest Package</div>
             <p style="font-size: 13px; color: var(--gold); margin-bottom: 20px; line-height: 1.5;">
@@ -494,7 +457,8 @@
                     </div>
                 </div>
 
-                <button class="btn btn-approve" style="width: 100%; padding: 16px; font-size: 16px; margin-top: 15px;" onclick="createPackage()">CREATE INVEST PACKAGE</button>
+                <button class="btn btn-approve" id="pkg-submit-btn" style="width: 100%; padding: 16px; font-size: 16px; margin-top: 15px;" onclick="createPackage()">CREATE INVEST PACKAGE</button>
+                <button class="btn btn-neutral" id="pkg-cancel-edit-btn" style="display: none; width: 100%; padding: 16px; font-size: 16px; margin-top: 10px;" onclick="cancelPackageEdit()">✖ Cancel Edit</button>
             </div>
 
             <div class="page-title" style="margin-top: 30px;">Existing Packages</div>
@@ -503,7 +467,6 @@
             </div>
         </div>
 
-        <!-- 🎥 MOVIE MIX LIBRARY TAB -->
         <div class="tab-panel" id="tab-mix">
             <div class="page-title">Movie Mix Library</div>
             <p style="font-size: 13px; color: var(--gold); margin-bottom: 20px; line-height: 1.5;">
@@ -555,7 +518,6 @@
                     <textarea id="mix-desc" rows="3" placeholder="Short description..."></textarea>
                 </div>
 
-                <!-- ⭐ NEW: MOVIE ACCESS SETTINGS -->
                 <div style="margin-top: 15px; padding: 15px; border: 1px solid rgba(251, 191, 36, 0.35); border-radius: 12px; background: rgba(251, 191, 36, 0.03);">
                     <h3 style="margin-bottom: 12px; color: var(--gold); font-size: 13px; font-weight: 900; letter-spacing: 0.5px;">🔐 MOVIE ACCESS SETTINGS</h3>
                     
@@ -596,7 +558,6 @@
             </div>
         </div>
 
-        <!-- 🏭 TRENDING MACHINE -->
         <div class="tab-panel" id="tab-machine">
             <div class="page-title">Create Trending Machine</div>
             <div class="form-card">
@@ -625,7 +586,8 @@
                     <div class="input-group"><label>Max Amount</label><input type="number" id="machine-max" placeholder="5000"></div>
                     <div class="input-group"><label>Payout Multiplier</label><input type="number" id="machine-multiplier" placeholder="1.5" step="0.1"></div>
                 </div>
-                <button class="btn btn-approve" style="width: 100%; padding: 16px; font-size: 16px; margin-top: 10px;" onclick="createMachine()">CREATE MACHINE</button>
+                <button class="btn btn-approve" id="machine-submit-btn" style="width: 100%; padding: 16px; font-size: 16px; margin-top: 10px;" onclick="createMachine()">CREATE MACHINE</button>
+                <button class="btn btn-neutral" id="machine-cancel-edit-btn" style="display: none; width: 100%; padding: 16px; font-size: 16px; margin-top: 10px;" onclick="cancelMachineEdit()">✖ Cancel Edit</button>
             </div>
             <div class="page-title" style="margin-top: 30px;">Active Machines</div>
             <div class="list-container" id="machines-list"></div>
@@ -759,7 +721,8 @@
                     </div>
                 </div>
 
-                <button class="btn btn-approve" style="width: 100%; padding: 16px; font-size: 16px; margin-top: 10px;" onclick="createGroup()">CREATE GROUP</button>
+                <button class="btn btn-approve" id="group-submit-btn" style="width: 100%; padding: 16px; font-size: 16px; margin-top: 10px;" onclick="createGroup()">CREATE GROUP</button>
+                <button class="btn btn-neutral" id="group-cancel-edit-btn" style="display: none; width: 100%; padding: 16px; font-size: 16px; margin-top: 10px;" onclick="cancelGroupEdit()">✖ Cancel Edit</button>
             </div>
 
             <div class="page-title" style="margin-top: 30px;">Existing Groups</div>
@@ -900,7 +863,7 @@
         let uploadedAdImageUrl = '';
         let uploadedMachineImageUrl = '';
 
-        // ✅ WATCH & EARN — package + mix upload state
+        // WATCH & EARN — package + mix upload state
         const WATCH_MAX_SECONDS = 240;
         const WATCH_FOLDER_MOVIES = 'jakipot/movies';
         const WATCH_FOLDER_COVERS = 'jakipot/movie-covers';
@@ -912,11 +875,18 @@
         let uploadedMixVideoUrl = '';
         let uploadedMixVideoDuration = 0;
 
-        // ⭐ NEW: Movie access + edit state for Mix tab
+        // Movie access + edit state
         let editingMixMovieId = null;
         let allPackagesCache = [];
         let selectedRequiredPackageIds = new Set();
-        
+
+        // ⭐ NEW: edit state for Plans / Packages / Machines / Groups
+        let editingPlanId = null;
+        let editingPackageId = null;
+        let editingPackageAnchorId = null;
+        let editingMachineId = null;
+        let editingGroupId = null;
+
         const userCache = {};
         let lastChatGroupsSnapshot = null;
 
@@ -943,33 +913,46 @@
             });
         }
 
+        // ============================================================
+        // AUTH — isolated loaders so one failure doesn't break the rest
+        // ============================================================
         onAuthStateChanged(auth, async (user) => {
-            if (!user) { window.location.replace('login.html'); return; }
-            const snap = await getDoc(doc(db, 'users', user.uid));
-            
-            if (snap.exists() && snap.data().role === 'admin') {
-                currentAdmin = user;
-                document.getElementById('admin-name').innerText = snap.data().fullName || 'Admin';
-                initDashboard();
-                loadCrashSequence(); 
-                loadSettings(); 
-                loadMachines();
-                loadUsersCache();
-                loadAdminProfile();
-                loadChallengeSelects();
-                listenToChallenges();
-                loadPlans();
-                loadAds();
-                ensureGlobalChatExists();
-                loadGroups();
-                loadUpdates();
-                loadNotifications();
-                loadPackages();
-                loadPackagesForSelector(); // ⭐ NEW
-                loadMixLibrary();
-            } else {
-                alert("Access Denied. You are not an Admin.");
-                window.location.replace('home.html'); 
+            try {
+                if (!user) { window.location.replace('login.html'); return; }
+                const snap = await getDoc(doc(db, 'users', user.uid));
+
+                if (snap.exists() && snap.data().role === 'admin') {
+                    currentAdmin = user;
+                    document.getElementById('admin-name').innerText = snap.data().fullName || 'Admin';
+
+                    const loaders = [
+                        ['initDashboard', () => initDashboard()],
+                        ['loadCrashSequence', () => loadCrashSequence()],
+                        ['loadSettings', () => loadSettings()],
+                        ['loadMachines', () => loadMachines()],
+                        ['loadUsersCache', () => loadUsersCache()],
+                        ['loadAdminProfile', () => loadAdminProfile()],
+                        ['loadChallengeSelects', () => loadChallengeSelects()],
+                        ['listenToChallenges', () => listenToChallenges()],
+                        ['loadPlans', () => loadPlans()],
+                        ['loadAds', () => loadAds()],
+                        ['ensureGlobalChatExists', () => ensureGlobalChatExists()],
+                        ['loadGroups', () => loadGroups()],
+                        ['loadUpdates', () => loadUpdates()],
+                        ['loadNotifications', () => loadNotifications()],
+                        ['loadPackages', () => loadPackages()],
+                        ['loadPackagesForSelector', () => loadPackagesForSelector()],
+                        ['loadMixLibrary', () => loadMixLibrary()],
+                    ];
+                    loaders.forEach(([name, fn]) => {
+                        try { fn(); } catch (err) { console.error(`Loader "${name}" failed:`, err); }
+                    });
+                } else {
+                    alert("Access Denied. You are not an Admin.");
+                    window.location.replace('home.html');
+                }
+            } catch (err) {
+                console.error("Auth init error:", err);
             }
         });
 
@@ -1117,23 +1100,23 @@
                     return;
                 }
 
-                snap.forEach(doc => {
-                    const d = doc.data();
+                snap.forEach(docSnap => {
+                    const d = docSnap.data();
                     const dateStr = d.createdAt ? new Date(d.createdAt.toMillis()).toLocaleString() : 'Just now';
                     list.innerHTML += `
                         <div class="row-card">
                             <div style="display: flex; align-items: center; gap: 15px; flex: 1; min-width: 0;">
                                 <img src="${d.imageUrl}" style="height: 60px; width: 60px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border-light);">
                                 <div class="row-info">
-                                    <div class="row-title">Ad #${doc.id.slice(-6)}</div>
+                                    <div class="row-title">Ad #${docSnap.id.slice(-6)}</div>
                                     <div class="row-sub">Status: <span style="color: ${d.isActive ? 'var(--emerald)' : 'var(--danger)'}; font-weight: 900;">${d.isActive ? 'ACTIVE' : 'INACTIVE'}</span></div>
                                     ${d.linkUrl ? `<div class="row-sub">Link: <a href="${d.linkUrl}" target="_blank" style="color: var(--cyan);">${d.linkUrl}</a></div>` : ''}
                                     <div class="row-sub">Created: <span>${dateStr}</span></div>
                                 </div>
                             </div>
                             <div class="row-actions">
-                                <button class="btn btn-neutral" onclick="toggleAdStatus('${doc.id}', ${d.isActive})">${d.isActive ? '⏸️ Hide' : '▶️ Show'}</button>
-                                <button class="btn btn-reject" onclick="deleteAd('${doc.id}')">🗑️ Delete</button>
+                                <button class="btn btn-neutral" onclick="toggleAdStatus('${docSnap.id}', ${d.isActive})">${d.isActive ? '⏸️ Hide' : '▶️ Show'}</button>
+                                <button class="btn btn-reject" onclick="deleteAd('${docSnap.id}')">🗑️ Delete</button>
                             </div>
                         </div>
                     `;
@@ -1230,8 +1213,8 @@
                     return;
                 }
 
-                snap.forEach(doc => {
-                    const d = doc.data();
+                snap.forEach(docSnap => {
+                    const d = docSnap.data();
                     const dateStr = d.createdAt ? new Date(d.createdAt.toMillis()).toLocaleString() : 'Just now';
                     const textPreview = d.text.length > 60 ? d.text.substring(0, 60) + '...' : d.text;
 
@@ -1243,7 +1226,7 @@
                                 <div class="row-sub">Likes: <span>${(d.likes || []).length}</span> | Comments: <span>${(d.comments || []).length}</span></div>
                             </div>
                             <div class="row-actions">
-                                <button class="btn btn-reject" onclick="deleteUpdate('${doc.id}')">🗑️ Delete</button>
+                                <button class="btn btn-reject" onclick="deleteUpdate('${docSnap.id}')">🗑️ Delete</button>
                             </div>
                         </div>
                     `;
@@ -1299,8 +1282,8 @@
                     return;
                 }
 
-                snap.forEach(doc => {
-                    const d = doc.data();
+                snap.forEach(docSnap => {
+                    const d = docSnap.data();
                     const dateStr = d.createdAt ? new Date(d.createdAt.toMillis()).toLocaleString() : 'Just now';
 
                     list.innerHTML += `
@@ -1311,7 +1294,7 @@
                                 <div class="row-sub">Posted: <span>${dateStr}</span></div>
                             </div>
                             <div class="row-actions">
-                                <button class="btn btn-reject" onclick="deleteNotification('${doc.id}')">🗑️ Delete</button>
+                                <button class="btn btn-reject" onclick="deleteNotification('${docSnap.id}')">🗑️ Delete</button>
                             </div>
                         </div>
                     `;
@@ -1328,7 +1311,7 @@
         };
 
         // ============================================================
-        // PLAN IMAGE UPLOAD
+        // PLANS — image upload, load, create, edit, cancel, delete
         // ============================================================
         window.uploadPlanImage = async (input) => {
             const file = input.files[0];
@@ -1369,49 +1352,133 @@
         };
 
         function loadPlans() {
-            const q = query(collection(db, 'plans'), orderBy('name', 'asc'));
-            onSnapshot(q, (snap) => {
+            // No orderBy — sort client-side to guarantee old plans without `name` still show
+            onSnapshot(collection(db, 'plans'), (snap) => {
                 const list = document.getElementById('plans-list');
                 list.innerHTML = '';
-                
-                if(snap.empty) {
+
+                if (snap.empty) {
                     list.innerHTML = '<div style="color: var(--text-muted); text-align: center; padding: 20px;">No plans created yet.</div>';
                     return;
                 }
-                
-                snap.forEach(doc => {
-                    const p = doc.data();
+
+                const plans = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                plans.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+
+                plans.forEach(p => {
+                    const imgTag = p.imageUrl
+                        ? `<img src="${p.imageUrl}" style="height: 50px; width: 50px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border-light); margin-right: 12px;">`
+                        : '';
                     list.innerHTML += `
                         <div class="row-card">
-                            <div class="row-info">
-                                <div class="row-title">${p.name}</div>
-                                <div class="row-sub">Invest: <span>${p.investAmount}</span> | Daily: <span>${p.dailyIncome}</span> | Days: <span>${p.durationDays}</span></div>
-                                <div class="row-sub">Total Return: <span>${p.totalIncome}</span></div>
+                            <div style="display: flex; align-items: center; flex: 1; min-width: 0;">
+                                ${imgTag}
+                                <div class="row-info">
+                                    <div class="row-title">${p.name || 'Unnamed Plan'}</div>
+                                    <div class="row-sub">Invest: <span>${p.investAmount ?? 0}</span> | Daily: <span>${p.dailyIncome ?? 0}</span> | Days: <span>${p.durationDays ?? 0}</span></div>
+                                    <div class="row-sub">Total Return: <span>${p.totalIncome ?? 0}</span></div>
+                                </div>
                             </div>
                             <div class="row-actions">
-                                <button class="btn btn-reject" onclick="deletePlan('${doc.id}')">🗑️ Delete</button>
+                                <button class="btn btn-neutral" onclick="editPlan('${p.id}')">✏️ Edit</button>
+                                <button class="btn btn-reject" onclick="deletePlan('${p.id}')">🗑️ Delete</button>
                             </div>
                         </div>
                     `;
                 });
+            }, (err) => {
+                console.error('loadPlans error:', err);
+                const list = document.getElementById('plans-list');
+                if (list) list.innerHTML = `<div style="color: var(--danger); text-align: center; padding: 20px;">Failed to load plans: ${err.message}</div>`;
             });
         }
 
-        window.deletePlan = async (planId) => {
-            if(confirm("Are you sure you want to delete this plan? Users with active investments will still keep their active contract.")) {
-                try {
-                    await deleteDoc(doc(db, 'plans', planId));
-                    alert("Plan deleted successfully.");
-                } catch (e) {
-                    alert("Failed to delete plan: " + e.message);
+        window.editPlan = async (planId) => {
+            try {
+                const snap = await getDoc(doc(db, 'plans', planId));
+                if (!snap.exists()) { alert('Plan not found.'); return; }
+                const p = snap.data();
+
+                editingPlanId = planId;
+                document.getElementById('plan-name').value = p.name || '';
+                document.getElementById('plan-invest').value = p.investAmount ?? '';
+                document.getElementById('plan-daily').value = p.dailyIncome ?? '';
+                document.getElementById('plan-duration').value = p.durationDays ?? '';
+                document.getElementById('plan-total').value = p.totalIncome ?? '';
+                document.getElementById('plan-img').value = p.imageUrl || '';
+
+                if (p.imageUrl) {
+                    document.getElementById('plan-img-preview-tag').src = p.imageUrl;
+                    document.getElementById('plan-img-preview').classList.add('show');
+                    document.getElementById('upload-img-btn').innerText = 'Change Image (optional)';
+                } else {
+                    document.getElementById('plan-img-preview').classList.remove('show');
+                    document.getElementById('upload-img-btn').innerText = '📁 Upload Image';
                 }
-            }
+
+                document.getElementById('plan-submit-btn').innerText = '💾 UPDATE PLAN';
+                document.getElementById('plan-cancel-edit-btn').style.display = 'block';
+
+                document.getElementById('tab-plans').scrollIntoView({ behavior: 'smooth' });
+            } catch (e) { alert('Failed to load plan: ' + e.message); }
         };
 
+        window.cancelPlanEdit = () => {
+            editingPlanId = null;
+            ['plan-name', 'plan-invest', 'plan-daily', 'plan-duration', 'plan-total', 'plan-img'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            document.getElementById('plan-img-preview').classList.remove('show');
+            document.getElementById('plan-img-preview-tag').src = '';
+            document.getElementById('upload-img-btn').innerText = '📁 Upload Image';
+            document.getElementById('plan-submit-btn').innerText = 'CREATE PLAN';
+            document.getElementById('plan-cancel-edit-btn').style.display = 'none';
+        };
+
+        window.createPlan = async () => {
+            const name = document.getElementById('plan-name').value.trim();
+            const img = document.getElementById('plan-img').value;
+            const invest = parseFloat(document.getElementById('plan-invest').value);
+            const daily = parseFloat(document.getElementById('plan-daily').value);
+            const duration = parseInt(document.getElementById('plan-duration').value);
+            const total = parseFloat(document.getElementById('plan-total').value);
+
+            if (!name || !invest || !daily || !duration || !total) { alert("Fill all fields"); return; }
+            if (!img) { alert("Please upload an image"); return; }
+
+            try {
+                const payload = {
+                    name, imageUrl: img, investAmount: invest, dailyIncome: daily,
+                    durationDays: duration, totalIncome: total, isActive: true
+                };
+
+                if (editingPlanId) {
+                    await updateDoc(doc(db, 'plans', editingPlanId), { ...payload, updatedAt: serverTimestamp() });
+                    alert('✅ Plan updated!');
+                    window.cancelPlanEdit();
+                } else {
+                    await addDoc(collection(db, 'plans'), { ...payload, createdAt: serverTimestamp() });
+                    alert("✅ Plan Created!");
+                    window.cancelPlanEdit();
+                }
+            } catch (e) { alert("Failed: " + e.message); }
+        };
+
+        window.deletePlan = async (planId) => {
+            if (!confirm("Are you sure you want to delete this plan? Users with active investments will still keep their active contract.")) return;
+            try {
+                await deleteDoc(doc(db, 'plans', planId));
+                alert("Plan deleted successfully.");
+            } catch (e) { alert("Failed to delete plan: " + e.message); }
+        };
+
+        // ============================================================
+        // USERS CACHE + CHALLENGE SELECTS
+        // ============================================================
         function loadUsersCache() {
             onSnapshot(collection(db, 'users'), (snap) => {
-                snap.forEach(doc => {
-                    userCache[doc.id] = doc.data();
+                snap.forEach(docSnap => {
+                    userCache[docSnap.id] = docSnap.data();
                 });
                 if (lastChatGroupsSnapshot) {
                     renderChatSidebar();
@@ -1420,17 +1487,14 @@
             });
         }
 
-        // ============================================================
-        // CHALLENGE
-        // ============================================================
         function loadChallengeSelects() {
             const cSelect = document.getElementById('challenger-select');
             const oSelect = document.getElementById('opponent-select');
             if (!cSelect || !oSelect) return;
-            
+
             cSelect.innerHTML = '<option value="">Select Player A...</option>';
             oSelect.innerHTML = '<option value="">Select Player B...</option>';
-            
+
             Object.keys(userCache).forEach(uid => {
                 const u = userCache[uid];
                 if (u.role === 'admin') return;
@@ -1445,50 +1509,43 @@
             const game = document.getElementById('challenge-game').value;
             const amount = parseFloat(document.getElementById('challenge-amount').value);
             const fee = parseFloat(document.getElementById('challenge-fee').value) || 4;
-            
+
             if (!cUid || !oUid || !amount || cUid === oUid) { alert("Please select two different players and a valid amount."); return; }
-            
+
             const cName = userCache[cUid]?.fullName || "Player 1";
             const oName = userCache[oUid]?.fullName || "Player 2";
 
             try {
                 await addDoc(collection(db, 'game_challenges'), {
-                    challengerUid: cUid,
-                    challengerName: cName,
-                    opponentUid: oUid,
-                    opponentName: oName,
-                    gameType: game,
-                    betAmount: amount,
-                    systemFee: fee,
-                    status: 'pending',
-                    challengerAccepted: false,
-                    opponentAccepted: false,
-                    winnerUid: '',
-                    createdAt: serverTimestamp()
+                    challengerUid: cUid, challengerName: cName,
+                    opponentUid: oUid, opponentName: oName,
+                    gameType: game, betAmount: amount, systemFee: fee,
+                    status: 'pending', challengerAccepted: false, opponentAccepted: false,
+                    winnerUid: '', createdAt: serverTimestamp()
                 });
                 alert("Challenge created successfully!");
                 document.getElementById('challenge-amount').value = '';
-            } catch(e) { alert("Failed to create challenge: " + e.message); }
+            } catch (e) { alert("Failed to create challenge: " + e.message); }
         };
 
         function listenToChallenges() {
             onSnapshot(collection(db, 'game_challenges'), (snap) => {
                 const list = document.getElementById('challenges-list');
                 list.innerHTML = '';
-                
+
                 if (snap.empty) { list.innerHTML = '<div style="color:var(--text-muted); text-align:center; padding:20px;">No challenges created yet.</div>'; return; }
-                
-                snap.forEach(doc => {
-                    const d = doc.data();
+
+                snap.forEach(docSnap => {
+                    const d = docSnap.data();
                     const cName = d.challengerName || userCache[d.challengerUid]?.fullName || 'Player A';
                     const oName = d.opponentName || userCache[d.opponentUid]?.fullName || 'Player B';
-                    
+
                     let statusBadge = `<span class="badge badge-pending">Pending</span>`;
                     if (d.status === 'completed') statusBadge = `<span class="badge badge-active">Completed</span>`;
                     if (d.status === 'refunded') statusBadge = `<span class="badge badge-blocked">Refunded</span>`;
-                    
+
                     const gameName = d.gameType === 'pool_8ball' ? '🎱 Pro Pool' : d.gameType === 'poker_4card' ? '🃏 4-Card Poker' : (d.gameName || 'Game');
-                    
+
                     list.innerHTML += `
                         <div class="row-card">
                             <div class="row-info">
@@ -1498,7 +1555,7 @@
                             </div>
                             <div class="row-actions">
                                 ${statusBadge}
-                                <button class="btn btn-reject" onclick="deleteChallenge('${doc.id}')">🗑️ Delete</button>
+                                <button class="btn btn-reject" onclick="deleteChallenge('${docSnap.id}')">🗑️ Delete</button>
                             </div>
                         </div>
                     `;
@@ -1518,17 +1575,18 @@
         // DASHBOARD LISTENERS
         // ============================================================
         function initDashboard() {
+            // USERS
             onSnapshot(collection(db, 'users'), async (snap) => {
                 const list = document.getElementById('users-list');
                 list.innerHTML = '';
                 document.getElementById('stat-users').innerText = snap.size;
-                
-                for (const doc of snap.docs) {
-                    const u = doc.data();
+
+                for (const docSnap of snap.docs) {
+                    const u = docSnap.data();
                     const isBlocked = u.status === 'suspended';
-                    
-                    const plansSnap = await getDocs(query(collection(db, 'user_investments'), where('uid', '==', doc.id), where('status', '==', 'active')));
-                    
+
+                    const plansSnap = await getDocs(query(collection(db, 'user_investments'), where('uid', '==', docSnap.id), where('status', '==', 'active')));
+
                     let plansHtml = 'None';
                     if (!plansSnap.empty) {
                         plansHtml = plansSnap.docs.map(p => {
@@ -1551,27 +1609,28 @@
                             </div>
                             <div class="row-actions">
                                 <span class="badge ${isBlocked ? 'badge-blocked' : 'badge-active'}">${isBlocked ? 'Blocked' : 'Active'}</span>
-                                <button class="btn btn-neutral" onclick="openBalanceModal('${doc.id}', ${u.balance || 0})">💰 Adjust</button>
-                                <button class="btn btn-neutral" onclick="regenerateWithdrawPin('${doc.id}', '${u.fullName || 'User'}')">🔑 Regenerate PIN</button>
-                                <button class="btn ${isBlocked ? 'btn-approve' : 'btn-reject'}" onclick="toggleBlock('${doc.id}', '${u.status}')">${isBlocked ? 'Unblock' : 'Block'}</button>
-                                <button class="btn btn-reject" onclick="deleteUser('${doc.id}')">🗑️</button>
+                                <button class="btn btn-neutral" onclick="openBalanceModal('${docSnap.id}', ${u.balance || 0})">💰 Adjust</button>
+                                <button class="btn btn-neutral" onclick="regenerateWithdrawPin('${docSnap.id}', '${(u.fullName || 'User').replace(/'/g, "\\'")}')">🔑 Regenerate PIN</button>
+                                <button class="btn ${isBlocked ? 'btn-approve' : 'btn-reject'}" onclick="toggleBlock('${docSnap.id}', '${u.status}')">${isBlocked ? 'Unblock' : 'Block'}</button>
+                                <button class="btn btn-reject" onclick="deleteUser('${docSnap.id}')">🗑️</button>
                             </div>
                         </div>
                     `;
                 }
             });
 
+            // VIP REQUESTS
             onSnapshot(query(collection(db, 'vip_requests'), where('status', '==', 'pending')), (snap) => {
                 const list = document.getElementById('vip-list');
                 if (!list) return;
                 list.innerHTML = '';
-                
-                if(snap.empty) { list.innerHTML = '<div style="color:var(--text-muted); text-align:center; padding:20px;">No pending VIP requests.</div>'; return; }
-                
-                snap.forEach(doc => {
-                    const d = doc.data();
+
+                if (snap.empty) { list.innerHTML = '<div style="color:var(--text-muted); text-align:center; padding:20px;">No pending VIP requests.</div>'; return; }
+
+                snap.forEach(docSnap => {
+                    const d = docSnap.data();
                     const userName = userCache[d.uid]?.fullName || 'Unknown User';
-                    
+
                     list.innerHTML += `
                         <div class="row-card">
                             <div class="row-info">
@@ -1579,23 +1638,24 @@
                                 <div class="row-sub">Requested: <span style="color:var(--gold)">VIP ${d.vipTier}</span> for K${d.amount}</div>
                             </div>
                             <div class="row-actions">
-                                <button class="btn btn-approve" onclick="approveVipRequest('${doc.id}', '${d.uid}', ${d.amount})">Deduct & Approve</button>
-                                <button class="btn btn-reject" onclick="rejectVipRequest('${doc.id}')">❌</button>
+                                <button class="btn btn-approve" onclick="approveVipRequest('${docSnap.id}', '${d.uid}', ${d.amount})">Deduct & Approve</button>
+                                <button class="btn btn-reject" onclick="rejectVipRequest('${docSnap.id}')">❌</button>
                             </div>
                         </div>
                     `;
                 });
             });
 
+            // KYC (fixed: docSnap instead of doc)
             onSnapshot(query(collection(db, 'kyc_documents'), where('status', '==', 'pending_review')), async (snap) => {
                 const list = document.getElementById('kyc-list');
                 if (!list) return;
                 list.innerHTML = '';
-                
-                if(snap.empty) { list.innerHTML = '<div style="color: var(--text-muted); text-align: center; padding: 20px;">No pending KYC documents.</div>'; return; }
 
-                for (const doc of snap.docs) {
-                    const d = doc.data();
+                if (snap.empty) { list.innerHTML = '<div style="color: var(--text-muted); text-align: center; padding: 20px;">No pending KYC documents.</div>'; return; }
+
+                for (const docSnap of snap.docs) {
+                    const d = docSnap.data();
                     let userName = "Unknown User";
                     try {
                         const uSnap = await getDoc(doc(db, 'users', d.uid));
@@ -1639,6 +1699,7 @@
                 }
             });
 
+            // ACTIVATIONS (fixed: docSnap)
             onSnapshot(query(collection(db, 'deposits'), where('status', '==', 'pending'), where('type', '==', 'activation')), async (snap) => {
                 const list = document.getElementById('activations-list');
                 const dashStat = document.getElementById('stat-activations');
@@ -1646,17 +1707,17 @@
                 list.innerHTML = '';
                 dashStat.innerText = snap.size;
 
-                if(snap.empty) { list.innerHTML = '<div style="color: var(--text-muted); text-align: center; padding: 20px;">No pending activations.</div>'; return; }
+                if (snap.empty) { list.innerHTML = '<div style="color: var(--text-muted); text-align: center; padding: 20px;">No pending activations.</div>'; return; }
 
-                for (const doc of snap.docs) {
-                    const d = doc.data();
+                for (const docSnap of snap.docs) {
+                    const d = docSnap.data();
                     let userName = "Unknown User";
                     try {
                         const uSnap = await getDoc(doc(db, 'users', d.uid));
                         if (uSnap.exists()) userName = uSnap.data().fullName || "No Name";
                     } catch (e) { }
 
-                    let screenshotUrl = d.screenshotUrl || (d.screenshot?.secure_url) || (d.screenshot ? `https://res.cloudinary.com/jakipot/image/upload/${d.screenshot.publicId}.${d.screenshot.format}` : '#');
+                    const screenshotUrl = d.screenshotUrl || (d.screenshot?.secure_url) || (d.screenshot ? `https://res.cloudinary.com/jakipot/image/upload/${d.screenshot.publicId}.${d.screenshot.format}` : '#');
 
                     list.innerHTML += `
                         <div class="row-card" style="align-items: flex-start; flex-direction: column; padding: 20px;">
@@ -1666,8 +1727,8 @@
                                     <div class="row-sub">Paid: <span style="color: var(--emerald);">$${d.amountUSD || 0.25} USD</span></div>
                                 </div>
                                 <div class="row-actions">
-                                    <button class="btn btn-cyan" onclick="generateActivationCode('${doc.id}', '${d.uid}')">🔑 Generate Code</button>
-                                    <button class="btn btn-reject" onclick="rejectDeposit('${doc.id}')">❌ Reject</button>
+                                    <button class="btn btn-cyan" onclick="generateActivationCode('${docSnap.id}', '${d.uid}')">🔑 Generate Code</button>
+                                    <button class="btn btn-reject" onclick="rejectDeposit('${docSnap.id}')">❌ Reject</button>
                                 </div>
                             </div>
                             <div style="width: 100%; margin-top: 15px; background: #060b19; border-radius: 8px; padding: 15px;">
@@ -1680,15 +1741,16 @@
                 }
             });
 
+            // APPROVED USERS AWAITING CODE
             onSnapshot(query(collection(db, 'users'), where('status', '==', 'approved')), (snap) => {
                 const list = document.getElementById('approved-activations-list');
                 if (!list) return;
                 list.innerHTML = '';
-                
+
                 if (snap.empty) { list.innerHTML = '<div style="color: var(--text-muted); text-align: center; padding: 20px;">No users awaiting activation.</div>'; return; }
 
-                snap.forEach(doc => {
-                    const u = doc.data();
+                snap.forEach(docSnap => {
+                    const u = docSnap.data();
                     list.innerHTML += `
                         <div class="row-card">
                             <div class="row-info">
@@ -1697,13 +1759,14 @@
                                 <div class="row-sub">Current Code: <span style="color: var(--gold); font-family: monospace; font-size: 16px;">${u.verificationCode || 'None'}</span></div>
                             </div>
                             <div class="row-actions">
-                                <button class="btn btn-neutral" onclick="regenerateUserCode('${doc.id}')">🔄 Regenerate Code</button>
+                                <button class="btn btn-neutral" onclick="regenerateUserCode('${docSnap.id}')">🔄 Regenerate Code</button>
                             </div>
                         </div>
                     `;
                 });
             });
 
+            // DEPOSITS (fixed: docSnap)
             onSnapshot(query(collection(db, 'deposits'), where('status', '==', 'pending'), where('type', '==', 'deposit')), async (snap) => {
                 const list = document.getElementById('deposits-list');
                 const dashStat = document.getElementById('stat-deposits');
@@ -1711,10 +1774,10 @@
                 list.innerHTML = '';
                 dashStat.innerText = snap.size;
 
-                if(snap.empty) { list.innerHTML = '<div style="color: var(--text-muted); text-align: center; padding: 20px;">No pending deposits.</div>'; return; }
+                if (snap.empty) { list.innerHTML = '<div style="color: var(--text-muted); text-align: center; padding: 20px;">No pending deposits.</div>'; return; }
 
-                for (const doc of snap.docs) {
-                    const d = doc.data();
+                for (const docSnap of snap.docs) {
+                    const d = docSnap.data();
                     let userName = "Unknown User";
                     let userPhone = d.phone || "N/A";
                     try {
@@ -1737,8 +1800,8 @@
                                     <div class="row-sub">Submitted: <span>${timeStr}</span></div>
                                 </div>
                                 <div class="row-actions">
-                                    <button class="btn btn-approve" onclick="approveDeposit('${doc.id}', '${d.uid}', ${d.amount})">✅ Approve</button>
-                                    <button class="btn btn-reject" onclick="rejectDeposit('${doc.id}')">❌ Reject</button>
+                                    <button class="btn btn-approve" onclick="approveDeposit('${docSnap.id}', '${d.uid}', ${d.amount})">✅ Approve</button>
+                                    <button class="btn btn-reject" onclick="rejectDeposit('${docSnap.id}')">❌ Reject</button>
                                 </div>
                             </div>
                             <div style="width: 100%; margin-top: 15px; background: #060b19; border-radius: 8px; padding: 15px;">
@@ -1751,18 +1814,19 @@
                 }
             });
 
+            // WITHDRAWALS
             onSnapshot(query(collection(db, 'withdrawals'), where('status', '==', 'pending')), async (snap) => {
                 const list = document.getElementById('withdrawals-list');
                 list.innerHTML = '';
                 document.getElementById('stat-withdrawals').innerText = snap.size;
-                
-                if(snap.empty) list.innerHTML = '<div style="color: var(--text-muted); text-align: center; padding: 20px;">No pending withdrawals.</div>';
 
-                for (const doc of snap.docs) {
-                    const w = doc.data();
-                    let userName = userCache[w.uid]?.fullName || "Unknown";
+                if (snap.empty) list.innerHTML = '<div style="color: var(--text-muted); text-align: center; padding: 20px;">No pending withdrawals.</div>';
+
+                for (const docSnap of snap.docs) {
+                    const w = docSnap.data();
+                    const userName = userCache[w.uid]?.fullName || "Unknown";
                     const timeStr = w.createdAt ? new Date(w.createdAt.toMillis()).toLocaleString() : 'N/A';
-                    
+
                     list.innerHTML += `
                         <div class="row-card">
                             <div class="row-info">
@@ -1771,14 +1835,15 @@
                                 <div class="row-sub">Amount: <span style="color: var(--danger);">${w.amount}</span> | Time: <span>${timeStr}</span></div>
                             </div>
                             <div class="row-actions">
-                                <button class="btn btn-approve" onclick="approveWithdrawal('${doc.id}')">Mark Paid</button>
-                                <button class="btn btn-reject" onclick="rejectWithdrawal('${doc.id}', '${w.uid}', ${w.amount})">Reject & Refund</button>
+                                <button class="btn btn-approve" onclick="approveWithdrawal('${docSnap.id}')">Mark Paid</button>
+                                <button class="btn btn-reject" onclick="rejectWithdrawal('${docSnap.id}', '${w.uid}', ${w.amount})">Reject & Refund</button>
                             </div>
                         </div>
                     `;
                 }
             });
 
+            // CHAT GROUPS sidebar source
             onSnapshot(collection(db, 'chat_groups'), (snap) => {
                 lastChatGroupsSnapshot = snap;
                 renderChatSidebar();
@@ -1798,44 +1863,38 @@
 
         window.regenerateWithdrawPin = async (uid, userName) => {
             if (!confirm(`Regenerate withdrawal PIN for ${userName}?`)) return;
-            
+
             const newPin = Math.floor(1000 + Math.random() * 9000).toString();
-            
+
             try {
                 await setDoc(doc(db, 'user_secrets', uid), { withdrawPinHash: newPin }, { merge: true });
                 await updateDoc(doc(db, 'users', uid), { withdrawPinPlaintext: newPin });
-                
+
                 const privateChatId = `private_${currentAdmin.uid}_${uid}`;
                 const groupRef = doc(db, 'chat_groups', privateChatId);
                 const groupSnap = await getDoc(groupRef);
-                
+
                 if (!groupSnap.exists()) {
                     await setDoc(groupRef, {
-                        name: userName,
-                        avatarUrl: '',
-                        description: 'Private Support Chat',
-                        createdBy: currentAdmin.uid,
-                        type: 'private',
-                        createdAt: serverTimestamp(),
-                        lastMessage: 'Withdrawal PIN Reset',
+                        name: userName, avatarUrl: '', description: 'Private Support Chat',
+                        createdBy: currentAdmin.uid, type: 'private',
+                        createdAt: serverTimestamp(), lastMessage: 'Withdrawal PIN Reset',
                         lastMessageTime: serverTimestamp()
                     });
                 }
 
                 await addDoc(collection(db, 'chat_messages'), {
-                    groupId: privateChatId,
-                    uid: currentAdmin.uid,
-                    senderName: 'Admin',
+                    groupId: privateChatId, uid: currentAdmin.uid, senderName: 'Admin',
                     messageType: 'text',
                     textContent: `Your withdrawal PIN has been reset by admin. Your new PIN is: ${newPin}. Please keep it safe.`,
                     timestamp: serverTimestamp()
                 });
-                
+
                 await updateDoc(groupRef, {
                     lastMessage: `New PIN: ${newPin}`,
                     lastMessageTime: serverTimestamp()
                 });
-                
+
                 alert(`✅ PIN regenerated successfully: ${newPin}\nUser has been notified via private chat.`);
             } catch (e) {
                 alert("Failed to regenerate PIN: " + e.message);
@@ -1845,14 +1904,14 @@
         window.bulkAdjustBalance = async (sign) => {
             const amount = parseFloat(document.getElementById('bulk-amount').value);
             if (isNaN(amount) || amount <= 0) { alert("Please enter a valid positive amount."); return; }
-            
+
             if (!confirm(`Are you sure you want to ${sign > 0 ? 'ADD' : 'SUBTRACT'} ${amount} to/from ALL users?`)) return;
 
             try {
                 const usersSnap = await getDocs(collection(db, 'users'));
                 const chunks = [];
                 let currentChunk = [];
-                
+
                 usersSnap.forEach(u => {
                     currentChunk.push(u.id);
                     if (currentChunk.length === 400) {
@@ -1868,14 +1927,11 @@
                         const walletRef = doc(db, 'wallets', uid);
                         const txRef = doc(collection(db, 'transactions'));
                         const adjustAmount = amount * sign;
-                        
+
                         batch.update(walletRef, { balance: increment(adjustAmount), lastTxId: txRef.id });
-                        batch.set(txRef, { 
-                            uid: uid, 
-                            type: 'admin_bulk_adjustment', 
-                            amount: adjustAmount, 
-                            status: 'completed', 
-                            createdAt: serverTimestamp() 
+                        batch.set(txRef, {
+                            uid: uid, type: 'admin_bulk_adjustment', amount: adjustAmount,
+                            status: 'completed', createdAt: serverTimestamp()
                         });
                     });
                     await batch.commit();
@@ -1909,13 +1965,13 @@
             `;
 
             const chats = [];
-            lastChatGroupsSnapshot.forEach(doc => {
-                const data = doc.data();
-                if (doc.id === 'global_chat') return;
+            lastChatGroupsSnapshot.forEach(docSnap => {
+                const data = docSnap.data();
+                if (docSnap.id === 'global_chat') return;
                 const lastTime = data.lastMessageTime?.toMillis() || data.createdAt?.toMillis() || 0;
-                chats.push({ id: doc.id, ...data, _lastTimeMs: lastTime });
+                chats.push({ id: docSnap.id, ...data, _lastTimeMs: lastTime });
             });
-            
+
             chats.sort((a, b) => b._lastTimeMs - a._lastTimeMs);
 
             if (chats.length === 0) {
@@ -1937,7 +1993,7 @@
                 const lastMsg = chat.lastMessage || 'No messages yet';
                 const timeStr = chat._lastTimeMs > 0 ? new Date(chat._lastTimeMs).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
                 const avatarHtml = userAvatar ? `<img src="${userAvatar}" alt="${initial}" onerror="this.style.display='none'; this.parentElement.innerText='${initial}';">` : initial;
-                
+
                 const dotHtml = unreadChats[chat.id] ? '<div class="unread-dot" style="display:block;"></div>' : '';
 
                 const safeName = userName.replace(/'/g, "\\'");
@@ -1957,7 +2013,7 @@
         }
 
         // ============================================================
-        // GROUPS TAB
+        // GROUPS — full CRUD with edit
         // ============================================================
         async function ensureGlobalChatExists() {
             try {
@@ -1965,11 +2021,9 @@
                 const snap = await getDoc(ref);
                 if (!snap.exists()) {
                     await setDoc(ref, {
-                        name: 'Global Community',
-                        avatarUrl: '',
+                        name: 'Global Community', avatarUrl: '',
                         description: 'Official chat room for everyone',
-                        createdBy: currentAdmin.uid,
-                        type: 'community',
+                        createdBy: currentAdmin.uid, type: 'community',
                         createdAt: serverTimestamp()
                     });
                 }
@@ -2022,37 +2076,95 @@
             if (name.length > 100) { alert("Name too long (max 100 chars)."); return; }
 
             try {
-                const groupRef = await addDoc(collection(db, 'chat_groups'), {
-                    name: name,
-                    description: description,
-                    avatarUrl: uploadedGroupImageUrl || '',
-                    createdBy: currentAdmin.uid,
-                    type: 'custom',
-                    createdAt: serverTimestamp()
-                });
+                if (editingGroupId) {
+                    const updateData = { name, description };
+                    if (uploadedGroupImageUrl) updateData.avatarUrl = uploadedGroupImageUrl;
 
-                if (welcomeMsg) {
-                    await addDoc(collection(db, 'chat_messages'), {
-                        groupId: groupRef.id,
-                        uid: currentAdmin.uid,
-                        senderName: 'Admin',
-                        messageType: 'text',
-                        textContent: welcomeMsg,
-                        timestamp: serverTimestamp()
+                    await updateDoc(doc(db, 'chat_groups', editingGroupId), updateData);
+
+                    if (welcomeMsg) {
+                        await addDoc(collection(db, 'chat_messages'), {
+                            groupId: editingGroupId, uid: currentAdmin.uid, senderName: 'Admin',
+                            messageType: 'text', textContent: welcomeMsg, timestamp: serverTimestamp()
+                        });
+                        await updateDoc(doc(db, 'chat_groups', editingGroupId), {
+                            lastMessage: welcomeMsg, lastMessageTime: serverTimestamp()
+                        });
+                    }
+
+                    alert('✅ Group updated!');
+                    window.cancelGroupEdit();
+                } else {
+                    const groupRef = await addDoc(collection(db, 'chat_groups'), {
+                        name, description,
+                        avatarUrl: uploadedGroupImageUrl || '',
+                        createdBy: currentAdmin.uid, type: 'custom',
+                        createdAt: serverTimestamp()
                     });
+
+                    if (welcomeMsg) {
+                        await addDoc(collection(db, 'chat_messages'), {
+                            groupId: groupRef.id, uid: currentAdmin.uid, senderName: 'Admin',
+                            messageType: 'text', textContent: welcomeMsg, timestamp: serverTimestamp()
+                        });
+                    }
+
+                    await updateDoc(groupRef, {
+                        lastMessage: welcomeMsg || 'Group created',
+                        lastMessageTime: serverTimestamp()
+                    });
+
+                    alert(`✅ Group "${name}" created!`);
+                    resetGroupForm();
                 }
-
-                await updateDoc(groupRef, {
-                    lastMessage: welcomeMsg || 'Group created',
-                    lastMessageTime: serverTimestamp()
-                });
-
-                alert(`✅ Group "${name}" created!`);
-                resetGroupForm();
             } catch (e) {
                 console.error(e);
-                alert("Failed to create group: " + e.message);
+                alert("Failed to save group: " + e.message);
             }
+        };
+
+        window.editGroup = async (groupId) => {
+            try {
+                const snap = await getDoc(doc(db, 'chat_groups', groupId));
+                if (!snap.exists()) { alert('Group not found.'); return; }
+                const g = snap.data();
+
+                editingGroupId = groupId;
+                document.getElementById('group-name').value = g.name || '';
+                document.getElementById('group-desc').value = g.description || '';
+                document.getElementById('group-welcome').value = '';
+                document.getElementById('group-welcome').placeholder = 'Leave blank to keep existing welcome message';
+
+                if (g.avatarUrl) {
+                    uploadedGroupImageUrl = g.avatarUrl;
+                    document.getElementById('group-img-preview-tag').src = g.avatarUrl;
+                    document.getElementById('group-img-preview').classList.add('show');
+                    document.getElementById('group-img-btn').innerText = 'Change Image (optional)';
+                } else {
+                    uploadedGroupImageUrl = '';
+                    document.getElementById('group-img-preview').classList.remove('show');
+                    document.getElementById('group-img-btn').innerText = '📁 Upload Image';
+                }
+
+                document.getElementById('group-submit-btn').innerText = '💾 UPDATE GROUP';
+                document.getElementById('group-cancel-edit-btn').style.display = 'block';
+
+                document.getElementById('tab-groups').scrollIntoView({ behavior: 'smooth' });
+            } catch (e) { alert('Failed to load group: ' + e.message); }
+        };
+
+        window.cancelGroupEdit = () => {
+            editingGroupId = null;
+            document.getElementById('group-name').value = '';
+            document.getElementById('group-desc').value = '';
+            document.getElementById('group-welcome').value = '';
+            document.getElementById('group-welcome').placeholder = "Welcome everyone! This is where we'll share updates...";
+            document.getElementById('group-img-preview').classList.remove('show');
+            document.getElementById('group-img-preview-tag').src = '';
+            document.getElementById('group-img-btn').innerText = '📁 Upload Image';
+            uploadedGroupImageUrl = '';
+            document.getElementById('group-submit-btn').innerText = 'CREATE GROUP';
+            document.getElementById('group-cancel-edit-btn').style.display = 'none';
         };
 
         function resetGroupForm() {
@@ -2132,6 +2244,7 @@
                             </div>
                             <div class="row-actions">
                                 <button class="btn btn-neutral" onclick="openChat('${g.id}', '${safeName}', '${safeAvatar}')">💬 Open</button>
+                                ${!isGlobal ? `<button class="btn btn-neutral" onclick="editGroup('${g.id}')">✏️ Edit</button>` : ''}
                                 ${!isGlobal ? `<button class="btn btn-reject" onclick="deleteGroup('${g.id}')">🗑️ Delete</button>` : ''}
                             </div>
                         </div>
@@ -2148,7 +2261,7 @@
             document.querySelectorAll('.nav-tab').forEach(m => m.classList.remove('active'));
             document.getElementById(`tab-${tabId}`).classList.add('active');
             element.classList.add('active');
-            
+
             if (tabId !== 'chat' && window.innerWidth <= 768) {
                 closeChatMobile();
             }
@@ -2167,20 +2280,19 @@
 
                 batch.update(walletRef, { balance: increment(-amount), lastTxId: txRef.id });
                 batch.set(txRef, { uid: uid, type: 'vip_purchase', amount: -amount, status: 'completed', createdAt: serverTimestamp() });
-                
+
                 const reqSnap = await getDoc(reqRef);
                 const vipTier = reqSnap.data().vipTier;
                 batch.update(userRef, { vipLevel: vipTier });
-
                 batch.update(reqRef, { status: 'approved' });
-                
+
                 await batch.commit();
                 alert("VIP Approved and funds deducted.");
             } catch (e) { alert("Failed: " + e.message); }
         };
 
         window.rejectVipRequest = async (requestId) => {
-            if(confirm("Reject this VIP request?")) {
+            if (confirm("Reject this VIP request?")) {
                 await updateDoc(doc(db, 'vip_requests', requestId), { status: 'rejected' });
             }
         };
@@ -2215,7 +2327,7 @@
         };
 
         window.rejectDeposit = async (depositId) => {
-            if(!confirm("Reject this request?")) return;
+            if (!confirm("Reject this request?")) return;
             try {
                 await updateDoc(doc(db, 'deposits', depositId), { status: 'rejected' });
                 alert("Rejected.");
@@ -2223,7 +2335,7 @@
         };
 
         window.deleteUser = async (uid) => {
-            if(!confirm("WARNING: Delete this user completely?")) return;
+            if (!confirm("WARNING: Delete this user completely?")) return;
             try {
                 await deleteDoc(doc(db, 'users', uid));
                 await deleteDoc(doc(db, 'wallets', uid));
@@ -2245,7 +2357,7 @@
         };
 
         window.rejectKyc = async (uid) => {
-            if(!confirm("Reject this KYC?")) return;
+            if (!confirm("Reject this KYC?")) return;
             try {
                 await updateDoc(doc(db, 'kyc_documents', uid), { status: 'rejected' });
                 await updateDoc(doc(db, 'users', uid), { kycStatus: 'rejected' });
@@ -2293,20 +2405,19 @@
                         const referredByCode = userSnap.data().referredBy;
                         const q = query(collection(db, 'users'), where('myReferralCode', '==', referredByCode), limit(1));
                         const referrerSnap = await getDocs(q);
-                        
+
                         if (!referrerSnap.empty) {
                             const referrerUid = referrerSnap.docs[0].id;
                             const refQuery = query(collection(db, 'referrals'), where('referredUid', '==', uid));
                             const existingRef = await getDocs(refQuery);
-                            
+
                             if (existingRef.empty) {
                                 const refDocRef = doc(collection(db, 'referrals'));
                                 batch.set(refDocRef, {
                                     referrerUid: referrerUid,
                                     referredUid: uid,
                                     referredName: userSnap.data().fullName || 'User',
-                                    bonusAmount: 20,
-                                    status: 'completed',
+                                    bonusAmount: 20, status: 'completed',
                                     createdAt: serverTimestamp()
                                 });
                             }
@@ -2315,9 +2426,9 @@
                 }
                 await batch.commit();
                 alert("Deposit Approved!");
-            } catch (e) { 
-                console.error(e); 
-                alert("Failed."); 
+            } catch (e) {
+                console.error(e);
+                alert("Failed.");
             }
         };
 
@@ -2340,39 +2451,7 @@
         };
 
         // ============================================================
-        // PLAN CREATION
-        // ============================================================
-        window.createPlan = async () => {
-            const name = document.getElementById('plan-name').value.trim();
-            const img = document.getElementById('plan-img').value;
-            const invest = parseFloat(document.getElementById('plan-invest').value);
-            const daily = parseFloat(document.getElementById('plan-daily').value);
-            const duration = parseInt(document.getElementById('plan-duration').value);
-            const total = parseFloat(document.getElementById('plan-total').value);
-            
-            if (!name || !invest || !daily || !duration || !total) { alert("Fill all fields"); return; }
-            if (!img) { alert("Please upload an image"); return; }
-            
-            try {
-                await addDoc(collection(db, 'plans'), { 
-                    name, imageUrl: img, investAmount: invest, dailyIncome: daily,
-                    durationDays: duration, totalIncome: total, isActive: true,
-                    createdAt: serverTimestamp()
-                });
-                alert("Plan Created!");
-                document.getElementById('plan-name').value = ''; 
-                document.getElementById('plan-img').value = ''; 
-                document.getElementById('plan-invest').value = ''; 
-                document.getElementById('plan-daily').value = ''; 
-                document.getElementById('plan-duration').value = '';
-                document.getElementById('plan-total').value = '';
-                document.getElementById('plan-img-preview').classList.remove('show');
-                document.getElementById('upload-img-btn').innerText = "📁 Upload Image";
-            } catch (e) { alert("Failed: " + e.message); }
-        };
-
-        // ============================================================
-        // MACHINES
+        // MACHINES — with edit + cancel
         // ============================================================
         window.uploadMachineImage = async (input) => {
             const file = input.files[0];
@@ -2413,13 +2492,15 @@
         };
 
         function loadMachines() {
-            const q = query(collection(db, 'trending_machines'), orderBy('createdAt', 'desc'));
-            onSnapshot(q, (snap) => {
+            onSnapshot(collection(db, 'trending_machines'), (snap) => {
                 const list = document.getElementById('machines-list');
                 list.innerHTML = '';
-                if(snap.empty) { list.innerHTML = '<div style="color: var(--text-muted); text-align: center; padding: 20px;">No machines created yet.</div>'; return; }
-                snap.forEach(doc => {
-                    const m = doc.data();
+                if (snap.empty) { list.innerHTML = '<div style="color: var(--text-muted); text-align: center; padding: 20px;">No machines created yet.</div>'; return; }
+
+                const machines = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                machines.sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+
+                machines.forEach(m => {
                     list.innerHTML += `
                         <div class="row-card">
                             <div style="display: flex; align-items: center; gap: 15px; flex: 1; min-width: 0;">
@@ -2430,12 +2511,69 @@
                                     <div class="row-sub">Min: <span>${m.minAmount}</span> | Max: <span>${m.maxAmount}</span> | Mult: <span>${m.payoutMultiplier}x</span></div>
                                 </div>
                             </div>
-                            <div class="row-actions"><button class="btn btn-reject" onclick="deleteMachine('${doc.id}')">Delete</button></div>
+                            <div class="row-actions">
+                                <button class="btn btn-neutral" onclick="editMachine('${m.id}')">✏️ Edit</button>
+                                <button class="btn btn-reject" onclick="deleteMachine('${m.id}')">🗑️ Delete</button>
+                            </div>
                         </div>
                     `;
                 });
+            }, (err) => {
+                console.error('loadMachines error:', err);
+                const list = document.getElementById('machines-list');
+                if (list) list.innerHTML = `<div style="color: var(--danger); text-align: center; padding: 20px;">Failed to load machines: ${err.message}</div>`;
             });
         }
+
+        window.editMachine = async (machineId) => {
+            try {
+                const snap = await getDoc(doc(db, 'trending_machines', machineId));
+                if (!snap.exists()) { alert('Machine not found.'); return; }
+                const m = snap.data();
+
+                editingMachineId = machineId;
+                document.getElementById('machine-country-name').value = m.countryName || '';
+                document.getElementById('machine-country-code').value = m.countryCode || '';
+                document.getElementById('machine-seller').value = m.sellerName || '';
+                document.getElementById('machine-duration').value = m.durationDays ?? '';
+                document.getElementById('machine-min').value = m.minAmount ?? '';
+                document.getElementById('machine-max').value = m.maxAmount ?? '';
+                document.getElementById('machine-multiplier').value = m.payoutMultiplier ?? '';
+
+                if (m.imageUrl) {
+                    uploadedMachineImageUrl = m.imageUrl;
+                    document.getElementById('machine-img-preview-tag').src = m.imageUrl;
+                    document.getElementById('machine-img-preview').classList.add('show');
+                    document.getElementById('upload-machine-btn').innerText = 'Change Image (optional)';
+                } else {
+                    uploadedMachineImageUrl = '';
+                    document.getElementById('machine-img-preview').classList.remove('show');
+                    document.getElementById('upload-machine-btn').innerText = '📁 Upload Image';
+                }
+
+                document.getElementById('machine-submit-btn').innerText = '💾 UPDATE MACHINE';
+                document.getElementById('machine-cancel-edit-btn').style.display = 'block';
+
+                document.getElementById('tab-machine').scrollIntoView({ behavior: 'smooth' });
+            } catch (e) { alert('Failed to load machine: ' + e.message); }
+        };
+
+        window.cancelMachineEdit = () => {
+            editingMachineId = null;
+            document.getElementById('machine-country-name').value = '';
+            document.getElementById('machine-country-code').value = '';
+            document.getElementById('machine-seller').value = '';
+            document.getElementById('machine-duration').value = '';
+            document.getElementById('machine-min').value = '';
+            document.getElementById('machine-max').value = '';
+            document.getElementById('machine-multiplier').value = '';
+            document.getElementById('machine-img-preview').classList.remove('show');
+            document.getElementById('machine-img-preview-tag').src = '';
+            document.getElementById('upload-machine-btn').innerText = '📁 Upload Image';
+            uploadedMachineImageUrl = '';
+            document.getElementById('machine-submit-btn').innerText = 'CREATE MACHINE';
+            document.getElementById('machine-cancel-edit-btn').style.display = 'none';
+        };
 
         window.createMachine = async () => {
             const countryName = document.getElementById('machine-country-name').value.trim();
@@ -2445,37 +2583,34 @@
             const min = parseFloat(document.getElementById('machine-min').value);
             const max = parseFloat(document.getElementById('machine-max').value);
             const multiplier = parseFloat(document.getElementById('machine-multiplier').value);
-            
+
             if (!countryName || !countryCode || !sellerName || !duration || !min || !max || !multiplier) { alert("Please fill all fields."); return; }
-            
-            await addDoc(collection(db, 'trending_machines'), { 
-                countryName, 
-                countryCode, 
-                sellerName, 
-                imageUrl: uploadedMachineImageUrl || null,
-                durationDays: duration, 
-                minAmount: min, 
-                maxAmount: max, 
-                payoutMultiplier: multiplier, 
-                isActive: true, 
-                createdAt: serverTimestamp() 
-            });
-            alert("Trending Machine Created!");
-            document.getElementById('machine-country-name').value = ''; 
-            document.getElementById('machine-country-code').value = ''; 
-            document.getElementById('machine-seller').value = '';
-            document.getElementById('machine-duration').value = ''; 
-            document.getElementById('machine-min').value = ''; 
-            document.getElementById('machine-max').value = ''; 
-            document.getElementById('machine-multiplier').value = '';
-            document.getElementById('machine-img-preview').classList.remove('show');
-            document.getElementById('machine-img-preview-tag').src = '';
-            document.getElementById('upload-machine-btn').innerText = '📁 Upload Image';
-            uploadedMachineImageUrl = '';
+
+            try {
+                const payload = {
+                    countryName, countryCode, sellerName,
+                    imageUrl: uploadedMachineImageUrl || null,
+                    durationDays: duration, minAmount: min, maxAmount: max,
+                    payoutMultiplier: multiplier, isActive: true
+                };
+
+                if (editingMachineId) {
+                    await updateDoc(doc(db, 'trending_machines', editingMachineId), { ...payload, updatedAt: serverTimestamp() });
+                    alert('✅ Machine updated!');
+                    window.cancelMachineEdit();
+                } else {
+                    await addDoc(collection(db, 'trending_machines'), { ...payload, createdAt: serverTimestamp() });
+                    alert("Trending Machine Created!");
+                    window.cancelMachineEdit();
+                }
+            } catch (e) { alert("Failed: " + e.message); }
         };
 
         window.deleteMachine = async (id) => {
-            if(confirm("Delete this machine?")) { await deleteDoc(doc(db, 'trending_machines', id)); alert("Machine Deleted."); }
+            if (confirm("Delete this machine?")) {
+                await deleteDoc(doc(db, 'trending_machines', id));
+                alert("Machine Deleted.");
+            }
         };
 
         // ============================================================
@@ -2486,7 +2621,7 @@
             grid.innerHTML = '';
             const docSnap = await getDoc(doc(db, 'settings', 'crash_sequence'));
             crashSequence = docSnap.exists() ? docSnap.data().rounds : [];
-            if (crashSequence.length < 20) crashSequence = Array(20).fill(2.00); 
+            if (crashSequence.length < 20) crashSequence = Array(20).fill(2.00);
 
             for (let i = 0; i < 20; i++) {
                 grid.innerHTML += `
@@ -2513,15 +2648,11 @@
                 const val = parseFloat(document.getElementById(`crash-input-${i}`).value);
                 sequence.push(isNaN(val) || val < 1.01 ? 1.01 : val);
             }
-            await setDoc(doc(db, 'settings', 'crash_sequence'), { 
-                rounds: sequence, 
-                updatedAt: serverTimestamp() 
+            await setDoc(doc(db, 'settings', 'crash_sequence'), {
+                rounds: sequence, updatedAt: serverTimestamp()
             });
-            await setDoc(doc(db, 'settings', 'game_counter'), { 
-                index: 0, 
-                loop: 0, 
-                shuffledRounds: sequence,
-                updatedAt: serverTimestamp() 
+            await setDoc(doc(db, 'settings', 'game_counter'), {
+                index: 0, loop: 0, shuffledRounds: sequence, updatedAt: serverTimestamp()
             });
             await loadCrashSequence();
             alert("✅ Sequence Saved!\n\nEngine restarted from Round 1.\n🔀 The sequence will auto-shuffle after every 20 rounds so players cannot memorize it.");
@@ -2538,7 +2669,7 @@
             document.getElementById('engine-toggle-btn').className = "btn btn-reject";
             document.getElementById('engine-toggle-btn').style.cssText = "width: 100%; padding: 16px; font-size: 16px; margin-top: 15px;";
             await loadCrashSequence();
-            
+
             try {
                 const counterSnap = await getDoc(doc(db, 'settings', 'game_counter'));
                 if (counterSnap.exists()) {
@@ -2556,7 +2687,7 @@
                 currentRoundIndex = 0;
                 currentLoopIndex = 0;
             }
-            
+
             runRound();
         }
 
@@ -2581,10 +2712,8 @@
                 currentLoopIndex++;
                 try {
                     await setDoc(doc(db, 'settings', 'game_counter'), {
-                        index: 0,
-                        loop: currentLoopIndex,
-                        shuffledRounds: shuffled,
-                        updatedAt: serverTimestamp()
+                        index: 0, loop: currentLoopIndex,
+                        shuffledRounds: shuffled, updatedAt: serverTimestamp()
                     });
                 } catch (e) { console.warn('Shuffle save failed:', e); }
                 document.getElementById('engine-state-display').innerText = `🔀 Sequence shuffled! (Loop ${currentLoopIndex + 1})`;
@@ -2602,13 +2731,13 @@
                 const token = await currentAdmin.getIdToken();
                 const response = await fetch('https://jakipot.vercel.app/api/crash', {
                     method: 'POST',
-                    headers: { 
-                        'Content-Type': 'application/json', 
-                        'Authorization': `Bearer ${token}` 
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
                     },
-                    body: JSON.stringify({ 
+                    body: JSON.stringify({
                         action: 'admin_create_round',
-                        crashPoint: currentCrashPoint 
+                        crashPoint: currentCrashPoint
                     })
                 });
 
@@ -2620,10 +2749,8 @@
 
                 try {
                     await setDoc(doc(db, 'settings', 'game_counter'), {
-                        index: currentRoundIndex + 1,
-                        loop: currentLoopIndex,
-                        shuffledRounds: crashSequence,
-                        updatedAt: serverTimestamp()
+                        index: currentRoundIndex + 1, loop: currentLoopIndex,
+                        shuffledRounds: crashSequence, updatedAt: serverTimestamp()
                     });
                 } catch (e) { console.warn('Counter save failed:', e); }
 
@@ -2632,11 +2759,11 @@
 
                 try {
                     await updateDoc(doc(db, 'live_trends', currentRoundId), { status: 'running' });
-                } catch(e) { console.warn("Could not update status to running:", e); }
+                } catch (e) { console.warn("Could not update status to running:", e); }
 
                 document.getElementById('engine-state-display').innerText = "Plane is flying!";
                 document.getElementById('engine-state-display').style.color = "var(--emerald)";
-                
+
                 liveMultiplier = 1.00;
                 let msSinceStart = 0;
 
@@ -2644,29 +2771,29 @@
                     engineInterval = setInterval(async () => {
                         if (!engineRunning) { clearInterval(engineInterval); resolve(); return; }
                         msSinceStart += 100;
-                        liveMultiplier = 1.00 + Math.pow(msSinceStart / 1000, 1.5) * 0.1; 
+                        liveMultiplier = 1.00 + Math.pow(msSinceStart / 1000, 1.5) * 0.1;
                         document.getElementById('engine-multiplier-display').innerText = liveMultiplier.toFixed(2) + "x";
 
                         if (liveMultiplier >= currentCrashPoint) {
                             clearInterval(engineInterval);
                             document.getElementById('engine-multiplier-display').style.color = "var(--danger)";
                             document.getElementById('engine-multiplier-display').innerText = currentCrashPoint.toFixed(2) + "x CRASHED";
-                            
+
                             try {
                                 await fetch('https://jakipot.vercel.app/api/crash', {
                                     method: 'POST',
-                                    headers: { 
-                                        'Content-Type': 'application/json', 
-                                        'Authorization': `Bearer ${await currentAdmin.getIdToken()}` 
+                                    headers: {
+                                        'Content-Type': 'application/json',
+                                        'Authorization': `Bearer ${await currentAdmin.getIdToken()}`
                                     },
-                                    body: JSON.stringify({ 
+                                    body: JSON.stringify({
                                         action: 'admin_crash_round',
                                         roundId: currentRoundId,
                                         crashPoint: currentCrashPoint
                                     })
                                 });
-                            } catch(err) { console.warn('Crash update failed:', err); }
-                            
+                            } catch (err) { console.warn('Crash update failed:', err); }
+
                             document.getElementById('engine-state-display').innerText = "Crashed! Waiting for next round...";
                             engineTimeout = setTimeout(() => { currentRoundIndex++; runRound(); }, 5000);
                             resolve();
@@ -2736,12 +2863,12 @@
 
             document.querySelectorAll('.chat-user-item').forEach(el => el.classList.remove('active'));
             const activeItem = document.getElementById(`chat-item-${chatId}`);
-            if(activeItem) activeItem.classList.add('active');
+            if (activeItem) activeItem.classList.add('active');
 
             const header = document.getElementById('chat-header');
             header.style.display = 'flex';
             document.getElementById('chat-header-name').innerText = chatId === 'global_chat' ? '🌍 ' + userName : userName;
-            
+
             const headerAvatar = document.getElementById('chat-header-avatar');
             if (chatId === 'global_chat') {
                 headerAvatar.innerText = '🌍';
@@ -2756,23 +2883,23 @@
 
             document.getElementById('chat-input-area').style.display = 'flex';
             document.getElementById('chat-history').innerHTML = `<p style="text-align: center; color: var(--text-muted); margin-top: 20px;">Loading messages...</p>`;
-            
+
             if (unsubscribeChat) unsubscribeChat();
 
             const q = query(collection(db, 'chat_messages'), where('groupId', '==', chatId), limit(200));
-            
+
             unsubscribeChat = onSnapshot(q, (snap) => {
                 const history = document.getElementById('chat-history');
                 history.innerHTML = '';
-                
+
                 if (snap.empty) {
                     history.innerHTML = `<div style="text-align: center; margin-top: 50px; color: var(--text-muted);"><div style="font-size: 40px; margin-bottom: 10px;">👋</div><div style="font-weight: 700;">No messages yet</div><div style="font-size: 12px; margin-top: 5px;">Send a message to start the conversation</div></div>`;
                     return;
                 }
 
                 const msgs = [];
-                snap.forEach(doc => {
-                    const m = doc.data();
+                snap.forEach(d => {
+                    const m = d.data();
                     const time = m.timestamp?.toMillis?.() || m.createdAt?.toMillis?.() || 0;
                     msgs.push({ ...m, _time: time });
                 });
@@ -2830,7 +2957,7 @@
                         const data = change.doc.data();
                         const id = change.doc.id;
                         const lastTime = data.lastMessageTime?.toMillis?.() || 0;
-                        
+
                         if (currentChatId !== id && lastTime > 0) {
                             unreadChats[id] = true;
                             localStorage.setItem('mychat_admin_unread', JSON.stringify(unreadChats));
@@ -2848,17 +2975,13 @@
             const input = document.getElementById('chat-input');
             const text = input.value.trim();
             if (!text || !currentChatId) return;
-            
+
             input.value = '';
 
             try {
                 await addDoc(collection(db, 'chat_messages'), {
-                    groupId: currentChatId,
-                    uid: currentAdmin.uid,
-                    senderName: 'Admin',
-                    messageType: 'text',
-                    textContent: text,
-                    timestamp: serverTimestamp()
+                    groupId: currentChatId, uid: currentAdmin.uid, senderName: 'Admin',
+                    messageType: 'text', textContent: text, timestamp: serverTimestamp()
                 });
 
                 const groupRef = doc(db, 'chat_groups', currentChatId);
@@ -2866,19 +2989,15 @@
 
                 if (!groupSnap.exists()) {
                     await setDoc(groupRef, {
-                        name: currentChatName,
-                        avatarUrl: currentChatAvatar,
-                        description: '',
+                        name: currentChatName, avatarUrl: currentChatAvatar, description: '',
                         createdBy: currentAdmin.uid,
                         type: currentChatId.startsWith('private_') ? 'private' : 'custom',
                         createdAt: serverTimestamp(),
-                        lastMessage: 'Admin: ' + text,
-                        lastMessageTime: serverTimestamp()
+                        lastMessage: 'Admin: ' + text, lastMessageTime: serverTimestamp()
                     });
                 } else {
                     await updateDoc(groupRef, {
-                        lastMessage: 'Admin: ' + text,
-                        lastMessageTime: serverTimestamp()
+                        lastMessage: 'Admin: ' + text, lastMessageTime: serverTimestamp()
                     });
                 }
             } catch (e) {
@@ -2904,32 +3023,22 @@
                 if (!data.secure_url) throw new Error('Upload failed');
 
                 await addDoc(collection(db, 'chat_messages'), {
-                    groupId: currentChatId,
-                    uid: currentAdmin.uid,
-                    senderName: 'Admin',
-                    messageType: 'image',
-                    imageUrl: data.secure_url,
-                    timestamp: serverTimestamp()
+                    groupId: currentChatId, uid: currentAdmin.uid, senderName: 'Admin',
+                    messageType: 'image', imageUrl: data.secure_url, timestamp: serverTimestamp()
                 });
 
                 const groupRef = doc(db, 'chat_groups', currentChatId);
                 const groupSnap = await getDoc(groupRef);
                 if (!groupSnap.exists()) {
                     await setDoc(groupRef, {
-                        name: currentChatName,
-                        avatarUrl: currentChatAvatar,
-                        description: '',
+                        name: currentChatName, avatarUrl: currentChatAvatar, description: '',
                         createdBy: currentAdmin.uid,
                         type: currentChatId.startsWith('private_') ? 'private' : 'custom',
                         createdAt: serverTimestamp(),
-                        lastMessage: '📷 Image',
-                        lastMessageTime: serverTimestamp()
+                        lastMessage: '📷 Image', lastMessageTime: serverTimestamp()
                     });
                 } else {
-                    await updateDoc(groupRef, {
-                        lastMessage: '📷 Image',
-                        lastMessageTime: serverTimestamp()
-                    });
+                    await updateDoc(groupRef, { lastMessage: '📷 Image', lastMessageTime: serverTimestamp() });
                 }
             } catch (err) {
                 console.error(err);
@@ -2961,7 +3070,7 @@
                 adminAudioChunks = [];
 
                 adminMediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) adminAudioChunks.push(e.data); };
-                
+
                 adminMediaRecorder.onstop = async () => {
                     stream.getTracks().forEach(t => t.stop());
                     const audioBlob = new Blob(adminAudioChunks, { type: 'audio/webm' });
@@ -2977,18 +3086,14 @@
 
                         const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY.cloudName}/auto/upload`, { method: 'POST', body: formData });
                         const data = await res.json();
-                        
+
                         if (!data.secure_url) throw new Error('Upload failed');
 
                         await addDoc(collection(db, 'chat_messages'), {
-                            groupId: currentChatId,
-                            uid: currentAdmin.uid,
-                            senderName: 'Admin',
-                            messageType: 'voice',
-                            voiceNoteUrl: data.secure_url,
-                            timestamp: serverTimestamp()
+                            groupId: currentChatId, uid: currentAdmin.uid, senderName: 'Admin',
+                            messageType: 'voice', voiceNoteUrl: data.secure_url, timestamp: serverTimestamp()
                         });
-                        
+
                         const groupRef = doc(db, 'chat_groups', currentChatId);
                         const groupSnap = await getDoc(groupRef);
                         if (groupSnap.exists()) {
@@ -3013,9 +3118,8 @@
         };
 
         // ============================================================
-        // ⭐ WATCH & EARN — PACKAGE + MIX UPLOADS
+        // WATCH & EARN — uploads
         // ============================================================
-
         function getVideoDuration(file) {
             return new Promise((resolve, reject) => {
                 const video = document.createElement('video');
@@ -3072,10 +3176,7 @@
             formData.append('upload_preset', CLOUDINARY.uploadPreset);
             formData.append('folder', WATCH_FOLDER_COVERS);
 
-            const res = await fetch(
-                `https://api.cloudinary.com/v1_1/${CLOUDINARY.cloudName}/image/upload`,
-                { method: 'POST', body: formData }
-            );
+            const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY.cloudName}/image/upload`, { method: 'POST', body: formData });
             const data = await res.json();
             if (!data.secure_url) throw new Error(data.error?.message || 'Cover upload failed');
             return data.secure_url;
@@ -3247,6 +3348,9 @@
             }
         };
 
+        // ============================================================
+        // PACKAGES — create + edit + cancel + load
+        // ============================================================
         window.createPackage = async () => {
             const title = document.getElementById('pkg-title').value.trim();
             const description = document.getElementById('pkg-desc').value.trim();
@@ -3258,9 +3362,11 @@
             const videosPerDay = parseInt(document.getElementById('pkg-videos-per-day').value) || 4;
             const status = document.getElementById('pkg-status').value;
 
+            const isEditing = !!editingPackageId;
+
             if (!title) { alert('Please enter a movie title.'); return; }
-            if (!uploadedPkgCoverUrl) { alert('Please upload a movie cover.'); return; }
-            if (!uploadedPkgVideoUrl) { alert('Please upload the invest movie.'); return; }
+            if (!isEditing && !uploadedPkgCoverUrl) { alert('Please upload a movie cover.'); return; }
+            if (!isEditing && !uploadedPkgVideoUrl) { alert('Please upload the invest movie.'); return; }
             if (!investAmount || investAmount <= 0) { alert('Please enter a valid invest amount.'); return; }
             if (!days || days <= 0) { alert('Please enter valid duration in days.'); return; }
             if (!dailyIncome || dailyIncome <= 0) { alert('Please enter valid daily income.'); return; }
@@ -3268,73 +3374,144 @@
             if (videosPerDay < 1 || videosPerDay > 20) { alert('Videos per day must be between 1 and 20.'); return; }
 
             try {
-                const pkgRef = await addDoc(collection(db, 'watch_packages'), {
-                    title: title,
-                    description: description,
-                    thumbnail: uploadedPkgCoverUrl,
-                    anchorMovieId: 'PENDING',
-                    investmentAmount: investAmount,
-                    videosPerDay: videosPerDay,
-                    durationDays: days,
-                    dailyReward: dailyIncome,
-                    rewardPerVideo: dailyIncome / videosPerDay,
-                    totalReturn: totalIncome,
-                    status: status,
-                    createdAt: serverTimestamp()
-                });
+                if (isEditing) {
+                    const pkgUpdate = {
+                        title, description,
+                        investmentAmount: investAmount, videosPerDay,
+                        durationDays: days, dailyReward: dailyIncome,
+                        rewardPerVideo: dailyIncome / videosPerDay,
+                        totalReturn: totalIncome, status,
+                        updatedAt: serverTimestamp()
+                    };
+                    if (uploadedPkgCoverUrl) pkgUpdate.thumbnail = uploadedPkgCoverUrl;
 
-                const anchorRef = await addDoc(collection(db, 'watch_movies'), {
-                    title: title,
-                    description: description,
-                    thumbnail: uploadedPkgCoverUrl,
-                    videoUrl: uploadedPkgVideoUrl,
-                    category: category,
-                    duration: uploadedPkgVideoDuration,
-                    defaultRequiredWatchTime: Math.min(uploadedPkgVideoDuration, 45),
-                    type: 'anchor',
-                    packageId: pkgRef.id,
-                    status: 'published',
-                    createdAt: serverTimestamp()
-                });
+                    await updateDoc(doc(db, 'watch_packages', editingPackageId), pkgUpdate);
 
-                await updateDoc(doc(db, 'watch_packages', pkgRef.id), {
-                    anchorMovieId: anchorRef.id
-                });
+                    // Update anchor movie (if it exists)
+                    if (editingPackageAnchorId && editingPackageAnchorId !== 'PENDING') {
+                        const anchorUpdate = { title, description, category, updatedAt: serverTimestamp() };
+                        if (uploadedPkgCoverUrl) anchorUpdate.thumbnail = uploadedPkgCoverUrl;
+                        if (uploadedPkgVideoUrl) {
+                            anchorUpdate.videoUrl = uploadedPkgVideoUrl;
+                            anchorUpdate.duration = uploadedPkgVideoDuration;
+                            anchorUpdate.defaultRequiredWatchTime = Math.min(uploadedPkgVideoDuration, 45);
+                        }
+                        await updateDoc(doc(db, 'watch_movies', editingPackageAnchorId), anchorUpdate);
+                    }
 
-                alert('✅ Invest package created successfully!');
+                    alert('✅ Package updated!');
+                    window.cancelPackageEdit();
+                } else {
+                    const pkgRef = await addDoc(collection(db, 'watch_packages'), {
+                        title, description, thumbnail: uploadedPkgCoverUrl,
+                        anchorMovieId: 'PENDING',
+                        investmentAmount: investAmount, videosPerDay,
+                        durationDays: days, dailyReward: dailyIncome,
+                        rewardPerVideo: dailyIncome / videosPerDay,
+                        totalReturn: totalIncome, status,
+                        createdAt: serverTimestamp()
+                    });
 
-                document.getElementById('pkg-title').value = '';
-                document.getElementById('pkg-desc').value = '';
-                document.getElementById('pkg-invest').value = '';
-                document.getElementById('pkg-days').value = '';
-                document.getElementById('pkg-daily').value = '';
-                document.getElementById('pkg-total').value = '';
-                document.getElementById('pkg-videos-per-day').value = '4';
-                document.getElementById('pkg-cover-preview').classList.remove('show');
-                document.getElementById('pkg-video-preview').classList.remove('show');
-                document.getElementById('pkg-cover-preview-tag').src = '';
-                document.getElementById('pkg-video-preview-tag').src = '';
-                document.getElementById('pkg-cover-btn').innerText = '📁 Upload Cover';
-                document.getElementById('pkg-video-btn').innerText = '📁 Upload Movie (< 4 min)';
+                    const anchorRef = await addDoc(collection(db, 'watch_movies'), {
+                        title, description, thumbnail: uploadedPkgCoverUrl,
+                        videoUrl: uploadedPkgVideoUrl, category,
+                        duration: uploadedPkgVideoDuration,
+                        defaultRequiredWatchTime: Math.min(uploadedPkgVideoDuration, 45),
+                        type: 'anchor', packageId: pkgRef.id, status: 'published',
+                        createdAt: serverTimestamp()
+                    });
+
+                    await updateDoc(doc(db, 'watch_packages', pkgRef.id), {
+                        anchorMovieId: anchorRef.id
+                    });
+
+                    alert('✅ Invest package created successfully!');
+                    window.cancelPackageEdit();
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Failed to save package: ' + err.message);
+            }
+        };
+
+        window.editPackage = async (packageId, anchorMovieId) => {
+            try {
+                const pkgSnap = await getDoc(doc(db, 'watch_packages', packageId));
+                if (!pkgSnap.exists()) { alert('Package not found.'); return; }
+                const p = pkgSnap.data();
+
+                editingPackageId = packageId;
+                editingPackageAnchorId = anchorMovieId || p.anchorMovieId;
+
+                document.getElementById('pkg-title').value = p.title || '';
+                document.getElementById('pkg-desc').value = p.description || '';
+                document.getElementById('pkg-category').value = 'Adventure';
+                document.getElementById('pkg-invest').value = p.investmentAmount ?? '';
+                document.getElementById('pkg-days').value = p.durationDays ?? '';
+                document.getElementById('pkg-daily').value = p.dailyReward ?? '';
+                document.getElementById('pkg-total').value = p.totalReturn ?? '';
+                document.getElementById('pkg-videos-per-day').value = p.videosPerDay || 4;
+                document.getElementById('pkg-status').value = p.status || 'active';
+
+                // Anchor movie supplies category, cover & video preview
+                if (editingPackageAnchorId && editingPackageAnchorId !== 'PENDING') {
+                    const anchorSnap = await getDoc(doc(db, 'watch_movies', editingPackageAnchorId));
+                    if (anchorSnap.exists()) {
+                        const a = anchorSnap.data();
+                        document.getElementById('pkg-category').value = a.category || 'Adventure';
+                        if (a.thumbnail) {
+                            document.getElementById('pkg-cover-preview-tag').src = a.thumbnail;
+                            document.getElementById('pkg-cover-preview').classList.add('show');
+                            document.getElementById('pkg-cover-btn').innerText = 'Change Cover (optional)';
+                        }
+                        if (a.videoUrl) {
+                            document.getElementById('pkg-video-preview-tag').src = a.videoUrl;
+                            document.getElementById('pkg-video-preview').classList.add('show');
+                            document.getElementById('pkg-video-btn').innerText = 'Change Movie (optional)';
+                        }
+                    }
+                } else if (p.thumbnail) {
+                    document.getElementById('pkg-cover-preview-tag').src = p.thumbnail;
+                    document.getElementById('pkg-cover-preview').classList.add('show');
+                    document.getElementById('pkg-cover-btn').innerText = 'Change Cover (optional)';
+                }
+
                 uploadedPkgCoverUrl = '';
                 uploadedPkgVideoUrl = '';
                 uploadedPkgVideoDuration = 0;
 
-            } catch (err) {
-                console.error(err);
-                alert('Failed to create package: ' + err.message);
-            }
+                document.getElementById('pkg-submit-btn').innerText = '💾 UPDATE PACKAGE';
+                document.getElementById('pkg-cancel-edit-btn').style.display = 'block';
+
+                document.getElementById('tab-packages').scrollIntoView({ behavior: 'smooth' });
+            } catch (e) { alert('Failed to load package: ' + e.message); }
         };
 
-        // ============================================================
-        // ⭐ NEW: MOVIE ACCESS — PACKAGES SELECTOR + EDIT FUNCTIONS
-        // ============================================================
+        window.cancelPackageEdit = () => {
+            editingPackageId = null;
+            editingPackageAnchorId = null;
+            document.getElementById('pkg-title').value = '';
+            document.getElementById('pkg-desc').value = '';
+            document.getElementById('pkg-category').value = 'Adventure';
+            document.getElementById('pkg-invest').value = '';
+            document.getElementById('pkg-days').value = '';
+            document.getElementById('pkg-daily').value = '';
+            document.getElementById('pkg-total').value = '';
+            document.getElementById('pkg-videos-per-day').value = '4';
+            document.getElementById('pkg-status').value = 'active';
+            document.getElementById('pkg-cover-preview').classList.remove('show');
+            document.getElementById('pkg-video-preview').classList.remove('show');
+            document.getElementById('pkg-cover-preview-tag').src = '';
+            document.getElementById('pkg-video-preview-tag').src = '';
+            document.getElementById('pkg-cover-btn').innerText = '📁 Upload Cover';
+            document.getElementById('pkg-video-btn').innerText = '📁 Upload Movie (< 4 min)';
+            uploadedPkgCoverUrl = '';
+            uploadedPkgVideoUrl = '';
+            uploadedPkgVideoDuration = 0;
+            document.getElementById('pkg-submit-btn').innerText = 'CREATE INVEST PACKAGE';
+            document.getElementById('pkg-cancel-edit-btn').style.display = 'none';
+        };
 
-        // ============================================================
-        // ⭐ FIX: loadPackages() was called but never defined.
-        // This renders the "Existing Packages" list under tab-packages.
-        // No orderBy() on purpose — old docs may not have createdAt.
-        // ============================================================
         function loadPackages() {
             try {
                 onSnapshot(collection(db, 'watch_packages'), (snap) => {
@@ -3346,7 +3523,6 @@
                         return;
                     }
 
-                    // Sort client-side (newest first, undated at the bottom) so old docs still appear
                     const packages = snap.docs.map(d => ({ id: d.id, ...d.data() }));
                     packages.sort((a, b) => {
                         const ta = a.createdAt?.toMillis?.() || 0;
@@ -3358,15 +3534,10 @@
 
                     packages.forEach(p => {
                         let statusBadge;
-                        if (p.status === 'active') {
-                            statusBadge = '<span class="badge badge-active">ACTIVE</span>';
-                        } else if (p.status === 'draft') {
-                            statusBadge = '<span class="badge badge-pending">DRAFT</span>';
-                        } else if (p.status === 'disabled') {
-                            statusBadge = '<span class="badge badge-blocked">DISABLED</span>';
-                        } else {
-                            statusBadge = '<span class="badge badge-active">ACTIVE</span>';
-                        }
+                        if (p.status === 'active') statusBadge = '<span class="badge badge-active">ACTIVE</span>';
+                        else if (p.status === 'draft') statusBadge = '<span class="badge badge-pending">DRAFT</span>';
+                        else if (p.status === 'disabled') statusBadge = '<span class="badge badge-blocked">DISABLED</span>';
+                        else statusBadge = '<span class="badge badge-active">ACTIVE</span>';
 
                         const div = document.createElement('div');
                         div.className = 'row-card';
@@ -3381,6 +3552,7 @@
                                 </div>
                             </div>
                             <div class="row-actions">
+                                <button class="btn btn-neutral" onclick="editPackage('${p.id}', '${p.anchorMovieId || ''}')">✏️ Edit</button>
                                 <button class="btn btn-reject" onclick="deletePackage('${p.id}', '${p.anchorMovieId || ''}')">🗑️ Delete</button>
                             </div>
                         `;
@@ -3398,7 +3570,20 @@
             }
         }
 
-        // Cache packages for the mix-tab selector
+        window.deletePackage = async (packageId, anchorMovieId) => {
+            if (!confirm('Delete this package? Users with active investments will keep their tasks, but no new purchases will be possible.')) return;
+            try {
+                await deleteDoc(doc(db, 'watch_packages', packageId));
+                if (anchorMovieId && anchorMovieId !== 'PENDING') {
+                    try { await deleteDoc(doc(db, 'watch_movies', anchorMovieId)); } catch (_) {}
+                }
+                alert('Package deleted.');
+            } catch (e) { alert('Failed: ' + e.message); }
+        };
+
+        // ============================================================
+        // MIX LIBRARY — access settings, edit, delete
+        // ============================================================
         function loadPackagesForSelector() {
             onSnapshot(collection(db, 'watch_packages'), (snap) => {
                 allPackagesCache = [];
@@ -3506,11 +3691,8 @@
             try {
                 if (isEditing) {
                     const updateData = {
-                        title: title,
-                        description: description,
-                        category: category,
-                        accessType: accessType,
-                        requiredPackageIds: requiredPackageIds,
+                        title, description, category,
+                        accessType, requiredPackageIds,
                         updatedAt: serverTimestamp()
                     };
                     if (uploadedMixCoverUrl) updateData.thumbnail = uploadedMixCoverUrl;
@@ -3523,18 +3705,12 @@
                     alert('✅ Movie updated successfully!');
                 } else {
                     await addDoc(collection(db, 'watch_movies'), {
-                        title: title,
-                        description: description,
-                        thumbnail: uploadedMixCoverUrl,
-                        videoUrl: uploadedMixVideoUrl,
-                        category: category,
+                        title, description, thumbnail: uploadedMixCoverUrl,
+                        videoUrl: uploadedMixVideoUrl, category,
                         duration: uploadedMixVideoDuration,
                         defaultRequiredWatchTime: Math.min(uploadedMixVideoDuration, 45),
-                        type: 'mix',
-                        accessType: accessType,
-                        requiredPackageIds: requiredPackageIds,
-                        status: 'published',
-                        createdAt: serverTimestamp()
+                        type: 'mix', accessType, requiredPackageIds,
+                        status: 'published', createdAt: serverTimestamp()
                     });
                     alert('✅ Mix movie added successfully!');
                 }
@@ -3593,27 +3769,19 @@
 
         function loadMixLibrary() {
             try {
-                // No orderBy / composite where — we sort + filter in JS so old docs
-                // that predate the access-settings feature (no status, no type) still appear.
                 onSnapshot(collection(db, 'watch_movies'), (snap) => {
                     const list = document.getElementById('mix-list');
                     if (!list) return;
 
-                    // Filter in JS with backward compatibility
                     const mixes = snap.docs
                         .map(d => ({ id: d.id, ...d.data() }))
                         .filter(m => {
-                            // Exclude explicit anchor movies
                             if (m.type === 'anchor') return false;
-                            // Exclude explicitly non-published / non-mix movies
                             if (m.status === 'draft' || m.status === 'disabled' || m.status === 'archived') return false;
-                            // A real movie must have a video file
                             if (!m.videoUrl) return false;
-                            // Old docs without type/status: treat as published mix
                             return true;
                         });
 
-                    // Sort newest first, undated at the bottom
                     mixes.sort((a, b) => {
                         const ta = a.createdAt?.toMillis?.() || 0;
                         const tb = b.createdAt?.toMillis?.() || 0;
@@ -3681,17 +3849,6 @@
                 if (list) list.innerHTML = `<div style="color: var(--danger); text-align: center; padding: 20px;">Failed to load mix library: ${e.message}</div>`;
             }
         }
-
-        window.deletePackage = async (packageId, anchorMovieId) => {
-            if (!confirm('Delete this package? Users with active investments will keep their tasks, but no new purchases will be possible.')) return;
-            try {
-                await deleteDoc(doc(db, 'watch_packages', packageId));
-                if (anchorMovieId && anchorMovieId !== 'PENDING') {
-                    try { await deleteDoc(doc(db, 'watch_movies', anchorMovieId)); } catch (_) {}
-                }
-                alert('Package deleted.');
-            } catch (e) { alert('Failed: ' + e.message); }
-        };
 
         window.deleteMixMovie = async (movieId) => {
             if (!confirm('Delete this mix video?')) return;
