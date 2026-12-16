@@ -95,7 +95,7 @@
         .chat-user-item:hover { background: rgba(0, 217, 255, 0.05); }
         .chat-user-item.active { background: rgba(0, 217, 255, 0.1); border-left: 3px solid var(--cyan); padding-left: 15px; }
         .chat-user-item.global-chat-item { background: linear-gradient(90deg, rgba(0, 217, 255, 0.08), rgba(16, 185, 129, 0.08)); border-bottom: 2px solid rgba(0, 217, 255, 0.2); }
-        
+
         .chat-avatar-circle { width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; font-weight: 900; font-size: 16px; background: var(--bg-elevated); color: var(--text-white); overflow: hidden; border: 2px solid rgba(255,255,255,0.1); position: relative; }
         .chat-avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
         .chat-avatar-circle.global { background: linear-gradient(135deg, var(--cyan), var(--emerald)); border-color: var(--cyan); box-shadow: 0 0 15px rgba(0, 217, 255, 0.4); font-size: 22px; }
@@ -863,7 +863,6 @@
         let uploadedAdImageUrl = '';
         let uploadedMachineImageUrl = '';
 
-        // WATCH & EARN — package + mix upload state
         const WATCH_MAX_SECONDS = 240;
         const WATCH_FOLDER_MOVIES = 'jakipot/movies';
         const WATCH_FOLDER_COVERS = 'jakipot/movie-covers';
@@ -875,12 +874,10 @@
         let uploadedMixVideoUrl = '';
         let uploadedMixVideoDuration = 0;
 
-        // Movie access + edit state
         let editingMixMovieId = null;
         let allPackagesCache = [];
         let selectedRequiredPackageIds = new Set();
 
-        // ⭐ NEW: edit state for Plans / Packages / Machines / Groups
         let editingPlanId = null;
         let editingPackageId = null;
         let editingPackageAnchorId = null;
@@ -913,9 +910,6 @@
             });
         }
 
-        // ============================================================
-        // AUTH — isolated loaders so one failure doesn't break the rest
-        // ============================================================
         onAuthStateChanged(auth, async (user) => {
             try {
                 if (!user) { window.location.replace('login.html'); return; }
@@ -1091,7 +1085,7 @@
         };
 
         function loadAds() {
-            onSnapshot(query(collection(db, 'ads'), orderBy('createdAt', 'desc')), (snap) => {
+            onSnapshot(collection(db, 'ads'), (snap) => {
                 const list = document.getElementById('ads-list');
                 list.innerHTML = '';
 
@@ -1100,27 +1094,33 @@
                     return;
                 }
 
-                snap.forEach(docSnap => {
-                    const d = docSnap.data();
+                const ads = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                ads.sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+
+                ads.forEach(d => {
                     const dateStr = d.createdAt ? new Date(d.createdAt.toMillis()).toLocaleString() : 'Just now';
                     list.innerHTML += `
                         <div class="row-card">
                             <div style="display: flex; align-items: center; gap: 15px; flex: 1; min-width: 0;">
                                 <img src="${d.imageUrl}" style="height: 60px; width: 60px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border-light);">
                                 <div class="row-info">
-                                    <div class="row-title">Ad #${docSnap.id.slice(-6)}</div>
+                                    <div class="row-title">Ad #${d.id.slice(-6)}</div>
                                     <div class="row-sub">Status: <span style="color: ${d.isActive ? 'var(--emerald)' : 'var(--danger)'}; font-weight: 900;">${d.isActive ? 'ACTIVE' : 'INACTIVE'}</span></div>
                                     ${d.linkUrl ? `<div class="row-sub">Link: <a href="${d.linkUrl}" target="_blank" style="color: var(--cyan);">${d.linkUrl}</a></div>` : ''}
                                     <div class="row-sub">Created: <span>${dateStr}</span></div>
                                 </div>
                             </div>
                             <div class="row-actions">
-                                <button class="btn btn-neutral" onclick="toggleAdStatus('${docSnap.id}', ${d.isActive})">${d.isActive ? '⏸️ Hide' : '▶️ Show'}</button>
-                                <button class="btn btn-reject" onclick="deleteAd('${docSnap.id}')">🗑️ Delete</button>
+                                <button class="btn btn-neutral" onclick="toggleAdStatus('${d.id}', ${d.isActive})">${d.isActive ? '⏸️ Hide' : '▶️ Show'}</button>
+                                <button class="btn btn-reject" onclick="deleteAd('${d.id}')">🗑️ Delete</button>
                             </div>
                         </div>
                     `;
                 });
+            }, (err) => {
+                console.error('loadAds error:', err);
+                const list = document.getElementById('ads-list');
+                if (list) list.innerHTML = `<div style="color: var(--danger); text-align: center; padding: 20px;">Failed to load ads: ${err.message}</div>`;
             });
         }
 
@@ -1204,7 +1204,7 @@
         };
 
         function loadUpdates() {
-            onSnapshot(query(collection(db, 'updates'), orderBy('createdAt', 'desc')), (snap) => {
+            onSnapshot(collection(db, 'updates'), (snap) => {
                 const list = document.getElementById('updates-list');
                 list.innerHTML = '';
 
@@ -1213,8 +1213,10 @@
                     return;
                 }
 
-                snap.forEach(docSnap => {
-                    const d = docSnap.data();
+                const updates = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                updates.sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+
+                updates.forEach(d => {
                     const dateStr = d.createdAt ? new Date(d.createdAt.toMillis()).toLocaleString() : 'Just now';
                     const textPreview = d.text.length > 60 ? d.text.substring(0, 60) + '...' : d.text;
 
@@ -1226,11 +1228,15 @@
                                 <div class="row-sub">Likes: <span>${(d.likes || []).length}</span> | Comments: <span>${(d.comments || []).length}</span></div>
                             </div>
                             <div class="row-actions">
-                                <button class="btn btn-reject" onclick="deleteUpdate('${docSnap.id}')">🗑️ Delete</button>
+                                <button class="btn btn-reject" onclick="deleteUpdate('${d.id}')">🗑️ Delete</button>
                             </div>
                         </div>
                     `;
                 });
+            }, (err) => {
+                console.error('loadUpdates error:', err);
+                const list = document.getElementById('updates-list');
+                if (list) list.innerHTML = `<div style="color: var(--danger); text-align: center; padding: 20px;">Failed to load updates: ${err.message}</div>`;
             });
         }
 
@@ -1273,7 +1279,7 @@
         };
 
         function loadNotifications() {
-            onSnapshot(query(collection(db, 'system_messages'), orderBy('createdAt', 'desc')), (snap) => {
+            onSnapshot(collection(db, 'system_messages'), (snap) => {
                 const list = document.getElementById('notifications-list');
                 list.innerHTML = '';
 
@@ -1282,8 +1288,10 @@
                     return;
                 }
 
-                snap.forEach(docSnap => {
-                    const d = docSnap.data();
+                const notifs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                notifs.sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+
+                notifs.forEach(d => {
                     const dateStr = d.createdAt ? new Date(d.createdAt.toMillis()).toLocaleString() : 'Just now';
 
                     list.innerHTML += `
@@ -1294,11 +1302,15 @@
                                 <div class="row-sub">Posted: <span>${dateStr}</span></div>
                             </div>
                             <div class="row-actions">
-                                <button class="btn btn-reject" onclick="deleteNotification('${docSnap.id}')">🗑️ Delete</button>
+                                <button class="btn btn-reject" onclick="deleteNotification('${d.id}')">🗑️ Delete</button>
                             </div>
                         </div>
                     `;
                 });
+            }, (err) => {
+                console.error('loadNotifications error:', err);
+                const list = document.getElementById('notifications-list');
+                if (list) list.innerHTML = `<div style="color: var(--danger); text-align: center; padding: 20px;">Failed to load notifications: ${err.message}</div>`;
             });
         }
 
@@ -1311,7 +1323,7 @@
         };
 
         // ============================================================
-        // PLANS — image upload, load, create, edit, cancel, delete
+        // PLANS
         // ============================================================
         window.uploadPlanImage = async (input) => {
             const file = input.files[0];
@@ -1352,7 +1364,6 @@
         };
 
         function loadPlans() {
-            // No orderBy — sort client-side to guarantee old plans without `name` still show
             onSnapshot(collection(db, 'plans'), (snap) => {
                 const list = document.getElementById('plans-list');
                 list.innerHTML = '';
@@ -1484,6 +1495,8 @@
                     renderChatSidebar();
                 }
                 loadChallengeSelects();
+            }, (err) => {
+                console.error('loadUsersCache error:', err);
             });
         }
 
@@ -1560,6 +1573,8 @@
                         </div>
                     `;
                 });
+            }, (err) => {
+                console.error('listenToChallenges error:', err);
             });
         }
 
@@ -1617,6 +1632,10 @@
                         </div>
                     `;
                 }
+            }, (err) => {
+                console.error('users listener error:', err);
+                const list = document.getElementById('users-list');
+                if (list) list.innerHTML = `<div style="color: var(--danger); text-align: center; padding: 20px;">Failed to load users: ${err.message}</div>`;
             });
 
             // VIP REQUESTS
@@ -1644,9 +1663,13 @@
                         </div>
                     `;
                 });
+            }, (err) => {
+                console.error('vip_requests listener error:', err);
+                const list = document.getElementById('vip-list');
+                if (list) list.innerHTML = `<div style="color: var(--danger); text-align: center; padding: 20px;">Failed to load VIP requests: ${err.message}</div>`;
             });
 
-            // KYC (fixed: docSnap instead of doc)
+            // KYC
             onSnapshot(query(collection(db, 'kyc_documents'), where('status', '==', 'pending_review')), async (snap) => {
                 const list = document.getElementById('kyc-list');
                 if (!list) return;
@@ -1697,9 +1720,13 @@
                         </div>
                     `;
                 }
+            }, (err) => {
+                console.error('kyc listener error:', err);
+                const list = document.getElementById('kyc-list');
+                if (list) list.innerHTML = `<div style="color: var(--danger); text-align: center; padding: 20px;">Failed to load KYC: ${err.message}</div>`;
             });
 
-            // ACTIVATIONS (fixed: docSnap)
+            // ACTIVATIONS
             onSnapshot(query(collection(db, 'deposits'), where('status', '==', 'pending'), where('type', '==', 'activation')), async (snap) => {
                 const list = document.getElementById('activations-list');
                 const dashStat = document.getElementById('stat-activations');
@@ -1739,6 +1766,10 @@
                         </div>
                     `;
                 }
+            }, (err) => {
+                console.error('activations listener error:', err);
+                const list = document.getElementById('activations-list');
+                if (list) list.innerHTML = `<div style="color: var(--danger); text-align: center; padding: 20px;">Failed to load activations: ${err.message}</div>`;
             });
 
             // APPROVED USERS AWAITING CODE
@@ -1764,9 +1795,13 @@
                         </div>
                     `;
                 });
+            }, (err) => {
+                console.error('approved users listener error:', err);
+                const list = document.getElementById('approved-activations-list');
+                if (list) list.innerHTML = `<div style="color: var(--danger); text-align: center; padding: 20px;">Failed to load: ${err.message}</div>`;
             });
 
-            // DEPOSITS (fixed: docSnap)
+            // DEPOSITS
             onSnapshot(query(collection(db, 'deposits'), where('status', '==', 'pending'), where('type', '==', 'deposit')), async (snap) => {
                 const list = document.getElementById('deposits-list');
                 const dashStat = document.getElementById('stat-deposits');
@@ -1812,6 +1847,10 @@
                         </div>
                     `;
                 }
+            }, (err) => {
+                console.error('deposits listener error:', err);
+                const list = document.getElementById('deposits-list');
+                if (list) list.innerHTML = `<div style="color: var(--danger); text-align: center; padding: 20px;">Failed to load deposits: ${err.message}</div>`;
             });
 
             // WITHDRAWALS
@@ -1841,12 +1880,20 @@
                         </div>
                     `;
                 }
+            }, (err) => {
+                console.error('withdrawals listener error:', err);
+                const list = document.getElementById('withdrawals-list');
+                if (list) list.innerHTML = `<div style="color: var(--danger); text-align: center; padding: 20px;">Failed to load withdrawals: ${err.message}</div>`;
             });
 
-            // CHAT GROUPS sidebar source
+            // ✅ FIXED: chat_groups listener now has error callback so Live Chat never spins forever
             onSnapshot(collection(db, 'chat_groups'), (snap) => {
                 lastChatGroupsSnapshot = snap;
                 renderChatSidebar();
+            }, (err) => {
+                console.error('chat_groups listener failed:', err);
+                const list = document.getElementById('chat-user-list');
+                if (list) list.innerHTML = `<div style="padding: 20px; text-align: center; color: var(--danger); font-size: 12px; font-weight: 700;">Failed to load chats: ${err.message}</div>`;
             });
         }
 
@@ -1968,7 +2015,7 @@
             lastChatGroupsSnapshot.forEach(docSnap => {
                 const data = docSnap.data();
                 if (docSnap.id === 'global_chat') return;
-                const lastTime = data.lastMessageTime?.toMillis() || data.createdAt?.toMillis() || 0;
+                const lastTime = data.lastMessageTime?.toMillis?.() || data.createdAt?.toMillis?.() || 0;
                 chats.push({ id: docSnap.id, ...data, _lastTimeMs: lastTime });
             });
 
@@ -2013,7 +2060,7 @@
         }
 
         // ============================================================
-        // GROUPS — full CRUD with edit
+        // GROUPS
         // ============================================================
         async function ensureGlobalChatExists() {
             try {
@@ -2250,6 +2297,10 @@
                         </div>
                     `;
                 });
+            }, (err) => {
+                console.error('loadGroups error:', err);
+                const list = document.getElementById('groups-list');
+                if (list) list.innerHTML = `<div style="color: var(--danger); text-align: center; padding: 20px;">Failed to load groups: ${err.message}</div>`;
             });
         }
 
@@ -2451,7 +2502,7 @@
         };
 
         // ============================================================
-        // MACHINES — with edit + cancel
+        // MACHINES
         // ============================================================
         window.uploadMachineImage = async (input) => {
             const file = input.files[0];
@@ -2941,6 +2992,10 @@
                     `;
                 });
                 history.scrollTop = history.scrollHeight;
+            }, (err) => {
+                console.error('chat_messages listener error:', err);
+                const history = document.getElementById('chat-history');
+                if (history) history.innerHTML = `<div style="text-align: center; margin-top: 50px; color: var(--danger); font-weight: 700;">Failed to load messages: ${err.message}</div>`;
             });
         };
 
@@ -2965,6 +3020,8 @@
                         }
                     }
                 });
+            }, (err) => {
+                console.error('unread listener error:', err);
             });
         }
 
@@ -3349,7 +3406,7 @@
         };
 
         // ============================================================
-        // PACKAGES — create + edit + cancel + load
+        // PACKAGES
         // ============================================================
         window.createPackage = async () => {
             const title = document.getElementById('pkg-title').value.trim();
@@ -3387,7 +3444,6 @@
 
                     await updateDoc(doc(db, 'watch_packages', editingPackageId), pkgUpdate);
 
-                    // Update anchor movie (if it exists)
                     if (editingPackageAnchorId && editingPackageAnchorId !== 'PENDING') {
                         const anchorUpdate = { title, description, category, updatedAt: serverTimestamp() };
                         if (uploadedPkgCoverUrl) anchorUpdate.thumbnail = uploadedPkgCoverUrl;
@@ -3453,7 +3509,6 @@
                 document.getElementById('pkg-videos-per-day').value = p.videosPerDay || 4;
                 document.getElementById('pkg-status').value = p.status || 'active';
 
-                // Anchor movie supplies category, cover & video preview
                 if (editingPackageAnchorId && editingPackageAnchorId !== 'PENDING') {
                     const anchorSnap = await getDoc(doc(db, 'watch_movies', editingPackageAnchorId));
                     if (anchorSnap.exists()) {
@@ -3582,13 +3637,15 @@
         };
 
         // ============================================================
-        // MIX LIBRARY — access settings, edit, delete
+        // MIX LIBRARY
         // ============================================================
         function loadPackagesForSelector() {
             onSnapshot(collection(db, 'watch_packages'), (snap) => {
                 allPackagesCache = [];
                 snap.forEach(d => allPackagesCache.push({ id: d.id, ...d.data() }));
                 renderMixPackageSelector();
+            }, (err) => {
+                console.error('loadPackagesForSelector error:', err);
             });
         }
 
