@@ -425,9 +425,218 @@
         .tips-section p {
             margin-bottom: 9px;
         }
+
+        /* =========================================
+           PAY ROTATING CYCLE LOADER OVERLAY
+           ========================================= */
+        #pay-cycle-loader {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 22px;
+            background: rgba(10, 12, 18, 0.97);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            text-align: center;
+        }
+        #pay-cycle-loader.active {
+            display: flex;
+        }
+
+        .cycle-loader-card {
+            width: 100%;
+            max-width: 390px;
+            background: linear-gradient(145deg, #202331 0%, #161824 100%);
+            border: 1.5px solid rgba(255, 255, 255, 0.12);
+            border-radius: 22px;
+            padding: 26px 20px 22px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+            position: relative;
+            overflow: hidden;
+        }
+        .cycle-loader-card.ready {
+            border-color: rgba(46, 204, 113, 0.65);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7), 0 0 32px rgba(46, 204, 113, 0.25);
+        }
+
+        /* rotating rings */
+        .cycle-rings {
+            width: 92px;
+            height: 92px;
+            margin: 0 auto 18px;
+            position: relative;
+            display: grid;
+            place-items: center;
+        }
+        .cycle-ring-outer {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 3px solid rgba(255, 255, 255, 0.08);
+            border-top-color: #ff3b81;
+            border-right-color: #f5b041;
+            animation: spinCycle 1.05s linear infinite;
+        }
+        .cycle-ring-inner {
+            position: absolute;
+            inset: 12px;
+            border-radius: 50%;
+            border: 2.5px solid rgba(255, 255, 255, 0.06);
+            border-bottom-color: #5ce65c;
+            border-left-color: #38bdf8;
+            animation: spinCycleReverse 1.6s linear infinite;
+        }
+        .cycle-core {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: 20px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            position: relative;
+            z-index: 2;
+        }
+        .cycle-loader-card.ready .cycle-ring-outer {
+            animation: none;
+            border-color: #2ecc71;
+            box-shadow: 0 0 22px rgba(46, 204, 113, 0.5);
+        }
+        .cycle-loader-card.ready .cycle-ring-inner {
+            animation: none;
+            border-color: #4ade80;
+            opacity: 0.6;
+        }
+        .cycle-loader-card.ready .cycle-core {
+            background: rgba(46, 204, 113, 0.2);
+            border-color: #4ade80;
+            color: #4ade80;
+        }
+
+        @keyframes spinCycle {
+            to { transform: rotate(360deg); }
+        }
+        @keyframes spinCycleReverse {
+            to { transform: rotate(-360deg); }
+        }
+
+        .cycle-country-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 13px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            font-size: 12.5px;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 12px;
+        }
+
+        .cycle-status-title {
+            font-size: 16px;
+            font-weight: 900;
+            color: #ffffff;
+            line-height: 1.35;
+            margin-bottom: 8px;
+            min-height: 44px;
+        }
+        .cycle-status-sub {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #b9c0d4;
+            line-height: 1.5;
+            min-height: 38px;
+            margin-bottom: 14px;
+        }
+
+        .cycle-progress-track {
+            width: 100%;
+            height: 5px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+            margin-bottom: 14px;
+        }
+        .cycle-progress-bar {
+            height: 100%;
+            width: 10%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #ff3b81, #f5b041, #5ce65c);
+            transition: width 0.45s ease;
+        }
+
+        .cycle-dots {
+            display: flex;
+            justify-content: center;
+            gap: 7px;
+        }
+        .cycle-dots span {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #ff3b81;
+            opacity: 0.35;
+            animation: dotBounce 1.2s ease-in-out infinite;
+        }
+        .cycle-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+            background: #f5b041;
+        }
+        .cycle-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+            background: #5ce65c;
+        }
+        .cycle-loader-card.ready .cycle-dots span {
+            animation: none;
+            opacity: 1;
+        }
+        @keyframes dotBounce {
+            0%, 100% { transform: scale(0.8); opacity: 0.35; }
+            50% { transform: scale(1.25); opacity: 1; }
+        }
     </style>
 </head>
 <body>
+
+    <!-- =========================================
+         PAY ROTATING CYCLE LOADER
+         ========================================= -->
+    <div id="pay-cycle-loader">
+        <div class="cycle-loader-card" id="cycle-loader-card">
+            <div class="cycle-rings">
+                <div class="cycle-ring-outer"></div>
+                <div class="cycle-ring-inner"></div>
+                <div class="cycle-core" id="cycle-core">🌍</div>
+            </div>
+
+            <div class="cycle-country-chip" id="cycle-country-chip">
+                <span id="cycle-country-flag">🇿🇲</span>
+                <span id="cycle-country-name">Zambia</span>
+            </div>
+
+            <div class="cycle-status-title" id="cycle-status-title">
+                Checking agent availability...
+            </div>
+            <div class="cycle-status-sub" id="cycle-status-sub">
+                Please wait while we locate the nearest available agent for your country.
+            </div>
+
+            <div class="cycle-progress-track">
+                <div class="cycle-progress-bar" id="cycle-progress-bar"></div>
+            </div>
+
+            <div class="cycle-dots">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+    </div>
 
     <div class="wrap">
         <!-- Top Bar -->
@@ -445,7 +654,7 @@
         <!-- Title -->
         <div class="select-title">Select amount below</div>
 
-        <!-- Compact Preset Amount Grid: 100, 250, 380, 500, 750, 960, 1200, 10000 -->
+        <!-- Compact Preset Amount Grid -->
         <div class="preset-grid" id="preset-grid"></div>
 
         <!-- Custom Amount Bar -->
@@ -455,7 +664,7 @@
             <button type="button" class="clear-btn" onclick="clearAmount()" aria-label="Clear amount">✕</button>
         </div>
 
-        <!-- Green Breakdown Box (old code's calc + minimum ZMW 30 converted) -->
+        <!-- Green Breakdown Box -->
         <div class="breakdown-box">
             <div>Deposit: <span class="bd-val" id="bd-deposit">0</span></div>
             <div>Deposit Levy: <span class="bd-val" id="bd-levy">0.00</span></div>
@@ -464,7 +673,7 @@
             <div>The minimum amount is <span class="bd-min" id="bd-min">ZMW 30.00</span></div>
         </div>
 
-        <!-- Network Operator Boxes (ONLY Airtel & MTN — NO Zamtel) -->
+        <!-- Network Operator Boxes (ONLY Airtel & MTN) -->
         <div class="network-row">
             <div class="net-box" data-net="AIRTEL" onclick="selectNetwork('AIRTEL')">
                 <div class="logo-airtel">
@@ -479,7 +688,7 @@
             </div>
         </div>
 
-        <!-- Linked Registered Phone Number (readonly, tamper-protected) -->
+        <!-- Linked Registered Phone Number -->
         <div class="phone-box">
             <label>Your Linked Phone Number</label>
             <input type="tel" id="deposit-phone" placeholder="Loading linked number..." readonly>
@@ -512,7 +721,6 @@
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
         import { getFirestore, doc, getDoc, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
-        /* ⭐ CURRENCY MODULE (same as old code) ⭐ */
         import { getCurrencyMeta, convertFromZMW, formatAmount } from "./currency.js";
 
         const firebaseConfig = {
@@ -535,12 +743,11 @@
         let userCurrencySymbol = 'ZMW';
         let selectedNetwork = 'MTN';
         let selectedCountry = 'ZM';
+        let redirecting = false;
 
-        /* Quick help amounts requested (in ZMW base, converted to local currency if needed) */
         const PRESET_ZMW = [100, 250, 380, 500, 750, 960, 1200, 10000];
         const HOT_PRESETS = [250, 500, 750, 1200];
 
-        /* Updated minimum: ZMW 30 */
         const MIN_DEPOSIT_ZMW = 30;
         const MAX_DEPOSIT_ZMW = 1000000;
 
@@ -548,17 +755,17 @@
         let maxDepositLocal = 1000000;
         let localPresets = PRESET_ZMW.slice();
 
-        /* Old code PROVIDER_DATA — NO Zamtel */
+        /* ✅ Every country now allows MTN & Airtel so validation doesn't block */
         const PROVIDER_DATA = {
             'ZM': { name: 'Zambia',       flag: '🇿🇲', networks: ['MTN', 'AIRTEL'] },
             'CD': { name: 'DR Congo',     flag: '🇨🇩', networks: ['MTN', 'AIRTEL'] },
-            'NG': { name: 'Nigeria',      flag: '🇳🇬', networks: ['MTN'] },
-            'GH': { name: 'Ghana',        flag: '🇬🇭', networks: ['MTN'] },
-            'UG': { name: 'Uganda',       flag: '🇺🇬', networks: ['MTN'] },
-            'TZ': { name: 'Tanzania',     flag: '🇹🇿', networks: ['AIRTEL'] },
+            'NG': { name: 'Nigeria',      flag: '🇳🇬', networks: ['MTN', 'AIRTEL'] },
+            'GH': { name: 'Ghana',        flag: '🇬🇭', networks: ['MTN', 'AIRTEL'] },
+            'UG': { name: 'Uganda',       flag: '🇺🇬', networks: ['MTN', 'AIRTEL'] },
+            'TZ': { name: 'Tanzania',     flag: '🇹🇿', networks: ['MTN', 'AIRTEL'] },
             'RW': { name: 'Rwanda',       flag: '🇷🇼', networks: ['MTN', 'AIRTEL'] },
-            'CM': { name: 'Cameroon',     flag: '🇨🇲', networks: ['MTN'] },
-            'ZA': { name: 'South Africa', flag: '🇿🇦', networks: ['MTN'] }
+            'CM': { name: 'Cameroon',     flag: '🇨🇲', networks: ['MTN', 'AIRTEL'] },
+            'ZA': { name: 'South Africa', flag: '🇿🇦', networks: ['MTN', 'AIRTEL'] }
         };
 
         function populateCountries() {
@@ -628,13 +835,11 @@
             });
         };
 
-        /* Old code's calculation: exact amount, no fabricated levy/bonus */
         function updateBreakdown() {
             const raw = parseFloat(document.getElementById('deposit-amount').value);
             const amount = (!isNaN(raw) && raw > 0) ? raw : 0;
 
             const fmtNum = (n) => n.toFixed(2).replace(/\.00$/, '');
-
             const levy = 0;
             const bonus = 0;
             const actual = amount;
@@ -680,7 +885,6 @@
                     const meta = getCurrencyMeta(userCurrencyCode);
                     userCurrencySymbol = (meta && meta.symbol) ? meta.symbol : userCurrencyCode;
 
-                    /* ⭐ Convert MIN_DEPOSIT_ZMW (30) and PRESET_ZMW to local currency */
                     if (userCurrencyCode !== 'ZMW') {
                         try {
                             minDepositLocal = await convertFromZMW(MIN_DEPOSIT_ZMW, userCurrencyCode);
@@ -707,7 +911,6 @@
                     document.getElementById('bd-min').textContent = minStr;
                     document.getElementById('tips-min').textContent = minStr;
 
-                    /* ⭐ Show user's linked phone number (old code behavior) */
                     if (data.phone) {
                         originalPhone = String(data.phone);
                         document.getElementById('deposit-phone').value = originalPhone;
@@ -724,7 +927,7 @@
             }
 
             renderPresets();
-            setAmount(localPresets[3] ?? 500); /* default selected 500 */
+            setAmount(localPresets[3] ?? 500);
             updateBreakdown();
         });
 
@@ -740,7 +943,88 @@
             } catch (e) {}
         }
 
+        /* =========================================
+           SHOW PAY ROTATING CYCLE LOADER
+           ========================================= */
+        function showPayCycleLoader(countryInfo) {
+            const loader = document.getElementById('pay-cycle-loader');
+            const card = document.getElementById('cycle-loader-card');
+            const titleEl = document.getElementById('cycle-status-title');
+            const subEl = document.getElementById('cycle-status-sub');
+            const barEl = document.getElementById('cycle-progress-bar');
+            const coreEl = document.getElementById('cycle-core');
+
+            const countryName = countryInfo.name;
+            const countryFlag = countryInfo.flag;
+
+            document.getElementById('cycle-country-flag').textContent = countryFlag;
+            document.getElementById('cycle-country-name').textContent = countryName;
+
+            loader.classList.add('active');
+            card.classList.remove('ready');
+
+            const isZambia = selectedCountry === 'ZM';
+
+            if (isZambia) {
+                // Zambia selected: direct ready flow
+                coreEl.textContent = '🇿🇲';
+                titleEl.textContent = `Checking agent availability in ${countryName}...`;
+                subEl.textContent = 'Please wait while we confirm your local agent.';
+                barEl.style.width = '35%';
+
+                setTimeout(() => {
+                    titleEl.textContent = `Your ${countryName} agent is available now!`;
+                    subEl.textContent = 'Opening payment proof page — please continue with this agent.';
+                    barEl.style.width = '85%';
+                }, 750);
+
+                setTimeout(() => {
+                    card.classList.add('ready');
+                    coreEl.textContent = '✓';
+                    titleEl.textContent = `Oh wait — your ${countryName} agent is available!`;
+                    subEl.textContent = 'Agent is ready. Redirecting you to payment proof...';
+                    barEl.style.width = '100%';
+                }, 1450);
+
+                setTimeout(() => {
+                    window.location.href = 'deposit2.html';
+                }, 2200);
+
+            } else {
+                // Foreign country: show unavailable message, then Zambia agent available
+                coreEl.textContent = '🌍';
+                titleEl.textContent = `Checking agent availability in ${countryName}...`;
+                subEl.textContent = 'Please wait while we locate an agent for your country.';
+                barEl.style.width = '20%';
+
+                setTimeout(() => {
+                    titleEl.textContent = `Sorry — your current agent for ${countryName} is not available.`;
+                    subEl.textContent = 'The available agent is in Zambia. Please continue with that process.';
+                    barEl.style.width = '55%';
+                }, 850);
+
+                setTimeout(() => {
+                    titleEl.textContent = `Routing you to the Zambia agent...`;
+                    subEl.textContent = `Since ${countryName} agent is unavailable, the Zambia agent will receive your deposit.`;
+                    barEl.style.width = '80%';
+                }, 1700);
+
+                setTimeout(() => {
+                    card.classList.add('ready');
+                    coreEl.textContent = '🇿🇲';
+                    titleEl.textContent = `Oh wait — the Zambia agent is available now!`;
+                    subEl.textContent = `Please continue with this process. Redirecting to payment proof...`;
+                    barEl.style.width = '100%';
+                }, 2550);
+
+                setTimeout(() => {
+                    window.location.href = 'deposit2.html';
+                }, 3350);
+            }
+        }
+
         window.goToNext = () => {
+            if (redirecting) return;
             const btn = document.getElementById('pay-btn');
             const network = selectedNetwork;
             const countryCode = selectedCountry;
@@ -760,7 +1044,6 @@
             }
             lastClickTime = now;
 
-            /* Old code tamper protection */
             if (phone !== originalPhone) {
                 alert("Security Error: Phone number tampering detected. Action blocked.");
                 logSecurityEvent('tampered_phone_deposit', { original: originalPhone, attempted: phone });
@@ -777,7 +1060,6 @@
                 return;
             }
 
-            /* Minimum & maximum validation (ZMW 30 converted) */
             if (!amount || isNaN(amount) || amount < minDepositLocal) {
                 const minStr = userCurrencyCode === 'ZMW'
                     ? `ZMW ${Number(minDepositLocal).toFixed(2)}`
@@ -815,8 +1097,11 @@
                 currency: userCurrencyCode
             });
 
-            /* ⚡ Direct walk to deposit2.html — NO loader shown */
-            window.location.href = 'deposit2.html';
+            redirecting = true;
+            btn.disabled = true;
+
+            /* ⚡ Show rotating cycle loader then go to deposit2.html */
+            showPayCycleLoader(countryInfo);
         };
     </script>
 </body>

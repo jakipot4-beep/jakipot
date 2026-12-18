@@ -402,7 +402,7 @@
         }
         #copy-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-        /* PROCESSING OVERLAY (during submit upload only) */
+        /* PROCESSING OVERLAY */
         #processing-loader {
             display: none;
             position: fixed;
@@ -451,7 +451,6 @@
 </head>
 <body>
 
-    <!-- Processing overlay -->
     <div id="processing-loader">
         <div class="cloud-spinner">
             <svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
@@ -460,10 +459,8 @@
         <div class="loading-text" id="loader-text">Uploading to encrypted server...</div>
     </div>
 
-    <!-- Copy feedback toast -->
     <div id="copy-toast" role="status" aria-live="polite"></div>
 
-    <!-- Header -->
     <header class="top-header">
         <button class="back-btn" onclick="window.location.href='deposit.html'">
             <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
@@ -472,7 +469,6 @@
         <div class="header-net-logo" id="header-net-logo"></div>
     </header>
 
-    <!-- Content -->
     <main class="content-area">
 
         <div class="summary-box">
@@ -488,15 +484,14 @@
 
         <!-- UNAVAILABLE COUNTRY WARNING CARD -->
         <div class="country-warning-card" id="country-warning-card">
-            <div class="cw-title">⚠️ Your country agent is not available</div>
-            <div class="cw-text">
+            <div class="cw-title">⚠️ <span id="cw-country-title">Your country agent is not available</span></div>
+            <div class="cw-text" id="cw-country-text">
                 Please note: <b>Zambia agent is available now</b> — you will send money to this one below.
             </div>
         </div>
 
         <!-- AGENT CARD -->
         <div class="agent-card">
-            <!-- Loading Cycle Indicator -->
             <div class="cycle-wrap" id="cycle-wrap">
                 <div class="cycle-ring"></div>
                 <div class="cycle-text" id="cycle-text">Connecting to agent network...</div>
@@ -537,11 +532,9 @@
             </a>
         </div>
 
-        <!-- SMS -->
         <div class="form-section-title">1. Paste Confirmation SMS</div>
         <textarea id="sms-text" class="textarea-field" placeholder="Paste the SMS you received from MTN/Airtel here..."></textarea>
 
-        <!-- Screenshot -->
         <div class="form-section-title">2. Upload Screenshot</div>
         <div class="upload-box" id="upload-box" onclick="document.getElementById('file-input').click()">
             <input type="file" id="file-input" accept="image/*" hidden>
@@ -556,7 +549,6 @@
         <button class="btn-submit" id="btn-submit" onclick="submitDeposit()" disabled>SUBMIT PROOF</button>
     </main>
 
-    <!-- Copy Helper -->
     <script>
         (function () {
             var toastTimer = null;
@@ -610,7 +602,6 @@
         })();
     </script>
 
-    <!-- Main Firebase Module -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
         import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-analytics.js";
@@ -661,7 +652,6 @@
         const depositCountry = sessionStorage.getItem('dep_country_name') || 'Zambia';
         const depositCountryFlag = sessionStorage.getItem('dep_country_flag') || '🇿🇲';
 
-        /* Logos — only MTN and Airtel */
         const MTN_LOGO_SVG = `
             <svg viewBox="0 0 160 160">
                 <ellipse cx="80" cy="80" rx="72" ry="46" fill="#FFCB05" stroke="#000" stroke-width="4"/>
@@ -675,7 +665,6 @@
             </svg>
         `;
 
-        /* Agents — Always Ready Zambia Agents (NO Zamtel) */
         const THEMES = {
             'MTN': {
                 networkLabel: 'MTN MOMO (ZAMBIA)',
@@ -735,10 +724,17 @@
             return true;
         }
 
+        /* ✅ Dynamic unavailable-country card with exact selected country name */
         function applyCountryNotice() {
             const warnCard = document.getElementById('country-warning-card');
+            const titleEl = document.getElementById('cw-country-title');
+            const textEl = document.getElementById('cw-country-text');
+
             const isZambia = depositCountryCode === 'ZM' || depositCountry.toLowerCase() === 'zambia';
+
             if (!isZambia) {
+                titleEl.textContent = `Sorry, your current agent for ${depositCountry} is not available`;
+                textEl.innerHTML = `The available agent is in <b>Zambia</b> — please continue with that process and send your money to this one below.`;
                 warnCard.classList.add('show');
             } else {
                 warnCard.classList.remove('show');
@@ -765,16 +761,24 @@
             const cycleText = document.getElementById('cycle-text');
             const cycleBar = document.getElementById('cycle-bar');
 
-            const steps = [
-                { text: 'Checking regional availability...', pct: 25 },
-                { text: 'Routing to Zambia Agent...', pct: 60 },
-                { text: `Agent ${selectedAgent.name} is Ready ✓`, pct: 100, ready: true }
-            ];
+            const isZambia = depositCountryCode === 'ZM' || depositCountry.toLowerCase() === 'zambia';
+
+            const steps = isZambia
+                ? [
+                    { text: `Checking ${depositCountry} agent...`, pct: 40 },
+                    { text: `Oh wait — ${depositCountry} agent is available now!`, pct: 100, ready: true }
+                ]
+                : [
+                    { text: `Sorry, your current agent for ${depositCountry} is not available...`, pct: 30 },
+                    { text: `The available agent is in Zambia — please continue with this process...`, pct: 65 },
+                    { text: `Oh wait — Zambia agent ${selectedAgent.name} is available now ✓`, pct: 100, ready: true }
+                ];
 
             let i = 0;
             cycleBar.style.width = '15%';
             const timer = setInterval(() => {
                 const step = steps[i];
+                if (!step) { clearInterval(timer); return; }
                 cycleText.textContent = step.text;
                 cycleBar.style.width = step.pct + '%';
                 if (step.ready) {
@@ -782,8 +786,7 @@
                     clearInterval(timer);
                 }
                 i++;
-                if (i >= steps.length) clearInterval(timer);
-            }, 550);
+            }, 600);
         }
 
         onAuthStateChanged(auth, async (user) => {

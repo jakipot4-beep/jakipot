@@ -11,6 +11,20 @@
             --cyan: #00D9FF; --cyan-glow: rgba(0, 217, 255, 0.3);
             --emerald: #10b981; --danger: #ef4444; --gold: #fbbf24; --text-white: #ffffff;
             --text-muted: #8b9bb4; --border-light: rgba(255, 255, 255, 0.08);
+
+            /* Deposit sheet palette */
+            --dep-bg: #181a23;
+            --dep-card: #36394c;
+            --dep-selected: #d89322;
+            --dep-slate: #2c2f40;
+            --dep-muted: #9ca3b8;
+            --dep-green: #5ce65c;
+            --dep-green-soft: #4ade80;
+            --dep-gold: #f5b041;
+            --dep-hot: #ff2a6d;
+            --dep-btn-left: #ff3b81;
+            --dep-btn-right: #a61c8f;
+            --dep-border: rgba(255, 255, 255, 0.12);
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
         body { background: var(--bg-deep); color: var(--text-white); min-height: 100vh; display: flex; flex-direction: column; background-image: radial-gradient(circle at 50% 0%, rgba(0, 217, 255, 0.1) 0%, transparent 50%); }
@@ -221,6 +235,421 @@
         .modal-actions button:active { transform: scale(0.97); }
         .btn-cancel { background: rgba(255,255,255,0.05); color: var(--text-muted); }
         .btn-confirm { background: var(--cyan); color: #000; box-shadow: 0 4px 15px var(--cyan-glow); }
+
+        /* ============================================================
+           HALF-SCREEN DEPOSIT BOTTOM SHEET
+           ============================================================ */
+        .deposit-sheet-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            background: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.28s ease;
+        }
+        .deposit-sheet-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .deposit-sheet {
+            width: 100%;
+            max-width: 500px;
+            max-height: 86vh;
+            background: var(--dep-bg);
+            color: #fff;
+            border-radius: 24px 24px 0 0;
+            border: 1px solid var(--dep-border);
+            border-bottom: none;
+            box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.75);
+            transform: translateY(100%);
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .deposit-sheet-overlay.active .deposit-sheet {
+            transform: translateY(0);
+        }
+
+        .sheet-drag-handle {
+            width: 44px;
+            height: 5px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.22);
+            margin: 9px auto 4px;
+            flex-shrink: 0;
+        }
+
+        .sheet-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 16px 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            flex-shrink: 0;
+        }
+        .sheet-top-title {
+            font-size: 15px;
+            font-weight: 900;
+            letter-spacing: 0.3px;
+        }
+        .sheet-close-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--dep-border);
+            color: #fff;
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            font-size: 17px;
+            font-weight: 800;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+        }
+        .sheet-close-btn:active { transform: scale(0.94); }
+
+        .sheet-body {
+            padding: 12px 14px 18px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .insufficient-banner {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            background: rgba(255, 42, 109, 0.12);
+            border: 1px solid rgba(255, 42, 109, 0.42);
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 11px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #ffb3c9;
+            line-height: 1.4;
+        }
+        .insufficient-banner b { color: #fff; }
+
+        .tapped-plan-strip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--dep-border);
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 11px;
+        }
+        .tapped-plan-left {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+        .tapped-plan-label {
+            font-size: 9.5px;
+            font-weight: 800;
+            color: var(--dep-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+        }
+        .tapped-plan-name {
+            font-size: 14px;
+            font-weight: 900;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .tapped-plan-price {
+            font-size: 14px;
+            font-weight: 900;
+            color: var(--dep-gold);
+            white-space: nowrap;
+        }
+
+        .sheet-row-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 9px;
+            margin-bottom: 11px;
+        }
+
+        .sheet-select-box {
+            background: #222533;
+            border: 1.5px solid rgba(255, 255, 255, 0.16);
+            border-radius: 12px;
+            padding: 8px 12px;
+            position: relative;
+        }
+        .sheet-select-box label {
+            display: block;
+            font-size: 9px;
+            font-weight: 800;
+            color: var(--dep-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            margin-bottom: 3px;
+        }
+        .sheet-select-box select {
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #fff;
+            font-size: 13.5px;
+            font-weight: 800;
+            appearance: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+        }
+        .sheet-select-box select option {
+            background: #202331;
+            color: #fff;
+        }
+        .sheet-select-box::after {
+            content: '▾';
+            position: absolute;
+            right: 11px;
+            bottom: 9px;
+            font-size: 14px;
+            color: var(--dep-gold);
+            pointer-events: none;
+        }
+
+        .sheet-amount-bar {
+            display: flex;
+            align-items: center;
+            background: #222533;
+            border: 1.5px solid rgba(255, 255, 255, 0.18);
+            border-radius: 999px;
+            padding: 10px 14px;
+            margin-bottom: 11px;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.25);
+        }
+        .sheet-cur-prefix {
+            font-size: 15px;
+            font-weight: 800;
+            color: #fff;
+            padding-right: 10px;
+            border-right: 1.5px solid rgba(255, 255, 255, 0.22);
+            min-width: 52px;
+            text-align: center;
+        }
+        .sheet-amount-bar input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #fff;
+            font-size: 18px;
+            font-weight: 900;
+            padding: 0 12px;
+            width: 100%;
+        }
+        .sheet-amount-bar input::placeholder { color: #6f768d; }
+        .sheet-clear-btn {
+            background: transparent;
+            border: none;
+            color: #b9bfd4;
+            font-size: 19px;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 0 4px;
+            line-height: 1;
+        }
+
+        .sheet-breakdown-box {
+            background: var(--dep-slate);
+            border-radius: 12px;
+            padding: 11px 13px;
+            margin-bottom: 11px;
+            line-height: 1.55;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--dep-green);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .sheet-breakdown-box .bd-val,
+        .sheet-breakdown-box .bd-min {
+            color: var(--dep-gold);
+            font-weight: 800;
+        }
+
+        .sheet-network-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 11px;
+        }
+        .sheet-net-box {
+            background: #252836;
+            border: 2px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            height: 66px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            padding: 7px;
+        }
+        .sheet-net-box:active { transform: scale(0.96); }
+        .sheet-net-box.selected {
+            border-color: var(--dep-gold);
+            box-shadow: 0 0 16px rgba(245, 176, 65, 0.4), inset 0 0 10px rgba(245, 176, 65, 0.15);
+            background: #2f2a22;
+        }
+
+        .logo-airtel {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #ff1e27;
+            font-size: 18px;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+        }
+        .logo-airtel .a-mark {
+            width: 19px;
+            height: 19px;
+            border-radius: 50%;
+            border: 4px solid #ff1e27;
+            display: inline-block;
+        }
+        .logo-mtn {
+            background: #ffcb05;
+            color: #000;
+            border-radius: 6px;
+            padding: 4px 7px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+        .logo-mtn .mtn-text {
+            font-size: 9.5px;
+            font-weight: 900;
+            line-height: 1.05;
+            text-align: left;
+        }
+        .logo-mtn .mtn-phone {
+            width: 19px;
+            height: 22px;
+            background: #1a1a1a;
+            border-radius: 4px;
+            color: #ffcb05;
+            font-size: 8.5px;
+            font-weight: 900;
+            display: grid;
+            place-items: center;
+        }
+
+        .sheet-phone-box {
+            background: #222533;
+            border: 1.5px solid rgba(255, 255, 255, 0.14);
+            border-radius: 12px;
+            padding: 9px 13px;
+            margin-bottom: 11px;
+        }
+        .sheet-phone-box label {
+            display: block;
+            font-size: 9.5px;
+            font-weight: 800;
+            color: var(--dep-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            margin-bottom: 2px;
+            text-align: center;
+        }
+        .sheet-phone-box input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 800;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+        .sheet-phone-hint {
+            font-size: 10px;
+            color: var(--dep-green-soft);
+            text-align: center;
+            margin-top: 3px;
+            font-weight: 700;
+        }
+
+        .sheet-channel-notice {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #2b2f40;
+            border-radius: 10px;
+            padding: 9px 11px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .sheet-notice-icon {
+            width: 19px;
+            height: 19px;
+            border-radius: 50%;
+            background: #2ecc71;
+            color: #000;
+            font-weight: 900;
+            font-size: 12px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+        .sheet-notice-text {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--dep-green-soft);
+            line-height: 1.35;
+        }
+
+        .sheet-pay-btn {
+            width: 100%;
+            padding: 15px;
+            border-radius: 999px;
+            border: none;
+            background: linear-gradient(90deg, var(--dep-btn-left) 0%, var(--dep-btn-right) 100%);
+            color: #fff;
+            font-size: 18px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(255, 59, 129, 0.35);
+            transition: transform 0.15s ease, opacity 0.2s;
+            letter-spacing: 0.2px;
+            margin-bottom: 14px;
+        }
+        .sheet-pay-btn:active { transform: scale(0.98); }
+        .sheet-pay-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+        .sheet-tips {
+            color: #9ea4b8;
+            font-size: 12px;
+            line-height: 1.65;
+            font-weight: 500;
+            padding: 0 2px 8px;
+        }
+        .sheet-tips h4 {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #c3c8d9;
+            margin-bottom: 6px;
+        }
+        .sheet-tips p { margin-bottom: 7px; }
     </style>
 </head>
 <body>
@@ -285,6 +714,110 @@
         </div>
     </div>
 
+    <!-- ============================================================
+         HALF-SCREEN DEPOSIT SHEET
+         ============================================================ -->
+    <div class="deposit-sheet-overlay" id="deposit-sheet-overlay">
+        <div class="deposit-sheet" id="deposit-sheet">
+            <div class="sheet-drag-handle"></div>
+
+            <div class="sheet-top-bar">
+                <div class="sheet-top-title">Deposit to Continue</div>
+                <button class="sheet-close-btn" onclick="closeDepositSheet()" aria-label="Close">✕</button>
+            </div>
+
+            <div class="sheet-body">
+                <!-- Insufficient Balance Banner -->
+                <div class="insufficient-banner" id="insufficient-banner">
+                    <span>⚠️</span>
+                    <div id="insufficient-banner-text">Insufficient balance. Please deposit to continue.</div>
+                </div>
+
+                <!-- Tapped Market Info -->
+                <div class="tapped-plan-strip">
+                    <div class="tapped-plan-left">
+                        <span class="tapped-plan-label">Selected Market</span>
+                        <span class="tapped-plan-name" id="sheet-plan-name">—</span>
+                    </div>
+                    <span class="tapped-plan-price" id="sheet-plan-price">—</span>
+                </div>
+
+                <!-- Country + Network dropdown controls -->
+                <div class="sheet-row-controls">
+                    <div class="sheet-select-box">
+                        <label>Country</label>
+                        <select id="sheet-country-select"></select>
+                    </div>
+                    <div class="sheet-select-box">
+                        <label>Network</label>
+                        <select id="sheet-network-select">
+                            <option value="MTN">MTN</option>
+                            <option value="AIRTEL">AIRTEL</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Amount Bar -->
+                <div class="sheet-amount-bar">
+                    <span class="sheet-cur-prefix" id="sheet-currency-prefix">ZMW</span>
+                    <input type="number" id="sheet-deposit-amount" placeholder="0" min="0" step="any" inputmode="decimal">
+                    <button type="button" class="sheet-clear-btn" onclick="clearSheetAmount()" aria-label="Clear amount">✕</button>
+                </div>
+
+                <!-- Breakdown Box -->
+                <div class="sheet-breakdown-box">
+                    <div>Deposit: <span class="bd-val" id="sheet-bd-deposit">0</span></div>
+                    <div>Deposit Levy: <span class="bd-val" id="sheet-bd-levy">0.00</span></div>
+                    <div>Extra Bonus: <span class="bd-val" id="sheet-bd-bonus">0.00</span></div>
+                    <div>Actual Amount Received: <span class="bd-val" id="sheet-bd-actual">0</span></div>
+                    <div>The minimum amount is <span class="bd-min" id="sheet-bd-min">ZMW 30.00</span></div>
+                </div>
+
+                <!-- Network Boxes (MTN & Airtel only) -->
+                <div class="sheet-network-row">
+                    <div class="sheet-net-box" data-net="AIRTEL" onclick="selectSheetNetwork('AIRTEL')">
+                        <div class="logo-airtel">
+                            <span class="a-mark"></span>airtel
+                        </div>
+                    </div>
+                    <div class="sheet-net-box selected" data-net="MTN" onclick="selectSheetNetwork('MTN')">
+                        <div class="logo-mtn">
+                            <div class="mtn-text">MTN<br>Mobile<br>Money</div>
+                            <div class="mtn-phone">₦</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Linked Phone -->
+                <div class="sheet-phone-box">
+                    <label>Your Linked Phone Number</label>
+                    <input type="tel" id="sheet-deposit-phone" placeholder="Loading linked number..." readonly>
+                    <div class="sheet-phone-hint" id="sheet-phone-hint">Linked to your Jakipot account</div>
+                </div>
+
+                <!-- Channel Notice -->
+                <div class="sheet-channel-notice">
+                    <div class="sheet-notice-icon">!</div>
+                    <div class="sheet-notice-text">This channel is currently normal, please feel free to deposit.</div>
+                </div>
+
+                <!-- Pay Button -->
+                <button class="sheet-pay-btn" id="sheet-pay-btn" onclick="goToDeposit2FromSheet()">Pay ZMW 0.00</button>
+
+                <!-- Deposit Tips -->
+                <div class="sheet-tips">
+                    <h4>Deposit Tips:</h4>
+                    <p>1. Select or enter the amount to deposit your Jakipot wallet.</p>
+                    <p>2. The minimum amount is <span id="sheet-tips-min">ZMW 30.00</span></p>
+                    <p>3. Only MTN MOMO and Airtel money cash are available.</p>
+                    <p>4. Please ensure that you choose the right network operator and your mobile wallet has enough money.</p>
+                    <p>5. Deposit approval will take 24hrs to approve — it depends on the country you are in.</p>
+                    <p>6. If failed to deposit due to network issue, please try again later or contact our customer service.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
@@ -310,11 +843,36 @@
         let currentUser = null;
         let userBalance = 0;
         let userCurrency = 'ZMW';
-        
+        let userCurrencySymbol = 'ZMW';
+        let originalPhone = '';
+
         let selectedCountry = null;
         let currentAmount = 100; 
         let machines = [];
         let activeInvestmentsMap = {}; 
+
+        /* Deposit sheet state */
+        let activeDepositMarket = null;
+        let sheetSelectedNetwork = 'MTN';
+        let sheetSelectedCountry = 'ZM';
+        let lastSheetClick = 0;
+
+        const MIN_DEPOSIT_ZMW = 30;
+        const MAX_DEPOSIT_ZMW = 1000000;
+        let minDepositLocal = 30;
+        let maxDepositLocal = 1000000;
+
+        const PROVIDER_DATA = {
+            'ZM': { name: 'Zambia',       flag: '🇿🇲', networks: ['MTN', 'AIRTEL'] },
+            'CD': { name: 'DR Congo',     flag: '🇨🇩', networks: ['MTN', 'AIRTEL'] },
+            'NG': { name: 'Nigeria',      flag: '🇳🇬', networks: ['MTN', 'AIRTEL'] },
+            'GH': { name: 'Ghana',        flag: '🇬🇭', networks: ['MTN', 'AIRTEL'] },
+            'UG': { name: 'Uganda',       flag: '🇺🇬', networks: ['MTN', 'AIRTEL'] },
+            'TZ': { name: 'Tanzania',     flag: '🇹🇿', networks: ['MTN', 'AIRTEL'] },
+            'RW': { name: 'Rwanda',       flag: '🇷🇼', networks: ['MTN', 'AIRTEL'] },
+            'CM': { name: 'Cameroon',     flag: '🇨🇲', networks: ['MTN', 'AIRTEL'] },
+            'ZA': { name: 'South Africa', flag: '🇿🇦', networks: ['MTN', 'AIRTEL'] }
+        };
 
         onAuthStateChanged(auth, async (user) => {
             if (!user) { window.location.replace('login.html'); return; }
@@ -322,8 +880,24 @@
 
             onSnapshot(doc(db, 'users', user.uid), (snap) => {
                 if (snap.exists()) {
-                    userCurrency = snap.data().currency || 'ZMW';
+                    const data = snap.data();
+                    userCurrency = data.currency || 'ZMW';
+                    const meta = getCurrencyMeta(userCurrency);
+                    userCurrencySymbol = (meta && meta.symbol) ? meta.symbol : userCurrency;
+
+                    originalPhone = data.phone ? String(data.phone) : '';
+                    updateSheetPhoneUI();
+
+                    convertLimitsAndPresets();
                     updateCurrencyUI();
+                    // Re-process machines when currency changes? Might need to re-convert existing machines.
+                    // If machines already loaded, re-run conversion.
+                    if (machines.length > 0) {
+                        // re-process from raw? We don't have raw stored. Could store rawMachines.
+                        // For simplicity, we'll just reload by re-running the snapshot? Not trivial.
+                        // We'll store rawMachines and re-process when currency changes.
+                        if (rawMachines.length > 0) processMachines(rawMachines);
+                    }
                 }
             });
 
@@ -335,35 +909,10 @@
             });
 
             const q = query(collection(db, 'trending_machines'), where('isActive', '==', true));
+            let rawMachines = [];
             onSnapshot(q, async (snap) => {
-                const rawMachines = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                
-                const processed = [];
-                for (const m of rawMachines) {
-                    try {
-                        const minLocal = await convertFromZMW(m.minAmount || 0, userCurrency);
-                        const maxLocal = await convertFromZMW(m.maxAmount || 0, userCurrency);
-                        let returnLocal = 0;
-                        if (m.totalReturnAmount) {
-                            returnLocal = await convertFromZMW(m.totalReturnAmount, userCurrency);
-                        }
-                        processed.push({
-                            ...m,
-                            minAmountLocal: minLocal,
-                            maxAmountLocal: maxLocal,
-                            totalReturnLocal: returnLocal
-                        });
-                    } catch (err) {
-                        processed.push({
-                            ...m,
-                            minAmountLocal: m.minAmount || 0,
-                            maxAmountLocal: m.maxAmount || 0,
-                            totalReturnLocal: m.totalReturnAmount || 0
-                        });
-                    }
-                }
-                machines = processed;
-                renderMachines();
+                rawMachines = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                await processMachines(rawMachines);
             });
 
             const invQ = query(collection(db, 'user_trending_investments'), where('uid', '==', user.uid), where('status', '==', 'active'));
@@ -375,6 +924,57 @@
                 renderMachines(); 
             });
         });
+
+        async function convertLimitsAndPresets() {
+            if (userCurrency === 'ZMW') {
+                minDepositLocal = MIN_DEPOSIT_ZMW;
+                maxDepositLocal = MAX_DEPOSIT_ZMW;
+            } else {
+                try {
+                    minDepositLocal = await convertFromZMW(MIN_DEPOSIT_ZMW, userCurrency);
+                    maxDepositLocal = await convertFromZMW(MAX_DEPOSIT_ZMW, userCurrency);
+                } catch (e) {
+                    minDepositLocal = MIN_DEPOSIT_ZMW;
+                    maxDepositLocal = MAX_DEPOSIT_ZMW;
+                }
+            }
+            const minStr = userCurrency === 'ZMW'
+                ? `ZMW ${Number(minDepositLocal).toFixed(2)}`
+                : `${userCurrencySymbol}${Number(minDepositLocal).toFixed(2)}`;
+            const bdMin = document.getElementById('sheet-bd-min');
+            const tipsMin = document.getElementById('sheet-tips-min');
+            if (bdMin) bdMin.textContent = minStr;
+            if (tipsMin) tipsMin.textContent = minStr;
+        }
+
+        async function processMachines(rawMachines) {
+            const processed = [];
+            for (const m of rawMachines) {
+                try {
+                    const minLocal = await convertFromZMW(m.minAmount || 0, userCurrency);
+                    const maxLocal = await convertFromZMW(m.maxAmount || 0, userCurrency);
+                    let returnLocal = 0;
+                    if (m.totalReturnAmount) {
+                        returnLocal = await convertFromZMW(m.totalReturnAmount, userCurrency);
+                    }
+                    processed.push({
+                        ...m,
+                        minAmountLocal: minLocal,
+                        maxAmountLocal: maxLocal,
+                        totalReturnLocal: returnLocal
+                    });
+                } catch (err) {
+                    processed.push({
+                        ...m,
+                        minAmountLocal: m.minAmount || 0,
+                        maxAmountLocal: m.maxAmount || 0,
+                        totalReturnLocal: m.totalReturnAmount || 0
+                    });
+                }
+            }
+            machines = processed;
+            renderMachines();
+        }
 
         function updateCurrencyUI() {
             document.getElementById('wallet-balance').innerText = formatAmount(userBalance, userCurrency);
@@ -512,7 +1112,12 @@
 
         window.openConfirmModal = () => {
             if (!selectedCountry || !currentUser) return;
-            if (currentAmount > userBalance) { alert("Insufficient wallet balance."); return; }
+
+            /* ⚡ Insufficient balance → half-screen deposit sheet */
+            if (currentAmount > userBalance) {
+                openDepositSheet(selectedCountry, currentAmount);
+                return;
+            }
             
             document.getElementById('modal-market').innerText = selectedCountry.countryName;
             document.getElementById('modal-amount').innerText = formatAmount(currentAmount, userCurrency);
@@ -578,6 +1183,210 @@
                 btn.disabled = false;
                 btn.innerText = `BUY ${selectedCountry.countryName.toUpperCase()} - ${formatAmount(currentAmount, userCurrency)}`;
             }
+        };
+
+        /* ============================================================
+           DEPOSIT SHEET FUNCTIONS
+           ============================================================ */
+        function populateSheetCountries() {
+            const sel = document.getElementById('sheet-country-select');
+            if (!sel) return;
+            sel.innerHTML = '';
+            Object.entries(PROVIDER_DATA).forEach(([code, info]) => {
+                const opt = document.createElement('option');
+                opt.value = code;
+                opt.textContent = `${info.flag} ${info.name}`;
+                sel.appendChild(opt);
+            });
+        }
+
+        function updateSheetPhoneUI() {
+            const input = document.getElementById('sheet-deposit-phone');
+            const hint = document.getElementById('sheet-phone-hint');
+            if (!input || !hint) return;
+
+            if (originalPhone) {
+                input.value = originalPhone;
+                hint.textContent = 'This is the number linked to your account.';
+            } else {
+                input.value = '';
+                input.placeholder = 'No linked phone number found';
+                hint.textContent = 'Please update your phone number in profile.';
+            }
+        }
+
+        function formatSheetAmountInput(amount) {
+            const n = Number(amount);
+            if (userCurrency === 'ZMW') {
+                return Number.isInteger(n) ? n : Number(n.toFixed(2));
+            }
+            return Number(n.toFixed(2));
+        }
+
+        function updateSheetBreakdown() {
+            const raw = parseFloat(document.getElementById('sheet-deposit-amount').value);
+            const amount = (!isNaN(raw) && raw > 0) ? raw : 0;
+            const fmtNum = (n) => n.toFixed(2).replace(/\.00$/, '');
+
+            document.getElementById('sheet-bd-deposit').textContent = fmtNum(amount);
+            document.getElementById('sheet-bd-levy').textContent = '0.00';
+            document.getElementById('sheet-bd-bonus').textContent = '0.00';
+            document.getElementById('sheet-bd-actual').textContent = fmtNum(amount);
+
+            const prefix = userCurrency === 'ZMW' ? 'ZMW' : userCurrencySymbol;
+            document.getElementById('sheet-currency-prefix').textContent = prefix;
+            document.getElementById('sheet-pay-btn').textContent = `Pay ${prefix} ${amount.toFixed(2)}`;
+        }
+
+        window.openDepositSheet = (machine, amountNeeded) => {
+            activeDepositMarket = machine;
+
+            const overlay = document.getElementById('deposit-sheet-overlay');
+            const planNameEl = document.getElementById('sheet-plan-name');
+            const planPriceEl = document.getElementById('sheet-plan-price');
+            const amountInput = document.getElementById('sheet-deposit-amount');
+
+            const neededText = formatAmount(amountNeeded, userCurrency);
+            const haveText = formatAmount(userBalance, userCurrency);
+
+            document.getElementById('insufficient-banner-text').innerHTML =
+                `Insufficient balance. You have <b>${haveText}</b> but need <b>${neededText}</b> to buy <b>${machine.countryName}</b>.`;
+
+            planNameEl.textContent = machine.countryName;
+            planPriceEl.textContent = neededText;
+
+            /* Prefill amount (at least min deposit) */
+            const prefillVal = Math.max(amountNeeded, minDepositLocal);
+            const prefilled = formatSheetAmountInput(prefillVal);
+            amountInput.value = prefilled;
+
+            populateSheetCountries();
+
+            /* Pre-select the country matching the market if available */
+            const marketCountryCode = (machine.countryCode || 'zm').toUpperCase();
+            if (PROVIDER_DATA[marketCountryCode]) {
+                sheetSelectedCountry = marketCountryCode;
+                document.getElementById('sheet-country-select').value = marketCountryCode;
+            } else {
+                sheetSelectedCountry = 'ZM';
+                document.getElementById('sheet-country-select').value = 'ZM';
+            }
+
+            /* Default network to MTN selected */
+            sheetSelectedNetwork = 'MTN';
+            document.querySelectorAll('.sheet-net-box').forEach(b => {
+                b.classList.toggle('selected', b.dataset.net === 'MTN');
+            });
+            document.getElementById('sheet-network-select').value = 'MTN';
+
+            updateSheetPhoneUI();
+            updateSheetBreakdown();
+
+            overlay.classList.add('active');
+        };
+
+        window.closeDepositSheet = () => {
+            document.getElementById('deposit-sheet-overlay').classList.remove('active');
+        };
+
+        document.getElementById('deposit-sheet-overlay').addEventListener('click', (e) => {
+            if (e.target.id === 'deposit-sheet-overlay') {
+                closeDepositSheet();
+            }
+        });
+
+        window.clearSheetAmount = () => {
+            document.getElementById('sheet-deposit-amount').value = '';
+            updateSheetBreakdown();
+        };
+
+        window.selectSheetNetwork = (net) => {
+            sheetSelectedNetwork = net;
+            document.querySelectorAll('.sheet-net-box').forEach(b => {
+                b.classList.toggle('selected', b.dataset.net === net);
+            });
+            const sel = document.getElementById('sheet-network-select');
+            if (sel) sel.value = net;
+        };
+
+        document.getElementById('sheet-network-select').addEventListener('change', (e) => {
+            selectSheetNetwork(e.target.value);
+        });
+
+        document.getElementById('sheet-country-select').addEventListener('change', (e) => {
+            sheetSelectedCountry = e.target.value;
+        });
+
+        document.getElementById('sheet-deposit-amount').addEventListener('input', updateSheetBreakdown);
+
+        window.goToDeposit2FromSheet = () => {
+            const btn = document.getElementById('sheet-pay-btn');
+            const network = sheetSelectedNetwork;
+            const countryCode = sheetSelectedCountry;
+            const amount = parseFloat(document.getElementById('sheet-deposit-amount').value);
+            const phone = document.getElementById('sheet-deposit-phone').value;
+
+            const now = Date.now();
+            if (now - lastSheetClick < 800) {
+                btn.disabled = true;
+                btn.innerText = 'PLEASE WAIT...';
+                setTimeout(() => {
+                    btn.disabled = false;
+                    updateSheetBreakdown();
+                }, 2000);
+                return;
+            }
+            lastSheetClick = now;
+
+            if (phone !== originalPhone) {
+                alert("Security Error: Phone number tampering detected. Action blocked.");
+                return;
+            }
+
+            if (!network) { alert("Please select a network."); return; }
+            if (!countryCode) { alert("Please select a country."); return; }
+
+            const countryInfo = PROVIDER_DATA[countryCode];
+            if (!countryInfo || !countryInfo.networks.includes(network)) {
+                alert("Selected network is not available in the chosen country.");
+                return;
+            }
+
+            if (!amount || isNaN(amount) || amount < minDepositLocal) {
+                const minStr = userCurrency === 'ZMW'
+                    ? `ZMW ${Number(minDepositLocal).toFixed(2)}`
+                    : `${userCurrencySymbol}${Number(minDepositLocal).toFixed(2)}`;
+                alert(`Minimum deposit is ${minStr}`);
+                return;
+            }
+
+            if (amount > maxDepositLocal) {
+                alert("Maximum deposit limit exceeded. Please contact support for large deposits.");
+                return;
+            }
+
+            const combinedProvider = `${network} ${countryInfo.name}`;
+            const normalizedNetwork = network === 'AIRTEL' ? 'Airtel' : network;
+
+            sessionStorage.setItem('dep_amount', amount);
+            sessionStorage.setItem('dep_phone', phone);
+            sessionStorage.setItem('dep_currency', userCurrencySymbol);
+            sessionStorage.setItem('dep_currency_code', userCurrency);
+            sessionStorage.setItem('dep_network', network);
+            sessionStorage.setItem('dep_method', normalizedNetwork);
+            sessionStorage.setItem('dep_country', countryCode);
+            sessionStorage.setItem('dep_country_name', countryInfo.name);
+            sessionStorage.setItem('dep_country_flag', countryInfo.flag);
+            sessionStorage.setItem('dep_provider', combinedProvider);
+
+            /* Optional: remember which market triggered this deposit */
+            if (activeDepositMarket) {
+                sessionStorage.setItem('dep_plan_id', activeDepositMarket.id);
+                sessionStorage.setItem('dep_plan_name', activeDepositMarket.countryName);
+            }
+
+            /* ⚡ Go to deposit2.html to complete deposit */
+            window.location.href = 'deposit2.html';
         };
     </script>
 </body>
