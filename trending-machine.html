@@ -12,7 +12,6 @@
             --emerald: #10b981; --danger: #ef4444; --gold: #fbbf24; --text-white: #ffffff;
             --text-muted: #8b9bb4; --border-light: rgba(255, 255, 255, 0.08);
 
-            /* Deposit sheet palette */
             --dep-bg: #181a23;
             --dep-card: #36394c;
             --dep-selected: #d89322;
@@ -184,7 +183,6 @@
         .btn-trend { width: 100%; padding: 18px; border-radius: 14px; border: none; background: var(--cyan); color: #000; font-size: 16px; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 20px var(--cyan-glow); }
         .btn-trend:disabled { background: var(--bg-elevated); color: var(--text-muted); cursor: not-allowed; box-shadow: none; border: 1px solid var(--border-light); }
 
-        /* ⭐ CLEAN CONFIRMATION MODAL ⭐ */
         .modal-overlay {
             position: fixed; inset: 0;
             background: rgba(4, 11, 22, 0.85);
@@ -714,9 +712,7 @@
         </div>
     </div>
 
-    <!-- ============================================================
-         HALF-SCREEN DEPOSIT SHEET
-         ============================================================ -->
+    <!-- HALF-SCREEN DEPOSIT SHEET -->
     <div class="deposit-sheet-overlay" id="deposit-sheet-overlay">
         <div class="deposit-sheet" id="deposit-sheet">
             <div class="sheet-drag-handle"></div>
@@ -727,13 +723,11 @@
             </div>
 
             <div class="sheet-body">
-                <!-- Insufficient Balance Banner -->
                 <div class="insufficient-banner" id="insufficient-banner">
                     <span>⚠️</span>
                     <div id="insufficient-banner-text">Insufficient balance. Please deposit to continue.</div>
                 </div>
 
-                <!-- Tapped Market Info -->
                 <div class="tapped-plan-strip">
                     <div class="tapped-plan-left">
                         <span class="tapped-plan-label">Selected Market</span>
@@ -742,7 +736,6 @@
                     <span class="tapped-plan-price" id="sheet-plan-price">—</span>
                 </div>
 
-                <!-- Country + Network dropdown controls -->
                 <div class="sheet-row-controls">
                     <div class="sheet-select-box">
                         <label>Country</label>
@@ -757,14 +750,12 @@
                     </div>
                 </div>
 
-                <!-- Amount Bar -->
                 <div class="sheet-amount-bar">
                     <span class="sheet-cur-prefix" id="sheet-currency-prefix">ZMW</span>
                     <input type="number" id="sheet-deposit-amount" placeholder="0" min="0" step="any" inputmode="decimal">
                     <button type="button" class="sheet-clear-btn" onclick="clearSheetAmount()" aria-label="Clear amount">✕</button>
                 </div>
 
-                <!-- Breakdown Box -->
                 <div class="sheet-breakdown-box">
                     <div>Deposit: <span class="bd-val" id="sheet-bd-deposit">0</span></div>
                     <div>Deposit Levy: <span class="bd-val" id="sheet-bd-levy">0.00</span></div>
@@ -773,7 +764,6 @@
                     <div>The minimum amount is <span class="bd-min" id="sheet-bd-min">ZMW 30.00</span></div>
                 </div>
 
-                <!-- Network Boxes (MTN & Airtel only) -->
                 <div class="sheet-network-row">
                     <div class="sheet-net-box" data-net="AIRTEL" onclick="selectSheetNetwork('AIRTEL')">
                         <div class="logo-airtel">
@@ -788,23 +778,19 @@
                     </div>
                 </div>
 
-                <!-- Linked Phone -->
                 <div class="sheet-phone-box">
                     <label>Your Linked Phone Number</label>
                     <input type="tel" id="sheet-deposit-phone" placeholder="Loading linked number..." readonly>
                     <div class="sheet-phone-hint" id="sheet-phone-hint">Linked to your Jakipot account</div>
                 </div>
 
-                <!-- Channel Notice -->
                 <div class="sheet-channel-notice">
                     <div class="sheet-notice-icon">!</div>
                     <div class="sheet-notice-text">This channel is currently normal, please feel free to deposit.</div>
                 </div>
 
-                <!-- Pay Button -->
                 <button class="sheet-pay-btn" id="sheet-pay-btn" onclick="goToDeposit2FromSheet()">Pay ZMW 0.00</button>
 
-                <!-- Deposit Tips -->
                 <div class="sheet-tips">
                     <h4>Deposit Tips:</h4>
                     <p>1. Select or enter the amount to deposit your Jakipot wallet.</p>
@@ -823,7 +809,6 @@
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
         import { getFirestore, doc, collection, serverTimestamp, increment, writeBatch, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
-        /* ⭐ CURRENCY MODULE ⭐ */
         import { convertFromZMW, formatAmount, getCurrencyMeta } from "./currency.js";
 
         const firebaseConfig = {
@@ -841,7 +826,8 @@
         const db = getFirestore(app);
 
         let currentUser = null;
-        let userBalance = 0;
+        let userBalanceZMW = 0;
+        let userBalanceLocal = 0;
         let userCurrency = 'ZMW';
         let userCurrencySymbol = 'ZMW';
         let originalPhone = '';
@@ -850,8 +836,8 @@
         let currentAmount = 100; 
         let machines = [];
         let activeInvestmentsMap = {}; 
+        let rawMachines = [];
 
-        /* Deposit sheet state */
         let activeDepositMarket = null;
         let sheetSelectedNetwork = 'MTN';
         let sheetSelectedCountry = 'ZM';
@@ -890,26 +876,20 @@
 
                     convertLimitsAndPresets();
                     updateCurrencyUI();
-                    // Re-process machines when currency changes? Might need to re-convert existing machines.
-                    // If machines already loaded, re-run conversion.
-                    if (machines.length > 0) {
-                        // re-process from raw? We don't have raw stored. Could store rawMachines.
-                        // For simplicity, we'll just reload by re-running the snapshot? Not trivial.
-                        // We'll store rawMachines and re-process when currency changes.
-                        if (rawMachines.length > 0) processMachines(rawMachines);
-                    }
+                    if (rawMachines.length > 0) processMachines(rawMachines);
                 }
             });
 
             onSnapshot(doc(db, 'wallets', user.uid), (snap) => {
                 if (snap.exists()) {
-                    userBalance = snap.data().balance || 0;
-                    updateCurrencyUI();
+                    userBalanceZMW = Number(snap.data().balance || 0);
+                } else {
+                    userBalanceZMW = 0;
                 }
+                updateCurrencyUI();
             });
 
             const q = query(collection(db, 'trending_machines'), where('isActive', '==', true));
-            let rawMachines = [];
             onSnapshot(q, async (snap) => {
                 rawMachines = snap.docs.map(d => ({ id: d.id, ...d.data() }));
                 await processMachines(rawMachines);
@@ -938,18 +918,16 @@
                     maxDepositLocal = MAX_DEPOSIT_ZMW;
                 }
             }
-            const minStr = userCurrency === 'ZMW'
-                ? `ZMW ${Number(minDepositLocal).toFixed(2)}`
-                : `${userCurrencySymbol}${Number(minDepositLocal).toFixed(2)}`;
+            const minStr = formatAmount(minDepositLocal, userCurrency);
             const bdMin = document.getElementById('sheet-bd-min');
             const tipsMin = document.getElementById('sheet-tips-min');
             if (bdMin) bdMin.textContent = minStr;
             if (tipsMin) tipsMin.textContent = minStr;
         }
 
-        async function processMachines(rawMachines) {
+        async function processMachines(raw) {
             const processed = [];
-            for (const m of rawMachines) {
+            for (const m of raw) {
                 try {
                     const minLocal = await convertFromZMW(m.minAmount || 0, userCurrency);
                     const maxLocal = await convertFromZMW(m.maxAmount || 0, userCurrency);
@@ -957,18 +935,21 @@
                     if (m.totalReturnAmount) {
                         returnLocal = await convertFromZMW(m.totalReturnAmount, userCurrency);
                     }
+                    const exchangeRate = (m.minAmount && minLocal) ? (Number(m.minAmount) / Number(minLocal)) : 1;
                     processed.push({
                         ...m,
                         minAmountLocal: minLocal,
                         maxAmountLocal: maxLocal,
-                        totalReturnLocal: returnLocal
+                        totalReturnLocal: returnLocal,
+                        exchangeRate
                     });
                 } catch (err) {
                     processed.push({
                         ...m,
                         minAmountLocal: m.minAmount || 0,
                         maxAmountLocal: m.maxAmount || 0,
-                        totalReturnLocal: m.totalReturnAmount || 0
+                        totalReturnLocal: m.totalReturnAmount || 0,
+                        exchangeRate: 1
                     });
                 }
             }
@@ -976,9 +957,15 @@
             renderMachines();
         }
 
-        function updateCurrencyUI() {
-            document.getElementById('wallet-balance').innerText = formatAmount(userBalance, userCurrency);
-            
+        async function updateCurrencyUI() {
+            try {
+                userBalanceLocal = await convertFromZMW(userBalanceZMW, userCurrency);
+            } catch (e) {
+                userBalanceLocal = userBalanceZMW;
+            }
+
+            document.getElementById('wallet-balance').innerText = formatAmount(userBalanceLocal, userCurrency);
+
             const meta = getCurrencyMeta(userCurrency);
             document.getElementById('currency-symbol').innerText = meta.symbol || userCurrency;
 
@@ -1113,8 +1100,7 @@
         window.openConfirmModal = () => {
             if (!selectedCountry || !currentUser) return;
 
-            /* ⚡ Insufficient balance → half-screen deposit sheet */
-            if (currentAmount > userBalance) {
+            if (currentAmount > userBalanceLocal) {
                 openDepositSheet(selectedCountry, currentAmount);
                 return;
             }
@@ -1144,19 +1130,32 @@
                 
                 const walletRef = doc(db, 'wallets', currentUser.uid);
                 const txRef = doc(collection(db, 'transactions'));
-                
-                batch.update(walletRef, { balance: increment(-currentAmount), lastTxId: txRef.id });
-                batch.set(txRef, { uid: currentUser.uid, type: 'investment', amount: -currentAmount, currency: userCurrency, status: 'completed', createdAt: serverTimestamp() });
+
+                const rate = Number(selectedCountry.exchangeRate || 1);
+                const amountZMW = currentAmount * rate;
+
+                batch.update(walletRef, { balance: increment(-amountZMW), lastTxId: txRef.id });
+                batch.set(txRef, {
+                    uid: currentUser.uid,
+                    type: 'investment',
+                    amount: -amountZMW,
+                    currency: 'ZMW',
+                    displayAmount: -currentAmount,
+                    displayCurrency: userCurrency,
+                    status: 'completed',
+                    createdAt: serverTimestamp()
+                });
 
                 const endDate = new Date();
                 endDate.setDate(endDate.getDate() + selectedCountry.durationDays);
                 
-                let claimableAmount = selectedCountry.totalReturnLocal;
-                if (!claimableAmount && selectedCountry.payoutMultiplier) {
-                    claimableAmount = currentAmount * selectedCountry.payoutMultiplier;
-                } else if (!claimableAmount) {
-                    claimableAmount = currentAmount; 
+                let claimableLocal = selectedCountry.totalReturnLocal;
+                if (!claimableLocal && selectedCountry.payoutMultiplier) {
+                    claimableLocal = currentAmount * selectedCountry.payoutMultiplier;
+                } else if (!claimableLocal) {
+                    claimableLocal = currentAmount;
                 }
+                const claimableZMW = claimableLocal * rate;
 
                 const invRef = doc(collection(db, 'user_trending_investments'));
                 batch.set(invRef, {
@@ -1164,8 +1163,10 @@
                     machineId: selectedCountry.id,
                     countryName: selectedCountry.countryName,
                     countryCode: selectedCountry.countryCode || 'un',
-                    amountInvested: currentAmount, 
-                    totalClaimable: claimableAmount, 
+                    amountInvested: currentAmount,
+                    amountInvestedZMW: amountZMW,
+                    totalClaimable: claimableLocal,
+                    totalClaimableZMW: claimableZMW,
                     currency: userCurrency,
                     durationDays: selectedCountry.durationDays,
                     status: 'active',
@@ -1226,16 +1227,17 @@
         function updateSheetBreakdown() {
             const raw = parseFloat(document.getElementById('sheet-deposit-amount').value);
             const amount = (!isNaN(raw) && raw > 0) ? raw : 0;
-            const fmtNum = (n) => n.toFixed(2).replace(/\.00$/, '');
 
-            document.getElementById('sheet-bd-deposit').textContent = fmtNum(amount);
-            document.getElementById('sheet-bd-levy').textContent = '0.00';
-            document.getElementById('sheet-bd-bonus').textContent = '0.00';
-            document.getElementById('sheet-bd-actual').textContent = fmtNum(amount);
+            const amountStr = formatAmount(amount, userCurrency);
 
-            const prefix = userCurrency === 'ZMW' ? 'ZMW' : userCurrencySymbol;
-            document.getElementById('sheet-currency-prefix').textContent = prefix;
-            document.getElementById('sheet-pay-btn').textContent = `Pay ${prefix} ${amount.toFixed(2)}`;
+            document.getElementById('sheet-bd-deposit').textContent = amountStr;
+            document.getElementById('sheet-bd-levy').textContent = formatAmount(0, userCurrency);
+            document.getElementById('sheet-bd-bonus').textContent = formatAmount(0, userCurrency);
+            document.getElementById('sheet-bd-actual').textContent = amountStr;
+
+            const meta = getCurrencyMeta(userCurrency);
+            document.getElementById('sheet-currency-prefix').textContent = (meta && meta.symbol) ? meta.symbol : userCurrency;
+            document.getElementById('sheet-pay-btn').textContent = `Pay ${formatAmount(amount, userCurrency)}`;
         }
 
         window.openDepositSheet = (machine, amountNeeded) => {
@@ -1247,7 +1249,7 @@
             const amountInput = document.getElementById('sheet-deposit-amount');
 
             const neededText = formatAmount(amountNeeded, userCurrency);
-            const haveText = formatAmount(userBalance, userCurrency);
+            const haveText = formatAmount(userBalanceLocal, userCurrency);
 
             document.getElementById('insufficient-banner-text').innerHTML =
                 `Insufficient balance. You have <b>${haveText}</b> but need <b>${neededText}</b> to buy <b>${machine.countryName}</b>.`;
@@ -1255,14 +1257,11 @@
             planNameEl.textContent = machine.countryName;
             planPriceEl.textContent = neededText;
 
-            /* Prefill amount (at least min deposit) */
             const prefillVal = Math.max(amountNeeded, minDepositLocal);
-            const prefilled = formatSheetAmountInput(prefillVal);
-            amountInput.value = prefilled;
+            amountInput.value = formatSheetAmountInput(prefillVal);
 
             populateSheetCountries();
 
-            /* Pre-select the country matching the market if available */
             const marketCountryCode = (machine.countryCode || 'zm').toUpperCase();
             if (PROVIDER_DATA[marketCountryCode]) {
                 sheetSelectedCountry = marketCountryCode;
@@ -1272,7 +1271,6 @@
                 document.getElementById('sheet-country-select').value = 'ZM';
             }
 
-            /* Default network to MTN selected */
             sheetSelectedNetwork = 'MTN';
             document.querySelectorAll('.sheet-net-box').forEach(b => {
                 b.classList.toggle('selected', b.dataset.net === 'MTN');
@@ -1353,10 +1351,7 @@
             }
 
             if (!amount || isNaN(amount) || amount < minDepositLocal) {
-                const minStr = userCurrency === 'ZMW'
-                    ? `ZMW ${Number(minDepositLocal).toFixed(2)}`
-                    : `${userCurrencySymbol}${Number(minDepositLocal).toFixed(2)}`;
-                alert(`Minimum deposit is ${minStr}`);
+                alert(`Minimum deposit is ${formatAmount(minDepositLocal, userCurrency)}`);
                 return;
             }
 
@@ -1379,13 +1374,11 @@
             sessionStorage.setItem('dep_country_flag', countryInfo.flag);
             sessionStorage.setItem('dep_provider', combinedProvider);
 
-            /* Optional: remember which market triggered this deposit */
             if (activeDepositMarket) {
                 sessionStorage.setItem('dep_plan_id', activeDepositMarket.id);
                 sessionStorage.setItem('dep_plan_name', activeDepositMarket.countryName);
             }
 
-            /* ⚡ Go to deposit2.html to complete deposit */
             window.location.href = 'deposit2.html';
         };
     </script>

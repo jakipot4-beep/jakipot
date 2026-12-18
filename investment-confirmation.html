@@ -20,6 +20,8 @@
   --muted:#A3A3A3;
   --border:rgba(212, 175, 55, 0.2);
   --danger:#EF4444;
+  --emerald:#10b981;
+  --blue-hi:#3B82F6;
   --header-h:60px;
 }
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Inter',sans-serif;-webkit-tap-highlight-color:transparent;}
@@ -233,18 +235,18 @@ main{
       <!-- Wallet -->
       <div class="wallet-info">
         <div class="wallet-label">Your Wallet Balance</div>
-        <div class="wallet-val" id="walletBalance">K0.00</div>
+        <div class="wallet-val" id="walletBalance">—</div>
       </div>
 
       <!-- Summary -->
       <div class="summary-card">
         <div class="summary-row">
           <span class="sum-label">Package Price</span>
-          <span class="sum-val" style="color:var(--danger);" id="sumPrice">K0</span>
+          <span class="sum-val" style="color:var(--danger);" id="sumPrice">—</span>
         </div>
         <div class="summary-row">
           <span class="sum-label">Daily Income</span>
-          <span class="sum-val green" id="sumDaily">K0</span>
+          <span class="sum-val green" id="sumDaily">—</span>
         </div>
         <div class="summary-row">
           <span class="sum-label">Duration</span>
@@ -256,7 +258,7 @@ main{
         </div>
         <div class="summary-row">
           <span class="sum-label">Total Expected Income</span>
-          <span class="sum-val gold" id="sumTotal">K0</span>
+          <span class="sum-val gold" id="sumTotal">—</span>
         </div>
       </div>
 
@@ -280,7 +282,7 @@ main{
     <h2 class="modal-title">Confirm VIP Purchase</h2>
     <p class="modal-desc">
       Are you sure you want to activate this package?<br>
-      <b id="modalPrice" style="color:var(--gold-bright); display:block; margin-top:10px; font-size:18px;">K0</b>
+      <b id="modalPrice" style="color:var(--gold-bright); display:block; margin-top:10px; font-size:18px;">—</b>
       will be deducted from your wallet.
     </p>
     <div class="modal-actions">
@@ -297,7 +299,7 @@ import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/
 import { getFirestore, doc, getDoc, collection, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
 /* ⭐ Currency Module ⭐ */
-import { convertFromZMW, formatAmount } from "./currency.js";
+import { convertFromZMW, formatAmount, getCurrencyMeta, setCurrency } from "./currency.js";
 
 /* ---------- CONFIG ---------- */
 const firebaseConfig = {
@@ -319,18 +321,44 @@ const db = getFirestore(app);
 let currentUser = null;
 let currentPackage = null;
 let packageId = null;
-let userBalance = 0;
-let currentCurrencyCode = 'ZMW'; 
+
+let userBalanceZMW = 0;
+let userBalanceLocal = 0;
+let currentCurrencyCode = 'ZMW';
+
+let baseAmounts = {
+  invest: 0,
+  daily: 0,
+  total: 0,
+  rewardPerVideo: 0
+};
+
+let localAmounts = {
+  invest: 0,
+  daily: 0,
+  total: 0,
+  rewardPerVideo: 0
+};
+
+async function toLocal(zmwAmount) {
+  const n = Number(zmwAmount || 0);
+  try {
+    const converted = await convertFromZMW(n, currentCurrencyCode);
+    return Number(converted ?? n);
+  } catch (e) {
+    return n;
+  }
+}
 
 onAuthStateChanged(auth, async (user) => {
   if (!user) { window.location.replace('login.html'); return; }
   currentUser = user;
 
   try {
-    // Fetch User Currency Code
     const uSnap = await getDoc(doc(db, 'users', user.uid));
     if (uSnap.exists() && uSnap.data().currency) {
-        currentCurrencyCode = uSnap.data().currency;
+      currentCurrencyCode = uSnap.data().currency;
+      try { setCurrency(currentCurrencyCode); } catch (e) {}
     }
   } catch (e) { console.warn("Currency fetch failed", e); }
 
@@ -353,7 +381,6 @@ onAuthStateChanged(auth, async (user) => {
 });
 
 async function loadData() {
-  // 1. Fetch Package
   const pkgSnap = await getDoc(doc(db, 'watch_packages', packageId));
   if (!pkgSnap.exists() || pkgSnap.data().status !== 'active') {
     alert("This package is currently unavailable.");
@@ -362,39 +389,41 @@ async function loadData() {
   }
   currentPackage = { id: pkgSnap.id, ...pkgSnap.data() };
 
-  // 2. Fetch Wallet Balance
   const walletSnap = await getDoc(doc(db, 'wallets', currentUser.uid));
   if (walletSnap.exists()) {
-    userBalance = walletSnap.data().balance || 0;
+    userBalanceZMW = Number(walletSnap.data().balance || 0);
   }
 
-  // ⭐ 3. Base ZMW amounts
-  const investAmountZMW = currentPackage.investmentAmount || 0;
-  const dailyRewardZMW = currentPackage.dailyReward || 0;
-  const totalReturnZMW = currentPackage.totalReturn || 0;
-  const rewardPerVideoZMW = currentPackage.rewardPerVideo || 0;
+  // Base ZMW amounts
+  baseAmounts.invest = Number(currentPackage.investmentAmount || 0);
+  baseAmounts.daily = Number(currentPackage.dailyReward || 0);
+  baseAmounts.total = Number(currentPackage.totalReturn || 0);
+  baseAmounts.rewardPerVideo = Number(currentPackage.rewardPerVideo || 0);
 
-  // ⭐ 4. Convert to User's Local Currency and save to package object
-  currentPackage.investmentAmountLocal = await convertFromZMW(investAmountZMW, currentCurrencyCode);
-  currentPackage.dailyRewardLocal = await convertFromZMW(dailyRewardZMW, currentCurrencyCode);
-  currentPackage.totalReturnLocal = await convertFromZMW(totalReturnZMW, currentCurrencyCode);
-  currentPackage.rewardPerVideoLocal = await convertFromZMW(rewardPerVideoZMW, currentCurrencyCode);
+  // Convert to local currency
+  localAmounts.invest = await toLocal(baseAmounts.invest);
+  localAmounts.daily = await toLocal(baseAmounts.daily);
+  localAmounts.total = await toLocal(baseAmounts.total);
+  localAmounts.rewardPerVideo = await toLocal(baseAmounts.rewardPerVideo);
 
-  // ⭐ 5. Populate UI with Dynamic Currency
+  // Wallet converted to local
+  userBalanceLocal = await toLocal(userBalanceZMW);
+
+  // Populate UI with real converted currency
   document.getElementById('pkgCover').src = currentPackage.thumbnail || '';
   document.getElementById('pkgTitle').textContent = currentPackage.title || 'Untitled Package';
-  document.getElementById('walletBalance').textContent = formatAmount(userBalance, currentCurrencyCode);
-  
-  document.getElementById('sumPrice').textContent = formatAmount(currentPackage.investmentAmountLocal, currentCurrencyCode);
-  document.getElementById('sumDaily').textContent = formatAmount(currentPackage.dailyRewardLocal, currentCurrencyCode);
+  document.getElementById('walletBalance').textContent = formatAmount(userBalanceLocal, currentCurrencyCode);
+
+  document.getElementById('sumPrice').textContent = formatAmount(localAmounts.invest, currentCurrencyCode);
+  document.getElementById('sumDaily').textContent = formatAmount(localAmounts.daily, currentCurrencyCode);
   document.getElementById('sumDays').textContent = `${currentPackage.durationDays} Days`;
   document.getElementById('sumTasks').textContent = `${currentPackage.videosPerDay} Videos`;
-  document.getElementById('sumTotal').textContent = formatAmount(currentPackage.totalReturnLocal, currentCurrencyCode);
-  
-  document.getElementById('modalPrice').textContent = formatAmount(currentPackage.investmentAmountLocal, currentCurrencyCode);
+  document.getElementById('sumTotal').textContent = formatAmount(localAmounts.total, currentCurrencyCode);
 
-  // ⭐ 6. Check Balance locally using LOCAL amount
-  if (userBalance < currentPackage.investmentAmountLocal) {
+  document.getElementById('modalPrice').textContent = formatAmount(localAmounts.invest, currentCurrencyCode);
+
+  // ⭐ Balance check in ZMW (prevents rounding drift)
+  if (userBalanceZMW < baseAmounts.invest) {
     const btn = document.getElementById('btnConfirm');
     btn.disabled = true;
     btn.textContent = 'INSUFFICIENT FUNDS';
@@ -403,7 +432,6 @@ async function loadData() {
     btn.style.animation = 'none';
   }
 
-  // Hide loading, show content
   document.getElementById('loadingState').style.display = 'none';
   document.getElementById('detailsState').style.display = 'block';
 }
@@ -425,8 +453,7 @@ window.closeConfirmModal = () => {
 window.processPurchase = async () => {
   const btn = document.getElementById('btnProcess');
   const cancelBtn = document.getElementById('btnCancel');
-  
-  // Prevent double clicks
+
   btn.disabled = true;
   cancelBtn.disabled = true;
   btn.innerHTML = '<div class="spinner-btn"></div> Activating...';
@@ -440,64 +467,68 @@ window.processPurchase = async () => {
     const txRef = doc(collection(db, 'transactions'));
     const walletRef = doc(db, 'wallets', currentUser.uid);
 
-    // Run Firestore Transaction
     await runTransaction(db, async (transaction) => {
       const walletDoc = await transaction.get(walletRef);
       if (!walletDoc.exists()) throw new Error("Wallet not found.");
-      
-      const currentBalance = walletDoc.data().balance || 0;
-      
-      // ⭐ Ensure they have the LOCAL amount
-      if (currentBalance < currentPackage.investmentAmountLocal) {
+
+      const currentBalanceZMW = Number(walletDoc.data().balance || 0);
+
+      // ⭐ Ensure they have the base ZMW amount
+      if (currentBalanceZMW < baseAmounts.invest) {
         throw new Error("Insufficient funds.");
       }
 
-      // ⭐ Deduct LOCAL Amount from Main Wallet
+      // ⭐ Deduct BASE ZMW from ZMW wallet (consistent with rest of app)
       transaction.update(walletRef, {
-        balance: currentBalance - currentPackage.investmentAmountLocal,
+        balance: currentBalanceZMW - baseAmounts.invest,
         lastTxId: txRef.id,
         updatedAt: serverTimestamp()
       });
 
-      // ⭐ Log Transaction (using local amount and currency code)
+      // ⭐ Log Transaction: base ZMW + local snapshot
       transaction.set(txRef, {
         uid: currentUser.uid,
         type: 'watch_investment',
-        amount: -currentPackage.investmentAmountLocal,
-        currency: currentCurrencyCode,
+        amount: -baseAmounts.invest,
+        currency: 'ZMW',
+        displayAmount: -localAmounts.invest,
+        displayCurrency: currentCurrencyCode,
         status: 'completed',
         createdAt: serverTimestamp()
       });
 
-      // ⭐ Create Investment Record (saving local amounts so tasks.html knows how much to pay)
+      // ⭐ Create Investment Record: base ZMW + local snapshot
       transaction.set(invRef, {
         uid: currentUser.uid,
         packageId: packageId,
         packageTitle: currentPackage.title,
         anchorImage: currentPackage.thumbnail || '',
-        anchorMovieId: currentPackage.anchorMovieId || '', 
-        amountPaid: currentPackage.investmentAmountLocal,
-        dailyReward: currentPackage.dailyRewardLocal,
-        rewardPerVideo: currentPackage.rewardPerVideoLocal,
-        totalReturn: currentPackage.totalReturnLocal,
+        anchorMovieId: currentPackage.anchorMovieId || '',
+        amountPaid: baseAmounts.invest,                 // ZMW base
+        amountPaidLocal: localAmounts.invest,           // local snapshot
+        dailyReward: baseAmounts.daily,                 // ZMW base
+        dailyRewardLocal: localAmounts.daily,           // local snapshot
+        rewardPerVideo: baseAmounts.rewardPerVideo,     // ZMW base
+        rewardPerVideoLocal: localAmounts.rewardPerVideo,
+        totalReturn: baseAmounts.total,                 // ZMW base
+        totalReturnLocal: localAmounts.total,           // local snapshot
         videosPerDay: currentPackage.videosPerDay,
         durationDays: currentPackage.durationDays,
+        currency: 'ZMW',
+        displayCurrency: currentCurrencyCode,
         startDate: startDate,
         endDate: endDate,
         daysCompleted: 0,
         totalClaimed: 0,
-        currency: currentCurrencyCode,
         status: 'active',
         createdAt: serverTimestamp()
       });
     });
 
-    // Success! Hide modal, show success screen
     closeConfirmModal();
     document.getElementById('detailsState').style.display = 'none';
     document.getElementById('successState').classList.add('show');
 
-    // Auto redirect after 5 seconds
     setTimeout(() => {
       window.location.href = 'tasks.html';
     }, 5000);
@@ -505,8 +536,7 @@ window.processPurchase = async () => {
   } catch (err) {
     console.error("Purchase Error:", err);
     alert(err.message || "Purchase failed. Please try again.");
-    
-    // Reset buttons
+
     btn.disabled = false;
     cancelBtn.disabled = false;
     btn.innerHTML = 'YES, ACTIVATE';

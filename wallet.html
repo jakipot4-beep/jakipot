@@ -166,13 +166,12 @@
     </main>
 
     <script type="module">
-        // Firebase — locked to 13.1.0
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
         import { getFirestore, doc, collection, query, where, orderBy, limit, onSnapshot } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
         /* ⭐ CURRENCY MODULE ⭐ */
-        import { formatAmount, getCurrencyMeta, setCurrency } from "./currency.js";
+        import { formatAmount, getCurrencyMeta, setCurrency, convertFromZMW } from "./currency.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
@@ -189,7 +188,7 @@
         const db = getFirestore(app);
 
         let currentUser = null;
-        let rawBalance = 0;
+        let rawBalanceZMW = 0;         // base ZMW balance from wallets/{uid}
         let displayCurrency = 'ZMW';
         let recentTransactions = [];
 
@@ -213,27 +212,33 @@
             }
         })();
 
-        // ⭐ Set the wallet display using the exact module formatting
-        function setBalanceDisplay(amount, currencyCode) {
-            const meta = getCurrencyMeta(currencyCode);
-            const symbol = meta && meta.symbol ? meta.symbol : currencyCode;
-            
-            // Format amount without the symbol for the large display
-            const formatted = formatAmount(amount, currencyCode, { withSymbol: false });
-            
+        async function convertToLocal(zmwAmount) {
+            const n = Number(zmwAmount || 0);
+            try {
+                const converted = await convertFromZMW(n, displayCurrency);
+                return Number(converted ?? n);
+            } catch (e) {
+                return n;
+            }
+        }
+
+        // ⭐ Set wallet display using converted local currency
+        async function refreshBalanceDisplay() {
+            const localBalance = await convertToLocal(rawBalanceZMW);
+            const meta = getCurrencyMeta(displayCurrency);
+            const symbol = meta && meta.symbol ? meta.symbol : displayCurrency;
+
+            const formatted = formatAmount(localBalance, displayCurrency, { withSymbol: false });
+
             document.getElementById('currency-symbol').innerText = symbol;
             document.getElementById('balance-value').innerText = formatted;
-            document.getElementById('wallet-currency').innerText = currencyCode;
+            document.getElementById('wallet-currency').innerText = displayCurrency;
 
             try {
                 sessionStorage.setItem(CACHE_KEY_VALUE, formatted);
                 sessionStorage.setItem(CACHE_KEY_SYMBOL, symbol);
-                sessionStorage.setItem(CACHE_KEY_CURRENCY, currencyCode);
+                sessionStorage.setItem(CACHE_KEY_CURRENCY, displayCurrency);
             } catch (e) { /* ignore */ }
-        }
-
-        function refreshBalanceDisplay() {
-            setBalanceDisplay(rawBalance, displayCurrency);
         }
 
         function renderTransactions() {
@@ -250,10 +255,16 @@
                 const sign = (tx.amount || 0) >= 0 ? '+' : '-';
                 const absAmount = Math.abs(tx.amount || 0);
                 
-                // ⭐ CRITICAL FIX: Transactions are already saved in local currency.
-                // Use tx.currency if it exists, otherwise fallback to displayCurrency.
-                const txCurrency = tx.currency || displayCurrency;
-                const amountFormatted = `${sign}${formatAmount(absAmount, txCurrency)}`;
+                // Transactions are stored in base ZMW. Use their saved display info if present,
+                // otherwise fall back to display currency conversion.
+                let amountFormatted;
+                if (tx.displayAmount !== undefined && tx.displayCurrency) {
+                    const s = tx.displayAmount >= 0 ? '+' : '-';
+                    amountFormatted = `${s}${formatAmount(Math.abs(tx.displayAmount), tx.displayCurrency)}`;
+                } else {
+                    const txCurrency = tx.currency || displayCurrency;
+                    amountFormatted = `${sign}${formatAmount(absAmount, txCurrency)}`;
+                }
 
                 let dateStr = 'Just now';
                 if (tx.createdAt && typeof tx.createdAt.toDate === 'function') {
@@ -270,6 +281,7 @@
                 if (tx.type === 'fruit_777_result') title = 'Fruit 777';
                 if (tx.type === 'admin_adjustment') title = 'Admin Adjustment';
                 if (tx.type === 'withdrawal') title = 'Withdrawal';
+                if (tx.type === 'watch_investment') title = 'VIP Investment';
 
                 const statusClass = tx.status === 'pending' ? 'status-pending' : 'status-completed';
 
@@ -306,7 +318,7 @@
             unsubWallet = onSnapshot(doc(db, 'wallets', user.uid), (snap) => {
                 if (!snap.exists()) return;
                 const data = snap.data();
-                rawBalance = Number(data.balance) || 0;
+                rawBalanceZMW = Number(data.balance) || 0;
 
                 refreshBalanceDisplay();
             });

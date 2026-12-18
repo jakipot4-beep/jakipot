@@ -249,7 +249,7 @@ main{
       <div class="cover-badges">
         <span class="badge pkg">INVESTMENT</span>
         <span class="badge cat" id="pkgCategory">GENERAL</span>
-        <span class="badge price" id="pkgPriceBadge">K0</span>
+        <span class="badge price" id="pkgPriceBadge">—</span>
       </div>
     </div>
 
@@ -262,21 +262,21 @@ main{
           <div class="wallet-label">Your Wallet Balance</div>
           <div class="wallet-warn" id="balanceWarn">Insufficient funds to purchase</div>
         </div>
-        <div class="wallet-val" id="userBalance">K0.00</div>
+        <div class="wallet-val" id="userBalance">—</div>
       </div>
 
       <div class="financial-info">
         <div class="fin-row">
           <span class="fin-label">Investment Amount</span>
-          <span class="fin-val" id="finInvest">K0</span>
+          <span class="fin-val" id="finInvest">—</span>
         </div>
         <div class="fin-row">
           <span class="fin-label">Daily Reward</span>
-          <span class="fin-val green" id="finDaily">K0</span>
+          <span class="fin-val green" id="finDaily">—</span>
         </div>
         <div class="fin-row">
           <span class="fin-label">Total Return</span>
-          <span class="fin-val gold" id="finTotal">K0</span>
+          <span class="fin-val gold" id="finTotal">—</span>
         </div>
       </div>
 
@@ -294,7 +294,7 @@ main{
           <div class="stat-label">Total Movies</div>
         </div>
         <div class="stat-box">
-          <div class="stat-val" id="pkgRewardVideo">K0</div>
+          <div class="stat-val" id="pkgRewardVideo">—</div>
           <div class="stat-label">Reward / Video</div>
         </div>
       </div>
@@ -320,11 +320,11 @@ main{
         <div class="modal-details">
           <div class="modal-detail-row">
             <span class="modal-detail-label">Amount to Deduct</span>
-            <span class="modal-detail-val" style="color:var(--danger);" id="modalInvest">K0</span>
+            <span class="modal-detail-val" style="color:var(--danger);" id="modalInvest">—</span>
           </div>
           <div class="modal-detail-row">
             <span class="modal-detail-label">Daily Income</span>
-            <span class="modal-detail-val" style="color:var(--emerald);" id="modalDaily">K0</span>
+            <span class="modal-detail-val" style="color:var(--emerald);" id="modalDaily">—</span>
           </div>
           <div class="modal-detail-row">
             <span class="modal-detail-label">Total Movies</span>
@@ -332,7 +332,7 @@ main{
           </div>
           <div class="modal-detail-row">
             <span class="modal-detail-label">Total Return</span>
-            <span class="modal-detail-val" style="color:var(--gold);" id="modalTotal">K0</span>
+            <span class="modal-detail-val" style="color:var(--gold);" id="modalTotal">—</span>
           </div>
         </div>
 
@@ -361,7 +361,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
 /* ⭐ Currency Module ⭐ */
-import { convertFromZMW, formatAmount } from "./currency.js";
+import { convertFromZMW, formatAmount, getCurrencyMeta, setCurrency } from "./currency.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
@@ -381,10 +381,11 @@ const db = getFirestore(app);
 let currentUser = null;
 let currentPackage = null;
 let packageId = null;
-let userBalance = 0;
-let currentCurrencyCode = 'ZMW'; 
+let userBalanceZMW = 0;
+let userBalanceLocal = 0;
+let currentCurrencyCode = 'ZMW';
 
-// ⭐ Store converted local amounts here
+// Local converted amounts for display AND for wallet comparison
 let localAmounts = {
     invest: 0,
     daily: 0,
@@ -392,15 +393,30 @@ let localAmounts = {
     rewardPerVideo: 0
 };
 
+// Base ZMW amounts for wallet deduction
+let baseAmounts = {
+    invest: 0
+};
+
+async function toLocal(zmwAmount) {
+  const n = Number(zmwAmount || 0);
+  try {
+    const converted = await convertFromZMW(n, currentCurrencyCode);
+    return Number(converted ?? n);
+  } catch (e) {
+    return n;
+  }
+}
+
 onAuthStateChanged(auth, async (user) => {
   if (!user) { window.location.replace('login.html'); return; }
   currentUser = user;
 
   try {
-    // Fetch User Currency Code
     const uSnap = await getDoc(doc(db, 'users', user.uid));
     if (uSnap.exists() && uSnap.data().currency) {
-        currentCurrencyCode = uSnap.data().currency;
+      currentCurrencyCode = uSnap.data().currency;
+      try { setCurrency(currentCurrencyCode); } catch (e) {}
     }
   } catch (e) {
     console.warn("Could not fetch user currency", e);
@@ -437,29 +453,28 @@ async function loadPackage() {
 
   document.getElementById('pkgCover').src = currentPackage.thumbnail || '';
   document.getElementById('modalCover').src = currentPackage.thumbnail || '';
-  
   document.getElementById('pkgTitle').textContent = currentPackage.title || 'Untitled Package';
   document.getElementById('modalTitle').textContent = currentPackage.title || 'Untitled Package';
   document.getElementById('pkgDesc').textContent = currentPackage.description || 'No description available.';
   document.getElementById('pkgCategory').textContent = (currentPackage.category || 'GENERAL').toUpperCase();
 
-  const days = currentPackage.durationDays || 0;
-  const videosPerDay = currentPackage.videosPerDay || 0;
+  const days = Number(currentPackage.durationDays || 0);
+  const videosPerDay = Number(currentPackage.videosPerDay || 0);
   const totalVideos = days * videosPerDay;
 
-  // ⭐ Base ZMW amounts
-  const investAmountZMW = currentPackage.investmentAmount || 0;
-  const dailyRewardZMW = currentPackage.dailyReward || 0;
-  const totalReturnZMW = currentPackage.totalReturn || 0;
-  const rewardPerVideoZMW = currentPackage.rewardPerVideo || 0;
+  // Base ZMW amounts
+  baseAmounts.invest = Number(currentPackage.investmentAmount || 0);
 
-  // ⭐ Convert to User's Local Currency
-  localAmounts.invest = await convertFromZMW(investAmountZMW, currentCurrencyCode);
-  localAmounts.daily = await convertFromZMW(dailyRewardZMW, currentCurrencyCode);
-  localAmounts.total = await convertFromZMW(totalReturnZMW, currentCurrencyCode);
-  localAmounts.rewardPerVideo = await convertFromZMW(rewardPerVideoZMW, currentCurrencyCode);
+  const dailyRewardZMW = Number(currentPackage.dailyReward || 0);
+  const totalReturnZMW = Number(currentPackage.totalReturn || 0);
+  const rewardPerVideoZMW = Number(currentPackage.rewardPerVideo || 0);
 
-  // ⭐ Format and update UI
+  // Convert everything to the user's real currency
+  localAmounts.invest = await toLocal(baseAmounts.invest);
+  localAmounts.daily = await toLocal(dailyRewardZMW);
+  localAmounts.total = await toLocal(totalReturnZMW);
+  localAmounts.rewardPerVideo = await toLocal(rewardPerVideoZMW);
+
   document.getElementById('pkgPriceBadge').textContent = formatAmount(localAmounts.invest, currentCurrencyCode);
   document.getElementById('pkgDays').textContent = days;
   document.getElementById('pkgVideosDay').textContent = videosPerDay;
@@ -482,13 +497,13 @@ async function loadPackage() {
 async function loadWallet() {
   const wSnap = await getDoc(doc(db, 'wallets', currentUser.uid));
   if (wSnap.exists()) {
-    userBalance = wSnap.data().balance || 0;
-    
-    // ⭐ Format wallet balance dynamically
-    document.getElementById('userBalance').textContent = formatAmount(userBalance, currentCurrencyCode);
-    
-    // ⭐ Compare with local converted investment amount
-    if (userBalance < localAmounts.invest) {
+    userBalanceZMW = Number(wSnap.data().balance || 0);
+    userBalanceLocal = await toLocal(userBalanceZMW);
+
+    document.getElementById('userBalance').textContent = formatAmount(userBalanceLocal, currentCurrencyCode);
+
+    // Compare using base ZMW to avoid conversion rounding drift
+    if (userBalanceZMW < baseAmounts.invest) {
       document.getElementById('balanceWarn').style.display = 'block';
       document.getElementById('btnContinue').disabled = true;
       document.getElementById('btnContinue').textContent = 'INSUFFICIENT FUNDS';
@@ -514,7 +529,7 @@ window.processInvestment = async () => {
   btn.innerHTML = '<div class="spinner"></div> Processing...';
 
   try {
-    // 1. Prevent Duplicate Active Investments
+    // 1. Prevent duplicate active investments on this package
     const q = query(
       collection(db, 'watch_investments'),
       where('uid', '==', currentUser.uid),
@@ -533,64 +548,66 @@ window.processInvestment = async () => {
     const endDate = new Date();
     endDate.setDate(startDate.getDate() + (currentPackage.durationDays || 1));
 
-    // Pre-generate references for the transaction
     const invRef = doc(collection(db, 'watch_investments'));
     const txRef = doc(collection(db, 'transactions'));
     const walletRef = doc(db, 'wallets', currentUser.uid);
 
-    // 2. Run Firestore Transaction
+    // 2. Transaction: deduct base ZMW from ZMW wallet, store both base & local on investment
     await runTransaction(db, async (transaction) => {
       const walletDoc = await transaction.get(walletRef);
       if (!walletDoc.exists()) throw new Error("Wallet not found.");
-      
-      const currentBalance = walletDoc.data().balance || 0;
-      
-      // ⭐ Ensure they have the LOCAL amount
-      if (currentBalance < localAmounts.invest) {
+
+      const currentBalanceZMW = Number(walletDoc.data().balance || 0);
+      if (currentBalanceZMW < baseAmounts.invest) {
         throw new Error("Insufficient funds.");
       }
 
-      // ⭐ Deduct LOCAL Amount from Main Wallet
+      // Deduct base ZMW from wallet (wallet is stored in ZMW)
       transaction.update(walletRef, {
-        balance: currentBalance - localAmounts.invest,
+        balance: currentBalanceZMW - baseAmounts.invest,
         lastTxId: txRef.id,
         updatedAt: serverTimestamp()
       });
 
-      // Log Transaction (using local amount)
       transaction.set(txRef, {
         uid: currentUser.uid,
         type: 'watch_investment',
-        amount: -localAmounts.invest,
-        currency: currentCurrencyCode,
+        amount: -baseAmounts.invest,
+        currency: 'ZMW',
+        displayAmount: -localAmounts.invest,
+        displayCurrency: currentCurrencyCode,
         status: 'completed',
         createdAt: serverTimestamp()
       });
 
-      // Create Investment Record (saving local amounts so tasks.html knows how much to pay)
+      // Store base ZMW for consistent payout math, plus local snapshot for display
       transaction.set(invRef, {
         uid: currentUser.uid,
         packageId: packageId,
         packageTitle: currentPackage.title,
         anchorImage: currentPackage.thumbnail || '',
-        anchorMovieId: currentPackage.anchorMovieId || '', 
-        amountPaid: localAmounts.invest,
-        dailyReward: localAmounts.daily,
-        rewardPerVideo: localAmounts.rewardPerVideo,
-        totalReturn: localAmounts.total,
+        anchorMovieId: currentPackage.anchorMovieId || '',
+        amountPaid: baseAmounts.invest,                 // ZMW base
+        amountPaidLocal: localAmounts.invest,           // local snapshot
+        dailyReward: Number(currentPackage.dailyReward || 0),         // ZMW base
+        dailyRewardLocal: localAmounts.daily,                          // local snapshot
+        rewardPerVideo: Number(currentPackage.rewardPerVideo || 0),   // ZMW base
+        rewardPerVideoLocal: localAmounts.rewardPerVideo,             // local snapshot
+        totalReturn: Number(currentPackage.totalReturn || 0),         // ZMW base
+        totalReturnLocal: localAmounts.total,                          // local snapshot
         videosPerDay: currentPackage.videosPerDay,
         durationDays: currentPackage.durationDays,
+        currency: 'ZMW',
+        displayCurrency: currentCurrencyCode,
         startDate: startDate,
         endDate: endDate,
         daysCompleted: 0,
         totalClaimed: 0,
-        currency: currentCurrencyCode,
         status: 'active',
         createdAt: serverTimestamp()
       });
     });
 
-    // Show Success UI
     document.getElementById('modalStandardView').style.display = 'none';
     document.getElementById('modalSuccessView').classList.add('show');
 

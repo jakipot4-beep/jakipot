@@ -31,7 +31,6 @@
 
         .graph-area { flex: 1; position: relative; background: #050a12; overflow: hidden; display: flex; flex-direction: column; }
         
-        /* Map Background */
         .map-bg {
             position: absolute;
             inset: 0;
@@ -44,7 +43,6 @@
             pointer-events: none;
         }
         
-        /* Cyberpunk grid overlay */
         .graph-area::before {
             content: '';
             position: absolute;
@@ -66,7 +64,6 @@
 
         .bottom-panel { background: #0a0f1a; padding: 20px; border-top: 1px solid rgba(255,255,255,0.05); flex-shrink: 0; text-align: center; z-index: 10; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 140px; gap: 10px; }
         
-        /* ⭐ Live Tracking Status Text */
         .status-text { 
             font-size: 14px; font-weight: 700; color: var(--cyan); 
             margin-bottom: 5px; text-shadow: 0 0 10px rgba(0, 217, 255, 0.4);
@@ -119,12 +116,11 @@
     </div>
 
     <div class="bottom-panel">
-        <!-- ⭐ UPDATED STATUS TEXT WITH LIVE LOCATION ICON -->
         <div class="status-text" id="status-text">
             <svg id="status-icon" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
             <span id="status-text-inner">Loading market data...</span>
         </div>
-        <div class="result-box" id="result-box"><p id="result-amount">K 0.00</p></div>
+        <div class="result-box" id="result-box"><p id="result-amount">—</p></div>
         
         <div class="button-row" id="button-row">
             <button class="btn btn-red small" id="btn-red" onclick="claimFunds('red')">SELL FAIR PROFIT<br>(WAITING)</button>
@@ -133,12 +129,13 @@
     </div>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-        import { getFirestore, doc, getDoc, writeBatch, collection, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
+        import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app-check.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
+        import { getFirestore, doc, getDoc, writeBatch, collection, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
         /* ⭐ CURRENCY MODULE ⭐ */
-        import { convertFromZMW, formatAmount } from "./currency.js";
+        import { convertFromZMW, formatAmount, getCurrencyMeta, setCurrency } from "./currency.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
@@ -151,6 +148,16 @@
         };
 
         const app = initializeApp(firebaseConfig);
+
+        const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+        if (isLocal) self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+        try {
+            initializeAppCheck(app, {
+                provider: new ReCaptchaV3Provider('6LdTwQsuAAAAAITxU1ur4P5_lw3Qg3pltPqO3D3H'),
+                isTokenAutoRefreshEnabled: true
+            });
+        } catch (e) { console.warn("App Check init failed", e); }
+
         const auth = getAuth(app);
         const db = getFirestore(app);
 
@@ -161,11 +168,11 @@
         let isCompleted = false;
         
         let userCurrency = 'ZMW';
-        let localClaimableAmount = 0; 
+        let localClaimableAmount = 0;
+        let baseClaimableZMW = 0;
 
         let chartPoints = [], currentPrice = 100.00, basePrice = 100.00, momentum = 0, maxPrice = 105.00, minPrice = 95.00;
 
-        // ⭐ Location Simulation Data
         let locationInterval = null;
         let currentCityIndex = 0;
         let isInTransit = false;
@@ -200,6 +207,7 @@
                     const userSnap = await getDoc(doc(db, 'users', user.uid));
                     if (userSnap.exists()) {
                         userCurrency = userSnap.data().currency || 'ZMW';
+                        try { setCurrency(userCurrency); } catch (e) {}
                     }
                 } catch (e) { console.warn("Could not fetch currency", e); }
 
@@ -254,19 +262,29 @@
                 isCompleted = true;
                 if (graphInterval) clearInterval(graphInterval);
                 if (timerInterval) clearInterval(timerInterval);
-                if (locationInterval) clearInterval(locationInterval); // Stop location tracking
+                if (locationInterval) clearInterval(locationInterval);
                 
                 document.getElementById('timer-value').innerText = "COMPLETED";
                 document.getElementById('timer-value').style.color = "var(--emerald)";
                 document.getElementById('asset-status').innerText = "EV MARKET CLOSED";
                 document.getElementById('asset-status').style.color = "var(--text-muted)";
                 
-                // Change text for completion
                 document.getElementById('status-icon').style.display = 'none';
                 document.getElementById('status-text-inner').innerHTML = "EV Market is closed. Sell your profit below.";
                 
-                const rawZMW = investmentData.totalClaimable || 0;
-                localClaimableAmount = await convertFromZMW(rawZMW, userCurrency);
+                // ⭐ Base ZMW claimable (used for balance eligibility & wallet credit)
+                baseClaimableZMW = Number(
+                    investmentData.totalClaimableZMW
+                    ?? investmentData.totalClaimable
+                    ?? 0
+                );
+
+                // ⭐ Convert to user's real currency for display
+                try {
+                    localClaimableAmount = await convertFromZMW(baseClaimableZMW, userCurrency);
+                } catch (e) {
+                    localClaimableAmount = baseClaimableZMW;
+                }
                 
                 document.getElementById('result-box').style.display = 'block';
                 document.getElementById('result-amount').innerText = formatAmount(localClaimableAmount, userCurrency);
@@ -274,7 +292,7 @@
                 const btnRed = document.getElementById('btn-red');
                 const btnGreen = document.getElementById('btn-green');
                 
-                if (rawZMW <= 2500) {
+                if (baseClaimableZMW <= 2500) {
                     btnRed.className = 'btn btn-red big';
                     btnRed.innerHTML = `SELL FAIR PROFIT<br>${formatAmount(localClaimableAmount, userCurrency)}`;
                     btnRed.disabled = false;
@@ -295,13 +313,11 @@
                 drawFinalGraph();
 
             } else {
-                // Start the live location tracking
                 startLocationTracking(investmentData.countryName, investmentData.countryCode);
                 startCountdown(endTime);
             }
         }
 
-        // ⭐ LOCATION TRACKING LOGIC
         function startLocationTracking(countryName, countryCode) {
             currentCountry = countryName;
             const code = (countryCode || 'default').toUpperCase();
@@ -309,11 +325,10 @@
             currentCityIndex = 0;
             isInTransit = false;
             
-            updateLocationUI(); // Initial display
+            updateLocationUI();
             
             if (locationInterval) clearInterval(locationInterval);
             
-            // Update every 10 seconds to simulate movement
             locationInterval = setInterval(() => {
                 if (isCompleted) {
                     clearInterval(locationInterval);
@@ -321,18 +336,16 @@
                 }
                 
                 if (isInTransit) {
-                    // Arrived at destination
                     isInTransit = false;
                     updateLocationUI();
                 } else {
-                    // Start moving to next destination
                     if (currentCityIndex < cities.length - 1) {
                         currentCityIndex++;
                         isInTransit = true;
                         updateLocationUI();
                     }
                 }
-            }, 10000); // 10 seconds per movement step
+            }, 10000);
         }
 
         function updateLocationUI() {
@@ -350,7 +363,6 @@
                 }
             }
             
-            // Pulse effect on text update
             container.style.transform = 'scale(1.05)';
             setTimeout(() => { container.style.transform = 'scale(1)'; }, 300);
         }
@@ -394,21 +406,29 @@
                 const batch = writeBatch(db);
                 
                 const invRef = doc(db, 'user_trending_investments', investmentId);
-                batch.update(invRef, { status: 'claimed' });
+                batch.update(invRef, { 
+                    status: 'claimed',
+                    claimedAt: serverTimestamp(),
+                    claimedMethod: buttonType
+                });
 
                 const walletRef = doc(db, 'wallets', currentUser.uid);
                 const txRef = doc(collection(db, 'transactions'));
                 
+                // ✅ Wallet is stored in base ZMW — credit base ZMW
                 batch.update(walletRef, { 
-                    balance: increment(localClaimableAmount),
+                    balance: increment(baseClaimableZMW),
                     lastTxId: txRef.id 
                 });
 
+                // ✅ Log both ZMW base and local display
                 batch.set(txRef, {
                     uid: currentUser.uid, 
                     type: 'payout', 
-                    amount: localClaimableAmount, 
-                    currency: userCurrency,
+                    amount: baseClaimableZMW, 
+                    currency: 'ZMW',
+                    displayAmount: localClaimableAmount,
+                    displayCurrency: userCurrency,
                     status: 'completed', 
                     createdAt: serverTimestamp()
                 });
@@ -426,7 +446,7 @@
             }
         };
 
-        // --- GRAPH ENGINE ---
+        /* --- GRAPH ENGINE --- */
         function startGraphEngine() {
             drawGraph();
             graphInterval = setInterval(() => {
