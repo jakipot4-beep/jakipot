@@ -238,415 +238,72 @@
            HALF-SCREEN DEPOSIT BOTTOM SHEET
            ============================================================ */
         .deposit-sheet-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 10000;
+            position: fixed; inset: 0; z-index: 10000;
             background: rgba(0, 0, 0, 0.72);
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
-            display: flex;
-            align-items: flex-end;
-            justify-content: center;
-            opacity: 0;
-            pointer-events: none;
+            backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+            display: flex; align-items: flex-end; justify-content: center;
+            opacity: 0; pointer-events: none;
             transition: opacity 0.28s ease;
         }
-        .deposit-sheet-overlay.active {
-            opacity: 1;
-            pointer-events: auto;
-        }
-
+        .deposit-sheet-overlay.active { opacity: 1; pointer-events: auto; }
         .deposit-sheet {
-            width: 100%;
-            max-width: 500px;
-            max-height: 86vh;
-            background: var(--dep-bg);
-            color: #fff;
+            width: 100%; max-width: 500px; max-height: 86vh;
+            background: var(--dep-bg); color: #fff;
             border-radius: 24px 24px 0 0;
-            border: 1px solid var(--dep-border);
-            border-bottom: none;
+            border: 1px solid var(--dep-border); border-bottom: none;
             box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.75);
             transform: translateY(100%);
             transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
+            display: flex; flex-direction: column; overflow: hidden;
         }
-        .deposit-sheet-overlay.active .deposit-sheet {
-            transform: translateY(0);
-        }
-
-        .sheet-drag-handle {
-            width: 44px;
-            height: 5px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.22);
-            margin: 9px auto 4px;
-            flex-shrink: 0;
-        }
-
-        .sheet-top-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 8px 16px 12px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-            flex-shrink: 0;
-        }
-        .sheet-top-title {
-            font-size: 15px;
-            font-weight: 900;
-            letter-spacing: 0.3px;
-        }
-        .sheet-close-btn {
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid var(--dep-border);
-            color: #fff;
-            width: 32px;
-            height: 32px;
-            border-radius: 9px;
-            font-size: 17px;
-            font-weight: 800;
-            cursor: pointer;
-            display: grid;
-            place-items: center;
-        }
+        .deposit-sheet-overlay.active .deposit-sheet { transform: translateY(0); }
+        .sheet-drag-handle { width: 44px; height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.22); margin: 9px auto 4px; flex-shrink: 0; }
+        .sheet-top-bar { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); flex-shrink: 0; }
+        .sheet-top-title { font-size: 15px; font-weight: 900; letter-spacing: 0.3px; }
+        .sheet-close-btn { background: rgba(255, 255, 255, 0.08); border: 1px solid var(--dep-border); color: #fff; width: 32px; height: 32px; border-radius: 9px; font-size: 17px; font-weight: 800; cursor: pointer; display: grid; place-items: center; }
         .sheet-close-btn:active { transform: scale(0.94); }
-
-        .sheet-body {
-            padding: 12px 14px 18px;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
-        }
-
-        .insufficient-banner {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            background: rgba(255, 42, 109, 0.12);
-            border: 1px solid rgba(255, 42, 109, 0.42);
-            border-radius: 12px;
-            padding: 10px 12px;
-            margin-bottom: 11px;
-            font-size: 12.5px;
-            font-weight: 700;
-            color: #ffb3c9;
-            line-height: 1.4;
-        }
+        .sheet-body { padding: 12px 14px 18px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+        .insufficient-banner { display: flex; align-items: center; gap: 9px; background: rgba(255, 42, 109, 0.12); border: 1px solid rgba(255, 42, 109, 0.42); border-radius: 12px; padding: 10px 12px; margin-bottom: 11px; font-size: 12.5px; font-weight: 700; color: #ffb3c9; line-height: 1.4; }
         .insufficient-banner b { color: #fff; }
-
-        .tapped-plan-strip {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--dep-border);
-            border-radius: 12px;
-            padding: 10px 12px;
-            margin-bottom: 11px;
-        }
-        .tapped-plan-left {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-            min-width: 0;
-        }
-        .tapped-plan-label {
-            font-size: 9.5px;
-            font-weight: 800;
-            color: var(--dep-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.7px;
-        }
-        .tapped-plan-name {
-            font-size: 14px;
-            font-weight: 900;
-            color: #fff;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        .tapped-plan-price {
-            font-size: 14px;
-            font-weight: 900;
-            color: var(--dep-gold);
-            white-space: nowrap;
-        }
-
-        .sheet-row-controls {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 9px;
-            margin-bottom: 11px;
-        }
-
-        .sheet-select-box {
-            background: #222533;
-            border: 1.5px solid rgba(255, 255, 255, 0.16);
-            border-radius: 12px;
-            padding: 8px 12px;
-            position: relative;
-        }
-        .sheet-select-box label {
-            display: block;
-            font-size: 9px;
-            font-weight: 800;
-            color: var(--dep-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.7px;
-            margin-bottom: 3px;
-        }
-        .sheet-select-box select {
-            width: 100%;
-            background: transparent;
-            border: none;
-            outline: none;
-            color: #fff;
-            font-size: 13.5px;
-            font-weight: 800;
-            appearance: none;
-            -webkit-appearance: none;
-            cursor: pointer;
-        }
-        .sheet-select-box select option {
-            background: #202331;
-            color: #fff;
-        }
-        .sheet-select-box::after {
-            content: '▾';
-            position: absolute;
-            right: 11px;
-            bottom: 9px;
-            font-size: 14px;
-            color: var(--dep-gold);
-            pointer-events: none;
-        }
-
-        .sheet-amount-bar {
-            display: flex;
-            align-items: center;
-            background: #222533;
-            border: 1.5px solid rgba(255, 255, 255, 0.18);
-            border-radius: 999px;
-            padding: 10px 14px;
-            margin-bottom: 11px;
-            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.25);
-        }
-        .sheet-cur-prefix {
-            font-size: 15px;
-            font-weight: 800;
-            color: #fff;
-            padding-right: 10px;
-            border-right: 1.5px solid rgba(255, 255, 255, 0.22);
-            min-width: 52px;
-            text-align: center;
-        }
-        .sheet-amount-bar input {
-            flex: 1;
-            background: transparent;
-            border: none;
-            outline: none;
-            color: #fff;
-            font-size: 18px;
-            font-weight: 900;
-            padding: 0 12px;
-            width: 100%;
-        }
+        .tapped-plan-strip { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--dep-border); border-radius: 12px; padding: 10px 12px; margin-bottom: 11px; }
+        .tapped-plan-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+        .tapped-plan-label { font-size: 9.5px; font-weight: 800; color: var(--dep-muted); text-transform: uppercase; letter-spacing: 0.7px; }
+        .tapped-plan-name { font-size: 14px; font-weight: 900; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tapped-plan-price { font-size: 14px; font-weight: 900; color: var(--dep-gold); white-space: nowrap; }
+        .sheet-row-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 11px; }
+        .sheet-select-box { background: #222533; border: 1.5px solid rgba(255, 255, 255, 0.16); border-radius: 12px; padding: 8px 12px; position: relative; }
+        .sheet-select-box label { display: block; font-size: 9px; font-weight: 800; color: var(--dep-muted); text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 3px; }
+        .sheet-select-box select { width: 100%; background: transparent; border: none; outline: none; color: #fff; font-size: 13.5px; font-weight: 800; appearance: none; -webkit-appearance: none; cursor: pointer; }
+        .sheet-select-box select option { background: #202331; color: #fff; }
+        .sheet-select-box::after { content: '▾'; position: absolute; right: 11px; bottom: 9px; font-size: 14px; color: var(--dep-gold); pointer-events: none; }
+        .sheet-amount-bar { display: flex; align-items: center; background: #222533; border: 1.5px solid rgba(255, 255, 255, 0.18); border-radius: 999px; padding: 10px 14px; margin-bottom: 11px; box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.25); }
+        .sheet-cur-prefix { font-size: 15px; font-weight: 800; color: #fff; padding-right: 10px; border-right: 1.5px solid rgba(255, 255, 255, 0.22); min-width: 52px; text-align: center; }
+        .sheet-amount-bar input { flex: 1; background: transparent; border: none; outline: none; color: #fff; font-size: 18px; font-weight: 900; padding: 0 12px; width: 100%; }
         .sheet-amount-bar input::placeholder { color: #6f768d; }
-        .sheet-clear-btn {
-            background: transparent;
-            border: none;
-            color: #b9bfd4;
-            font-size: 19px;
-            font-weight: 700;
-            cursor: pointer;
-            padding: 0 4px;
-            line-height: 1;
-        }
-
-        .sheet-breakdown-box {
-            background: var(--dep-slate);
-            border-radius: 12px;
-            padding: 11px 13px;
-            margin-bottom: 11px;
-            line-height: 1.55;
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--dep-green);
-            border: 1px solid rgba(255, 255, 255, 0.06);
-        }
-        .sheet-breakdown-box .bd-val,
-        .sheet-breakdown-box .bd-min {
-            color: var(--dep-gold);
-            font-weight: 800;
-        }
-
-        .sheet-network-row {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-            margin-bottom: 11px;
-        }
-        .sheet-net-box {
-            background: #252836;
-            border: 2px solid rgba(255, 255, 255, 0.12);
-            border-radius: 12px;
-            height: 66px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            padding: 7px;
-        }
+        .sheet-clear-btn { background: transparent; border: none; color: #b9bfd4; font-size: 19px; font-weight: 700; cursor: pointer; padding: 0 4px; line-height: 1; }
+        .sheet-breakdown-box { background: var(--dep-slate); border-radius: 12px; padding: 11px 13px; margin-bottom: 11px; line-height: 1.55; font-size: 13px; font-weight: 600; color: var(--dep-green); border: 1px solid rgba(255, 255, 255, 0.06); }
+        .sheet-breakdown-box .bd-val, .sheet-breakdown-box .bd-min { color: var(--dep-gold); font-weight: 800; }
+        .sheet-network-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 11px; }
+        .sheet-net-box { background: #252836; border: 2px solid rgba(255, 255, 255, 0.12); border-radius: 12px; height: 66px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s ease; padding: 7px; }
         .sheet-net-box:active { transform: scale(0.96); }
-        .sheet-net-box.selected {
-            border-color: var(--dep-gold);
-            box-shadow: 0 0 16px rgba(245, 176, 65, 0.4), inset 0 0 10px rgba(245, 176, 65, 0.15);
-            background: #2f2a22;
-        }
-
-        .logo-airtel {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            color: #ff1e27;
-            font-size: 18px;
-            font-weight: 900;
-            letter-spacing: -0.5px;
-        }
-        .logo-airtel .a-mark {
-            width: 19px;
-            height: 19px;
-            border-radius: 50%;
-            border: 4px solid #ff1e27;
-            display: inline-block;
-        }
-        .logo-mtn {
-            background: #ffcb05;
-            color: #000;
-            border-radius: 6px;
-            padding: 4px 7px;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-        }
-        .logo-mtn .mtn-text {
-            font-size: 9.5px;
-            font-weight: 900;
-            line-height: 1.05;
-            text-align: left;
-        }
-        .logo-mtn .mtn-phone {
-            width: 19px;
-            height: 22px;
-            background: #1a1a1a;
-            border-radius: 4px;
-            color: #ffcb05;
-            font-size: 8.5px;
-            font-weight: 900;
-            display: grid;
-            place-items: center;
-        }
-
-        .sheet-phone-box {
-            background: #222533;
-            border: 1.5px solid rgba(255, 255, 255, 0.14);
-            border-radius: 12px;
-            padding: 9px 13px;
-            margin-bottom: 11px;
-        }
-        .sheet-phone-box label {
-            display: block;
-            font-size: 9.5px;
-            font-weight: 800;
-            color: var(--dep-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.7px;
-            margin-bottom: 2px;
-            text-align: center;
-        }
-        .sheet-phone-box input {
-            width: 100%;
-            background: transparent;
-            border: none;
-            outline: none;
-            color: #fff;
-            font-size: 16px;
-            font-weight: 800;
-            text-align: center;
-            letter-spacing: 0.5px;
-        }
-        .sheet-phone-hint {
-            font-size: 10px;
-            color: var(--dep-green-soft);
-            text-align: center;
-            margin-top: 3px;
-            font-weight: 700;
-        }
-
-        .sheet-channel-notice {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            background: #2b2f40;
-            border-radius: 10px;
-            padding: 9px 11px;
-            margin-bottom: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.06);
-        }
-        .sheet-notice-icon {
-            width: 19px;
-            height: 19px;
-            border-radius: 50%;
-            background: #2ecc71;
-            color: #000;
-            font-weight: 900;
-            font-size: 12px;
-            display: grid;
-            place-items: center;
-            flex-shrink: 0;
-        }
-        .sheet-notice-text {
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--dep-green-soft);
-            line-height: 1.35;
-        }
-
-        .sheet-pay-btn {
-            width: 100%;
-            padding: 15px;
-            border-radius: 999px;
-            border: none;
-            background: linear-gradient(90deg, var(--dep-btn-left) 0%, var(--dep-btn-right) 100%);
-            color: #fff;
-            font-size: 18px;
-            font-weight: 800;
-            cursor: pointer;
-            box-shadow: 0 8px 24px rgba(255, 59, 129, 0.35);
-            transition: transform 0.15s ease, opacity 0.2s;
-            letter-spacing: 0.2px;
-            margin-bottom: 14px;
-        }
+        .sheet-net-box.selected { border-color: var(--dep-gold); box-shadow: 0 0 16px rgba(245, 176, 65, 0.4), inset 0 0 10px rgba(245, 176, 65, 0.15); background: #2f2a22; }
+        .logo-airtel { display: flex; align-items: center; gap: 5px; color: #ff1e27; font-size: 18px; font-weight: 900; letter-spacing: -0.5px; }
+        .logo-airtel .a-mark { width: 19px; height: 19px; border-radius: 50%; border: 4px solid #ff1e27; display: inline-block; }
+        .logo-mtn { background: #ffcb05; color: #000; border-radius: 6px; padding: 4px 7px; display: flex; align-items: center; gap: 5px; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+        .logo-mtn .mtn-text { font-size: 9.5px; font-weight: 900; line-height: 1.05; text-align: left; }
+        .logo-mtn .mtn-phone { width: 19px; height: 22px; background: #1a1a1a; border-radius: 4px; color: #ffcb05; font-size: 8.5px; font-weight: 900; display: grid; place-items: center; }
+        .sheet-phone-box { background: #222533; border: 1.5px solid rgba(255, 255, 255, 0.14); border-radius: 12px; padding: 9px 13px; margin-bottom: 11px; }
+        .sheet-phone-box label { display: block; font-size: 9.5px; font-weight: 800; color: var(--dep-muted); text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 2px; text-align: center; }
+        .sheet-phone-box input { width: 100%; background: transparent; border: none; outline: none; color: #fff; font-size: 16px; font-weight: 800; text-align: center; letter-spacing: 0.5px; }
+        .sheet-phone-hint { font-size: 10px; color: var(--dep-green-soft); text-align: center; margin-top: 3px; font-weight: 700; }
+        .sheet-channel-notice { display: flex; align-items: center; gap: 8px; background: #2b2f40; border-radius: 10px; padding: 9px 11px; margin-bottom: 12px; border: 1px solid rgba(255, 255, 255, 0.06); }
+        .sheet-notice-icon { width: 19px; height: 19px; border-radius: 50%; background: #2ecc71; color: #000; font-weight: 900; font-size: 12px; display: grid; place-items: center; flex-shrink: 0; }
+        .sheet-notice-text { font-size: 12px; font-weight: 600; color: var(--dep-green-soft); line-height: 1.35; }
+        .sheet-pay-btn { width: 100%; padding: 15px; border-radius: 999px; border: none; background: linear-gradient(90deg, var(--dep-btn-left) 0%, var(--dep-btn-right) 100%); color: #fff; font-size: 18px; font-weight: 800; cursor: pointer; box-shadow: 0 8px 24px rgba(255, 59, 129, 0.35); transition: transform 0.15s ease, opacity 0.2s; letter-spacing: 0.2px; margin-bottom: 14px; }
         .sheet-pay-btn:active { transform: scale(0.98); }
         .sheet-pay-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-
-        .sheet-tips {
-            color: #9ea4b8;
-            font-size: 12px;
-            line-height: 1.65;
-            font-weight: 500;
-            padding: 0 2px 8px;
-        }
-        .sheet-tips h4 {
-            font-size: 12.5px;
-            font-weight: 700;
-            color: #c3c8d9;
-            margin-bottom: 6px;
-        }
+        .sheet-tips { color: #9ea4b8; font-size: 12px; line-height: 1.65; font-weight: 500; padding: 0 2px 8px; }
+        .sheet-tips h4 { font-size: 12.5px; font-weight: 700; color: #c3c8d9; margin-bottom: 6px; }
         .sheet-tips p { margin-bottom: 7px; }
     </style>
 </head>
@@ -681,7 +338,6 @@
         <button class="btn-trend" id="btn-trend" onclick="openConfirmModal()" disabled>SELECT PLAN TO CONTINUE</button>
     </div>
 
-    <!-- CONFIRMATION MODAL -->
     <div class="modal-overlay" id="confirm-modal">
         <div class="modal-content">
             <div class="modal-icon">
@@ -712,7 +368,6 @@
         </div>
     </div>
 
-    <!-- HALF-SCREEN DEPOSIT SHEET -->
     <div class="deposit-sheet-overlay" id="deposit-sheet-overlay">
         <div class="deposit-sheet" id="deposit-sheet">
             <div class="sheet-drag-handle"></div>
@@ -833,9 +488,9 @@
         let originalPhone = '';
 
         let selectedCountry = null;
-        let currentAmount = 100; 
+        let currentAmount = 100;
         let machines = [];
-        let activeInvestmentsMap = {}; 
+        let activeInvestmentsMap = {};
         let rawMachines = [];
 
         let activeDepositMarket = null;
@@ -860,6 +515,23 @@
             'ZA': { name: 'South Africa', flag: '🇿🇦', networks: ['MTN', 'AIRTEL'] }
         };
 
+        /* ---------- Helpers ---------- */
+        function getOrderedMinMax(machine) {
+            const a = Number(machine?.minAmountLocal || 0);
+            const b = Number(machine?.maxAmountLocal || 0);
+            return { min: Math.min(a, b), max: Math.max(a, b) };
+        }
+
+        async function safeConvert(zmwAmount) {
+            try {
+                const c = await convertFromZMW(zmwAmount, userCurrency);
+                return Number(c ?? zmwAmount);
+            } catch (e) {
+                return Number(zmwAmount) || 0;
+            }
+        }
+
+        /* ---------- Auth ---------- */
         onAuthStateChanged(auth, async (user) => {
             if (!user) { window.location.replace('login.html'); return; }
             currentUser = user;
@@ -875,17 +547,14 @@
                     updateSheetPhoneUI();
 
                     convertLimitsAndPresets();
+                    refreshStaticUI();
                     updateCurrencyUI();
                     if (rawMachines.length > 0) processMachines(rawMachines);
                 }
             });
 
             onSnapshot(doc(db, 'wallets', user.uid), (snap) => {
-                if (snap.exists()) {
-                    userBalanceZMW = Number(snap.data().balance || 0);
-                } else {
-                    userBalanceZMW = 0;
-                }
+                userBalanceZMW = snap.exists() ? Number(snap.data().balance || 0) : 0;
                 updateCurrencyUI();
             });
 
@@ -901,7 +570,7 @@
                 snap.forEach(doc => {
                     activeInvestmentsMap[doc.data().machineId] = doc.id;
                 });
-                renderMachines(); 
+                renderMachines();
             });
         });
 
@@ -929,58 +598,95 @@
             const processed = [];
             for (const m of raw) {
                 try {
-                    const minLocal = await convertFromZMW(m.minAmount || 0, userCurrency);
-                    const maxLocal = await convertFromZMW(m.maxAmount || 0, userCurrency);
+                    const rawMinZMW = Number(m.minAmount || 0);
+                    const rawMaxZMW = Number(m.maxAmount || 0);
+                    const minZMW = Math.min(rawMinZMW, rawMaxZMW);
+                    const maxZMW = Math.max(rawMinZMW, rawMaxZMW);
+
+                    const minLocal = await safeConvert(minZMW);
+                    const maxLocal = await safeConvert(maxZMW);
+
+                    const finalMin = Math.min(minLocal, maxLocal);
+                    const finalMax = Math.max(minLocal, maxLocal);
+
                     let returnLocal = 0;
                     if (m.totalReturnAmount) {
-                        returnLocal = await convertFromZMW(m.totalReturnAmount, userCurrency);
+                        returnLocal = await safeConvert(m.totalReturnAmount);
                     }
-                    const exchangeRate = (m.minAmount && minLocal) ? (Number(m.minAmount) / Number(minLocal)) : 1;
+                    const exchangeRate = (minZMW && finalMin) ? (minZMW / finalMin) : 1;
+
                     processed.push({
                         ...m,
-                        minAmountLocal: minLocal,
-                        maxAmountLocal: maxLocal,
-                        totalReturnLocal: returnLocal,
+                        minAmountLocal: finalMin,
+                        maxAmountLocal: finalMax,
+                        totalReturnLocal: Number(returnLocal) || 0,
                         exchangeRate
                     });
                 } catch (err) {
                     processed.push({
                         ...m,
-                        minAmountLocal: m.minAmount || 0,
-                        maxAmountLocal: m.maxAmount || 0,
-                        totalReturnLocal: m.totalReturnAmount || 0,
+                        minAmountLocal: Number(m.minAmount) || 0,
+                        maxAmountLocal: Number(m.maxAmount) || 0,
+                        totalReturnLocal: Number(m.totalReturnAmount) || 0,
                         exchangeRate: 1
                     });
                 }
             }
             machines = processed;
+
+            // ⭐ Re-sync selectedCountry to the fresh object
+            if (selectedCountry) {
+                const match = machines.find(x => x.id === selectedCountry.id);
+                if (match) {
+                    selectedCountry = match;
+                    const { min, max } = getOrderedMinMax(selectedCountry);
+                    if (currentAmount < min || currentAmount > max) {
+                        currentAmount = min;
+                    }
+                    document.getElementById('amount-input').value = formatAmount(currentAmount, userCurrency, { withSymbol: false });
+                    refreshStaticUI();
+                } else {
+                    selectedCountry = null;
+                    document.getElementById('amount-panel').style.display = 'none';
+                    document.getElementById('bottom-bar').style.display = 'none';
+                    updateTrendButton();
+                }
+            }
+
             renderMachines();
         }
 
-        async function updateCurrencyUI() {
-            try {
-                userBalanceLocal = await convertFromZMW(userBalanceZMW, userCurrency);
-            } catch (e) {
-                userBalanceLocal = userBalanceZMW;
-            }
-
-            document.getElementById('wallet-balance').innerText = formatAmount(userBalanceLocal, userCurrency);
-
+        /* ---------- Static UI refresh (sync) ---------- */
+        function refreshStaticUI() {
             const meta = getCurrencyMeta(userCurrency);
-            document.getElementById('currency-symbol').innerText = meta.symbol || userCurrency;
+            const symbolEl = document.getElementById('currency-symbol');
+            if (symbolEl) symbolEl.innerText = (meta && meta.symbol) ? meta.symbol : userCurrency;
 
             if (selectedCountry) {
-                const minStr = formatAmount(selectedCountry.minAmountLocal, userCurrency);
-                const maxStr = formatAmount(selectedCountry.maxAmountLocal, userCurrency);
-                document.getElementById('amount-label').innerText = `Buy Amount for ${selectedCountry.countryName} (${minStr} - ${maxStr})`;
+                const { min, max } = getOrderedMinMax(selectedCountry);
+                document.getElementById('amount-label').innerText =
+                    `Buy Amount for ${selectedCountry.countryName} (${formatAmount(min, userCurrency)} - ${formatAmount(max, userCurrency)})`;
             }
             updateTrendButton();
         }
 
+        /* ---------- Balance + label (async) ---------- */
+        async function updateCurrencyUI() {
+            refreshStaticUI();
+
+            try {
+                userBalanceLocal = await safeConvert(userBalanceZMW);
+            } catch (e) {
+                userBalanceLocal = userBalanceZMW;
+            }
+            document.getElementById('wallet-balance').innerText = formatAmount(userBalanceLocal, userCurrency);
+        }
+
+        /* ---------- Render machines ---------- */
         function renderMachines() {
             const grid = document.getElementById('country-grid');
             grid.innerHTML = '';
-            
+
             if (machines.length === 0) {
                 grid.innerHTML = `<div style="color: var(--text-muted); font-size: 13px; grid-column: span 2; text-align: center; padding: 20px;">No active markets right now. Check back later.</div>`;
                 return;
@@ -991,21 +697,22 @@
                 const card = document.createElement('div');
                 card.className = `country-card ${hasActiveInv ? 'has-active' : 'available'}`;
                 if (selectedCountry && selectedCountry.id === m.id && !hasActiveInv) card.classList.add('selected');
-                
+
                 let actionHtml = '';
                 if (hasActiveInv) {
                     actionHtml = `<button class="btn-view" onclick="event.stopPropagation(); window.location.href='machine.html?id=${hasActiveInv}'">VIEW ACTIVE PURCHASE</button>`;
                 }
-                
+
                 const countryCode = (m.countryCode || 'un').toLowerCase();
                 const flagUrl = `https://flagcdn.com/w160/${countryCode}.png`;
-                
-                const coverStyle = m.imageUrl 
-                    ? `background-image: url('${m.imageUrl}'); background-size: cover; background-position: center;` 
+
+                const coverStyle = m.imageUrl
+                    ? `background-image: url('${m.imageUrl}'); background-size: cover; background-position: center;`
                     : `background: linear-gradient(135deg, #1e293b, #040b16);`;
-                
-                const minBuyStr = formatAmount(m.minAmountLocal, userCurrency);
-                
+
+                const { min } = getOrderedMinMax(m);
+                const minBuyStr = formatAmount(min, userCurrency);
+
                 card.innerHTML = `
                     <div class="card-cover" style="${coverStyle}">
                         <div class="status-pill ${hasActiveInv ? 'status-open' : (m.isActive ? 'status-open' : 'status-closed')}">${hasActiveInv ? 'Active' : (m.isActive ? 'Available' : 'Closed')}</div>
@@ -1013,21 +720,21 @@
                             <img src="${flagUrl}" alt="${m.countryName}" onerror="this.src='https://flagcdn.com/w160/un.png'">
                         </div>
                     </div>
-                    
+
                     <div class="card-body">
                         <div class="c-name">${m.countryName}</div>
                         <div class="seller-name">👤 ${m.sellerName || 'Official Seller'}</div>
-                        
+
                         <div class="c-stats">
                             <div>Min Buy: <b>${minBuyStr}</b></div>
                         </div>
-                        
+
                         <div class="c-duration">⏱️ ${m.durationDays} Days</div>
-                        
+
                         ${actionHtml}
                     </div>
                 `;
-                
+
                 if (m.isActive && !hasActiveInv) {
                     card.onclick = () => selectCountry(m);
                 }
@@ -1035,22 +742,34 @@
             });
         }
 
+        /* ---------- Select country (sync-first, error-safe) ---------- */
         async function selectCountry(machine) {
-            selectedCountry = machine;
-            renderMachines();
-            
+            const { min, max } = getOrderedMinMax(machine);
+            selectedCountry = { ...machine, minAmountLocal: min, maxAmountLocal: max };
+
             document.getElementById('amount-panel').style.display = 'block';
             document.getElementById('bottom-bar').style.display = 'block';
-            
             document.getElementById('btn-minus').disabled = false;
             document.getElementById('btn-plus').disabled = false;
-            
+
+            renderMachines();
+            refreshStaticUI();
+
+            // Clamp current amount to selected range
+            let initialAmount = currentAmount;
+            if (!initialAmount || initialAmount < min || initialAmount > max) {
+                initialAmount = min;
+            }
+            setAmount(initialAmount);
+
+            // Async quick bets
             const baseZMWs = [100, 500, 1000, 5000];
             for (let i = 0; i < 4; i++) {
                 const btn = document.getElementById(`qb-${i}`);
+                if (!btn) continue;
                 btn.disabled = false;
                 try {
-                    const converted = await convertFromZMW(baseZMWs[i], userCurrency);
+                    const converted = await safeConvert(baseZMWs[i]);
                     btn.innerText = formatAmount(converted, userCurrency);
                     btn.onclick = () => setAmount(converted);
                 } catch (e) {
@@ -1058,45 +777,51 @@
                     btn.onclick = () => setAmount(baseZMWs[i]);
                 }
             }
-            
-            if (currentAmount < machine.minAmountLocal) { currentAmount = machine.minAmountLocal; }
-            else if (currentAmount > machine.maxAmountLocal) { currentAmount = machine.maxAmountLocal; }
-            
-            setAmount(currentAmount);
+
+            // Async balance
             updateCurrencyUI();
         }
 
+        /* ---------- Amount controls ---------- */
         function adjustAmount(direction) {
             if (!selectedCountry) return;
-            const step = Math.max(1, selectedCountry.minAmountLocal * 0.1);
+            const { min, max } = getOrderedMinMax(selectedCountry);
+            const step = Math.max(1, min * 0.1);
             let newVal = currentAmount + (step * direction);
-            
-            if (newVal < selectedCountry.minAmountLocal) newVal = selectedCountry.minAmountLocal;
-            if (newVal > selectedCountry.maxAmountLocal) newVal = selectedCountry.maxAmountLocal;
-            
+            if (newVal < min) newVal = min;
+            if (newVal > max) newVal = max;
             newVal = Math.round(newVal * 100) / 100;
             setAmount(newVal);
         }
 
+        /* ⭐ Never early-return. Always clamp, update input, update button. */
         function setAmount(val) {
             if (!selectedCountry) return;
-            if (val < selectedCountry.minAmountLocal || val > selectedCountry.maxAmountLocal) return;
-            currentAmount = val;
+            const { min, max } = getOrderedMinMax(selectedCountry);
+
+            let v = Number(val);
+            if (isNaN(v)) v = min;
+            if (v < min) v = min;
+            if (v > max) v = max;
+
+            currentAmount = v;
             document.getElementById('amount-input').value = formatAmount(currentAmount, userCurrency, { withSymbol: false });
             updateTrendButton();
         }
 
+        /* ⭐ Always enable if a plan is selected */
         function updateTrendButton() {
             const btn = document.getElementById('btn-trend');
-            if (selectedCountry && currentAmount >= selectedCountry.minAmountLocal && currentAmount <= selectedCountry.maxAmountLocal) {
-                btn.disabled = false;
-                btn.innerText = `BUY ${selectedCountry.countryName.toUpperCase()} - ${formatAmount(currentAmount, userCurrency)}`;
-            } else {
+            if (!selectedCountry) {
                 btn.disabled = true;
                 btn.innerText = "SELECT PLAN TO CONTINUE";
+                return;
             }
+            btn.disabled = false;
+            btn.innerText = `BUY ${String(selectedCountry.countryName || '').toUpperCase()} - ${formatAmount(currentAmount, userCurrency)}`;
         }
 
+        /* ---------- Open confirm modal / deposit sheet ---------- */
         window.openConfirmModal = () => {
             if (!selectedCountry || !currentUser) return;
 
@@ -1104,11 +829,11 @@
                 openDepositSheet(selectedCountry, currentAmount);
                 return;
             }
-            
+
             document.getElementById('modal-market').innerText = selectedCountry.countryName;
             document.getElementById('modal-amount').innerText = formatAmount(currentAmount, userCurrency);
             document.getElementById('modal-duration').innerText = `${selectedCountry.durationDays} Days`;
-            
+
             document.getElementById('confirm-modal').classList.add('active');
         };
 
@@ -1127,12 +852,12 @@
 
             try {
                 const batch = writeBatch(db);
-                
+
                 const walletRef = doc(db, 'wallets', currentUser.uid);
                 const txRef = doc(collection(db, 'transactions'));
 
                 const rate = Number(selectedCountry.exchangeRate || 1);
-                const amountZMW = currentAmount * rate;
+                const amountZMW = Math.round(currentAmount * rate * 100) / 100;
 
                 batch.update(walletRef, { balance: increment(-amountZMW), lastTxId: txRef.id });
                 batch.set(txRef, {
@@ -1148,14 +873,14 @@
 
                 const endDate = new Date();
                 endDate.setDate(endDate.getDate() + selectedCountry.durationDays);
-                
+
                 let claimableLocal = selectedCountry.totalReturnLocal;
                 if (!claimableLocal && selectedCountry.payoutMultiplier) {
                     claimableLocal = currentAmount * selectedCountry.payoutMultiplier;
                 } else if (!claimableLocal) {
                     claimableLocal = currentAmount;
                 }
-                const claimableZMW = claimableLocal * rate;
+                const claimableZMW = Math.round(claimableLocal * rate * 100) / 100;
 
                 const invRef = doc(collection(db, 'user_trending_investments'));
                 batch.set(invRef, {
