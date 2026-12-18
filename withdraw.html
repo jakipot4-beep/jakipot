@@ -143,15 +143,15 @@
         <div class="fee-breakdown" id="fee-breakdown">
             <div class="fee-row">
                 <span>Withdrawal Amount</span>
-                <span id="calc-amount">K0.00</span>
+                <span id="calc-amount">—</span>
             </div>
             <div class="fee-row">
                 <span id="fee-label">Processing Fee</span>
-                <span id="calc-fee" style="color: var(--danger);">-K0.00</span>
+                <span id="calc-fee" style="color: var(--danger);">—</span>
             </div>
             <div class="fee-row total">
                 <span>You Will Receive</span>
-                <span id="calc-net">K0.00</span>
+                <span id="calc-net">—</span>
             </div>
         </div>
 
@@ -218,13 +218,15 @@
         const db = getFirestore(app);
 
         let currentUser = null;
-        let userBalance = 0;
+        let userBalanceZMW = 0;             // base ZMW balance
+        let userBalanceLocal = 0;           // converted to user's real currency
         let currentCurrencyCode = 'ZMW';
+        let currentCurrencySymbol = 'ZMW';
+        let currentUserName = '';
         let isProcessing = false;
 
-        // Base ZMW minimum - gets converted to local on load
         const BASE_MIN_WITHDRAWAL_ZMW = 15;
-        let minWithdrawalLocal = 15; 
+        let minWithdrawalLocal = 15;
 
         const FEE_RATES = {
             'ZMW': 0.05,   
@@ -262,6 +264,30 @@
         let failedAttempts = parseInt(localStorage.getItem(WATCHDOG_KEY) || '0');
         let lockoutInterval = null;
 
+        async function toLocal(zmwAmount) {
+            const n = Number(zmwAmount || 0);
+            try {
+                const c = await convertFromZMW(n, currentCurrencyCode);
+                return Number(c ?? n);
+            } catch (e) {
+                return n;
+            }
+        }
+
+        async function convertRate() {
+            // local per 1 ZMW
+            try {
+                return Number(await convertFromZMW(1, currentCurrencyCode)) || 1;
+            } catch (e) {
+                return 1;
+            }
+        }
+
+        async function refreshBalanceDisplay() {
+            userBalanceLocal = await toLocal(userBalanceZMW);
+            document.getElementById('header-balance').innerText = formatAmount(userBalanceLocal, currentCurrencyCode);
+        }
+
         onAuthStateChanged(auth, (user) => {
             if (!user) {
                 window.location.replace('login.html');
@@ -275,30 +301,34 @@
                 if (snap.exists()) {
                     const data = snap.data();
                     currentCurrencyCode = data.currency || 'ZMW';
+                    const meta = getCurrencyMeta(currentCurrencyCode);
+                    currentCurrencySymbol = (meta && meta.symbol) ? meta.symbol : currentCurrencyCode;
+                    currentUserName = data.fullName || data.name || '';
 
-                    // ⭐ Convert the base ZMW minimum to the user's local currency
+                    // Convert base ZMW minimum to user's currency
                     try {
                         minWithdrawalLocal = await convertFromZMW(BASE_MIN_WITHDRAWAL_ZMW, currentCurrencyCode);
                     } catch (e) {
                         minWithdrawalLocal = BASE_MIN_WITHDRAWAL_ZMW;
                     }
 
-                    // Update dynamic text
-                    document.getElementById('amount-label').innerHTML = `Enter Amount to Withdraw (Min: ${formatAmount(minWithdrawalLocal, currentCurrencyCode)})`;
-                    document.getElementById('currency-symbol').innerText = getCurrencyMeta(currentCurrencyCode).symbol || currentCurrencyCode;
-                    
+                    document.getElementById('amount-label').innerHTML =
+                        `Enter Amount to Withdraw (Min: ${formatAmount(minWithdrawalLocal, currentCurrencyCode)})`;
+                    document.getElementById('currency-symbol').innerText = currentCurrencySymbol;
+
                     if (data.phone) {
                         document.getElementById('withdraw-phone').value = data.phone;
                     }
+
+                    await refreshBalanceDisplay();
                     updateFeeBreakdown();
                 }
             });
 
-            onSnapshot(doc(db, 'wallets', user.uid), (snap) => {
+            onSnapshot(doc(db, 'wallets', user.uid), async (snap) => {
                 if (snap.exists()) {
-                    userBalance = snap.data().balance || 0;
-                    // ⭐ Use formatAmount for the header balance
-                    document.getElementById('header-balance').innerText = formatAmount(userBalance, currentCurrencyCode);
+                    userBalanceZMW = Number(snap.data().balance || 0);
+                    await refreshBalanceDisplay();
                 }
             });
         });
@@ -323,7 +353,6 @@
             const net = amount - fee;
 
             feeBreakdown.classList.add('show');
-            // ⭐ Use formatAmount for all calculations
             document.getElementById('calc-amount').innerText = formatAmount(amount, currentCurrencyCode);
             document.getElementById('calc-fee').innerText = `-${formatAmount(fee, currentCurrencyCode)}`;
             document.getElementById('calc-net').innerText = formatAmount(net, currentCurrencyCode);
@@ -343,7 +372,7 @@
         async function logSecurityEvent(event, details = {}) {
             try {
                 await addDoc(collection(db, 'security_logs'), {
-                    event: event,
+                    event,
                     uid: currentUser?.uid || 'unknown',
                     timestamp: serverTimestamp(),
                     ...details
@@ -375,12 +404,11 @@
             const amount = parseFloat(document.getElementById('withdraw-amount').value);
             const phone = document.getElementById('withdraw-phone').value;
 
-            // ⭐ Use the converted dynamic minimum
             if (!amount || amount < minWithdrawalLocal) {
                 alert(`Minimum withdrawal is ${formatAmount(minWithdrawalLocal, currentCurrencyCode)}.`);
                 return;
             }
-            if (amount > userBalance) {
+            if (amount > userBalanceLocal) {
                 alert("Insufficient wallet balance.");
                 return;
             }
@@ -448,8 +476,13 @@
             if (pin.length !== 4) return;
 
             const rawAmount = document.getElementById('withdraw-amount').value;
-            const amount = Math.round(parseFloat(rawAmount) * 100) / 100;
+            const localAmount = Math.round(parseFloat(rawAmount) * 100) / 100;
             const phone = document.getElementById('withdraw-phone').value;
+
+            if (!localAmount || localAmount <= 0) {
+                pinError.innerText = "Invalid amount.";
+                return;
+            }
 
             isProcessing = true;
             btnConfirmPin.disabled = true;
@@ -457,9 +490,22 @@
             pinError.innerText = "";
 
             try {
+                // ⭐ Rate: local per 1 ZMW
+                const rateLocalPerZMW = await convertRate();
+
+                // ⭐ Local → ZMW base
+                const amountZMW = Math.round((localAmount / rateLocalPerZMW) * 100) / 100;
+
+                if (amountZMW > userBalanceZMW) {
+                    throw new Error("Insufficient ZMW balance.");
+                }
+
                 const feeRate = getFeeRate(currentCurrencyCode);
-                const fee = Math.round(amount * feeRate * 100) / 100;
-                const netAmount = Math.round((amount - fee) * 100) / 100;
+                const feeLocal = Math.round(localAmount * feeRate * 100) / 100;
+                const netLocal = Math.round((localAmount - feeLocal) * 100) / 100;
+
+                const feeZMW = Math.round((feeLocal / rateLocalPerZMW) * 100) / 100;
+                const netZMW = Math.round((netLocal / rateLocalPerZMW) * 100) / 100;
 
                 const pinHash = await hashPin(pin, currentUser.uid);
                 const batch = writeBatch(db);
@@ -467,32 +513,54 @@
                 const walletRef = doc(db, 'wallets', currentUser.uid);
                 const txRef = doc(collection(db, 'transactions'));
 
+                // ⭐ Deduct BASE ZMW from ZMW wallet
                 batch.update(walletRef, {
-                    balance: increment(-amount),
+                    balance: increment(-amountZMW),
                     lastTxId: txRef.id,
-                    updatedAt: serverTimestamp() // Added for rules
+                    updatedAt: serverTimestamp()
                 });
 
-                // ⭐ Ensure transaction saves the currency code
+                // ⭐ Transaction: base ZMW + local display
                 batch.set(txRef, {
                     uid: currentUser.uid,
                     type: 'withdrawal',
-                    amount: -amount,
-                    currency: currentCurrencyCode,
+                    amount: -amountZMW,
+                    currency: 'ZMW',
+                    displayAmount: -localAmount,
+                    displayCurrency: currentCurrencyCode,
                     status: 'pending',
                     createdAt: serverTimestamp()
                 });
 
+                // ⭐ Withdrawal request for admin (contains everything admin needs)
                 const withdrawRef = doc(collection(db, 'withdrawals'));
                 batch.set(withdrawRef, {
+                    // user info
                     uid: currentUser.uid,
-                    amount: amount,
-                    fee: fee,
-                    feeRate: feeRate,
-                    netAmount: netAmount,
-                    currency: currentCurrencyCode,
-                    isInternational: currentCurrencyCode !== 'ZMW',
+                    userName: currentUserName,
                     destinationPhone: phone,
+
+                    // base ZMW (what admin sees as real ZM amount)
+                    amount: amountZMW,
+                    currency: 'ZMW',
+
+                    // local entered amount
+                    amountLocal: localAmount,
+                    displayCurrency: currentCurrencyCode,
+                    displaySymbol: currentCurrencySymbol,
+
+                    // rate at time of withdraw
+                    exchangeRate: rateLocalPerZMW,   // local per 1 ZMW
+
+                    // fees (both)
+                    feeRate,
+                    fee: feeZMW,
+                    feeLocal: feeLocal,
+                    netAmount: netZMW,
+                    netAmountLocal: netLocal,
+
+                    // misc
+                    isInternational: currentCurrencyCode !== 'ZMW',
                     status: 'pending',
                     ledgerTxId: txRef.id,
                     pinHash: pinHash,
@@ -515,7 +583,7 @@
 
                 if (error.code === 'permission-denied') {
                     registerFailedAttempt();
-                    logSecurityEvent('failed_withdraw_pin', { attempts: failedAttempts, amount: amount });
+                    logSecurityEvent('failed_withdraw_pin', { attempts: failedAttempts, amount: localAmount });
 
                     pinBoxes.forEach(box => { box.style.borderColor = 'var(--danger)'; });
                     setTimeout(() => {
@@ -535,17 +603,17 @@
                             if (timeLeft <= 0) {
                                 clearInterval(lockoutInterval);
                                 btnConfirmPin.innerText = "Confirm";
-                                btnConfirmPin.disabled = true; 
+                                btnConfirmPin.disabled = true;
                             }
                         }, 1000);
                     } else {
                         btnConfirmPin.innerText = "Confirm";
-                        btnConfirmPin.disabled = true; 
+                        btnConfirmPin.disabled = true;
                     }
                 } else {
-                    pinError.innerText = "Failed to submit. Check your connection.";
+                    pinError.innerText = error.message || "Failed to submit. Check your connection.";
                     btnConfirmPin.innerText = "Confirm";
-                    btnConfirmPin.disabled = false; 
+                    btnConfirmPin.disabled = false;
                 }
             }
         };
