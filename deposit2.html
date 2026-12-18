@@ -7,23 +7,18 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         :root {
-            /* Dynamic theme — replaced by JS based on dep_method */
-            --theme-primary: #FFD700;
-            --theme-dark: #D4AF00;
-            --theme-glow: rgba(255, 215, 0, 0.35);
-            --theme-bg-card: #1a1400;
-            --theme-on-primary: #000000;
-            --theme-border: rgba(255, 215, 0, 0.45);
-
-            /* Base */
-            --bg-deep: #0f0a05;
-            --bg-elevated: #1f1a0f;
-            --bg-input: #14100a;
-            --emerald: #10b981;
+            --bg-deep: #080b12;
+            --bg-card: #101624;
+            --bg-elevated: #161e30;
+            --bg-input: #0c111d;
+            --accent: #22c55e;
+            --accent-bright: #4ade80;
+            --gold: #fbbf24;
             --danger: #ef4444;
             --text-white: #ffffff;
-            --text-muted: #b5a89a;
-            --border-light: rgba(255, 255, 255, 0.08);
+            --text-muted: #8fa0bc;
+            --border: rgba(34, 197, 94, 0.28);
+            --border-strong: rgba(34, 197, 94, 0.55);
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -35,51 +30,36 @@
             display: flex;
             flex-direction: column;
             background-image:
-                radial-gradient(circle at 50% 0%, var(--theme-glow) 0%, transparent 55%);
+                radial-gradient(circle at 50% 0%, rgba(34, 197, 94, 0.14) 0%, transparent 55%),
+                radial-gradient(circle at 80% 60%, rgba(251, 191, 36, 0.06) 0%, transparent 50%);
             background-attachment: fixed;
-            transition: background-image 0.4s ease;
             overflow-y: auto;
         }
 
-        /* =========================================
-           HEADER
-           ========================================= */
         .top-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 15px 20px;
-            background: var(--theme-bg-card);
-            border-bottom: 2px solid var(--theme-primary);
+            padding: 15px 18px;
+            background: rgba(16, 22, 36, 0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
             position: sticky;
             top: 0;
             z-index: 10;
-            transition: background 0.4s ease, border-color 0.4s ease;
         }
-        .back-btn { background: transparent; border: none; cursor: pointer; color: var(--theme-primary); padding: 4px; transition: color 0.4s ease; }
+        .back-btn { background: transparent; border: none; cursor: pointer; color: var(--accent-bright); padding: 4px; }
         .back-btn svg { width: 24px; height: 24px; fill: currentColor; }
         .header-title {
-            font-size: 16px;
-            font-weight: 900;
-            text-transform: uppercase;
-            color: var(--text-white);
-            letter-spacing: 2px;
+            font-size: 15px; font-weight: 900; text-transform: uppercase;
+            color: var(--text-white); letter-spacing: 1.8px;
         }
-        .header-net-logo {
-            width: 36px;
-            height: 22px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+        .header-net-logo { width: 36px; height: 24px; display: flex; align-items: center; justify-content: center; }
         .header-net-logo svg { width: 100%; height: 100%; }
 
-        /* =========================================
-           CONTENT
-           ========================================= */
         .content-area {
             flex: 1;
-            padding: 20px 20px 40px 20px;
+            padding: 18px 16px 44px 16px;
             display: flex;
             flex-direction: column;
             max-width: 500px;
@@ -87,129 +67,185 @@
             width: 100%;
         }
 
-        /* Summary strip */
         .summary-box {
-            background: var(--bg-elevated);
-            border-radius: 12px;
-            padding: 15px;
+            background: var(--bg-card);
+            border-radius: 14px;
+            padding: 14px 16px;
             display: flex;
             justify-content: space-between;
-            border: 1px solid var(--theme-border);
-            margin-bottom: 15px;
-            transition: border-color 0.4s ease;
+            border: 1px solid var(--border);
+            margin-bottom: 14px;
         }
-        .summary-item { display: flex; flex-direction: column; gap: 4px; }
-        .s-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; }
-        .s-value { font-size: 16px; font-weight: 900; color: var(--text-white); }
+        .summary-item { display: flex; flex-direction: column; gap: 3px; }
+        .s-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.6px; }
+        .s-value { font-size: 17px; font-weight: 900; color: var(--text-white); }
 
-        /* =========================================
-           AGENT CARD — themed
-           ========================================= */
+        /* COUNTRY UNAVAILABLE CARD */
+        .country-warning-card {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.16), rgba(251, 191, 36, 0.12));
+            border: 1.5px solid rgba(251, 191, 36, 0.55);
+            border-radius: 16px;
+            padding: 15px 16px;
+            margin-bottom: 14px;
+            display: none;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        }
+        .country-warning-card.show { display: block; animation: fadeSlide 0.35s ease; }
+        .cw-title {
+            font-size: 13.5px;
+            font-weight: 900;
+            color: var(--gold);
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .cw-text {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #e2e8f0;
+            line-height: 1.5;
+        }
+        .cw-text b { color: var(--accent-bright); }
+
+        /* AGENT CARD */
         .agent-card {
-            background: linear-gradient(135deg, var(--theme-bg-card) 0%, var(--bg-elevated) 100%);
-            border: 2px solid var(--theme-primary);
-            border-radius: 18px;
-            padding: 22px;
-            margin-bottom: 16px;
-            box-shadow: 0 0 30px var(--theme-glow), inset 0 0 20px rgba(255, 255, 255, 0.03);
+            background: linear-gradient(145deg, #121a2b 0%, #0d1422 100%);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 24px rgba(34, 197, 94, 0.12);
             position: relative;
             overflow: hidden;
-            transition: border-color 0.4s ease, box-shadow 0.4s ease, background 0.4s ease;
         }
-        .agent-card::before {
-            content: '';
-            position: absolute;
-            top: -50px; right: -50px;
-            width: 150px; height: 150px;
+
+        /* CYCLE INDICATOR */
+        .cycle-wrap {
+            background: rgba(8, 11, 18, 0.75);
+            border: 1px solid rgba(34, 197, 94, 0.25);
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        .cycle-ring {
+            width: 22px;
+            height: 22px;
             border-radius: 50%;
-            background: radial-gradient(circle, var(--theme-glow) 0%, transparent 70%);
-            pointer-events: none;
+            border: 2.5px solid rgba(34, 197, 94, 0.2);
+            border-top-color: var(--accent-bright);
+            border-right-color: var(--accent);
+            animation: spinCycle 1.2s linear infinite;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+        .cycle-wrap.ready .cycle-ring {
+            animation: none;
+            border-color: var(--accent-bright);
+            background: var(--accent);
+            box-shadow: 0 0 12px var(--accent);
+        }
+        .cycle-text {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--accent-bright);
+            letter-spacing: 0.3px;
+        }
+        .cycle-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 2.5px;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent), var(--gold));
+            transition: width 0.4s ease;
         }
 
         .agent-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 16px;
-            position: relative;
-            z-index: 1;
+            margin-bottom: 14px;
         }
         .agent-network {
             display: flex;
             align-items: center;
             gap: 10px;
-            font-size: 13px;
+            font-size: 12.5px;
             font-weight: 900;
-            color: var(--theme-primary);
+            color: var(--accent-bright);
             text-transform: uppercase;
             letter-spacing: 0.8px;
-            transition: color 0.4s ease;
         }
-        .agent-network-logo {
-            width: 34px;
-            height: 34px;
-            flex-shrink: 0;
-        }
+        .agent-network-logo { width: 34px; height: 34px; flex-shrink: 0; }
         .agent-network-logo svg { width: 100%; height: 100%; }
 
         .copy-btn {
-            background: rgba(255, 255, 255, 0.08);
-            border: 1.5px solid var(--theme-primary);
-            color: var(--theme-primary);
-            padding: 8px 14px;
-            border-radius: 8px;
+            background: rgba(34, 197, 94, 0.14);
+            border: 1.5px solid var(--accent);
+            color: var(--accent-bright);
+            padding: 7px 14px;
+            border-radius: 9px;
             font-weight: 900;
             font-size: 11px;
             cursor: pointer;
+            letter-spacing: 0.6px;
             transition: 0.2s;
-            letter-spacing: 0.5px;
         }
-        .copy-btn:active { transform: scale(0.95); }
+        .copy-btn:active { transform: scale(0.94); }
+
+        .agent-country-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(34, 197, 94, 0.14);
+            border: 1px solid rgba(34, 197, 94, 0.35);
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--accent-bright);
+            margin-bottom: 12px;
+        }
 
         .agent-name {
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 800;
-            margin-bottom: 6px;
-            color: var(--text-white);
-            letter-spacing: 0.3px;
-            position: relative;
-            z-index: 1;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 4px;
         }
         .agent-number {
-            font-size: 28px;
+            font-size: 30px;
             font-weight: 900;
-            color: var(--theme-primary);
-            letter-spacing: 3px;
-            transition: color 0.4s ease;
-            position: relative;
-            z-index: 1;
-            /* allow manual long-press selection as a fallback */
+            color: #ffffff;
+            letter-spacing: 2.5px;
             -webkit-user-select: all;
             user-select: all;
-            -webkit-touch-callout: default;
             cursor: text;
+            text-shadow: 0 0 18px rgba(34, 197, 94, 0.35);
         }
-        .agent-country {
-            font-size: 11px;
-            font-weight: 700;
+        .agent-note {
+            margin-top: 10px;
+            font-size: 12px;
+            font-weight: 600;
             color: var(--text-muted);
-            margin-top: 6px;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-            position: relative;
-            z-index: 1;
+            line-height: 1.45;
         }
 
-        /* =========================================
-           APP SECTION — single Remitly app link
-           ========================================= */
+        /* REMITLY */
         .apps-section {
-            background: var(--bg-elevated);
-            border: 1px solid var(--theme-border);
-            border-radius: 14px;
-            padding: 16px;
-            margin-bottom: 16px;
-            transition: border-color 0.4s ease;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 15px;
         }
         .apps-header {
             display: flex;
@@ -217,110 +253,96 @@
             gap: 8px;
             margin-bottom: 6px;
         }
-        .apps-header svg {
-            width: 16px; height: 16px;
-            fill: var(--theme-primary);
-            flex-shrink: 0;
-            transition: fill 0.4s ease;
-        }
+        .apps-header svg { width: 16px; height: 16px; fill: var(--accent-bright); }
         .apps-title {
-            font-size: 13px;
+            font-size: 12.5px;
             font-weight: 900;
-            color: var(--theme-primary);
+            color: var(--accent-bright);
             text-transform: uppercase;
             letter-spacing: 0.8px;
-            transition: color 0.4s ease;
         }
         .apps-desc {
-            font-size: 11.5px;
+            font-size: 12px;
             color: var(--text-muted);
             line-height: 1.5;
             margin-bottom: 12px;
-            font-weight: 500;
         }
-        .apps-desc b { color: var(--text-white); font-weight: 800; }
+        .apps-desc b { color: var(--text-white); }
 
         .app-row {
             display: flex;
             align-items: center;
             gap: 12px;
             background: var(--bg-input);
-            border: 1px solid var(--border-light);
-            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 12px;
             padding: 12px 14px;
             text-decoration: none;
             color: inherit;
-            transition: border-color 0.2s, transform 0.15s;
         }
-        .app-row:active { transform: scale(0.98); }
         .app-badge {
             width: 34px; height: 34px;
-            border-radius: 8px;
+            border-radius: 9px;
             display: grid; place-items: center;
             font-size: 14px; font-weight: 900;
             color: #fff;
-            flex-shrink: 0;
+            background: #2E7D32;
         }
-        .app-badge.remitly { background: #2E7D32; }
         .app-row-text {
             flex: 1;
-            font-size: 13px;
-            font-weight: 700;
+            font-size: 13.5px;
+            font-weight: 800;
             color: var(--text-white);
-            line-height: 1.3;
         }
-        .app-row-text span { display: block; font-size: 10.5px; color: var(--text-muted); margin-top: 2px; font-weight: 500; }
-        .app-arrow {
-            width: 16px; height: 16px;
-            fill: var(--theme-primary);
-            flex-shrink: 0;
-            transition: fill 0.4s ease;
+        .app-row-text span {
+            display: block;
+            font-size: 10.5px;
+            color: var(--text-muted);
+            margin-top: 2px;
+            font-weight: 500;
         }
+        .app-arrow { width: 16px; height: 16px; fill: var(--accent-bright); }
 
-        /* =========================================
-           FORM
-           ========================================= */
+        /* FORM */
         .form-section-title {
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 800;
             color: var(--text-muted);
             text-transform: uppercase;
             letter-spacing: 1px;
-            margin-top: 8px;
+            margin-top: 6px;
             margin-bottom: 8px;
         }
-
         .textarea-field {
             width: 100%;
-            padding: 15px;
-            border-radius: 12px;
+            padding: 14px;
+            border-radius: 13px;
             background: var(--bg-input);
-            border: 1.5px solid var(--theme-border);
+            border: 1.5px solid var(--border);
             color: var(--text-white);
             font-size: 14px;
             resize: vertical;
-            min-height: 100px;
+            min-height: 96px;
             outline: none;
-            transition: border-color 0.3s, box-shadow 0.3s;
+            margin-bottom: 14px;
         }
         .textarea-field:focus {
-            border-color: var(--theme-primary);
-            box-shadow: 0 0 0 3px var(--theme-glow);
+            border-color: var(--accent-bright);
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.15);
         }
 
         .upload-box {
-            border: 2px dashed var(--theme-border);
+            border: 2px dashed var(--border-strong);
             border-radius: 14px;
             padding: 20px;
             text-align: center;
             cursor: pointer;
-            background: rgba(255, 255, 255, 0.02);
-            transition: border-color 0.3s, background 0.2s;
+            background: rgba(34, 197, 94, 0.03);
+            margin-bottom: 16px;
         }
-        .upload-box:hover { border-color: var(--theme-primary); }
         .upload-box.has-file {
             border-style: solid;
-            border-color: var(--emerald);
+            border-color: var(--accent);
             padding: 0;
             overflow: hidden;
         }
@@ -328,82 +350,64 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
             color: var(--text-muted);
         }
-        .upload-label svg {
-            width: 32px; height: 32px;
-            fill: var(--theme-primary);
-            transition: fill 0.4s ease;
-        }
-        .upload-label b { font-size: 13px; }
+        .upload-label svg { width: 30px; height: 30px; fill: var(--accent-bright); }
+        .upload-label b { font-size: 13px; color: #fff; }
         .upload-label span { font-size: 11px; }
         .preview-img {
             width: 100%; height: auto; display: none;
-            max-height: 250px; object-fit: contain; background: #000;
+            max-height: 240px; object-fit: contain; background: #000;
         }
 
         .btn-submit {
             width: 100%;
-            padding: 18px;
+            padding: 17px;
             border-radius: 14px;
             border: none;
-            background: linear-gradient(135deg, var(--theme-primary), var(--theme-dark));
-            color: var(--theme-on-primary);
+            background: linear-gradient(135deg, #22c55e, #15803d);
+            color: #031a0b;
             font-size: 16px;
             font-weight: 900;
             text-transform: uppercase;
             letter-spacing: 1px;
             cursor: pointer;
-            margin-top: 22px;
-            box-shadow: 0 4px 22px var(--theme-glow);
-            transition: 0.3s;
+            box-shadow: 0 6px 24px rgba(34, 197, 94, 0.35);
         }
-        .btn-submit:active:not(:disabled) { transform: scale(0.98); }
         .btn-submit:disabled {
-            background: #3a2f28;
-            color: #8a7565;
+            background: #1b2638;
+            color: #5b6e8a;
             box-shadow: none;
             cursor: not-allowed;
         }
 
-        /* =========================================
-           COPY TOAST
-           ========================================= */
+        /* COPY TOAST */
         #copy-toast {
             position: fixed;
             left: 50%;
-            bottom: 28px;
+            bottom: 26px;
             transform: translateX(-50%) translateY(14px);
-            background: rgba(20, 16, 10, 0.96);
-            border: 1.5px solid var(--theme-primary);
-            color: var(--theme-primary);
+            background: rgba(16, 22, 36, 0.98);
+            border: 1.5px solid var(--accent);
+            color: var(--accent-bright);
             font-size: 12.5px;
             font-weight: 800;
-            letter-spacing: 0.5px;
             padding: 11px 18px;
             border-radius: 11px;
             z-index: 10000;
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.25s ease, transform 0.25s ease;
-            max-width: 88vw;
-            text-align: center;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
         }
-        #copy-toast.show {
-            opacity: 1;
-            transform: translateX(-50%) translateY(0);
-        }
+        #copy-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-        /* =========================================
-           PROCESSING LOADER
-           ========================================= */
+        /* PROCESSING OVERLAY (during submit upload only) */
         #processing-loader {
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(10, 5, 0, 0.96);
+            background: rgba(8, 11, 18, 0.96);
             z-index: 9999;
             flex-direction: column;
             justify-content: center;
@@ -415,15 +419,15 @@
         #processing-loader.show { display: flex; }
         .cloud-spinner {
             width: 70px; height: 70px;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
             position: relative;
             display: flex;
             justify-content: center;
             align-items: center;
         }
         .cloud-spinner svg {
-            width: 50px; height: 50px;
-            fill: var(--theme-primary);
+            width: 48px; height: 48px;
+            fill: var(--accent-bright);
             animation: floatUp 1.5s ease-in-out infinite;
         }
         .cloud-spinner::before {
@@ -431,25 +435,18 @@
             position: absolute;
             inset: 0;
             border-radius: 50%;
-            border: 2px dashed var(--theme-border);
-            animation: spinSlow 3s linear infinite;
+            border: 2px dashed var(--border-strong);
+            animation: spinCycle 3s linear infinite;
         }
-        .loading-title {
-            font-size: 18px;
-            font-weight: 900;
-            color: var(--text-white);
-            margin-bottom: 8px;
-        }
-        .loading-text {
-            font-size: 13px;
-            color: var(--theme-primary);
-            font-weight: 700;
-            animation: textPulse 1.5s infinite;
-        }
+        .loading-title { font-size: 18px; font-weight: 900; color: #fff; margin-bottom: 6px; }
+        .loading-text { font-size: 13px; color: var(--accent-bright); font-weight: 700; }
 
+        @keyframes spinCycle { to { transform: rotate(360deg); } }
         @keyframes floatUp { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-        @keyframes spinSlow { to { transform: rotate(360deg); } }
-        @keyframes textPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
     </style>
 </head>
 <body>
@@ -481,7 +478,7 @@
         <div class="summary-box">
             <div class="summary-item">
                 <span class="s-label">Amount</span>
-                <span class="s-value" id="sum-amount">K0.00</span>
+                <span class="s-value" id="sum-amount">ZMW 0.00</span>
             </div>
             <div class="summary-item" style="text-align: right;">
                 <span class="s-label">Method</span>
@@ -489,8 +486,25 @@
             </div>
         </div>
 
-        <!-- Agent card (themed) -->
+        <!-- UNAVAILABLE COUNTRY WARNING CARD -->
+        <div class="country-warning-card" id="country-warning-card">
+            <div class="cw-title">⚠️ Your country agent is not available</div>
+            <div class="cw-text">
+                Please note: <b>Zambia agent is available now</b> — you will send money to this one below.
+            </div>
+        </div>
+
+        <!-- AGENT CARD -->
         <div class="agent-card">
+            <!-- Loading Cycle Indicator -->
+            <div class="cycle-wrap" id="cycle-wrap">
+                <div class="cycle-ring"></div>
+                <div class="cycle-text" id="cycle-text">Connecting to agent network...</div>
+                <div class="cycle-bar" id="cycle-bar"></div>
+            </div>
+
+            <div class="agent-country-tag" id="agent-country-tag">🇿🇲 Zambia Agent Ready</div>
+
             <div class="agent-header">
                 <div class="agent-network">
                     <div class="agent-network-logo" id="agent-network-logo"></div>
@@ -498,12 +512,13 @@
                 </div>
                 <button class="copy-btn" type="button" onclick="copyNumber()">COPY</button>
             </div>
+
             <div class="agent-name" id="agent-name">JOHN KABWE</div>
             <div class="agent-number" id="agent-number">0963070992</div>
-            <div class="agent-country" id="agent-country">🇿🇲 Zambia</div>
+            <div class="agent-note">Send the exact deposit amount to this agent, then paste the confirmation SMS and upload your screenshot below.</div>
         </div>
 
-        <!-- Single international app section -->
+        <!-- REMITLY SECTION -->
         <div class="apps-section">
             <div class="apps-header">
                 <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
@@ -513,7 +528,7 @@
                 Use <b>Remitly</b> to send money from your country to our agent in Zambia. It is <b>free to download</b> and trusted worldwide.
             </div>
             <a href="https://play.google.com/store/apps/details?id=com.remitly.androidapp" target="_blank" rel="noopener" class="app-row">
-                <div class="app-badge remitly">R</div>
+                <div class="app-badge">R</div>
                 <div class="app-row-text">
                     Remitly
                     <span>Get it free on Google Play</span>
@@ -541,134 +556,67 @@
         <button class="btn-submit" id="btn-submit" onclick="submitDeposit()" disabled>SUBMIT PROOF</button>
     </main>
 
-    <!-- ============================================================
-         COPY HELPERS — plain script so it works even if the
-         Firebase module fails to load.
-         ============================================================ -->
+    <!-- Copy Helper -->
     <script>
         (function () {
             var toastTimer = null;
-
             function showToast(message) {
                 var toast = document.getElementById('copy-toast');
                 if (!toast) return;
                 toast.textContent = message;
                 toast.classList.add('show');
                 clearTimeout(toastTimer);
-                toastTimer = setTimeout(function () {
-                    toast.classList.remove('show');
-                }, 2200);
+                toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2200);
             }
-            window.showCopyToast = showToast;
-
-            /* Synchronous legacy copy — works on http:// and most
-               mobile / in-app browsers that lack the Clipboard API. */
             function legacyCopy(text) {
                 var ta = document.createElement('textarea');
                 ta.value = text;
                 ta.setAttribute('readonly', '');
                 ta.style.position = 'fixed';
-                ta.style.top = '0';
-                ta.style.left = '0';
-                ta.style.width = '1px';
-                ta.style.height = '1px';
-                ta.style.padding = '0';
-                ta.style.margin = '0';
-                ta.style.border = '0';
-                ta.style.outline = '0';
-                ta.style.boxShadow = 'none';
-                ta.style.background = 'transparent';
                 ta.style.opacity = '0';
-                ta.style.fontSize = '16px'; /* stops iOS zoom-on-focus */
                 document.body.appendChild(ta);
-
-                var sel = window.getSelection ? window.getSelection() : null;
-                var savedRange = (sel && sel.rangeCount > 0) ? sel.getRangeAt(0) : null;
-
-                var ok = false;
-                try {
-                    ta.focus({ preventScroll: true });
-                } catch (e) {
-                    ta.focus();
-                }
+                ta.focus();
                 ta.select();
-                try { ta.setSelectionRange(0, ta.value.length); } catch (e) {}
-
-                try {
-                    ok = document.execCommand('copy');
-                } catch (e) {
-                    ok = false;
-                }
-
+                var ok = false;
+                try { ok = document.execCommand('copy'); } catch (e) {}
                 document.body.removeChild(ta);
-
-                if (savedRange && sel) {
-                    try {
-                        sel.removeAllRanges();
-                        sel.addRange(savedRange);
-                    } catch (e) {}
-                }
                 return ok;
             }
-
-            /* Tries legacy first (stays inside the user gesture),
-               then the async Clipboard API. */
-            function copyTextToClipboard(text) {
-                if (legacyCopy(text)) return Promise.resolve(true);
-
-                if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-                    return navigator.clipboard.writeText(text)
-                        .then(function () { return true; })
-                        .catch(function () { return false; });
-                }
-                return Promise.resolve(false);
-            }
-
-            /* Reads straight from the DOM so it works even before
-               Firebase auth / populateUI has finished. */
             window.copyNumber = function () {
                 var numberEl = document.getElementById('agent-number');
                 var number = numberEl ? numberEl.textContent.trim() : '';
                 if (!number) return;
-
                 var btn = document.querySelector('.copy-btn');
                 var originalLabel = btn ? btn.textContent : 'COPY';
 
-                copyTextToClipboard(number).then(function (ok) {
-                    if (ok) {
-                        if (btn) {
-                            btn.textContent = 'COPIED ✓';
-                            setTimeout(function () {
-                                btn.textContent = originalLabel;
-                            }, 2000);
-                        }
+                var copied = legacyCopy(number);
+                if (!copied && navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(number).then(function () {
+                        if (btn) { btn.textContent = 'COPIED ✓'; setTimeout(function () { btn.textContent = originalLabel; }, 2000); }
                         showToast('Agent number copied');
-                    } else {
-                        /* Last resort: select the number so the user can
-                           long-press → Copy manually. */
-                        try {
-                            var range = document.createRange();
-                            range.selectNodeContents(numberEl);
-                            var sel = window.getSelection();
-                            sel.removeAllRanges();
-                            sel.addRange(range);
-                        } catch (e) {}
-                        showToast('Copy blocked — long-press the number to copy');
-                    }
-                });
+                    }).catch(function () {
+                        showToast('Long-press the number to copy');
+                    });
+                    return;
+                }
+
+                if (copied) {
+                    if (btn) { btn.textContent = 'COPIED ✓'; setTimeout(function () { btn.textContent = originalLabel; }, 2000); }
+                    showToast('Agent number copied');
+                } else {
+                    showToast('Long-press the number to copy');
+                }
             };
         })();
     </script>
 
+    <!-- Main Firebase Module -->
     <script type="module">
-        // Firebase - LOCKED TO 13.1.0
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
         import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-analytics.js";
         import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app-check.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
         import { getFirestore, doc, getDoc, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
-
-        // ⭐ ADDED: Central currency system
         import { getCurrencyMeta } from './currency.js';
 
         const firebaseConfig = {
@@ -681,16 +629,15 @@
         };
 
         const app = initializeApp(firebaseConfig);
-        try { getAnalytics(app); } catch (e) { }
+        try { getAnalytics(app); } catch (e) {}
 
-        // ⭐ ADDED: App Check (Required for Firestore to not block the write)
         const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
         if (isLocal) self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
-        try { 
-            initializeAppCheck(app, { 
-                provider: new ReCaptchaV3Provider('6LdTwQsuAAAAAITxU1ur4P5_lw3Qg3pltPqO3D3H'), 
-                isTokenAutoRefreshEnabled: true 
-            }); 
+        try {
+            initializeAppCheck(app, {
+                provider: new ReCaptchaV3Provider('6LdTwQsuAAAAAITxU1ur4P5_lw3Qg3pltPqO3D3H'),
+                isTokenAutoRefreshEnabled: true
+            });
         } catch (e) { console.warn("App Check init failed", e); }
 
         const auth = getAuth(app);
@@ -705,78 +652,48 @@
         let selectedMethod = null;
         let isProcessing = false;
 
-        // ⭐ DYNAMIC CURRENCY VARIABLES
         let currentCurrencyCode = 'ZMW';
-        let currencySymbol = 'K';
+        let currencySymbol = 'ZMW';
 
         const amountStr = sessionStorage.getItem('dep_amount');
         const phone = sessionStorage.getItem('dep_phone');
+        const depositCountryCode = sessionStorage.getItem('dep_country') || 'ZM';
         const depositCountry = sessionStorage.getItem('dep_country_name') || 'Zambia';
         const depositCountryFlag = sessionStorage.getItem('dep_country_flag') || '🇿🇲';
 
-        /* ============================================================
-         * REAL NETWORK LOGOS (SVG)
-         * ========================================================== */
+        /* Logos — only MTN and Airtel */
         const MTN_LOGO_SVG = `
             <svg viewBox="0 0 160 160">
-                <ellipse cx="80" cy="80" rx="72" ry="46" fill="#FFD700" stroke="#000" stroke-width="4"/>
-                <text x="80" y="98" text-anchor="middle"
-                      font-family="Inter, sans-serif" font-size="44" font-weight="900"
-                      fill="#000" letter-spacing="2">MTN</text>
+                <ellipse cx="80" cy="80" rx="72" ry="46" fill="#FFCB05" stroke="#000" stroke-width="4"/>
+                <text x="80" y="98" text-anchor="middle" font-family="Inter, sans-serif" font-size="44" font-weight="900" fill="#000" letter-spacing="2">MTN</text>
             </svg>
         `;
-
         const AIRTEL_LOGO_SVG = `
             <svg viewBox="0 0 160 160">
                 <circle cx="80" cy="80" r="72" fill="#E31B23"/>
-                <text x="80" y="98" text-anchor="middle"
-                      font-family="Inter, sans-serif" font-size="42" font-weight="900"
-                      font-style="italic" fill="#fff" letter-spacing="-1">airtel</text>
+                <text x="80" y="98" text-anchor="middle" font-family="Inter, sans-serif" font-size="42" font-weight="900" font-style="italic" fill="#fff" letter-spacing="-1">airtel</text>
             </svg>
         `;
 
-        /* ============================================================
-         * THEME DEFINITIONS — cleaner MTN yellow
-         * ========================================================== */
+        /* Agents — Always Ready Zambia Agents (NO Zamtel) */
         const THEMES = {
             'MTN': {
-                primary: '#FFD700',
-                dark: '#D4AF00',
-                glow: 'rgba(255, 215, 0, 0.35)',
-                bgCard: '#1a1400',
-                onPrimary: '#000000',
-                border: 'rgba(255, 215, 0, 0.45)',
-                networkLabel: 'MTN MOMO',
+                networkLabel: 'MTN MOMO (ZAMBIA)',
                 logo: MTN_LOGO_SVG,
-                agent: { name: 'JOHN KABWE', number: '0963070992' }
+                agent: { name: 'JOHN KABWE', number: '0963070992', country: 'Zambia', flag: '🇿🇲' }
             },
             'Airtel': {
-                primary: '#E31B23',
-                dark: '#B8141C',
-                glow: 'rgba(227, 27, 35, 0.35)',
-                bgCard: '#2a0f10',
-                onPrimary: '#ffffff',
-                border: 'rgba(227, 27, 35, 0.45)',
-                networkLabel: 'AIRTEL MONEY',
+                networkLabel: 'AIRTEL MONEY (ZAMBIA)',
                 logo: AIRTEL_LOGO_SVG,
-                agent: { name: 'JOHN KABWE', number: '0571518417' }
+                agent: { name: 'JOHN KABWE', number: '0571518417', country: 'Zambia', flag: '🇿🇲' }
             },
             'Other Country': {
-                primary: '#FF6B00',
-                dark: '#CC4A00',
-                glow: 'rgba(255, 107, 0, 0.35)',
-                bgCard: '#2d1408',
-                onPrimary: '#ffffff',
-                border: 'rgba(255, 107, 0, 0.45)',
-                networkLabel: 'MTN MOMO',
+                networkLabel: 'MTN MOMO (ZAMBIA)',
                 logo: MTN_LOGO_SVG,
-                agent: { name: 'JOHN KABWE', number: '0963070992' }
+                agent: { name: 'JOHN KABWE', number: '0963070992', country: 'Zambia', flag: '🇿🇲' }
             }
         };
 
-        /* ============================================================
-         * SECURITY LOGGING
-         * ========================================================== */
         async function logSecurityEvent(event, details = {}) {
             try {
                 await addDoc(collection(db, 'security_logs'), {
@@ -786,12 +703,9 @@
                     timestamp: serverTimestamp(),
                     ...details
                 });
-            } catch (e) { console.warn('Security log failed', e); }
+            } catch (e) {}
         }
 
-        /* ============================================================
-         * SESSION INTEGRITY — FIXED for foreign currencies
-         * ========================================================== */
         async function checkSessionIntegrity() {
             if (!amountStr || !phone) {
                 await logSecurityEvent('bypass_attempt_deposit2', {
@@ -804,8 +718,6 @@
                 return false;
             }
             const amount = parseFloat(amountStr);
-            // ✅ FIX: Removed the hardcoded `< 10`. 
-            // deposit.html already validated the local minimum. We just check for positive numbers here.
             if (isNaN(amount) || amount <= 0) {
                 await logSecurityEvent('invalid_amount', { amount: amountStr });
                 alert("Invalid deposit amount. Please try again.");
@@ -823,92 +735,93 @@
             return true;
         }
 
-        /* ============================================================
-         * APPLY THEME
-         * ========================================================== */
-        function applyTheme(method) {
-            const theme = THEMES[method];
-            const root = document.documentElement;
-            root.style.setProperty('--theme-primary', theme.primary);
-            root.style.setProperty('--theme-dark', theme.dark);
-            root.style.setProperty('--theme-glow', theme.glow);
-            root.style.setProperty('--theme-bg-card', theme.bgCard);
-            root.style.setProperty('--theme-on-primary', theme.onPrimary);
-            root.style.setProperty('--theme-border', theme.border);
+        function applyCountryNotice() {
+            const warnCard = document.getElementById('country-warning-card');
+            const isZambia = depositCountryCode === 'ZM' || depositCountry.toLowerCase() === 'zambia';
+            if (!isZambia) {
+                warnCard.classList.add('show');
+            } else {
+                warnCard.classList.remove('show');
+            }
         }
 
-        /* ============================================================
-         * POPULATE UI
-         * ========================================================== */
         function populateUI(method) {
-            const theme = THEMES[method];
+            const theme = THEMES[method] || THEMES['MTN'];
+            const prefix = currentCurrencyCode === 'ZMW' ? 'ZMW' : currencySymbol;
 
-            // ⭐ Use Dynamic Currency Symbol
-            document.getElementById('sum-amount').innerText = `${currencySymbol}${parseFloat(amountStr).toFixed(2)}`;
+            document.getElementById('sum-amount').innerText = `${prefix} ${parseFloat(amountStr).toFixed(2)}`;
             document.getElementById('sum-method').innerText = method;
 
-            // Header logo (top right)
             document.getElementById('header-net-logo').innerHTML = theme.logo;
-
-            // Agent card
-            selectedAgent = theme.agent;
-            document.getElementById('agent-name').innerText = theme.agent.name;
-            document.getElementById('agent-number').innerText = theme.agent.number;
-            document.getElementById('agent-network-text').innerText = theme.networkLabel;
             document.getElementById('agent-network-logo').innerHTML = theme.logo;
-            document.getElementById('agent-country').innerText = `${depositCountryFlag} ${depositCountry}`;
+            document.getElementById('agent-network-text').innerText = theme.networkLabel;
+
+            selectedAgent = theme.agent;
+            document.getElementById('agent-name').innerText = selectedAgent.name;
+            document.getElementById('agent-number').innerText = selectedAgent.number;
+            document.getElementById('agent-country-tag').innerText = `${selectedAgent.flag} ${selectedAgent.country} Agent Ready`;
+
+            const cycleWrap = document.getElementById('cycle-wrap');
+            const cycleText = document.getElementById('cycle-text');
+            const cycleBar = document.getElementById('cycle-bar');
+
+            const steps = [
+                { text: 'Checking regional availability...', pct: 25 },
+                { text: 'Routing to Zambia Agent...', pct: 60 },
+                { text: `Agent ${selectedAgent.name} is Ready ✓`, pct: 100, ready: true }
+            ];
+
+            let i = 0;
+            cycleBar.style.width = '15%';
+            const timer = setInterval(() => {
+                const step = steps[i];
+                cycleText.textContent = step.text;
+                cycleBar.style.width = step.pct + '%';
+                if (step.ready) {
+                    cycleWrap.classList.add('ready');
+                    clearInterval(timer);
+                }
+                i++;
+                if (i >= steps.length) clearInterval(timer);
+            }, 550);
         }
 
-        /* ============================================================
-         * AUTH + INIT (FETCHING USER CURRENCY)
-         * ========================================================== */
         onAuthStateChanged(auth, async (user) => {
             if (!user) { window.location.replace('login.html'); return; }
             currentUser = user;
 
-            // 1. Fetch user's chosen currency from Firestore FIRST
             try {
                 const userSnap = await getDoc(doc(db, 'users', user.uid));
                 if (userSnap.exists()) {
                     const data = userSnap.data();
                     currentCurrencyCode = data.currency || 'ZMW';
-
                     const meta = getCurrencyMeta(currentCurrencyCode);
-                    currencySymbol = meta && meta.symbol ? meta.symbol : currentCurrencyCode;
+                    currencySymbol = (meta && meta.symbol) ? meta.symbol : currentCurrencyCode;
                 }
             } catch (e) {
-                console.warn("Could not fetch user currency, using session fallback", e);
-                currencySymbol = sessionStorage.getItem('dep_currency') || 'K';
+                currencySymbol = sessionStorage.getItem('dep_currency') || 'ZMW';
                 currentCurrencyCode = sessionStorage.getItem('dep_currency_code') || 'ZMW';
             }
 
-            // 2. Now validate the session amount (using the fixed logic)
             const valid = await checkSessionIntegrity();
             if (!valid) return;
 
-            // 3. Render the UI
-            applyTheme(selectedMethod);
+            applyCountryNotice();
             populateUI(selectedMethod);
         });
 
-        /* ============================================================
-         * FILE UPLOAD
-         * ========================================================== */
         document.getElementById('file-input').addEventListener('change', (e) => {
             const file = e.target.files[0];
             if (!file) return;
-
             if (file.size > 5 * 1024 * 1024) {
                 alert("Image is too large. Maximum size is 5MB.");
                 e.target.value = '';
                 return;
             }
-
             document.getElementById('preview-img').src = URL.createObjectURL(file);
             document.getElementById('preview-img').style.display = 'block';
             document.getElementById('upload-label').style.display = 'none';
             document.getElementById('upload-box').classList.add('has-file');
-
             checkFormReady();
         });
 
@@ -920,12 +833,8 @@
             document.getElementById('btn-submit').disabled = !(sms && hasFile);
         }
 
-        /* ============================================================
-         * SUBMIT
-         * ========================================================== */
         window.submitDeposit = async () => {
             if (!currentUser || isProcessing) return;
-
             isProcessing = true;
             document.getElementById('btn-submit').disabled = true;
 
@@ -952,9 +861,8 @@
                 uploadedImageUrl = data.secure_url;
                 if (!uploadedImageUrl) throw new Error("Image upload failed");
 
-                loaderText.innerText = "Securing your deposit request...";
+                loaderText.innerText = "Securing your pending deposit request...";
 
-                // ⭐ SAVING DYNAMIC CURRENCY TO FIRESTORE
                 await addDoc(collection(db, 'deposits'), {
                     type: 'deposit',
                     uid: currentUser.uid,
@@ -988,8 +896,8 @@
                 sessionStorage.removeItem('dep_network');
                 sessionStorage.removeItem('dep_provider');
 
-                loaderText.innerText = "Success! Redirecting...";
-                setTimeout(() => { window.location.href = 'history.html'; }, 1000);
+                loaderText.innerText = "Pending submitted! Redirecting to history...";
+                setTimeout(() => { window.location.href = 'history.html'; }, 1100);
 
             } catch (err) {
                 console.error(err);
