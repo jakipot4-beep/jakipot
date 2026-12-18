@@ -498,8 +498,8 @@ import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, collection, query, where, getDocs, writeBatch, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
-/* ⭐ CURRENCY MODULE ⭐ */
-import { formatAmount, getCurrencyMeta, setCurrency } from "./currency.js";
+/* ⭐ CURRENCY MODULE (matches new.html) ⭐ */
+import { convertFromZMW, formatAmount, getCurrencyMeta, setCurrency } from "./currency.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
@@ -525,7 +525,7 @@ const FALLBACK_THUMB = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/20
 
 let currentUser = null;
 let currentUserCurrency = 'ZMW';
-let globalClaimableAmount = 0; 
+let globalClaimableAmount = 0; // kept in ZMW (base) for transfer
 
 function formatDateLusaka(d) {
   if (!d) return 'N/A';
@@ -547,6 +547,26 @@ function escapeAttr(s) {
   }[c]));
 }
 
+/* Safe convert helper */
+async function toLocal(zmwAmount) {
+  const n = Number(zmwAmount || 0);
+  try {
+    const converted = await convertFromZMW(n, currentUserCurrency);
+    return Number(converted ?? n);
+  } catch (e) {
+    console.warn('Currency convert failed:', e);
+    return n;
+  }
+}
+
+function fmtLocal(localAmount, withSymbol = true) {
+  try {
+    return formatAmount(localAmount, currentUserCurrency, withSymbol ? undefined : { withSymbol: false });
+  } catch (e) {
+    return withSymbol ? `${localAmount.toFixed(2)}` : localAmount.toFixed(2);
+  }
+}
+
 onAuthStateChanged(auth, async (user) => {
   if (!user) { window.location.replace('login.html'); return; }
   currentUser = user;
@@ -559,8 +579,8 @@ onAuthStateChanged(auth, async (user) => {
     try { setCurrency(currentUserCurrency); } catch(e){}
 
     const meta = getCurrencyMeta(currentUserCurrency);
-    document.getElementById('realCurrency').textContent = meta.symbol;
-    document.getElementById('moviesCurrency').textContent = meta.symbol;
+    document.getElementById('realCurrency').textContent = meta?.symbol || '$';
+    document.getElementById('moviesCurrency').textContent = meta?.symbol || '$';
 
     await Promise.all([
       loadWallets(),
@@ -590,19 +610,12 @@ async function loadWallets() {
     }
   } catch (e) { console.warn('[E-FLICKS] Watch wallet read failed:', e); }
 
-  // ⭐ FIXED: Use formatAmount directly since wallet is ALREADY in local currency
-  try {
-    document.getElementById('realBalance').textContent = formatAmount(realBal, currentUserCurrency, { withSymbol: false });
-  } catch (e) {
-    document.getElementById('realBalance').textContent = realBal.toFixed(2);
-  }
+  // ⭐ Convert base ZMW → user's real currency before displaying
+  const realBalLocal = await toLocal(realBal);
+  const moviesBalLocal = await toLocal(moviesBal);
 
-  try {
-    document.getElementById('moviesBalance').textContent = formatAmount(moviesBal, currentUserCurrency, { withSymbol: false });
-  } catch (e) {
-    document.getElementById('moviesBalance').textContent = moviesBal.toFixed(2);
-  }
-
+  document.getElementById('realBalance').textContent = fmtLocal(realBalLocal, false);
+  document.getElementById('moviesBalance').textContent = fmtLocal(moviesBalLocal, false);
   document.getElementById('diamondBalance').textContent = diamonds.toLocaleString();
 }
 
@@ -666,14 +679,14 @@ async function loadInvestmentsAndHistory() {
 
   let completedCount = 0;
   let pendingCount = 0;
-  let totalLocked = 0; 
+  let totalLocked = 0; // kept in ZMW (base)
 
   for (const inv of investments) {
     const pkg = pkgMap[inv.packageId] || {};
     const pkgTitle = pkg.title || inv.packageTitle || 'Movie Package';
     const pkgCover = pkg.thumbnail || inv.anchorImage || '';
     
-    // ⭐ FIXED: Use the LOCAL currency dailyReward saved in the investment
+    // Base (ZMW) daily reward saved on investment
     const invDailyReward = Number(inv.dailyReward || 0); 
     const pkgVideosPerDay = Number(pkg.videosPerDay || inv.videosPerDay || 4);
 
@@ -721,10 +734,13 @@ async function loadInvestmentsAndHistory() {
       isExpired = false;
     }
 
-    const demoEarned = invDailyReward * completedDays;
+    // Demo earned in base ZMW
+    const demoEarnedZMW = invDailyReward * completedDays;
+    // Convert to real local currency for display
+    const demoEarnedLocal = await toLocal(demoEarnedZMW);
 
     if (!isExpired) {
-        totalLocked += (invDailyReward * claimedDays);
+        totalLocked += (invDailyReward * claimedDays); // base ZMW
     }
 
     const pct = totalDays > 0 ? Math.min((completedDays / totalDays) * 100, 100) : 0;
@@ -746,8 +762,7 @@ async function loadInvestmentsAndHistory() {
       </div>
     `);
 
-    // ⭐ FIXED: Format the demo earned using the local currency
-    const demoEarnedDisplay = formatAmount(demoEarned, currentUserCurrency);
+    const demoEarnedDisplay = fmtLocal(demoEarnedLocal, true);
 
     historyListEl.insertAdjacentHTML('beforeend', `
       <div class="history-item">
@@ -769,30 +784,34 @@ async function loadInvestmentsAndHistory() {
   await updateTransferUI(totalLocked);
 }
 
-async function updateTransferUI(totalLocked) {
+async function updateTransferUI(totalLockedZMW) {
     const wSnap = await getDoc(doc(db, 'watch_wallet', currentUser.uid));
-    const totalStore = wSnap.exists() ? Number(wSnap.data().balance || 0) : 0;
+    const totalStoreZMW = wSnap.exists() ? Number(wSnap.data().balance || 0) : 0;
 
-    let claimable = totalStore - totalLocked;
-    if (claimable < 0) claimable = 0; 
-    globalClaimableAmount = claimable;
+    let claimableZMW = totalStoreZMW - totalLockedZMW;
+    if (claimableZMW < 0) claimableZMW = 0; 
+    globalClaimableAmount = claimableZMW; // kept in base ZMW for transfer
 
-    // ⭐ FIXED: Use formatAmount directly
-    document.getElementById('bbTotal').textContent = formatAmount(totalStore, currentUserCurrency);
-    document.getElementById('bbLocked').textContent = formatAmount(totalLocked, currentUserCurrency);
-    document.getElementById('bbClaimable').textContent = formatAmount(claimable, currentUserCurrency);
+    // Convert to local real currency for display
+    const totalStoreLocal = await toLocal(totalStoreZMW);
+    const totalLockedLocal = await toLocal(totalLockedZMW);
+    const claimableLocal = await toLocal(claimableZMW);
+
+    document.getElementById('bbTotal').textContent = fmtLocal(totalStoreLocal, true);
+    document.getElementById('bbLocked').textContent = fmtLocal(totalLockedLocal, true);
+    document.getElementById('bbClaimable').textContent = fmtLocal(claimableLocal, true);
 
     const transferBtn = document.getElementById('btnTransfer');
     const transferMsg = document.getElementById('transferMsg');
 
-    if (claimable > 0.01) { 
+    if (claimableZMW > 0.01) { 
         transferBtn.style.display = 'block';
-        transferBtn.textContent = `CLAIM ${formatAmount(claimable, currentUserCurrency)} TO REAL WALLET`;
+        transferBtn.textContent = `CLAIM ${fmtLocal(claimableLocal, true)} TO REAL WALLET`;
         transferMsg.style.display = 'none';
     } else {
         transferBtn.style.display = 'none';
         transferMsg.style.display = 'block';
-        if (totalLocked > 0) {
+        if (totalLockedZMW > 0) {
             transferMsg.textContent = "Funds are locked in active packages. They will be available to claim as packages expire.";
         } else {
             transferMsg.textContent = "No funds available to claim yet.";
@@ -812,7 +831,7 @@ window.transferToRealWallet = async () => {
         
         const txRef = doc(collection(db, 'transactions'));
         
-        // 1. Deduct from watch wallet (store)
+        // 1. Deduct from watch wallet (store) — base ZMW
         const watchWalletRef = doc(db, 'watch_wallet', currentUser.uid);
         batch.update(watchWalletRef, {
             balance: increment(-globalClaimableAmount),
@@ -820,7 +839,7 @@ window.transferToRealWallet = async () => {
             lastTxId: txRef.id 
         });
 
-        // 2. Add to real wallet safely
+        // 2. Add to real wallet safely — base ZMW
         const walletRef = doc(db, 'wallets', currentUser.uid);
         batch.set(walletRef, {
             balance: increment(globalClaimableAmount),
@@ -832,15 +851,16 @@ window.transferToRealWallet = async () => {
             uid: currentUser.uid,
             type: 'eflicks_transfer',
             amount: globalClaimableAmount,
-            currency: currentUserCurrency, // ⭐ Added currency for transaction history
+            currency: currentUserCurrency,
             description: 'Transfer from E-FLICKS store wallet',
             status: 'completed',
             createdAt: serverTimestamp()
         });
 
         await batch.commit();
-        
-        alert(`Successfully claimed ${formatAmount(globalClaimableAmount, currentUserCurrency)} to your real wallet!`);
+
+        const claimedLocal = await toLocal(globalClaimableAmount);
+        alert(`Successfully claimed ${fmtLocal(claimedLocal, true)} to your real wallet!`);
         window.location.reload();
 
     } catch (e) {
