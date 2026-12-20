@@ -6,9 +6,6 @@
     <title>MyChat - Select contact</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
-        /* =========================================
-           1. THEME & VARIABLES
-           ========================================= */
         :root {
             --bg: #0B141A;
             --header-bg: #1F2C34;
@@ -19,7 +16,6 @@
             --hover: rgba(255, 255, 255, 0.05);
         }
 
-        /* Light Mode Override */
         body.light-mode {
             --bg: #FFFFFF;
             --header-bg: #F0F2F5;
@@ -30,20 +26,17 @@
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
-        
-        body { 
-            background-color: var(--bg); 
-            color: var(--text-main); 
-            height: 100vh; 
-            display: flex; 
-            flex-direction: column; 
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
             overflow: hidden;
             transition: background-color 0.3s, color 0.3s;
         }
 
-        /* =========================================
-           2. HEADER
-           ========================================= */
         .header {
             display: flex; align-items: center; justify-content: space-between;
             padding: 10px 15px; background: var(--header-bg);
@@ -51,7 +44,7 @@
         }
 
         .header-left { display: flex; align-items: center; gap: 15px; }
-        
+
         .back-btn {
             background: transparent; border: none; cursor: pointer;
             display: grid; place-items: center; color: var(--text-main);
@@ -66,7 +59,6 @@
         .icon-btn { background: transparent; border: none; cursor: pointer; color: var(--text-main); display: grid; place-items: center; }
         .icon-btn svg { width: 22px; height: 22px; fill: currentColor; }
 
-        /* Search Input (Hidden by default) */
         .search-bar-container {
             display: none; padding: 10px 15px; background: var(--header-bg);
             border-bottom: 1px solid var(--border);
@@ -82,19 +74,14 @@
         }
         .search-input-wrapper svg { width: 20px; height: 20px; fill: var(--text-muted); }
 
-        /* =========================================
-           3. MAIN CONTENT (SCROLLABLE)
-           ========================================= */
         .content { flex: 1; overflow-y: auto; }
 
-        /* Section Header */
         .section-header {
             padding: 20px 20px 10px 20px;
             font-size: 14px; font-weight: 500; color: var(--text-muted);
             background: var(--bg);
         }
 
-        /* Contact List Items */
         .contact-item {
             display: flex; align-items: center; gap: 15px;
             padding: 10px 20px; cursor: pointer; text-decoration: none;
@@ -113,11 +100,9 @@
         .contact-info { flex: 1; display: flex; flex-direction: column; justify-content: center; }
         .contact-name { font-size: 16px; font-weight: 500; color: var(--text-main); margin-bottom: 3px; }
         .contact-status { font-size: 14px; color: var(--text-muted); }
-        
-        /* Self Contact Highlight */
+
         .contact-item.self .contact-status { font-style: italic; opacity: 0.8; }
 
-        /* Loader */
         .loading-spinner {
             display: flex; justify-content: center; align-items: center; padding: 40px;
         }
@@ -130,7 +115,6 @@
 </head>
 <body>
 
-    <!-- HEADER -->
     <header class="header" id="main-header">
         <div class="header-left">
             <button class="back-btn" onclick="history.back()">
@@ -148,7 +132,6 @@
         </div>
     </header>
 
-    <!-- SEARCH BAR -->
     <div class="search-bar-container" id="search-bar">
         <div class="search-input-wrapper">
             <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
@@ -156,17 +139,297 @@
         </div>
     </div>
 
-    <!-- MAIN CONTENT -->
     <main class="content" id="main-content">
-        
-        <!-- CONTACTS LIST -->
         <div class="section-header">Contacts on Jakipot</div>
         <div id="contacts-container">
             <div class="loading-spinner"><div class="spinner"></div></div>
         </div>
-
     </main>
 
+    <!-- ============================================================
+         CONTACT UI ENGINE — classic script, runs first,
+         paints the cached contact list with ZERO spinner
+         ============================================================ -->
+    <script>
+    (function () {
+        'use strict';
+
+        const CACHE_KEY     = 'mychat_contacts_cache_v1';
+        const CACHE_MAX_AGE = 24 * 60 * 60 * 1000;   // 24 h
+        const AVATAR_COLORS = ['#a855f7', '#3b82f6', '#f59e0b', '#10b981', '#ef4444', '#06b6d4', '#8b5cf6', '#f43f5e'];
+
+        const container   = document.getElementById('contacts-container');
+        const countEl     = document.getElementById('contact-count');
+        const searchInput = document.getElementById('search-input');
+
+        const rowElements = new Map();   // contact.id -> DOM node
+        let   allContacts = [];
+        let   currentUid  = null;
+        let   currentUserData = null;
+
+        /* ---------- theme ---------- */
+        try {
+            if (localStorage.getItem('mychat_theme') === 'light') {
+                document.body.classList.add('light-mode');
+            }
+        } catch (e) {}
+
+        /* ---------- helpers ---------- */
+
+        function hashColor(str) {
+            str = str || '?';
+            let h = 0;
+            for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
+            return AVATAR_COLORS[h % AVATAR_COLORS.length];
+        }
+
+        function escapeHtml(str) {
+            if (typeof str !== 'string') return '';
+            return str.replace(/[&<>"']/g, function (ch) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+            });
+        }
+
+        function renderAvatar(avatarEl, contact) {
+            avatarEl.innerHTML = '';
+            avatarEl.style.background = '';
+            avatarEl.style.color = '';
+
+            const name    = contact.fullName || 'Jakipot User';
+            const initial = name.charAt(0).toUpperCase();
+
+            if (contact.profilePicUrl) {
+                const img = document.createElement('img');
+                img.alt = name;
+                img.loading = 'lazy';
+                img.decoding = 'async';
+                img.onerror = function () {
+                    img.remove();
+                    avatarEl.style.background = hashColor(name);
+                    avatarEl.style.color = '#fff';
+                    avatarEl.textContent = initial;
+                };
+                img.src = contact.profilePicUrl;
+                avatarEl.appendChild(img);
+            } else {
+                avatarEl.style.background = hashColor(name);
+                avatarEl.style.color = '#fff';
+                avatarEl.textContent = initial;
+            }
+        }
+
+        /* ---------- row creation / in-place update ---------- */
+
+        function createRow(contact) {
+            const el = document.createElement('a');
+            el.className = 'contact-item' + (contact.isSelf ? ' self' : '');
+            el.dataset.contactId = contact.id;
+            el.innerHTML =
+                '<div class="avatar"></div>' +
+                '<div class="contact-info">' +
+                    '<div class="contact-name"></div>' +
+                    '<div class="contact-status"></div>' +
+                '</div>';
+            updateRow(el, contact);
+            return el;
+        }
+
+        function updateRow(el, contact) {
+            const name    = contact.fullName || 'Jakipot User';
+            const initial = name.charAt(0).toUpperCase();
+
+            /* link */
+            const roomId = 'private_' + [currentUid, contact.id].sort().join('_');
+            const href   = 'chat.html?roomId=' + encodeURIComponent(roomId) +
+                           '&name=' + encodeURIComponent(name) +
+                           '&avatar=' + encodeURIComponent(contact.profilePicUrl || '');
+            if (el.getAttribute('href') !== href) el.setAttribute('href', href);
+
+            /* self state */
+            if (contact.isSelf) el.classList.add('self');
+            else el.classList.remove('self');
+
+            /* avatar — only rebuild when signature changed */
+            const sig = (contact.profilePicUrl || '') + '|' + name;
+            const avatarEl = el.querySelector('.avatar');
+            if (el.dataset.avatarSig !== sig) {
+                el.dataset.avatarSig = sig;
+                renderAvatar(avatarEl, contact);
+            }
+
+            /* name */
+            const nameEl = el.querySelector('.contact-name');
+            const displayName = contact.isSelf ? name + ' (You)' : name;
+            if (nameEl.textContent !== displayName) nameEl.textContent = displayName;
+
+            /* status */
+            const statusEl = el.querySelector('.contact-status');
+            const statusText = contact.isSelf
+                ? 'Message yourself'
+                : (contact.bio || 'Hey there! I am using Jakipot.');
+            if (statusEl.textContent !== statusText) statusEl.textContent = statusText;
+
+            /* searchable name dataset */
+            el.dataset.name = name.toLowerCase();
+        }
+
+        /* ---------- diff renderer ---------- */
+
+        function render() {
+            /* remove any initial spinner */
+            const initialSpinner = container.querySelector('.loading-spinner');
+            if (initialSpinner && allContacts.length > 0) initialSpinner.remove();
+
+            const q = (searchInput ? searchInput.value : '').toLowerCase().trim();
+
+            const filtered = allContacts.filter(function (c) {
+                if (!q) return true;
+                return (c.fullName || '').toLowerCase().indexOf(q) !== -1;
+            });
+
+            /* update header count using the FULL list size (not filtered) */
+            if (countEl) {
+                countEl.textContent = allContacts.length === 1
+                    ? '1 contact'
+                    : allContacts.length + ' contacts';
+            }
+
+            /* empty state */
+            if (filtered.length === 0) {
+                rowElements.forEach(function (el) { el.remove(); });
+                rowElements.clear();
+                let empty = container.querySelector('.empty-state');
+                if (!empty) {
+                    empty = document.createElement('p');
+                    empty.className = 'empty-state';
+                    empty.style.cssText = 'padding:20px;color:var(--text-muted);text-align:center;';
+                    container.appendChild(empty);
+                }
+                empty.textContent = allContacts.length === 0 ? 'No contacts found.' : 'No matches found.';
+                return;
+            }
+            const staleEmpty = container.querySelector('.empty-state');
+            if (staleEmpty) staleEmpty.remove();
+
+            /* remove rows that no longer exist (deleted users vanish here) */
+            const keep = new Set(filtered.map(function (c) { return c.id; }));
+            rowElements.forEach(function (el, id) {
+                if (!keep.has(id)) { el.remove(); rowElements.delete(id); }
+            });
+
+            /* upsert + reorder without touching existing nodes */
+            let prev = null;
+            filtered.forEach(function (contact) {
+                let el = rowElements.get(contact.id);
+                if (!el) {
+                    el = createRow(contact);
+                    rowElements.set(contact.id, el);
+                } else {
+                    updateRow(el, contact);
+                }
+                const ref = prev ? prev.nextSibling : container.firstChild;
+                if (el !== ref) container.insertBefore(el, ref);
+                prev = el;
+            });
+        }
+
+        /* ---------- public API ---------- */
+
+        function setContacts(list, opts) {
+            allContacts = Array.isArray(list) ? list : [];
+            if (opts && opts.currentUid)      currentUid      = opts.currentUid;
+            if (opts && opts.currentUserData) currentUserData = opts.currentUserData;
+            render();
+        }
+
+        function saveCache() {
+            if (!currentUid) return;
+            try {
+                localStorage.setItem(CACHE_KEY, JSON.stringify({
+                    uid:           currentUid,
+                    ts:            Date.now(),
+                    contacts:      allContacts,
+                    currentUserData: currentUserData
+                }));
+            } catch (e) {}
+        }
+
+        function loadCache() {
+            try {
+                const raw = localStorage.getItem(CACHE_KEY);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (!parsed || !Array.isArray(parsed.contacts) || !parsed.uid) return null;
+                if (Date.now() - parsed.ts > CACHE_MAX_AGE) return null;
+                return parsed;
+            } catch (e) { return null; }
+        }
+
+        function getCacheUid() {
+            const c = loadCache();
+            return c ? c.uid : null;
+        }
+
+        function clearAll() {
+            allContacts = [];
+            rowElements.forEach(function (el) { el.remove(); });
+            rowElements.clear();
+            try { localStorage.removeItem(CACHE_KEY); } catch (e) {}
+        }
+
+        window.ContactsUI = {
+            setContacts: setContacts,
+            getContacts: function () { return allContacts; },
+            render:      render,
+            saveCache:   saveCache,
+            getCacheUid: getCacheUid,
+            clear:       clearAll,
+            showLoadingSpinner: function () {
+                /* only used before the first snapshot arrives IF no cache */
+                if (container.querySelector('.contact-item')) return;
+                container.innerHTML = '<div class="loading-spinner"><div class="spinner"></div></div>';
+            },
+            showEmpty: function (text) {
+                allContacts = [];
+                rowElements.forEach(function (el) { el.remove(); });
+                rowElements.clear();
+                container.innerHTML = '';
+                const p = document.createElement('p');
+                p.style.cssText = 'padding:20px;color:var(--text-muted);text-align:center;';
+                p.textContent = text || 'No contacts found.';
+                container.appendChild(p);
+            }
+        };
+
+        window.toggleSearch = function () {
+            const searchBar = document.getElementById('search-bar');
+            searchBar.classList.toggle('active');
+            if (searchBar.classList.contains('active')) {
+                searchInput.focus();
+            } else {
+                searchInput.value = '';
+                render();
+            }
+        };
+
+        window.filterContacts = function () { render(); };
+
+        /* ---------- boot: paint from cache INSTANTLY ---------- */
+        (function bootFromCache() {
+            const cached = loadCache();
+            if (!cached) return;
+            currentUid      = cached.uid;
+            currentUserData = cached.currentUserData || null;
+            setContacts(cached.contacts, { currentUid: cached.uid, currentUserData: cached.currentUserData });
+        })();
+
+    })();
+    </script>
+
+    <!-- ============================================================
+         FIREBASE — realtime sync, silent, and ONLY shows users
+         that still exist in the users collection
+         ============================================================ -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
@@ -181,128 +444,98 @@
             appId: "1:396191754293:web:5b11a11d82e773d19ee97c"
         };
 
-        const app = initializeApp(firebaseConfig);
+        const app  = initializeApp(firebaseConfig);
         const auth = getAuth(app);
-        const db = getFirestore(app);
+        const db   = getFirestore(app);
 
-        let currentUser = null;
+        /* If the cached list belongs to another account → wipe it. */
+        let currentUser     = null;
         let currentUserData = null;
-        let allContacts = [];
 
-        // Apply Theme
         if (localStorage.getItem('mychat_theme') === 'light') {
             document.body.classList.add('light-mode');
         }
 
-        // Toggle Search Bar
-        window.toggleSearch = () => {
-            const searchBar = document.getElementById('search-bar');
-            searchBar.classList.toggle('active');
-            if (searchBar.classList.contains('active')) {
-                document.getElementById('search-input').focus();
-            } else {
-                document.getElementById('search-input').value = '';
-                filterContacts();
-            }
-        };
-
-        // Load Data
         onAuthStateChanged(auth, async (user) => {
             if (!user) { window.location.replace('login.html'); return; }
             currentUser = user;
 
-            // 1. Fetch Current User Data (to show at top)
-            const userDoc = await getDoc(doc(db, 'users', user.uid));
-            if (userDoc.exists()) {
-                currentUserData = userDoc.data();
+            /* Wipe cache if the cached uid doesn't match the signed-in user */
+            const cacheUid = window.ContactsUI.getCacheUid();
+            if (cacheUid && cacheUid !== user.uid) {
+                window.ContactsUI.clear();
             }
 
-            // 2. Listen to all users in real-time
+            /* Fetch current user profile */
+            try {
+                const userDoc = await getDoc(doc(db, 'users', user.uid));
+                if (userDoc.exists()) currentUserData = userDoc.data();
+            } catch (e) { console.warn('current user fetch failed:', e); }
+
+            /* Only show spinner if there's no cached list to display */
+            if (window.ContactsUI.getContacts().length === 0) {
+                window.ContactsUI.showLoadingSpinner();
+            }
+
             loadContacts();
         });
 
         function loadContacts() {
             const q = query(collection(db, 'users'), limit(200));
-            
+
             onSnapshot(q, (snapshot) => {
-                allContacts = [];
-                
-                // Add self first
+                /* Build the list from LIVE firestore docs only.
+                   Deleted users disappear from the snapshot automatically,
+                   and the diff-renderer drops their rows silently. */
+                const contacts = [];
+
                 if (currentUserData) {
-                    allContacts.push({
+                    contacts.push(Object.assign({}, currentUserData, {
                         id: currentUser.uid,
-                        ...currentUserData,
                         isSelf: true
-                    });
+                    }));
                 }
 
-                // Add other users (exclude self)
-                snapshot.forEach(docSnap => {
-                    if (docSnap.id !== currentUser.uid) {
-                        allContacts.push({
-                            id: docSnap.id,
-                            ...docSnap.data(),
-                            isSelf: false
-                        });
-                    }
+                snapshot.forEach(function (docSnap) {
+                    if (docSnap.id === currentUser.uid) return;
+                    const data = docSnap.data();
+                    contacts.push(Object.assign({}, data, {
+                        id: docSnap.id,
+                        isSelf: false
+                    }));
                 });
 
-                // Update Contact Count in Header
-                document.getElementById('contact-count').innerText = `${allContacts.length} contacts`;
-
-                renderContacts(allContacts);
+                window.ContactsUI.setContacts(contacts, {
+                    currentUid:      currentUser.uid,
+                    currentUserData: currentUserData
+                });
+                window.ContactsUI.saveCache();
+            }, (error) => {
+                console.error('Contacts snapshot error:', error);
+                /* Silent failure: if we have cached rows on screen, keep them. */
+                if (window.ContactsUI.getContacts().length === 0) {
+                    window.ContactsUI.showEmpty('Failed to load contacts. Check permissions.');
+                }
             });
         }
 
-        function renderContacts(contacts) {
-            const container = document.getElementById('contacts-container');
-            container.innerHTML = '';
-
-            if (contacts.length === 0) {
-                container.innerHTML = '<p style="padding: 20px; color: var(--text-muted); text-align: center;">No contacts found.</p>';
-                return;
+        /* Re-render if the search bar is used after a silent snapshot */
+        window.addEventListener('focus', function () {
+            if (currentUser) window.ContactsUI.render();
+        });
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible' && currentUser) {
+                window.ContactsUI.render();
             }
+        });
 
-            contacts.forEach(contact => {
-                const name = contact.fullName || 'Jakipot User';
-                const initial = name.charAt(0).toUpperCase();
-                const avatarHtml = contact.profilePicUrl 
-                    ? `<img src="${contact.profilePicUrl}" alt="${name}">` 
-                    : initial;
-
-                // Generate the room ID for private chat
-                const roomId = `private_${[currentUser.uid, contact.id].sort().join('_')}`;
-                const chatLink = `chat.html?roomId=${roomId}&name=${encodeURIComponent(name)}&avatar=${contact.profilePicUrl || ''}`;
-
-                const statusText = contact.isSelf 
-                    ? 'Message yourself' 
-                    : (contact.bio || 'Hey there! I am using Jakipot.');
-
-                const nameDisplay = contact.isSelf 
-                    ? `${name} (You)` 
-                    : name;
-
-                container.innerHTML += `
-                    <a href="${chatLink}" class="contact-item ${contact.isSelf ? 'self' : ''}" data-name="${name.toLowerCase()}">
-                        <div class="avatar">${avatarHtml}</div>
-                        <div class="contact-info">
-                            <div class="contact-name">${nameDisplay}</div>
-                            <div class="contact-status">${statusText}</div>
-                        </div>
-                    </a>
-                `;
-            });
-        }
-
-        // Filter contacts based on search
-        window.filterContacts = () => {
-            const searchText = document.getElementById('search-input').value.toLowerCase();
-            const filtered = allContacts.filter(c => {
-                const name = (c.fullName || '').toLowerCase();
-                return name.includes(searchText);
-            });
-            renderContacts(filtered);
-        };
+        /* Flush cache before the tab dies so next visit is instant */
+        window.addEventListener('pagehide', function () {
+            if (currentUser) window.ContactsUI.saveCache();
+        });
+        window.addEventListener('beforeunload', function () {
+            if (currentUser) window.ContactsUI.saveCache();
+        });
     </script>
 </body>
 </html>
