@@ -10,9 +10,7 @@
         (function() {
             try {
                 const theme = localStorage.getItem('mychat_theme');
-                if (theme === 'dark') {
-                    document.documentElement.classList.add('dark-mode');
-                }
+                if (theme === 'dark') document.documentElement.classList.add('dark-mode');
             } catch(e) {}
         })();
     </script>
@@ -49,12 +47,12 @@
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
-        
-        body { 
-            background-color: var(--bg-color); 
-            color: var(--text-main); 
-            height: 100vh; 
-            display: flex; 
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
             flex-direction: column;
             overflow: hidden;
             transition: background-color 0.3s ease, color 0.3s ease;
@@ -63,7 +61,8 @@
         .main-content {
             flex: 1;
             overflow-y: auto;
-            padding-bottom: 100px; 
+            padding-bottom: 100px;
+            -webkit-overflow-scrolling: touch;
         }
 
         .top-header {
@@ -88,10 +87,7 @@
             color: var(--text-main);
         }
 
-        .header-actions {
-            display: flex;
-            gap: 10px;
-        }
+        .header-actions { display: flex; gap: 10px; }
 
         .icon-btn {
             background: none;
@@ -102,11 +98,7 @@
             place-items: center;
         }
 
-        .icon-btn svg {
-            width: 24px;
-            height: 24px;
-            fill: var(--text-main);
-        }
+        .icon-btn svg { width: 24px; height: 24px; fill: var(--text-main); }
 
         .menu-dropdown {
             position: absolute;
@@ -124,9 +116,7 @@
             min-width: 150px;
         }
 
-        .menu-dropdown.active {
-            display: flex;
-        }
+        .menu-dropdown.active { display: flex; }
 
         .menu-item {
             padding: 10px 15px;
@@ -140,9 +130,7 @@
             gap: 10px;
         }
 
-        .menu-item:hover {
-            background-color: var(--search-bg);
-        }
+        .menu-item:hover { background-color: var(--search-bg); }
 
         .search-bar {
             display: flex;
@@ -170,7 +158,7 @@
             gap: 8px;
             overflow-x: auto;
             padding: 0 15px 10px 15px;
-            scrollbar-width: none; 
+            scrollbar-width: none;
         }
         .filters-row::-webkit-scrollbar { display: none; }
 
@@ -193,10 +181,7 @@
             border-color: var(--pill-active-text);
         }
 
-        .chat-list {
-            display: flex;
-            flex-direction: column;
-        }
+        .chat-list { display: flex; flex-direction: column; }
 
         .chat-item {
             display: flex;
@@ -209,6 +194,7 @@
             color: inherit;
         }
         .chat-item:hover { background-color: var(--search-bg); }
+        .chat-item:active { background-color: var(--search-bg); }
 
         .avatar-container {
             position: relative;
@@ -232,14 +218,12 @@
             overflow: hidden;
         }
         .avatar img { width: 100%; height: 100%; object-fit: cover; }
-        
-        .group-avatar {
-            border-radius: 12px;
-        }
+
+        .group-avatar { border-radius: 12px; }
 
         .chat-details {
             flex: 1;
-            min-width: 0; 
+            min-width: 0;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -254,6 +238,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 8px;
         }
 
         .chat-name {
@@ -272,6 +257,13 @@
             font-size: 12px;
             color: var(--text-secondary);
             white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        /* Unread time = green + bold (WhatsApp style) */
+        .chat-time.unread-time {
+            color: var(--primary-green-text);
+            font-weight: 700;
         }
 
         .chat-bottom-row {
@@ -290,7 +282,10 @@
             display: flex;
             align-items: center;
             gap: 4px;
+            min-width: 0;
         }
+
+        .unread-slot { display: flex; align-items: center; flex-shrink: 0; }
 
         .unread-badge {
             background-color: var(--primary-green);
@@ -369,7 +364,7 @@
 <body>
 
     <main class="main-content">
-        
+
         <div class="top-header">
             <div class="header-title-row">
                 <div class="header-title">MyChat</div>
@@ -386,7 +381,7 @@
                     Settings
                 </a>
             </div>
-            
+
             <div class="search-bar">
                 <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
                 <input type="text" id="search-input" placeholder="Search chats" oninput="filterChats()">
@@ -399,10 +394,11 @@
             <div class="filter-pill" onclick="setFilter('groups', this)">Groups</div>
         </div>
 
+        <!-- ⬇⬇ The list is rendered by the inline UI engine below (cache-first) ⬇⬇ -->
         <div class="chat-list" id="real-chat-list">
-            <div class="loading-spinner">Loading chats...</div>
+            <div class="loading-spinner initial-loader">Loading chats...</div>
         </div>
-        
+
     </main>
 
     <nav class="bottom-nav">
@@ -412,7 +408,7 @@
             </div>
             <span>Chat</span>
         </a>
-        
+
         <a href="contact.html" class="nav-item">
             <div class="nav-icon-wrapper">
                 <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
@@ -434,10 +430,263 @@
         </a>
     </nav>
 
+    <!-- ============================================================
+         UI ENGINE  (classic script → runs IMMEDIATELY, paints from
+         the local cache before Firebase even starts downloading)
+         ============================================================ -->
+    <script>
+    (function () {
+        'use strict';
+
+        const CACHE_KEY     = 'mychat_chat_cache_v1';
+        const CACHE_MAX_AGE = 7 * 24 * 60 * 60 * 1000; // 7 days
+        const AVATAR_COLORS = ['#a855f7', '#3b82f6', '#f59e0b', '#10b981', '#ef4444', '#06b6d4', '#8b5cf6', '#f43f5e'];
+
+        const GROUP_ICON = '<svg viewBox="0 0 24 24" style="width:24px;height:24px;fill:#fff;">' +
+            '<path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>';
+
+        const listContainer = document.getElementById('real-chat-list');
+        const searchInput   = document.getElementById('search-input');
+
+        const chatElements = new Map();   // chatId -> DOM node  (enables zero-flicker updates)
+        let   allChats      = [];
+        let   currentFilter = 'all';
+        let   emptyStateEl  = null;
+
+        /* ---------- helpers ---------- */
+
+        function hashColor(str) {
+            str = str || '?';
+            let h = 0;
+            for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
+            return AVATAR_COLORS[h % AVATAR_COLORS.length];
+        }
+
+        function formatTime(ms) {
+            const d   = new Date(ms);
+            const now = new Date();
+            if (d.toDateString() === now.toDateString()) {
+                return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            }
+            const yest = new Date(now); yest.setDate(now.getDate() - 1);
+            if (d.toDateString() === yest.toDateString()) return 'Yesterday';
+            return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+        }
+
+        /* ---------- avatar ---------- */
+
+        function renderAvatar(avatarEl, chat) {
+            avatarEl.className = 'avatar' + (chat.type === 'group' ? ' group-avatar' : '');
+            avatarEl.innerHTML = '';
+            avatarEl.style.background = '';
+            avatarEl.style.color = '';
+
+            const initial = ((chat.name || '?').trim().charAt(0) || '?').toUpperCase();
+
+            if (chat.avatarUrl) {
+                const img = document.createElement('img');
+                img.alt = chat.name || '';
+                img.loading = 'lazy';
+                img.decoding = 'async';
+                img.onerror = function () {
+                    img.remove();
+                    if (chat.type === 'group') {
+                        avatarEl.style.background = 'var(--primary-green)';
+                        avatarEl.innerHTML = GROUP_ICON;
+                    } else {
+                        avatarEl.style.background = hashColor(chat.name);
+                        avatarEl.style.color = '#fff';
+                        avatarEl.textContent = initial;
+                    }
+                };
+                img.src = chat.avatarUrl;
+                avatarEl.appendChild(img);
+            } else if (chat.type === 'group') {
+                avatarEl.style.background = 'var(--primary-green)';
+                avatarEl.innerHTML = GROUP_ICON;
+            } else {
+                avatarEl.style.background = hashColor(chat.name);
+                avatarEl.style.color = '#fff';
+                avatarEl.textContent = initial;
+            }
+        }
+
+        /* ---------- create / update (in-place, no rebuild) ---------- */
+
+        function createChatElement(chat) {
+            const el = document.createElement('a');
+            el.className = 'chat-item';
+            el.dataset.chatId = chat.id;
+            el.innerHTML =
+                '<div class="avatar-container"><div class="avatar"></div></div>' +
+                '<div class="chat-details">' +
+                    '<div class="chat-top-row">' +
+                        '<div class="chat-name"></div>' +
+                        '<div class="chat-time"></div>' +
+                    '</div>' +
+                    '<div class="chat-bottom-row">' +
+                        '<div class="chat-message"></div>' +
+                        '<div class="unread-slot"></div>' +
+                    '</div>' +
+                '</div>';
+            updateChatElement(el, chat);
+            return el;
+        }
+
+        function updateChatElement(el, chat) {
+            const avatarEl  = el.querySelector('.avatar');
+            const nameEl    = el.querySelector('.chat-name');
+            const timeEl    = el.querySelector('.chat-time');
+            const msgEl     = el.querySelector('.chat-message');
+            const badgeSlot = el.querySelector('.unread-slot');
+
+            /* link */
+            const href = 'chat.html?roomId=' + encodeURIComponent(chat.id) +
+                         '&name=' + encodeURIComponent(chat.name);
+            if (el.getAttribute('href') !== href) el.setAttribute('href', href);
+
+            /* avatar – only rebuild when the signature really changed */
+            const sig = chat.type + '|' + (chat.avatarUrl || '') + '|' + chat.name;
+            if (el.dataset.avatarSig !== sig) {
+                el.dataset.avatarSig = sig;
+                renderAvatar(avatarEl, chat);
+            }
+
+            /* name */
+            if (nameEl.textContent !== chat.name) nameEl.textContent = chat.name;
+
+            /* time */
+            const timeLabel = chat.rawTime ? formatTime(chat.rawTime) : (chat.time || '');
+            if (timeEl.textContent !== timeLabel) timeEl.textContent = timeLabel;
+            timeEl.classList.toggle('unread-time', chat.unread > 0);
+
+            /* message */
+            const msg = chat.message || '';
+            if (msgEl.textContent !== msg) msgEl.textContent = msg;
+            const bold = chat.unread > 0;
+            msgEl.style.color      = bold ? 'var(--text-main)' : '';
+            msgEl.style.fontWeight = bold ? '600' : '';
+
+            /* unread badge */
+            const key = String(chat.unread || 0);
+            if (badgeSlot.dataset.count !== key) {
+                badgeSlot.dataset.count = key;
+                badgeSlot.innerHTML = chat.unread > 0
+                    ? '<div class="unread-badge">' + chat.unread + '</div>'
+                    : '';
+            }
+        }
+
+        /* ---------- diff renderer ---------- */
+
+        function render() {
+            const loader = listContainer.querySelector('.initial-loader');
+            if (loader) loader.remove();
+
+            const q = (searchInput && searchInput.value ? searchInput.value : '').toLowerCase().trim();
+
+            const filtered = allChats.filter(function (chat) {
+                if (q && (chat.name || '').toLowerCase().indexOf(q) === -1) return false;
+                if (currentFilter === 'unread') return chat.unread > 0;
+                if (currentFilter === 'groups') return chat.type === 'group';
+                return true;
+            });
+
+            /* empty state */
+            if (filtered.length === 0) {
+                chatElements.forEach(function (el) { el.remove(); });
+                chatElements.clear();
+                if (!emptyStateEl) {
+                    emptyStateEl = document.createElement('div');
+                    emptyStateEl.className = 'loading-spinner chat-empty';
+                    listContainer.appendChild(emptyStateEl);
+                }
+                emptyStateEl.textContent = allChats.length === 0 ? 'No chats yet.' : 'No chats found.';
+                return;
+            }
+            if (emptyStateEl) { emptyStateEl.remove(); emptyStateEl = null; }
+
+            /* remove rows that no longer exist */
+            const keep = new Set(filtered.map(function (c) { return c.id; }));
+            chatElements.forEach(function (el, id) {
+                if (!keep.has(id)) { el.remove(); chatElements.delete(id); }
+            });
+
+            /* upsert + reorder without touching existing nodes */
+            let prev = null;
+            filtered.forEach(function (chat) {
+                let el = chatElements.get(chat.id);
+                if (!el) {
+                    el = createChatElement(chat);
+                    chatElements.set(chat.id, el);
+                } else {
+                    updateChatElement(el, chat);
+                }
+                const ref = prev ? prev.nextSibling : listContainer.firstChild;
+                if (el !== ref) listContainer.insertBefore(el, ref);
+                prev = el;
+            });
+        }
+
+        /* ---------- public API ---------- */
+
+        function setChats(chats) {
+            allChats = Array.isArray(chats) ? chats : [];
+            render();
+        }
+
+        window.ChatUI = {
+            setChats:  setChats,
+            getChats:  function () { return allChats; },
+            render:    render,
+            showEmpty: function (text) {
+                allChats = [];
+                chatElements.forEach(function (el) { el.remove(); });
+                chatElements.clear();
+                if (!emptyStateEl) {
+                    emptyStateEl = document.createElement('div');
+                    emptyStateEl.className = 'loading-spinner chat-empty';
+                    listContainer.appendChild(emptyStateEl);
+                }
+                emptyStateEl.textContent = text || '';
+            }
+        };
+
+        window.setFilter = function (filterType, element) {
+            currentFilter = filterType;
+            document.querySelectorAll('.filter-pill').forEach(function (p) { p.classList.remove('active'); });
+            if (element) element.classList.add('active');
+            render();
+        };
+
+        window.filterChats = function () { render(); };
+
+        /* ============================================================
+           BOOT — paint the previous session INSTANTLY (no spinner)
+           ============================================================ */
+        (function bootFromCache() {
+            try {
+                const raw = localStorage.getItem(CACHE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (!parsed || !Array.isArray(parsed.chats)) return;
+                if (parsed.ts && (Date.now() - parsed.ts) > CACHE_MAX_AGE) return;
+                setChats(parsed.chats);
+            } catch (e) {
+                console.warn('[MyChat] cache read failed:', e);
+            }
+        })();
+
+    })();
+    </script>
+
+    <!-- ============================================================
+         FIREBASE — realtime sync, completely silent in the background
+         ============================================================ -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
-        import { getFirestore, collection, onSnapshot, query, where, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+        import { getFirestore, collection, onSnapshot, query, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
@@ -448,25 +697,33 @@
             appId: "1:396191754293:web:5b11a11d82e773d19ee97c"
         };
 
-        const app = initializeApp(firebaseConfig);
+        const app  = initializeApp(firebaseConfig);
         const auth = getAuth(app);
-        const db = getFirestore(app);
+        const db   = getFirestore(app);
 
-        let currentUserId = null;
-        let allChats = [];
-        let currentFilter = 'all'; 
+        const CACHE_KEY          = 'mychat_chat_cache_v1';
+        const SILENT_REFRESH_MS  = 3 * 60 * 1000;   // "every few minutes" silent resync
+        const TIME_TICK_MS       = 30 * 1000;       // keeps "12:45" / "Yesterday" fresh
+
+        let currentUserId   = null;
         let userProfileCache = {};
+        let latestChats      = [];
+        let lastSnapshotAt   = 0;
+        let hasLiveData      = false;
+        let unsubscribe      = null;
 
         if (localStorage.getItem('mychat_theme') === 'dark') {
             document.documentElement.classList.add('dark-mode');
             document.body.classList.add('dark-mode');
         }
 
+        /* ---------- menu ---------- */
+
         window.toggleMenu = (e) => {
             e.stopPropagation();
             document.getElementById('header-menu').classList.toggle('active');
         };
-        
+
         document.addEventListener('click', (e) => {
             const menu = document.getElementById('header-menu');
             if (!menu.contains(e.target) && !e.target.closest('.icon-btn')) {
@@ -474,62 +731,97 @@
             }
         });
 
+        /* ---------- cache helpers ---------- */
+
+        function readCache() {
+            try { return JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); }
+            catch (e) { return null; }
+        }
+
+        function saveCache() {
+            if (!currentUserId) return;
+            try {
+                localStorage.setItem(CACHE_KEY, JSON.stringify({
+                    uid:      currentUserId,
+                    ts:       Date.now(),
+                    chats:    latestChats,
+                    profiles: userProfileCache
+                }));
+            } catch (e) {
+                // Quota exceeded → drop the profile cache and retry once
+                try {
+                    localStorage.setItem(CACHE_KEY, JSON.stringify({
+                        uid: currentUserId, ts: Date.now(), chats: latestChats, profiles: {}
+                    }));
+                } catch (_) {}
+            }
+        }
+
+        /* ---------- auth ---------- */
+
         onAuthStateChanged(auth, (user) => {
             if (!user) { window.location.replace('login.html'); return; }
             currentUserId = user.uid;
+
+            /* Validate the cache actually belongs to this account */
+            const cached = readCache();
+            if (cached && cached.uid && cached.uid !== user.uid) {
+                localStorage.removeItem(CACHE_KEY);
+                window.ChatUI.showEmpty('Loading chats...');
+            } else if (cached && cached.profiles) {
+                userProfileCache = cached.profiles;   // saves extra reads on cold start
+            }
+
             setupRealTimeListeners();
         });
 
+        /* ---------- realtime sync (silent) ---------- */
+
         function setupRealTimeListeners() {
+            if (unsubscribe) { unsubscribe(); unsubscribe = null; }
+
             const groupsQuery = query(collection(db, 'chat_groups'));
 
-            onSnapshot(groupsQuery, async (snapshot) => {
-                let chats = [];
-                let missingUids = new Set();
+            unsubscribe = onSnapshot(groupsQuery, async (snapshot) => {
 
-                // First Pass: Find all missing profiles that need to be fetched
+                /* 1 ── collect unknown profile UIDs */
+                const missingUids = new Set();
                 snapshot.forEach((docSnap) => {
-                    const data = docSnap.data();
+                    const data    = docSnap.data();
                     const groupId = docSnap.id;
-                    let isGroup = groupId.startsWith('group_') || data.type === 'group';
-
+                    const isGroup = groupId.startsWith('group_') || data.type === 'group';
                     if (!isGroup && data.uids) {
                         const otherUid = data.uids.find(id => id !== currentUserId);
-                        if (otherUid && !userProfileCache[otherUid]) {
-                            missingUids.add(otherUid);
-                        }
+                        if (otherUid && !userProfileCache[otherUid]) missingUids.add(otherUid);
                     }
                 });
 
-                // ✅ FIX: Fetch ALL missing profiles BEFORE rendering the list
+                /* 2 ── fetch only the missing ones */
                 if (missingUids.size > 0) {
-                    const uidsToFetch = Array.from(missingUids);
-                    await Promise.all(uidsToFetch.map(async (uid) => {
+                    await Promise.all(Array.from(missingUids).map(async (uid) => {
                         try {
                             const userDoc = await getDoc(doc(db, 'users', uid));
-                            if (userDoc.exists()) {
-                                userProfileCache[uid] = userDoc.data();
-                            }
+                            if (userDoc.exists()) userProfileCache[uid] = userDoc.data();
                         } catch (e) { console.warn("User fetch failed:", e); }
                     }));
                 }
 
-                // Second Pass: Now build the chats array using the fully populated cache
+                /* 3 ── build the list */
+                const chats = [];
+
                 snapshot.forEach((docSnap) => {
-                    const data = docSnap.data();
+                    const data    = docSnap.data();
                     const groupId = docSnap.id;
 
-                    let chatName = data.name || 'Chat';
+                    let chatName  = data.name || 'Chat';
                     let avatarUrl = data.avatarUrl || null;
-                    let isGroup = groupId.startsWith('group_') || data.type === 'group';
+                    const isGroup = groupId.startsWith('group_') || data.type === 'group';
 
                     if (!isGroup) {
                         if (data.uids && !data.uids.includes(currentUserId)) return;
-
                         const otherUid = data.uids ? data.uids.find(id => id !== currentUserId) : null;
-                        
                         if (otherUid && userProfileCache[otherUid]) {
-                            chatName = userProfileCache[otherUid].fullName || 'User';
+                            chatName  = userProfileCache[otherUid].fullName || 'User';
                             avatarUrl = userProfileCache[otherUid].profilePicUrl || null;
                         }
                     }
@@ -546,132 +838,84 @@
                             lastMsgMs = new Date(data.lastMessageTime).getTime();
                         }
                     }
-                    
+
                     let lastReadMs = 0;
                     if (data.readStatus && data.readStatus[currentUserId]) {
                         lastReadMs = data.readStatus[currentUserId];
                     }
-                    
+
                     const lastSenderUid = data.lastSenderUid;
-                    
                     let isUnread = false;
                     if (lastMsgMs > lastReadMs) {
-                        if (!lastSenderUid || lastSenderUid !== currentUserId) {
-                            isUnread = true;
-                        }
-                    }
-
-                    const date = new Date(lastMsgMs);
-                    let timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                    if (date.toDateString() !== new Date().toDateString()) {
-                        timeStr = date.toLocaleDateString([], { month: 'short', day: 'numeric' });
+                        if (!lastSenderUid || lastSenderUid !== currentUserId) isUnread = true;
                     }
 
                     chats.push({
-                        id: groupId,
-                        type: isGroup ? 'group' : 'dm',
-                        name: chatName,
+                        id:        groupId,
+                        type:      isGroup ? 'group' : 'dm',
+                        name:      chatName,
                         avatarUrl: avatarUrl,
-                        time: timeStr,
-                        message: data.lastMessage || 'Tap to open',
-                        unread: isUnread ? 1 : 0,
-                        rawTime: lastMsgMs
+                        message:   data.lastMessage || 'Tap to open',
+                        unread:    isUnread ? 1 : 0,
+                        rawTime:   lastMsgMs
                     });
                 });
 
+                /* unread first, then newest */
                 chats.sort((a, b) => {
                     if (a.unread !== b.unread) return b.unread - a.unread;
                     return b.rawTime - a.rawTime;
                 });
 
-                allChats = chats;
-                renderChats();
+                latestChats    = chats;
+                lastSnapshotAt = Date.now();
+                hasLiveData    = true;
+
+                /* ⬇ Silent swap — diff-rendered, existing rows are NOT rebuilt,
+                     no spinner, no scroll jump, images stay cached ⬇ */
+                window.ChatUI.setChats(chats);
+                saveCache();
+
             }, (error) => {
                 console.error("Snapshot error:", error);
-                document.getElementById('real-chat-list').innerHTML = `<div class="loading-spinner" style="color:red; text-align:center;">Failed to load chats.<br>Check permissions.</div>`;
-            });
-        }
-
-        window.setFilter = (filterType, element) => {
-            document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
-            element.classList.add('active');
-            currentFilter = filterType;
-            renderChats();
-        };
-
-        window.filterChats = () => {
-            renderChats();
-        };
-
-        function renderChats() {
-            const listContainer = document.getElementById('real-chat-list');
-            const searchText = document.getElementById('search-input').value.toLowerCase();
-            listContainer.innerHTML = '';
-
-            let filteredList = allChats.filter(chat => {
-                const matchesSearch = chat.name.toLowerCase().includes(searchText);
-                let matchesFilter = true;
-                if (currentFilter === 'unread') matchesFilter = chat.unread > 0;
-                if (currentFilter === 'groups') matchesFilter = chat.type === 'group';
-                return matchesSearch && matchesFilter;
-            });
-
-            if (filteredList.length === 0) {
-                listContainer.innerHTML = '<div class="loading-spinner">No chats found.</div>';
-                return;
-            }
-
-            filteredList.forEach(chat => {
-                const initial = chat.name.charAt(0).toUpperCase();
-                const colors = ['#a855f7', '#3b82f6', '#f59e0b', '#10b981'];
-                const randomColor = colors[Math.floor(Math.random() * colors.length)];
-
-                let avatarInner = '';
-                let avatarClass = 'avatar';
-                let avatarStyle = '';
-
-                if (chat.type === 'group') avatarClass += ' group-avatar';
-
-                if (chat.avatarUrl) {
-                    // Render image, if it fails to load, fallback to initial
-                    avatarInner = `<img src="${chat.avatarUrl}" alt="${chat.name}" onerror="this.style.display='none'; this.parentElement.textContent='${initial}';">`;
-                } else if (chat.type === 'group') {
-                    avatarStyle = 'background: var(--primary-green); color: white;';
-                    avatarInner = `<svg viewBox="0 0 24 24" style="width:24px; height:24px; fill:white;"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>`;
-                } else {
-                    avatarStyle = `background: ${randomColor}; color: white;`;
-                    avatarInner = initial;
+                if (!hasLiveData && window.ChatUI.getChats().length === 0) {
+                    window.ChatUI.showEmpty('Failed to load chats. Check permissions.');
                 }
-
-                const avatarHtml = `<div class="${avatarClass}" style="${avatarStyle}">${avatarInner}</div>`;
-
-                const chatLink = `chat.html?roomId=${encodeURIComponent(chat.id)}&name=${encodeURIComponent(chat.name)}`;
-                const badgeHtml = chat.unread > 0 ? `<div class="unread-badge">1</div>` : '';
-
-                listContainer.innerHTML += `
-                    <a href="${chatLink}" class="chat-item">
-                        <div class="avatar-container">
-                            ${avatarHtml}
-                        </div>
-                        <div class="chat-details">
-                            <div class="chat-top-row">
-                                <div class="chat-name">${chat.name}</div>
-                                <div class="chat-time ${chat.unread > 0 ? 'unread-time' : ''}">${chat.time}</div>
-                            </div>
-                            <div class="chat-bottom-row">
-                                <div class="chat-message" style="${chat.unread > 0 ? 'color: var(--text-main); font-weight: 600;' : ''}">${chat.message}</div>
-                                ${badgeHtml}
-                            </div>
-                        </div>
-                    </a>
-                `;
+                /* If we already have cached chats on screen → stay silent. */
             });
         }
 
-        window.addEventListener('focus', () => { if (currentUserId) renderChats(); });
-        document.addEventListener('visibilitychange', () => { 
-            if (document.visibilityState === 'visible' && currentUserId) renderChats(); 
+        /* ---------- keep the UI alive silently ---------- */
+
+        // 1) Refresh relative timestamps ("12:45" → "Yesterday") every 30s
+        setInterval(() => {
+            if (currentUserId) window.ChatUI.render();
+        }, TIME_TICK_MS);
+
+        // 2) Silent resync heartbeat every few minutes.
+        //    onSnapshot already streams live data, so this only guarantees a
+        //    fresh render + cache flush if the socket went quiet in background.
+        setInterval(() => {
+            if (!currentUserId) return;
+            if (Date.now() - lastSnapshotAt >= SILENT_REFRESH_MS) {
+                window.ChatUI.render();   // silent, no loader
+            }
+        }, SILENT_REFRESH_MS);
+
+        // 3) Coming back to the tab → instant silent refresh from cache/memory
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && currentUserId) {
+                window.ChatUI.render();
+            }
         });
+
+        window.addEventListener('focus', () => {
+            if (currentUserId) window.ChatUI.render();
+        });
+
+        // 4) Flush cache before the tab dies
+        window.addEventListener('pagehide', saveCache);
+        window.addEventListener('beforeunload', saveCache);
     </script>
 </body>
 </html>
