@@ -6,286 +6,282 @@
     <title>Create Account - Jakipot</title>
     <style>
         :root {
-            --bg-dark: #060b18;
-            --bg-card: #16112b;
-            --bg-card-2: #1a1335;
-            --bg-input: #0a0818;
-            --bg-display: #040a16;
-
-            --yellow: #f5c542;
-            --yellow-hover: #ffd76a;
-            --yellow-glow: rgba(245, 197, 66, 0.35);
-
-            --purple: #7c3aed;
-            --purple-light: #a78bfa;
-            --purple-border: rgba(124, 58, 237, 0.35);
-            --purple-glow: rgba(124, 58, 237, 0.35);
-
-            --green: #00e6a0;
-            --blue: #46b8ff;
-
-            --white: #ffffff;
-            --text-muted: #9ca3af;
-            --danger: #ef4444;
+            --fb-bg: #f0f2f5;
+            --fb-card: #ffffff;
+            --fb-text: #1c1e21;
+            --fb-text-secondary: #65676b;
+            --fb-text-tertiary: #8a8d91;
+            --fb-blue: #1877f2;
+            --fb-blue-hover: #166fe5;
+            --fb-blue-light: #e7f3ff;
+            --fb-green: #42b72a;
+            --fb-green-hover: #36a420;
+            --fb-border: #dddfe2;
+            --fb-border-soft: #dadde1;
+            --fb-input-bg: #f5f6f7;
+            --fb-danger: #fa383e;
+            --fb-shadow: 0 2px 4px rgba(0,0,0,0.1), 0 8px 16px rgba(0,0,0,0.1);
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            font-family: 'Segoe UI', Helvetica, Arial, system-ui, -apple-system, sans-serif;
+            -webkit-tap-highlight-color: transparent;
         }
 
         body {
-            background: var(--bg-dark);
-            background-image:
-                radial-gradient(circle at 10% 15%, rgba(124, 58, 237, 0.14) 0%, transparent 45%),
-                radial-gradient(circle at 90% 85%, rgba(0, 230, 160, 0.08) 0%, transparent 45%),
-                radial-gradient(circle at 50% 50%, rgba(70, 184, 255, 0.05) 0%, transparent 55%);
-            color: var(--white);
+            background: var(--fb-bg);
+            color: var(--fb-text);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 20px;
+            padding: 20px 15px;
             overflow-x: hidden;
         }
 
         .nav-bar {
             width: 100%;
-            max-width: 450px;
+            max-width: 400px;
             display: flex;
-            justify-content: space-between;
+            justify-content: flex-start;
             align-items: center;
-            margin-top: 10px;
-            margin-bottom: 30px;
-            animation: slideDownFade 0.6s ease;
+            margin-bottom: 15px;
         }
         .back-link {
-            color: var(--text-muted);
+            color: var(--fb-text-secondary);
             text-decoration: none;
             font-size: 14px;
             display: flex;
             align-items: center;
             gap: 5px;
-            transition: color 0.3s;
+            transition: color 0.2s;
+            font-weight: 500;
         }
-        .back-link:hover { color: var(--purple-light); }
-        .login-link {
-            font-size: 14px;
-            color: var(--text-muted);
-        }
-        .login-link a {
-            color: var(--purple-light);
-            text-decoration: none;
-            font-weight: 700;
-            transition: color 0.3s;
-        }
-        .login-link a:hover { color: var(--yellow); }
+        .back-link:hover { color: var(--fb-blue); }
 
         .header {
             text-align: center;
-            margin-bottom: 30px;
-            animation: slideUpFade 0.7s ease;
+            margin-bottom: 20px;
         }
         .logo-svg {
-            width: 80px;
-            height: 80px;
-            filter: drop-shadow(0 0 18px rgba(0, 230, 160, 0.45)) drop-shadow(0 0 36px rgba(70, 184, 255, 0.20));
-            margin-bottom: 15px;
-        }
-        .header h1 {
-            font-size: 22px;
-            font-weight: 900;
-            letter-spacing: 1px;
-            color: var(--white);
-        }
-        .header p {
-            font-size: 14px;
-            color: var(--blue);
-            margin-top: 8px;
-            font-weight: 500;
+            width: 70px;
+            height: 70px;
+            filter: drop-shadow(0 2px 8px rgba(24, 119, 242, 0.15));
         }
 
         .card {
-            background: linear-gradient(160deg, var(--bg-card-2) 0%, var(--bg-card) 100%);
-            padding: 30px 25px;
-            border-radius: 20px;
+            background: var(--fb-card);
+            padding: 20px 20px 18px;
+            border-radius: 8px;
             width: 100%;
-            max-width: 450px;
-            border: 1px solid var(--purple-border);
-            box-shadow:
-                0 15px 40px rgba(0, 0, 0, 0.65),
-                0 0 60px rgba(124, 58, 237, 0.12),
-                inset 0 1px 0 rgba(255, 255, 255, 0.04);
-            animation: slideUpFade 0.7s ease 0.1s forwards;
-            opacity: 0;
-            transform: translateY(20px);
+            max-width: 396px;
+            box-shadow: var(--fb-shadow);
+            border: 1px solid #f0f2f5;
+        }
+
+        .card-title {
+            font-size: 24px;
+            font-weight: 700;
+            text-align: center;
+            color: var(--fb-text);
+            letter-spacing: -0.3px;
+            margin-bottom: 4px;
+        }
+        .card-subtitle {
+            font-size: 15px;
+            color: var(--fb-text-secondary);
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: 400;
         }
 
         .btn-google {
             width: 100%;
-            padding: 14px;
-            background: var(--white);
-            color: #333;
-            border: none;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 700;
+            padding: 12px;
+            background: var(--fb-card);
+            color: var(--fb-text);
+            border: 1px solid var(--fb-border);
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
             cursor: pointer;
             display: flex;
             justify-content: center;
             align-items: center;
             gap: 10px;
-            transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+            transition: background 0.2s, box-shadow 0.2s, opacity 0.2s;
+            position: relative;
         }
         .btn-google:hover:not(:disabled) {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(255, 255, 255, 0.15);
+            background: #f5f6f7;
         }
-        .btn-google:active:not(:disabled) { transform: scale(0.98); }
-        .btn-google:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-google:active:not(:disabled) { transform: scale(0.99); }
+        .btn-google:disabled { opacity: 0.7; cursor: not-allowed; }
         .btn-google.signed-in {
-            background: rgba(0, 230, 160, 0.10);
-            color: var(--green);
-            border: 1px solid rgba(0, 230, 160, 0.4);
+            background: var(--fb-blue-light);
+            color: var(--fb-blue);
+            border: 1px solid rgba(24, 119, 242, 0.3);
             opacity: 1;
         }
-        .google-icon { width: 22px; height: 22px; flex-shrink: 0; }
+        .google-icon { width: 20px; height: 20px; flex-shrink: 0; }
+
+        .google-spinner {
+            display: none;
+            width: 18px;
+            height: 18px;
+            border: 2.5px solid rgba(0,0,0,0.1);
+            border-top-color: #4285F4;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        .btn-google.connecting .google-icon { display: none; }
+        .btn-google.connecting .google-spinner { display: inline-block; }
 
         .divider {
             display: flex;
             align-items: center;
             text-align: center;
-            margin: 25px 0;
-            color: var(--text-muted);
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 1px;
+            margin: 18px 0;
+            color: var(--fb-text-secondary);
+            font-size: 13px;
+            font-weight: 400;
         }
         .divider::before, .divider::after {
             content: '';
             flex: 1;
-            border-bottom: 1px solid var(--purple-border);
+            border-bottom: 1px solid var(--fb-border-soft);
         }
-        .divider:not(:empty)::before { margin-right: 15px; }
-        .divider:not(:empty)::after { margin-left: 15px; }
+        .divider:not(:empty)::before { margin-right: 12px; }
+        .divider:not(:empty)::after { margin-left: 12px; }
+
+        .field {
+            margin-bottom: 12px;
+        }
+        .field-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--fb-text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
 
         .input-group {
             position: relative;
-            margin-bottom: 15px;
         }
         .input-icon {
             position: absolute;
-            left: 15px;
+            left: 14px;
             top: 50%;
             transform: translateY(-50%);
-            width: 20px;
-            height: 20px;
-            fill: var(--text-muted);
-            transition: fill 0.3s;
+            width: 18px;
+            height: 18px;
+            fill: var(--fb-text-tertiary);
+            transition: fill 0.2s;
             pointer-events: none;
+            z-index: 1;
         }
         .input-field {
             width: 100%;
-            padding: 15px 45px 15px 45px;
-            border-radius: 12px;
-            border: 1.5px solid var(--purple-border);
-            background: var(--bg-input);
-            color: var(--white);
+            padding: 13px 42px 13px 40px;
+            border-radius: 6px;
+            border: 1px solid var(--fb-border);
+            background: var(--fb-input-bg);
+            color: var(--fb-text);
             font-size: 15px;
-            transition: border-color 0.3s, background 0.3s, box-shadow 0.3s;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
         }
         .input-field:focus {
             outline: none;
-            border-color: var(--purple);
-            background: rgba(4, 10, 22, 0.9);
-            box-shadow: 0 0 0 3px var(--purple-glow);
+            border-color: var(--fb-blue);
+            background: var(--fb-card);
+            box-shadow: 0 0 0 2px rgba(24, 119, 242, 0.15);
         }
-        .input-group:focus-within .input-icon { fill: var(--purple-light); }
-        .input-field::placeholder { color: #64748b; }
+        .input-group:focus-within .input-icon { fill: var(--fb-blue); }
+        .input-field::placeholder { color: #90949c; }
         .input-field:read-only {
-            background: rgba(0, 230, 160, 0.04);
-            border-color: rgba(0, 230, 160, 0.30);
-            color: #d1fae5;
+            background: var(--fb-blue-light);
+            border-color: rgba(24, 119, 242, 0.3);
+            color: var(--fb-blue);
             cursor: default;
         }
         .input-field:read-only:focus {
-            border-color: rgba(0, 230, 160, 0.5);
-            box-shadow: 0 0 0 3px rgba(0, 230, 160, 0.12);
+            border-color: var(--fb-blue);
+            box-shadow: 0 0 0 2px rgba(24, 119, 242, 0.15);
         }
 
         .google-status {
             display: none;
-            margin: -8px 0 14px;
+            margin: -6px 0 12px;
             padding: 10px 12px;
-            background: rgba(0, 230, 160, 0.08);
-            border: 1px solid rgba(0, 230, 160, 0.35);
-            border-radius: 10px;
+            background: var(--fb-blue-light);
+            border: 1px solid rgba(24, 119, 242, 0.25);
+            border-radius: 6px;
             font-size: 12px;
-            color: var(--green);
+            color: var(--fb-blue);
             align-items: center;
             gap: 8px;
-            font-weight: 600;
+            font-weight: 500;
             line-height: 1.4;
         }
         .google-status.show { display: flex; }
         .google-status svg { flex-shrink: 0; }
 
-        .phone-section { margin-bottom: 15px; }
         .phone-group {
             display: flex;
-            gap: 10px;
+            gap: 8px;
             align-items: stretch;
         }
         .country-select {
             width: 130px;
-            padding: 15px 30px 15px 10px;
-            border-radius: 12px;
-            border: 1.5px solid var(--purple-border);
-            background: var(--bg-input);
-            color: var(--white);
+            padding: 13px 28px 13px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--fb-border);
+            background: var(--fb-input-bg);
+            color: var(--fb-text);
             font-size: 13px;
             appearance: none;
             -webkit-appearance: none;
-            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23a78bfa%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%2365676b%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
             background-repeat: no-repeat;
             background-position: right 10px top 50%;
             background-size: 10px auto;
             cursor: pointer;
-            transition: border-color 0.3s, box-shadow 0.3s;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
         }
         .country-select:focus {
             outline: none;
-            border-color: var(--purple);
-            box-shadow: 0 0 0 3px var(--purple-glow);
+            border-color: var(--fb-blue);
+            background: var(--fb-card);
+            box-shadow: 0 0 0 2px rgba(24, 119, 242, 0.15);
         }
         .phone-input-wrapper {
             position: relative;
             flex: 1;
         }
         .phone-input-wrapper .input-field {
-            padding-left: 15px;
-            padding-right: 15px;
+            padding-left: 14px;
+            padding-right: 14px;
         }
 
         .phone-display-card {
-            background: var(--bg-display);
-            border: 1px solid var(--purple-border);
-            border-radius: 12px;
-            padding: 12px 16px;
-            margin-top: 10px;
+            background: var(--fb-input-bg);
+            border: 1px solid var(--fb-border);
+            border-radius: 6px;
+            padding: 10px 14px;
+            margin-top: 8px;
             display: flex;
             align-items: center;
             gap: 14px;
-            box-shadow:
-                inset 0 0 25px rgba(124, 58, 237, 0.08),
-                0 4px 15px rgba(0, 0, 0, 0.4);
         }
         .phone-display-item {
             display: flex;
             flex-direction: column;
-            gap: 3px;
+            gap: 2px;
             flex-shrink: 0;
         }
         .phone-display-item-wide {
@@ -295,71 +291,89 @@
         .phone-display-label {
             font-size: 9px;
             letter-spacing: 1.2px;
-            color: var(--text-muted);
+            color: var(--fb-text-tertiary);
             text-transform: uppercase;
             font-weight: 700;
         }
         .phone-display-value {
             font-size: 14px;
             font-weight: 700;
-            color: var(--white);
+            color: var(--fb-text);
             font-family: 'Courier New', monospace;
             letter-spacing: 0.5px;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
         }
-        .phone-display-value.code { color: var(--yellow); }
+        .phone-display-value.code { color: var(--fb-blue); }
         .phone-display-divider {
             width: 1px;
-            height: 30px;
-            background: var(--purple-border);
+            height: 28px;
+            background: var(--fb-border);
             flex-shrink: 0;
         }
 
         .toggle-password {
             position: absolute;
-            right: 15px;
+            right: 14px;
             top: 50%;
             transform: translateY(-50%);
-            width: 20px;
-            height: 20px;
-            fill: var(--text-muted);
+            width: 18px;
+            height: 18px;
+            fill: var(--fb-text-tertiary);
             cursor: pointer;
-            transition: fill 0.3s;
+            transition: fill 0.2s;
             z-index: 10;
         }
-        .toggle-password:hover { fill: var(--purple-light); }
+        .toggle-password:hover { fill: var(--fb-blue); }
 
-        .btn-continue {
+        .btn-primary {
             width: 100%;
-            padding: 16px;
-            background: linear-gradient(135deg, var(--yellow) 0%, #e0a91e 100%);
-            color: #0a0e1f;
+            padding: 12px;
+            background: var(--fb-green);
+            color: white;
             border: none;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 900;
-            letter-spacing: 0.5px;
+            border-radius: 6px;
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
             cursor: pointer;
-            margin-top: 10px;
-            transition: background 0.3s, transform 0.2s, box-shadow 0.3s;
-            box-shadow: 0 4px 20px var(--yellow-glow);
+            margin-top: 6px;
+            transition: background 0.2s, transform 0.1s;
             display: flex;
             justify-content: center;
             align-items: center;
+            gap: 8px;
+            min-height: 46px;
         }
-        .btn-continue:hover:not(:disabled) {
-            background: linear-gradient(135deg, var(--yellow-hover) 0%, var(--yellow) 100%);
-            transform: translateY(-2px);
-            box-shadow: 0 6px 25px rgba(245, 197, 66, 0.5);
+        .btn-primary:hover:not(:disabled) {
+            background: var(--fb-green-hover);
         }
-        .btn-continue:active:not(:disabled) { transform: scale(0.98); }
-        .btn-continue:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-primary:active:not(:disabled) { transform: scale(0.99); }
+        .btn-primary:disabled { opacity: 0.85; cursor: not-allowed; }
+
+        .btn-loader {
+            display: none;
+            gap: 6px;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-primary.loading .btn-text { display: none; }
+        .btn-primary.loading .btn-loader { display: inline-flex; }
+
+        .loader-dot {
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            animation: dotPulse 1.4s infinite ease-in-out;
+        }
+        .loader-dot:nth-child(2) { animation-delay: 0.2s; }
+        .loader-dot:nth-child(3) { animation-delay: 0.4s; }
 
         .error {
-            color: var(--danger);
-            margin-top: 12px;
+            color: var(--fb-danger);
+            margin-top: 10px;
             font-size: 13px;
             text-align: center;
             min-height: 18px;
@@ -367,33 +381,139 @@
             line-height: 1.4;
         }
 
+        .terms {
+            font-size: 11px;
+            color: var(--fb-text-tertiary);
+            text-align: center;
+            margin-top: 14px;
+            line-height: 1.6;
+            font-weight: 400;
+        }
+        .terms a {
+            color: var(--fb-blue);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .terms a:hover { text-decoration: underline; }
+
+        .card-footer {
+            text-align: center;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--fb-border-soft);
+            font-size: 14px;
+            color: var(--fb-text-secondary);
+        }
+        .card-footer a {
+            color: var(--fb-blue);
+            font-weight: 600;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .card-footer a:hover { text-decoration: underline; }
+
+        /* Success overlay */
+        .success-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            z-index: 9999;
+            animation: fadeIn 0.3s ease;
+        }
+        .success-overlay.show { display: flex; }
+
+        .success-ring {
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            background: var(--fb-green);
+            display: grid;
+            place-items: center;
+            animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 0 40px rgba(66, 183, 42, 0.6), 0 0 80px rgba(66, 183, 42, 0.3);
+            position: relative;
+        }
+        .success-ring::before {
+            content: '';
+            position: absolute;
+            inset: -8px;
+            border-radius: 50%;
+            border: 2px solid rgba(66, 183, 42, 0.4);
+            animation: ringExpand 1.5s ease infinite;
+        }
+        .success-check {
+            width: 48px;
+            height: 48px;
+            fill: none;
+            stroke: white;
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 30;
+            stroke-dashoffset: 30;
+            animation: drawCheck 0.5s 0.3s ease forwards;
+        }
+        .success-title {
+            font-size: 19px;
+            font-weight: 700;
+            color: white;
+            letter-spacing: 0.2px;
+        }
+        .success-subtitle {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.75);
+            font-weight: 400;
+        }
+        .success-progress {
+            width: 200px;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+        .success-progress-bar {
+            height: 100%;
+            background: var(--fb-green);
+            width: 0%;
+            animation: progressFill 1s 0.2s ease forwards;
+        }
+
+        /* AI widget — FB blue themed */
         .ai-fab {
             position: fixed;
-            bottom: 25px;
-            right: 25px;
-            width: 60px;
-            height: 60px;
+            bottom: 20px;
+            right: 20px;
+            width: 56px;
+            height: 56px;
             border-radius: 50%;
-            background: var(--bg-card);
+            background: var(--fb-card);
             display: flex;
             justify-content: center;
             align-items: center;
             cursor: pointer;
             z-index: 1000;
-            box-shadow: 0 4px 20px var(--purple-glow);
-            border: 2px solid var(--purple);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15), 0 2px 4px rgba(0, 0, 0, 0.1);
+            border: 2px solid var(--fb-blue);
             transition: transform 0.2s, box-shadow 0.2s;
         }
         .ai-fab:hover {
             transform: scale(1.05);
-            box-shadow: 0 6px 25px rgba(124, 58, 237, 0.6);
+            box-shadow: 0 6px 20px rgba(24, 119, 242, 0.35);
         }
-        .ai-fab:active { transform: scale(0.92); }
+        .ai-fab:active { transform: scale(0.94); }
         .ai-ring {
-            width: 36px;
-            height: 36px;
+            width: 32px;
+            height: 32px;
             border-radius: 50%;
-            background: conic-gradient(from 0deg, transparent, var(--purple), var(--yellow), var(--purple), transparent);
+            background: conic-gradient(from 0deg, transparent, var(--fb-blue), var(--fb-green), var(--fb-blue), transparent);
             animation: spin 3s linear infinite;
             position: relative;
         }
@@ -401,22 +521,22 @@
             content: '';
             position: absolute;
             inset: 4px;
-            background: var(--bg-card);
+            background: var(--fb-card);
             border-radius: 50%;
         }
         .ai-bubble {
             position: fixed;
-            bottom: 95px;
-            right: 25px;
-            max-width: 280px;
-            background: var(--bg-card-2);
-            color: var(--white);
-            padding: 14px 18px;
-            border-radius: 18px 18px 0 18px;
-            font-size: 13.5px;
+            bottom: 86px;
+            right: 20px;
+            max-width: 270px;
+            background: var(--fb-card);
+            color: var(--fb-text);
+            padding: 12px 16px;
+            border-radius: 16px 16px 0 16px;
+            font-size: 13px;
             line-height: 1.5;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-            border: 1px solid var(--purple-border);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+            border: 1px solid var(--fb-border);
             z-index: 999;
             opacity: 0;
             transform: translateY(10px);
@@ -431,26 +551,61 @@
         .ai-bubble::before {
             content: '';
             position: absolute;
-            bottom: -8px;
-            right: 20px;
+            bottom: -7px;
+            right: 18px;
             width: 0;
             height: 0;
-            border-left: 10px solid transparent;
-            border-right: 10px solid transparent;
-            border-top: 10px solid var(--bg-card-2);
+            border-left: 9px solid transparent;
+            border-right: 9px solid transparent;
+            border-top: 9px solid var(--fb-card);
         }
 
-        @keyframes slideUpFade {
-            0% { opacity: 0; transform: translateY(20px); }
-            100% { opacity: 1; transform: translateY(0); }
+        .ai-typing {
+            display: inline-flex;
+            gap: 5px;
+            align-items: center;
+            padding: 4px 0;
         }
-        @keyframes slideDownFade {
-            0% { opacity: 0; transform: translateY(-10px); }
-            100% { opacity: 1; transform: translateY(0); }
+        .ai-typing span {
+            width: 6px;
+            height: 6px;
+            background: var(--fb-blue);
+            border-radius: 50%;
+            animation: typingBounce 1.2s infinite;
         }
+        .ai-typing span:nth-child(2) { animation-delay: 0.2s; }
+        .ai-typing span:nth-child(3) { animation-delay: 0.4s; }
+
         @keyframes spin {
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
+        }
+        @keyframes dotPulse {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes drawCheck {
+            to { stroke-dashoffset: 0; }
+        }
+        @keyframes progressFill {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+        @keyframes ringExpand {
+            0% { transform: scale(1); opacity: 0.6; }
+            100% { transform: scale(1.4); opacity: 0; }
+        }
+        @keyframes typingBounce {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+            30% { transform: translateY(-5px); opacity: 1; }
         }
     </style>
 </head>
@@ -461,9 +616,6 @@
             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
             Back
         </a>
-        <div class="login-link">
-            Already have an account? <a href="login.html">Login</a>
-        </div>
     </div>
 
     <div class="header">
@@ -474,11 +626,12 @@
             <circle cx="77" cy="28" r="5" fill="#46b8ff"/>
             <path d="M12 85 H88" stroke="#46b8ff" stroke-width="5" stroke-linecap="round"/>
         </svg>
-        <h1>CREATE YOUR JAKIPOT ACCOUNT</h1>
-        <p>Join JAKIPOT today!</p>
     </div>
 
     <div class="card">
+
+        <h1 class="card-title">Create a new account</h1>
+        <p class="card-subtitle">It's quick and easy.</p>
 
         <button class="btn-google" id="google-btn" onclick="signInWithGoogle()">
             <svg class="google-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -488,33 +641,37 @@
                 <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
             </svg>
             <span id="google-btn-label">Continue with Google</span>
+            <div class="google-spinner"></div>
         </button>
 
-        <div class="divider">OR REGISTER WITH EMAIL</div>
+        <div class="divider">or</div>
 
         <form id="email-form" onsubmit="handleEmailSubmit(event)">
 
-            <!-- Email -->
-            <div class="input-group">
-                <svg class="input-icon" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
-                <input type="email" id="reg-email" class="input-field" placeholder="Enter your email address" required autocomplete="email">
+            <div class="field">
+                <label class="field-label" for="reg-email">Email address</label>
+                <div class="input-group">
+                    <svg class="input-icon" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+                    <input type="email" id="reg-email" class="input-field" placeholder="you@example.com" required autocomplete="email">
+                </div>
             </div>
 
-            <!-- Google status -->
             <div id="google-status" class="google-status">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="#00e6a0"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="#1877f2"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
                 <span>Signed in with Google — fill phone &amp; referral to continue</span>
             </div>
 
-            <!-- Password (6-digit numeric PIN) -->
-            <div class="input-group">
-                <svg class="input-icon" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
-                <input type="password" id="reg-password" class="input-field" placeholder="Enter 6-digit PIN" required autocomplete="new-password" inputmode="numeric" maxlength="6" pattern="\d{6}">
-                <svg class="toggle-password" onclick="togglePassword()" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+            <div class="field">
+                <label class="field-label" for="reg-password">6-digit PIN</label>
+                <div class="input-group">
+                    <svg class="input-icon" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+                    <input type="password" id="reg-password" class="input-field" placeholder="••••••" required autocomplete="new-password" inputmode="numeric" maxlength="6" pattern="\d{6}">
+                    <svg class="toggle-password" onclick="togglePassword()" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+                </div>
             </div>
 
-            <!-- Phone -->
-            <div class="phone-section">
+            <div class="field">
+                <label class="field-label">Phone number</label>
                 <div class="phone-group">
                     <select id="country-code" class="country-select" aria-label="Country Code"></select>
                     <div class="phone-input-wrapper">
@@ -535,16 +692,40 @@
                 </div>
             </div>
 
-            <!-- Referral (required) -->
-            <div class="input-group">
-                <svg class="input-icon" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
-                <input type="text" id="reg-referral" class="input-field" placeholder="Enter referral code (required)" required autocomplete="off" style="text-transform: uppercase;">
+            <div class="field">
+                <label class="field-label" for="reg-referral">Referral code</label>
+                <div class="input-group">
+                    <svg class="input-icon" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                    <input type="text" id="reg-referral" class="input-field" placeholder="ENTER REFERRAL CODE" required autocomplete="off" style="text-transform: uppercase;">
+                </div>
             </div>
 
-            <button type="submit" id="submit-btn" class="btn-continue">CONTINUE →</button>
+            <button type="submit" id="submit-btn" class="btn-primary">
+                <span class="btn-text">Sign Up</span>
+                <span class="btn-loader">
+                    <span class="loader-dot"></span>
+                    <span class="loader-dot"></span>
+                    <span class="loader-dot"></span>
+                </span>
+            </button>
 
             <div id="error-msg" class="error"></div>
         </form>
+
+        <p class="terms">By signing up, you agree to our <a href="#">Terms</a> &amp; <a href="#">Privacy Policy</a>.</p>
+
+        <div class="card-footer">
+            Already have an account? <a href="login.html">Log in</a>
+        </div>
+    </div>
+
+    <div class="success-overlay" id="success-overlay">
+        <div class="success-ring">
+            <svg class="success-check" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+        </div>
+        <p class="success-title" id="success-title">Step 1 Complete</p>
+        <p class="success-subtitle" id="success-subtitle">Continuing to next step...</p>
+        <div class="success-progress"><div class="success-progress-bar"></div></div>
     </div>
 
     <div id="ai-fab" class="ai-fab" onclick="toggleAI()">
@@ -608,9 +789,12 @@
 
         function aiSpeak(message) {
             clearTimeout(aiTimeout);
-            aiBubble.innerHTML = message;
+            aiBubble.innerHTML = '<div class="ai-typing"><span></span><span></span><span></span></div>';
             aiBubble.classList.add('show');
-            aiTimeout = setTimeout(() => { aiBubble.classList.remove('show'); }, 4500);
+            setTimeout(() => {
+                aiBubble.innerHTML = message;
+            }, 400);
+            aiTimeout = setTimeout(() => { aiBubble.classList.remove('show'); }, 5000);
         }
 
         document.getElementById('reg-email').addEventListener('focus', () => {
@@ -633,7 +817,7 @@
         // ==========================================
         function isWeakPin(pin) {
             if (!/^\d{6}$/.test(pin)) return true;
-            if (/^(\d)\1{5}$/.test(pin)) return true; // all same digit
+            if (/^(\d)\1{5}$/.test(pin)) return true;
 
             if ('0123456789'.includes(pin) || '9876543210'.includes(pin)) return true;
 
@@ -899,6 +1083,15 @@
         };
 
         // ==========================================
+        // Success overlay
+        // ==========================================
+        function showSuccessOverlay(titleText, subtitleText) {
+            document.getElementById('success-title').textContent = titleText || 'Step 1 Complete';
+            document.getElementById('success-subtitle').textContent = subtitleText || 'Continuing to next step...';
+            document.getElementById('success-overlay').classList.add('show');
+        }
+
+        // ==========================================
         // Google Sign-In
         // ==========================================
         window.signInWithGoogle = async () => {
@@ -908,6 +1101,7 @@
             const googleBtn = document.getElementById('google-btn');
             const googleBtnLabel = document.getElementById('google-btn-label');
             googleBtn.disabled = true;
+            googleBtn.classList.add('connecting');
             googleBtnLabel.textContent = 'Connecting...';
 
             const provider = new GoogleAuthProvider();
@@ -930,6 +1124,7 @@
 
                 document.getElementById('google-status').classList.add('show');
 
+                googleBtn.classList.remove('connecting');
                 googleBtn.classList.add('signed-in');
                 googleBtnLabel.textContent = `Signed in as ${googleEmail}`;
 
@@ -945,15 +1140,16 @@
                 } else {
                     errorDiv.innerText = error.message || 'Google sign-in failed.';
                 }
+                googleBtn.classList.remove('connecting');
                 googleBtn.disabled = false;
                 googleBtnLabel.textContent = 'Continue with Google';
             }
         };
 
         // ==========================================
-        // Submit (email OR Google flow) - FIXED to prevent overwriting admin!
+        // Submit (email OR Google flow)
         // ==========================================
-        window.handleEmailSubmit = async (e) => { // ADDED ASYNC HERE
+        window.handleEmailSubmit = async (e) => {
             e.preventDefault();
             if (isSubmitting) return;
             errorDiv.innerText = "";
@@ -1008,38 +1204,44 @@
             isSubmitting = true;
             const submitBtn = document.getElementById('submit-btn');
             submitBtn.disabled = true;
-            submitBtn.innerText = 'PLEASE WAIT...';
+            submitBtn.classList.add('loading');
 
             const saveDial = countryCode.replace(/-/g, '');
             const fullPhone = saveDial + phone;
 
-            if (googleAuthUser) {
-                // Google Auth Flow: The user is already authenticated with the NEW Google account.
-                sessionStorage.setItem('signupMethod', 'google');
-                sessionStorage.setItem('signupEmail', googleAuthUser.email);
-                if (googleAuthUser.name) sessionStorage.setItem('signupName', googleAuthUser.name);
-            } else {
-                // Email Registration Flow: CRITICAL FIX
-                // Sign out any user currently logged in (like Admin) before proceeding.
-                // If we don't do this, register2.html will overwrite the Admin's data!
-                try {
-                    if (auth.currentUser) {
-                        await signOut(auth);
+            try {
+                if (googleAuthUser) {
+                    sessionStorage.setItem('signupMethod', 'google');
+                    sessionStorage.setItem('signupEmail', googleAuthUser.email);
+                    if (googleAuthUser.name) sessionStorage.setItem('signupName', googleAuthUser.name);
+                } else {
+                    try {
+                        if (auth.currentUser) {
+                            await signOut(auth);
+                        }
+                    } catch (err) {
+                        console.warn("Error signing out previous session:", err);
                     }
-                } catch (err) {
-                    console.warn("Error signing out previous session:", err);
+                    sessionStorage.setItem('signupMethod', 'email');
+                    sessionStorage.setItem('signupEmail', email);
                 }
-                
-                sessionStorage.setItem('signupMethod', 'email');
-                sessionStorage.setItem('signupEmail', email);
-            }
-            sessionStorage.setItem('signupPassword', password);
-            sessionStorage.setItem('signupPhone', fullPhone);
-            sessionStorage.setItem('signupReferral', referral);
+                sessionStorage.setItem('signupPassword', password);
+                sessionStorage.setItem('signupPhone', fullPhone);
+                sessionStorage.setItem('signupReferral', referral);
 
-            setTimeout(() => {
-                window.location.href = 'register2.html';
-            }, 400);
+                showSuccessOverlay('Step 1 Complete', 'Continuing to next step...');
+
+                setTimeout(() => {
+                    window.location.href = 'register2.html';
+                }, 1200);
+            } catch (err) {
+                console.error('[Submit]', err);
+                isSubmitting = false;
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('loading');
+                document.getElementById('success-overlay').classList.remove('show');
+                errorDiv.innerText = err.message || 'Something went wrong. Please try again.';
+            }
         };
 
         // Clear errors as user types

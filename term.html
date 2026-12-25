@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Terms & Conditions - Jakipot</title>
+    <style>
+        :root {
+            --fb-bg: #f0f2f5;
+            --fb-card: #ffffff;
+            --fb-text: #1c1e21;
+            --fb-text-secondary: #65676b;
+            --fb-text-tertiary: #8a8d91;
+            --fb-blue: #1877f2;
+            --fb-blue-hover: #166fe5;
+            --fb-blue-light: #e7f3ff;
+            --fb-green: #42b72a;
+            --fb-green-hover: #36a420;
+            --fb-border: #dddfe2;
+            --fb-border-soft: #dadde1;
+            --fb-input-bg: #f5f6f7;
+            --fb-danger: #fa383e;
+            --fb-warning: #f59e0b;
+            --fb-shadow: 0 2px 4px rgba(0,0,0,0.1), 0 8px 16px rgba(0,0,0,0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Helvetica, Arial, system-ui, -apple-system, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--fb-bg);
+            color: var(--fb-text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 15px;
+            overflow-x: hidden;
+        }
+
+        .nav-bar {
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .back-link {
+            color: var(--fb-text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: color 0.2s;
+            font-weight: 500;
+        }
+        .back-link:hover { color: var(--fb-blue); }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .logo-svg {
+            width: 70px;
+            height: 70px;
+            filter: drop-shadow(0 2px 8px rgba(24, 119, 242, 0.15));
+        }
+
+        .card {
+            background: var(--fb-card);
+            padding: 20px 20px 22px;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: var(--fb-shadow);
+            border: 1px solid #f0f2f5;
+        }
+
+        .card-title {
+            font-size: 24px;
+            font-weight: 700;
+            text-align: center;
+            color: var(--fb-text);
+            letter-spacing: -0.3px;
+            margin-bottom: 4px;
+        }
+        .card-subtitle {
+            font-size: 15px;
+            color: var(--fb-text-secondary);
+            text-align: center;
+            margin-bottom: 18px;
+            font-weight: 400;
+            line-height: 1.4;
+            padding: 0 8px;
+        }
+
+        .age-notice {
+            background: rgba(250, 56, 62, 0.08);
+            border: 1px solid rgba(250, 56, 62, 0.25);
+            border-radius: 6px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+        .age-notice svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--fb-danger);
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        .age-notice h3 {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--fb-danger);
+            margin-bottom: 2px;
+        }
+        .age-notice p {
+            font-size: 12px;
+            color: var(--fb-text-secondary);
+            line-height: 1.4;
+        }
+
+        .progress-text {
+            text-align: center;
+            font-size: 13px;
+            color: var(--fb-text-secondary);
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        .progress-text b {
+            color: var(--fb-blue);
+        }
+
+        .terms-list {
+            max-height: 380px;
+            overflow-y: auto;
+            margin-bottom: 16px;
+            padding: 8px;
+            border: 1px solid var(--fb-border);
+            border-radius: 6px;
+        }
+        .terms-list::-webkit-scrollbar {
+            width: 6px;
+        }
+        .terms-list::-webkit-scrollbar-thumb {
+            background: var(--fb-border);
+            border-radius: 3px;
+        }
+
+        .checkbox-row {
+            display: flex;
+            gap: 10px;
+            padding: 10px 12px;
+            background: var(--fb-input-bg);
+            border: 1px solid var(--fb-border);
+            border-radius: 6px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--fb-text-secondary);
+        }
+        .checkbox-row:hover {
+            background: #ebedf0;
+        }
+        .checkbox-row.checked {
+            background: var(--fb-blue-light);
+            border-color: var(--fb-blue);
+        }
+        .checkbox-row input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--fb-green);
+            cursor: pointer;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+        .checkbox-row b {
+            color: var(--fb-text);
+            font-weight: 700;
+        }
+        .checkbox-row.checked b {
+            color: var(--fb-blue);
+        }
+
+        .final-notice {
+            background: var(--fb-input-bg);
+            border: 1px solid var(--fb-border);
+            border-radius: 6px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            font-size: 12px;
+            line-height: 1.6;
+            color: var(--fb-text-secondary);
+        }
+        .final-notice p {
+            margin-bottom: 8px;
+            color: var(--fb-text);
+            font-weight: 700;
+            font-size: 13px;
+        }
+        .final-notice ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        .final-notice li {
+            position: relative;
+            padding-left: 20px;
+            margin-bottom: 4px;
+        }
+        .final-notice li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--fb-green);
+            font-weight: 800;
+        }
+
+        .payment-info-notice {
+            background: var(--fb-blue-light);
+            border: 1px solid rgba(24, 119, 242, 0.25);
+            border-radius: 6px;
+            padding: 14px;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+        .payment-info-notice h3 {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--fb-blue);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .payment-info-notice p {
+            font-size: 12px;
+            color: var(--fb-text-secondary);
+            line-height: 1.5;
+        }
+        .network-logos {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .network-badge {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 12px;
+        }
+        .network-badge.mtn {
+            background: rgba(255, 204, 0, 0.15);
+            color: #b8860b;
+            border: 1px solid rgba(255, 204, 0, 0.4);
+        }
+        .network-badge.airtel {
+            background: rgba(227, 27, 35, 0.15);
+            color: #b91c1c;
+            border: 1px solid rgba(227, 27, 35, 0.4);
+        }
+
+        .international-guide {
+            background: var(--fb-input-bg);
+            border: 1px solid var(--fb-border);
+            border-radius: 6px;
+            padding: 14px;
+            margin-bottom: 16px;
+        }
+        .international-guide h4 {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--fb-text);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .international-guide p {
+            font-size: 12px;
+            color: var(--fb-text-secondary);
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+        .app-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .remit-app {
+            background: var(--fb-card);
+            border: 1px solid var(--fb-border);
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--fb-text);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 13px;
+            background: #bcc0c4;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+            cursor: not-allowed;
+            margin-top: 4px;
+            transition: background 0.3s, transform 0.1s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            min-height: 46px;
+        }
+        .btn-primary.ready {
+            background: var(--fb-green);
+            cursor: pointer;
+        }
+        .btn-primary.ready:hover { background: var(--fb-green-hover); }
+        .btn-primary.ready:active { transform: scale(0.99); }
+
+        .error {
+            color: var(--fb-danger);
+            margin-top: 12px;
+            font-size: 13px;
+            text-align: center;
+            min-height: 18px;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        #loading-overlay, #success-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 9999;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+        #loading-overlay.show, #success-overlay.show { display: flex; }
+
+        .bird-container {
+            position: relative;
+            width: 100%;
+            height: 100px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        .flying-bird {
+            position: absolute;
+            font-size: 60px;
+            top: 50%;
+            left: -20%;
+            transform: translateY(-50%);
+            animation: flyAcross 2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        .loading-title {
+            color: white;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .loading-text {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+            font-weight: 500;
+            animation: blink 1.5s infinite;
+        }
+
+        .success-check {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 0 22px rgba(66, 183, 42, 0.5));
+        }
+        .success-check circle {
+            stroke: var(--fb-green);
+            stroke-width: 3;
+            fill: rgba(66, 183, 42, 0.10);
+            stroke-dasharray: 151;
+            stroke-dashoffset: 151;
+            animation: drawCircle 0.8s cubic-bezier(0.65,0,0.45,1) forwards;
+        }
+        .success-check path {
+            stroke: var(--fb-green);
+            stroke-width: 4;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 36;
+            stroke-dashoffset: 36;
+            animation: drawCheck 0.5s cubic-bezier(0.65,0,0.45,1) 0.6s forwards;
+        }
+        .success-title {
+            color: white;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .success-text {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+            line-height: 1.5;
+            max-width: 300px;
+        }
+
+        .ai-fab {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--fb-card);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15), 0 2px 4px rgba(0, 0, 0, 0.1);
+            border: 2px solid var(--fb-blue);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .ai-fab:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(24, 119, 242, 0.35);
+        }
+        .ai-fab:active { transform: scale(0.94); }
+        .ai-ring {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, transparent, var(--fb-blue), var(--fb-green), var(--fb-blue), transparent);
+            animation: spin 3s linear infinite;
+            position: relative;
+        }
+        .ai-ring::after {
+            content: '';
+            position: absolute;
+            inset: 4px;
+            background: var(--fb-card);
+            border-radius: 50%;
+        }
+        .ai-bubble {
+            position: fixed;
+            bottom: 86px;
+            right: 20px;
+            max-width: 270px;
+            background: var(--fb-card);
+            color: var(--fb-text);
+            padding: 12px 16px;
+            border-radius: 16px 16px 0 16px;
+            font-size: 13px;
+            line-height: 1.5;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+            border: 1px solid var(--fb-border);
+            z-index: 999;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.3s, transform 0.3s;
+            pointer-events: none;
+        }
+        .ai-bubble.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+        .ai-bubble::before {
+            content: '';
+            position: absolute;
+            bottom: -7px;
+            right: 18px;
+            width: 0;
+            height: 0;
+            border-left: 9px solid transparent;
+            border-right: 9px solid transparent;
+            border-top: 9px solid var(--fb-card);
+        }
+
+        @keyframes flyAcross {
+            0% { left: -20%; transform: translateY(-50%) scale(0.8) rotate(10deg); }
+            50% { transform: translateY(-60%) scale(1.1) rotate(-5deg); }
+            100% { left: 120%; transform: translateY(-50%) scale(0.8) rotate(10deg); }
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        @keyframes drawCircle { to { stroke-dashoffset: 0; } }
+        @keyframes drawCheck { to { stroke-dashoffset: 0; } }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="nav-bar">
+        <a href="verify.html" class="back-link">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
+            Back
+        </a>
+    </div>
+
+    <div class="header">
+        <svg class="logo-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 76 L23 34 L40 49 L50 17 L60 49 L77 34 L88 76 Z" stroke="#00e6a0" stroke-width="5" stroke-linejoin="round"/>
+            <circle cx="23" cy="28" r="5" fill="#46b8ff"/>
+            <circle cx="50" cy="11" r="5" fill="#46b8ff"/>
+            <circle cx="77" cy="28" r="5" fill="#46b8ff"/>
+            <path d="M12 85 H88" stroke="#46b8ff" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+    </div>
+
+    <div class="card">
+        <h1 class="card-title">Terms &amp; Conditions</h1>
+        <p class="card-subtitle">Read and accept all to activate your account.</p>
+
+        <div class="age-notice">
+            <svg viewBox="0 0 24 24"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
+            <div>
+                <h3>AGE REQUIREMENT: 20 YEARS AND ABOVE</h3>
+                <p>You must confirm your age eligibility to proceed.</p>
+            </div>
+        </div>
+
+        <label class="checkbox-row" id="age-row">
+            <input type="checkbox" id="age-check">
+            <span>I confirm that I am <b>20 years old or older</b> and eligible to use this platform.</span>
+        </label>
+
+        <div class="progress-text"><b id="progress-count">0</b> / 11 agreed</div>
+
+        <div class="terms-list" id="terms-list">
+            <label class="checkbox-row">
+                <input type="checkbox" class="term-check">
+                <span><b>1. Account Registration —</b> Do you agree to provide correct personal information during registration?</span>
+            </label>
+            <label class="checkbox-row">
+                <input type="checkbox" class="term-check">
+                <span><b>2. Personal Info &amp; Verification —</b> Do you understand and agree to the identity verification requirements?</span>
+            </label>
+            <label class="checkbox-row">
+                <input type="checkbox" class="term-check">
+                <span><b>3. Account Activation —</b> Do you understand that some services may require an activation payment before access is granted?</span>
+            </label>
+            <label class="checkbox-row">
+                <input type="checkbox" class="term-check">
+                <span><b>4. Currency &amp; Payments —</b> Do you agree to select the correct country and currency for your account?</span>
+            </label>
+            <label class="checkbox-row">
+                <input type="checkbox" class="term-check">
+                <span><b>5. Watch &amp; Earn (E-FLICKS) —</b> Do you agree to follow the E-FLICKS watching and reward requirements?</span>
+            </label>
+            <label class="checkbox-row">
+                <input type="checkbox" class="term-check">
+                <span><b>6. JAKIPOT EV —</b> Do you understand that EV trading involves risks and that profits are not guaranteed?</span>
+            </label>
+            <label class="checkbox-row">
+                <input type="checkbox" class="term-check">
+                <span><b>7. Prohibited Activities —</b> Do you agree not to engage in fraudulent or prohibited activities?</span>
+            </label>
+            <label class="checkbox-row">
+                <input type="checkbox" class="term-check">
+                <span><b>8. Account Suspension —</b> Do you understand that violating platform rules may result in account restrictions or suspension?</span>
+            </label>
+            <label class="checkbox-row">
+                <input type="checkbox" class="term-check">
+                <span><b>9. Privacy &amp; Security —</b> Do you agree to follow the account security requirements?</span>
+            </label>
+            <label class="checkbox-row">
+                <input type="checkbox" class="term-check">
+                <span><b>10. Final Agreement —</b> YES, I have read and agree to the JAKIPOT Terms and Conditions.</span>
+            </label>
+        </div>
+
+        <div class="final-notice">
+            <p>By selecting "I AGREE &amp; ACTIVATE", you confirm that:</p>
+            <ul>
+                <li>You have read these Terms and Conditions</li>
+                <li>You understand the platform rules</li>
+                <li>You have provided truthful information</li>
+                <li>You agree to follow the applicable JAKIPOT policies</li>
+                <li>You understand that financial activities may involve risks</li>
+            </ul>
+        </div>
+
+        <div class="payment-info-notice">
+            <h3>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                Supported Payment Networks
+            </h3>
+            <p>Future payments to JAKIPOT use mobile money in Zambia.</p>
+            <div class="network-logos">
+                <div class="network-badge mtn">MTN MoMo</div>
+                <div class="network-badge airtel">Airtel Money</div>
+            </div>
+        </div>
+
+        <div class="international-guide">
+            <h4>Are you outside Zambia?</h4>
+            <p>You can still use JAKIPOT from anywhere. Future payments via international money transfer apps will deliver to our Zambian Mobile Money agents.</p>
+            <div class="app-row">
+                <div class="remit-app">🌍 Remitly</div>
+                <div class="remit-app">🌍 WorldRemit</div>
+                <div class="remit-app">🌍 Western Union</div>
+            </div>
+        </div>
+
+        <button type="button" class="btn-primary" id="submit-btn" disabled>I AGREE &amp; ACTIVATE →</button>
+        <div id="error-msg" class="error"></div>
+    </div>
+
+    <div id="loading-overlay">
+        <div class="bird-container">
+            <div class="flying-bird">🐦</div>
+        </div>
+        <div class="loading-title">Activating Your Account</div>
+        <div class="loading-text">Saving your agreements...</div>
+    </div>
+
+    <div id="success-overlay">
+        <svg class="success-check" viewBox="0 0 52 52">
+            <circle cx="26" cy="26" r="24"/>
+            <path d="M14 27l8 8 16-16"/>
+        </svg>
+        <div class="success-title">Welcome to JAKIPOT!</div>
+        <div class="success-text">Your account is now active. Redirecting to home...</div>
+    </div>
+
+    <div id="ai-fab" class="ai-fab" onclick="toggleAI()">
+        <div class="ai-ring"></div>
+    </div>
+    <div id="ai-bubble" class="ai-bubble">
+        Hello 👋 friend, please read and accept all terms to activate your account.
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-analytics.js";
+        import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app-check.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, addDoc, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
+            authDomain: "jakipot.firebaseapp.com",
+            projectId: "jakipot",
+            storageBucket: "jakipot.firebasestorage.app",
+            messagingSenderId: "396191754293",
+            appId: "1:396191754293:web:5b11a11d82e773d19ee97c",
+            measurementId: "G-L1CLB5TDHV"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        try { getAnalytics(app); } catch (e) { console.warn('[Analytics]', e?.message); }
+
+        const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+        if (isLocal) self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+        try {
+            initializeAppCheck(app, {
+                provider: new ReCaptchaV3Provider('6LdTwQsuAAAAAITxU1ur4P5_lw3Qg3pltPqO3D3H'),
+                isTokenAutoRefreshEnabled: true
+            });
+        } catch (e) { console.warn('[AppCheck]', e?.message); }
+
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const errorDiv = document.getElementById('error-msg');
+        const submitBtn = document.getElementById('submit-btn');
+        const ageCheck = document.getElementById('age-check');
+
+        let currentUser = null;
+        let isSubmitting = false;
+
+        const aiBubble = document.getElementById('ai-bubble');
+        let aiTimeout;
+        window.addEventListener('load', () => {
+            setTimeout(() => { aiBubble.classList.add('show'); }, 1500);
+            setTimeout(() => { aiBubble.classList.remove('show'); }, 8000);
+        });
+        window.toggleAI = () => {
+            aiBubble.classList.toggle('show');
+            if (aiBubble.classList.contains('show')) {
+                aiBubble.innerHTML = "I am Jakipot AI. Please read and accept the terms to continue!";
+            }
+        };
+        function aiSpeak(message) {
+            clearTimeout(aiTimeout);
+            aiBubble.innerHTML = message;
+            aiBubble.classList.add('show');
+            aiTimeout = setTimeout(() => { aiBubble.classList.remove('show'); }, 4000);
+        }
+
+        function updateState() {
+            const terms = document.querySelectorAll('.term-check');
+            let checkedCount = 0;
+            terms.forEach(t => {
+                const row = t.closest('.checkbox-row');
+                if (t.checked) {
+                    checkedCount++;
+                    row.classList.add('checked');
+                } else {
+                    row.classList.remove('checked');
+                }
+            });
+
+            const ageRow = document.getElementById('age-row');
+            if (ageCheck.checked) {
+                ageRow.classList.add('checked');
+                checkedCount++;
+            } else {
+                ageRow.classList.remove('checked');
+            }
+
+            document.getElementById('progress-count').textContent = checkedCount;
+
+            const allAgreed = ageCheck.checked && checkedCount === terms.length + 1;
+            if (allAgreed) {
+                submitBtn.disabled = false;
+                submitBtn.classList.add('ready');
+            } else {
+                submitBtn.disabled = true;
+                submitBtn.classList.remove('ready');
+            }
+        }
+
+        ageCheck.addEventListener('change', () => {
+            errorDiv.innerText = "";
+            if (ageCheck.checked) aiSpeak("Thank you for confirming your age.");
+            updateState();
+        });
+
+        document.querySelectorAll('.term-check').forEach(t => {
+            t.addEventListener('change', () => {
+                errorDiv.innerText = "";
+                updateState();
+                if (t.checked) {
+                    const allChecked = [...document.querySelectorAll('.term-check')].every(x => x.checked);
+                    if (allChecked) {
+                        aiSpeak("All terms accepted! You can now activate your account.");
+                    }
+                }
+            });
+        });
+
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                window.location.replace('login.html');
+                return;
+            }
+            currentUser = user;
+
+            try {
+                const snap = await getDoc(doc(db, 'users', user.uid));
+                if (snap.exists()) {
+                    const d = snap.data();
+
+                    if (d.role === 'admin') {
+                        window.location.replace('home.html');
+                        return;
+                    }
+
+                    if (d.termsAccepted === true) {
+                        window.location.replace('home.html');
+                        return;
+                    }
+                } else {
+                    window.location.replace('register.html');
+                    return;
+                }
+            } catch (e) {
+                console.warn('Could not check user state', e);
+            }
+        });
+
+        async function logGuardianEvent(event, details = {}) {
+            try {
+                await addDoc(collection(db, 'security_logs'), {
+                    event,
+                    uid: currentUser?.uid,
+                    timestamp: serverTimestamp(),
+                    ...details
+                });
+            } catch (e) { console.warn('[Log]', e); }
+        }
+
+        submitBtn.addEventListener('click', async () => {
+            if (isSubmitting || !currentUser) return;
+            errorDiv.innerText = "";
+
+            if (!ageCheck.checked) {
+                errorDiv.innerText = "You must confirm you are 20 years or older.";
+                return;
+            }
+
+            const allTermsChecked = [...document.querySelectorAll('.term-check')].every(t => t.checked);
+            if (!allTermsChecked) {
+                errorDiv.innerText = "You must agree to all 10 terms to continue.";
+                return;
+            }
+
+            isSubmitting = true;
+            submitBtn.disabled = true;
+            submitBtn.classList.remove('ready');
+            document.getElementById('loading-overlay').classList.add('show');
+
+            try {
+                await setDoc(doc(db, 'users', currentUser.uid), {
+                    ageConfirmed: true,
+                    termsAccepted: true,
+                    termsAcceptedAt: serverTimestamp(),
+                    termsVersion: '1.0',
+                    status: 'activated',
+                    kycStatus: 'verified',
+                    signupStage: 'completed',
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+
+                await logGuardianEvent('terms_accepted', { version: '1.0' });
+
+                document.getElementById('loading-overlay').classList.remove('show');
+                document.getElementById('success-overlay').classList.add('show');
+
+                aiSpeak("Welcome to JAKIPOT! Redirecting to home...");
+
+                setTimeout(() => {
+                    window.location.replace('home.html');
+                }, 2200);
+
+            } catch (err) {
+                console.error('[Terms Save]', err);
+                document.getElementById('loading-overlay').classList.remove('show');
+                isSubmitting = false;
+                updateState();
+                errorDiv.innerText = "Could not save agreements. Please try again.";
+            }
+        });
+    </script>
+</body>
+</html>

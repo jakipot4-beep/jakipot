@@ -62,6 +62,42 @@
         .mv-change { font-size: 13px; font-weight: 700; color: var(--emerald); margin-top: 4px; display: flex; align-items: center; gap: 4px; }
         .mv-change svg { width: 14px; height: 14px; fill: var(--emerald); }
 
+        /* Admin override badge */
+        #admin-override-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(251, 191, 36, 0.15);
+            border: 1px solid rgba(251, 191, 36, 0.4);
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 11px;
+            font-weight: 800;
+            color: #fbbf24;
+            z-index: 6;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            animation: pulseBadge 2s infinite;
+        }
+
+        /* Update toast */
+        #amount-update-notice {
+            position: fixed;
+            top: 90px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #fbbf24;
+            color: #000;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 800;
+            z-index: 9999;
+            box-shadow: 0 4px 20px rgba(251, 191, 36, 0.5);
+            animation: slideDown 0.3s ease;
+        }
+
         .bottom-panel { background: #0a0f1a; padding: 20px; border-top: 1px solid rgba(255,255,255,0.05); flex-shrink: 0; text-align: center; z-index: 10; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 140px; gap: 10px; }
         
         .status-text { 
@@ -93,6 +129,14 @@
         .btn-green.big { background: var(--emerald); color: var(--text-white); border: none; box-shadow: 0 4px 20px rgba(16, 185, 129, 0.5); }
 
         @keyframes pulse-glow { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02); } }
+        @keyframes pulseBadge {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.4); }
+            50% { box-shadow: 0 0 0 8px rgba(251, 191, 36, 0); }
+        }
+        @keyframes slideDown {
+            0% { transform: translateX(-50%) translateY(-20px); opacity: 0; }
+            100% { transform: translateX(-50%) translateY(0); opacity: 1; }
+        }
     </style>
 </head>
 <body>
@@ -132,7 +176,7 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
         import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app-check.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
-        import { getFirestore, doc, getDoc, writeBatch, collection, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, onSnapshot, writeBatch, collection, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
         /* ⭐ CURRENCY MODULE ⭐ */
         import { convertFromZMW, formatAmount, getCurrencyMeta, setCurrency } from "./currency.js";
@@ -178,6 +222,10 @@
         let isInTransit = false;
         let cities = [];
         let currentCountry = '';
+
+        // ⭐ NEW: Live listener for admin payout edits
+        let unsubInvestment = null;
+        let isSubmittingClaim = false;
 
         const countryCities = {
             'ZM': ['Lusaka', 'Kitwe', 'Ndola', 'Chingola', 'Livingstone'],
@@ -240,8 +288,110 @@
 
                 await checkStatus();
                 if (!isCompleted) startGraphEngine();
+
+                // ⭐ NEW: Start live listener for admin payout edits
+                setupAdminListener(invRef);
             });
         });
+
+        // ⭐ NEW: Live listener — reacts to admin edits from Machine Purchases tab
+        function setupAdminListener(invRef) {
+            if (unsubInvestment) unsubInvestment();
+
+            unsubInvestment = onSnapshot(invRef, (snap) => {
+                if (!snap.exists()) return;
+                const newData = snap.data();
+
+                // If somehow marked claimed, stop listening
+                if (newData.status === 'claimed') return;
+
+                // Compare old vs new ZMW amount
+                const oldZMW = Number(investmentData?.totalClaimableZMW ?? investmentData?.totalClaimable ?? 0);
+                const newZMW = Number(newData.totalClaimableZMW ?? newData.totalClaimable ?? 0);
+
+                // Always keep our cached data fresh
+                investmentData = newData;
+
+                // Only update UI if page is completed AND amount actually changed
+                if (isCompleted && !isSubmittingClaim && newZMW !== oldZMW) {
+                    applyAdminUpdate(newData, newZMW);
+                }
+            }, (err) => {
+                console.warn('[Admin listener] error:', err);
+            });
+        }
+
+        // ⭐ NEW: Apply admin payout change to UI
+        async function applyAdminUpdate(data, newZMW) {
+            baseClaimableZMW = newZMW;
+
+            try {
+                localClaimableAmount = await convertFromZMW(baseClaimableZMW, userCurrency);
+            } catch (e) {
+                localClaimableAmount = baseClaimableZMW;
+            }
+
+            // Flash result amount in amber to signal update
+            const resultAmount = document.getElementById('result-amount');
+            resultAmount.innerText = formatAmount(localClaimableAmount, userCurrency);
+            resultAmount.style.transition = 'color 0.4s';
+            resultAmount.style.color = '#fbbf24';
+            setTimeout(() => { resultAmount.style.color = ''; }, 1500);
+
+            // Recompute button tier (2500 ZMW threshold)
+            const btnRed = document.getElementById('btn-red');
+            const btnGreen = document.getElementById('btn-green');
+
+            if (baseClaimableZMW <= 2500) {
+                btnRed.className = 'btn btn-red big';
+                btnRed.innerHTML = `SELL FAIR PROFIT<br>${formatAmount(localClaimableAmount, userCurrency)}`;
+                btnRed.disabled = false;
+
+                btnGreen.className = 'btn btn-green small';
+                btnGreen.innerHTML = `HIGH PROFIT<br>(NOT ELIGIBLE)`;
+                btnGreen.disabled = true;
+            } else {
+                btnGreen.className = 'btn btn-green big';
+                btnGreen.innerHTML = `SELL HIGH PROFIT<br>${formatAmount(localClaimableAmount, userCurrency)}`;
+                btnGreen.disabled = false;
+
+                btnRed.className = 'btn btn-red small';
+                btnRed.innerHTML = `FAIR PROFIT<br>(NOT ELIGIBLE)`;
+                btnRed.disabled = true;
+            }
+
+            // Show amber "Adjusted by admin" badge if override flag is set
+            if (data.payoutOverride === true) {
+                showAdminBadge();
+            }
+
+            // Brief toast so user notices the change
+            showUpdateNotice();
+        }
+
+        function showAdminBadge() {
+            if (document.getElementById('admin-override-badge')) return;
+            const badge = document.createElement('div');
+            badge.id = 'admin-override-badge';
+            badge.textContent = '⚡ Adjusted by admin';
+            document.querySelector('.graph-area').appendChild(badge);
+        }
+
+        function showUpdateNotice() {
+            const existing = document.getElementById('amount-update-notice');
+            if (existing) existing.remove();
+
+            const notice = document.createElement('div');
+            notice.id = 'amount-update-notice';
+            notice.textContent = '⚡ Your payout has been updated';
+            document.body.appendChild(notice);
+
+            setTimeout(() => {
+                notice.style.transition = 'opacity 0.3s';
+                notice.style.opacity = '0';
+                setTimeout(() => notice.remove(), 300);
+            }, 2500);
+        }
 
         function resizeCanvas() {
             const dpr = window.devicePixelRatio || 1;
@@ -308,6 +458,11 @@
                     btnRed.className = 'btn btn-red small';
                     btnRed.innerHTML = `FAIR PROFIT<br>(NOT ELIGIBLE)`;
                     btnRed.disabled = true;
+                }
+                
+                // ⭐ Show admin override badge if already set (admin edited before completion)
+                if (investmentData.payoutOverride === true) {
+                    showAdminBadge();
                 }
                 
                 drawFinalGraph();
@@ -390,7 +545,7 @@
         }
 
         window.claimFunds = async (buttonType) => {
-            if (!isCompleted) return;
+            if (!isCompleted || isSubmittingClaim) return;
 
             const btnRed = document.getElementById('btn-red');
             const btnGreen = document.getElementById('btn-green');
@@ -398,6 +553,7 @@
             if (buttonType === 'red' && btnRed.disabled) return;
             if (buttonType === 'green' && btnGreen.disabled) return;
             
+            isSubmittingClaim = true;
             btnRed.disabled = true;
             btnGreen.disabled = true;
             document.getElementById('status-text-inner').innerText = "Processing EV Sale...";
@@ -441,6 +597,7 @@
             } catch (e) {
                 console.error(e);
                 alert("Sale failed. Please try again.");
+                isSubmittingClaim = false;
                 btnRed.disabled = false;
                 btnGreen.disabled = false;
             }
@@ -511,6 +668,11 @@
             document.getElementById('market-change').innerHTML = `<svg viewBox="0 0 24 24" style="fill: var(--emerald)"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/></svg><span style="color: var(--emerald)">+20.00%</span>`;
             drawGraph();
         }
+
+        // ⭐ NEW: Clean up listener when user leaves the page
+        window.addEventListener('beforeunload', () => {
+            if (unsubInvestment) unsubInvestment();
+        });
     </script>
 </body>
 </html>

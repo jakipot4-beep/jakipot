@@ -3,330 +3,428 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Identity Verification - Jakipot</title>
+    <title>Proof - Jakipot</title>
     <style>
         :root {
-            --bg-dark: #060b18;
-            --bg-card: #16112b;
-            --bg-card-2: #1a1335;
-            --bg-elevated: #0f0b1f;
-            --bg-input: #0a0818;
-            --bg-display: #040a16;
-
-            --yellow: #f5c542;
-            --yellow-hover: #ffd76a;
-            --yellow-glow: rgba(245, 197, 66, 0.35);
-
-            --purple: #7c3aed;
-            --purple-light: #a78bfa;
-            --purple-border: rgba(124, 58, 237, 0.35);
-            --purple-glow: rgba(124, 58, 237, 0.35);
-
-            --green: #00e6a0;
-            --blue: #46b8ff;
-
-            --white: #ffffff;
-            --text-muted: #9ca3af;
-            --danger: #ef4444;
-
-            --emerald: #7c3aed;
-            --emerald-glow: rgba(124, 58, 237, 0.35);
-            --light-blue: #a78bfa;
-            --border-color: rgba(124, 58, 237, 0.28);
+            --fb-bg: #f0f2f5;
+            --fb-card: #ffffff;
+            --fb-text: #1c1e21;
+            --fb-text-secondary: #65676b;
+            --fb-text-tertiary: #8a8d91;
+            --fb-blue: #1877f2;
+            --fb-blue-hover: #166fe5;
+            --fb-blue-light: #e7f3ff;
+            --fb-green: #42b72a;
+            --fb-green-hover: #36a420;
+            --fb-border: #dddfe2;
+            --fb-border-soft: #dadde1;
+            --fb-input-bg: #f5f6f7;
+            --fb-danger: #fa383e;
+            --fb-shadow: 0 2px 4px rgba(0,0,0,0.1), 0 8px 16px rgba(0,0,0,0.1);
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Helvetica, Arial, system-ui, -apple-system, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
 
         body {
-            background: var(--bg-dark);
-            color: var(--white);
+            background: var(--fb-bg);
+            color: var(--fb-text);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 20px;
+            padding: 20px 15px;
             overflow-x: hidden;
-            background-image:
-                radial-gradient(circle at 10% 15%, rgba(124, 58, 237, 0.14) 0%, transparent 45%),
-                radial-gradient(circle at 90% 85%, rgba(0, 230, 160, 0.08) 0%, transparent 45%),
-                radial-gradient(circle at 50% 50%, rgba(70, 184, 255, 0.05) 0%, transparent 55%);
         }
 
-        .nav-bar { width: 100%; max-width: 500px; display: flex; justify-content: flex-start; align-items: center; margin-top: 10px; margin-bottom: 25px; animation: slideDownFade 0.6s ease; }
-        .back-link { color: var(--text-muted); text-decoration: none; font-size: 14px; display: flex; align-items: center; gap: 5px; transition: color 0.3s; }
-        .back-link:hover { color: var(--purple-light); }
-
-        .header { text-align: center; margin-bottom: 25px; animation: slideUpFade 0.7s ease; }
-        .header h1 { font-size: 22px; font-weight: 900; letter-spacing: 1px; color: var(--white); }
-        .header p { font-size: 14px; color: var(--purple-light); margin-top: 8px; font-weight: 500; max-width: 400px; line-height: 1.4; margin-left: auto; margin-right: auto; }
-
-        .trust-banner {
+        .nav-bar {
             width: 100%;
-            max-width: 500px;
-            background: rgba(124, 58, 237, 0.10);
-            border: 1px solid rgba(124, 58, 237, 0.35);
-            border-radius: 12px;
-            padding: 15px;
-            margin-bottom: 20px;
+            max-width: 400px;
             display: flex;
-            gap: 12px;
-            align-items: flex-start;
-            animation: slideUpFade 0.7s ease 0.1s forwards;
-            opacity: 0;
-            box-shadow: 0 0 30px rgba(124, 58, 237, 0.12);
-        }
-        .trust-banner svg { width: 20px; height: 20px; fill: var(--purple-light); flex-shrink: 0; margin-top: 2px; }
-        .trust-banner-text { font-size: 13px; color: #ddd4fc; line-height: 1.5; }
-        .trust-banner-text b { color: var(--white); }
-
-        .why-we-ask {
-            background: var(--bg-elevated);
-            border: 1px solid var(--purple-border);
-            border-radius: 14px;
-            padding: 18px;
-            margin-bottom: 20px;
-            animation: slideUpFade 0.7s ease 0.2s forwards;
-            opacity: 0;
-        }
-        .why-title { font-size: 14px; font-weight: 800; color: var(--purple-light); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
-        .why-text { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
-        .why-text b { color: var(--white); }
-
-        .card {
-            background: linear-gradient(160deg, var(--bg-card-2) 0%, var(--bg-card) 100%);
-            padding: 25px 20px;
-            border-radius: 20px;
-            width: 100%;
-            max-width: 500px;
-            border: 1px solid var(--purple-border);
-            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.65), 0 0 60px rgba(124, 58, 237, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-            animation: slideUpFade 0.7s ease 0.3s forwards;
-            opacity: 0;
-            transform: translateY(20px);
-        }
-
-        .section-title {
-            font-size: 13px;
-            font-weight: 800;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            color: var(--purple-light);
-            margin-bottom: 12px;
-            margin-top: 10px;
-            display: flex;
+            justify-content: flex-start;
             align-items: center;
-            gap: 8px;
+            margin-bottom: 15px;
         }
-        .section-title svg { width: 16px; height: 16px; fill: var(--purple-light); }
-        .section-title:first-child { margin-top: 0; }
-
-        .doc-type-grid { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
-        .doc-type-card {
-            padding: 16px 20px;
-            background: var(--bg-elevated);
-            border: 2px solid var(--border-color);
-            border-radius: 12px;
-            text-align: left;
+        .back-link {
+            color: var(--fb-text-secondary);
+            text-decoration: none;
             font-size: 14px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.2s;
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-            color: var(--white);
-        }
-        .doc-type-card:hover {
-            border-color: var(--purple);
-            background: rgba(124, 58, 237, 0.08);
-            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.10), 0 4px 20px rgba(124, 58, 237, 0.20);
-        }
-        .doc-type-card::after { content: '→'; color: var(--purple-light); font-weight: 900; }
-
-        .change-doc-btn {
-            display: inline-flex;
             align-items: center;
             gap: 5px;
-            background: transparent;
-            border: none;
-            color: var(--purple-light);
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-            margin-bottom: 15px;
-            padding: 0;
-            text-decoration: underline;
-            text-underline-offset: 2px;
+            transition: color 0.2s;
+            font-weight: 500;
         }
+        .back-link:hover { color: var(--fb-blue); }
 
-        .upload-box {
-            border: 2px dashed #4b3a7a;
-            border-radius: 14px;
-            padding: 20px 15px;
-            background: rgba(124, 58, 237, 0.02);
-            cursor: pointer;
+        .header {
             text-align: center;
-            transition: all 0.25s;
-            position: relative;
-            margin-bottom: 15px;
-            overflow: hidden;
+            margin-bottom: 20px;
         }
-        .upload-box:hover:not(.uploading) {
-            border-color: var(--purple);
-            background: rgba(124, 58, 237, 0.08);
-            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.10);
+        .logo-svg {
+            width: 70px;
+            height: 70px;
+            filter: drop-shadow(0 2px 8px rgba(24, 119, 242, 0.15));
         }
-        .upload-box.has-file {
-            border-style: solid;
-            border-color: var(--purple);
-            background: rgba(124, 58, 237, 0.06);
-            padding: 0;
-            box-shadow: 0 0 30px rgba(124, 58, 237, 0.20);
-        }
-        .upload-box.error { border-color: var(--danger); }
 
-        .upload-label { display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--text-muted); font-size: 13px; }
-        .upload-label b { color: var(--white); font-weight: 700; font-size: 14px; }
-        .upload-icon { width: 32px; height: 32px; fill: var(--purple-light); margin-bottom: 4px; }
-
-        .upload-preview { position: relative; width: 100%; aspect-ratio: 16/10; background: #000; overflow: hidden; border-radius: 12px; }
-        .upload-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .preview-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(180deg, rgba(0,0,0,0.4) 0%, transparent 30%, transparent 60%, rgba(0,0,0,0.8) 100%); display: flex; align-items: flex-end; justify-content: space-between; padding: 10px; }
-        .preview-actions { display: flex; gap: 8px; margin-left: auto; }
-        .preview-btn { width: 32px; height: 32px; border-radius: 50%; background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.2); display: grid; place-items: center; cursor: pointer; transition: background 0.2s; }
-        .preview-btn:hover { background: rgba(0,0,0,0.85); }
-        .preview-btn svg { width: 15px; height: 15px; fill: var(--white); }
-        .preview-btn.danger:hover { background: rgba(239,68,68,0.85); }
-
-        .selfie-instructions {
-            background: rgba(124, 58, 237, 0.08);
-            border: 1px solid rgba(124, 58, 237, 0.28);
-            border-radius: 10px;
-            padding: 12px 14px;
-            margin-bottom: 15px;
-            font-size: 12px;
-            color: #ddd4fc;
-            line-height: 1.5;
-            display: flex;
-            gap: 10px;
-            align-items: flex-start;
-        }
-        .selfie-instructions svg { width: 16px; height: 16px; fill: var(--purple-light); flex-shrink: 0; margin-top: 2px; }
-
-        .selfie-preview {
-            position: relative;
+        .card {
+            background: var(--fb-card);
+            padding: 20px 20px 22px;
+            border-radius: 8px;
             width: 100%;
-            aspect-ratio: 1/1;
-            background: #000;
-            border-radius: 50%;
-            overflow: hidden;
-            max-width: 200px;
-            margin: 0 auto 15px auto;
-            border: 3px solid var(--purple);
-            display: none;
-            box-shadow: 0 0 30px rgba(124, 58, 237, 0.40);
+            max-width: 396px;
+            box-shadow: var(--fb-shadow);
+            border: 1px solid #f0f2f5;
         }
-        .selfie-preview.show { display: block; }
-        .selfie-preview img { width: 100%; height: 100%; object-fit: cover; }
 
-        .selfie-actions { display: flex; gap: 10px; margin-bottom: 15px; }
-        .selfie-btn {
-            flex: 1;
-            padding: 13px;
-            border-radius: 12px;
-            background: rgba(124, 58, 237, 0.10);
-            color: var(--purple-light);
-            border: 1.5px solid rgba(124, 58, 237, 0.35);
-            font-size: 13px;
+        .card-title {
+            font-size: 24px;
             font-weight: 700;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            text-align: center;
+            color: var(--fb-text);
+            letter-spacing: -0.3px;
+            margin-bottom: 4px;
+        }
+        .card-subtitle {
+            font-size: 15px;
+            color: var(--fb-text-secondary);
+            text-align: center;
+            margin-bottom: 18px;
+            font-weight: 400;
+            line-height: 1.4;
+            padding: 0 8px;
+        }
+
+        .info-box {
+            background: var(--fb-blue-light);
+            border-left: 3px solid var(--fb-blue);
+            border-radius: 6px;
+            padding: 10px 12px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            color: var(--fb-text);
+            line-height: 1.5;
+        }
+        .info-box b { color: var(--fb-blue); font-weight: 700; }
+
+        .puzzle-prompt {
+            font-size: 15px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 14px;
+            color: var(--fb-text);
+            line-height: 1.4;
+        }
+        .puzzle-prompt .target-emoji {
+            font-size: 20px;
+            margin: 0 3px;
+            vertical-align: middle;
+        }
+
+        .puzzle-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+        .puzzle-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
             gap: 8px;
-            transition: all 0.2s;
+            margin-bottom: 14px;
         }
-        .selfie-btn:hover {
-            background: rgba(124, 58, 237, 0.18);
-            border-color: var(--purple-light);
-            box-shadow: 0 0 15px rgba(124, 58, 237, 0.20);
+        .puzzle-column {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            margin-bottom: 14px;
+            max-width: 90px;
+            margin-left: auto;
+            margin-right: auto;
         }
-        .selfie-btn svg { width: 18px; height: 18px; fill: var(--purple-light); }
 
-        .btn-continue {
-            width: 100%;
-            padding: 16px;
-            background: linear-gradient(135deg, var(--yellow) 0%, #e0a91e 100%);
-            color: #0a0e1f;
-            border: none;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 900;
-            letter-spacing: 0.5px;
+        .puzzle-cell {
+            aspect-ratio: 1 / 1;
+            background: var(--fb-input-bg);
+            border: 1.5px solid var(--fb-border);
+            border-radius: 8px;
+            font-size: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             cursor: pointer;
-            margin-top: 10px;
-            transition: background 0.3s, transform 0.2s, box-shadow 0.3s;
-            box-shadow: 0 4px 20px var(--yellow-glow);
+            transition: border-color 0.15s, background 0.15s, transform 0.1s;
+            user-select: none;
+            font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+        }
+        .puzzle-cell:hover:not(.locked) {
+            border-color: var(--fb-blue);
+            background: var(--fb-card);
+        }
+        .puzzle-cell:active:not(.locked) { transform: scale(0.96); }
+        .puzzle-cell.selected {
+            border-color: var(--fb-blue);
+            background: var(--fb-blue-light);
+            box-shadow: 0 0 0 2px rgba(24, 119, 242, 0.2);
+        }
+        .puzzle-cell.correct {
+            border-color: var(--fb-green);
+            background: rgba(66, 183, 42, 0.15);
+            box-shadow: 0 0 0 2px rgba(66, 183, 42, 0.25);
+        }
+        .puzzle-cell.wrong {
+            border-color: var(--fb-danger);
+            background: rgba(250, 56, 62, 0.1);
+            animation: shake 0.4s ease;
+        }
+        .puzzle-cell.empty {
+            background: #fafbfc;
+            border-style: dashed;
+            border-color: var(--fb-blue);
+            color: var(--fb-blue);
+            font-size: 24px;
+            cursor: default;
+        }
+
+        .puzzle-options {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-top: 4px;
+        }
+        .puzzle-option {
+            aspect-ratio: 1 / 1;
+            background: var(--fb-card);
+            border: 1.5px solid var(--fb-border);
+            border-radius: 8px;
+            font-size: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: border-color 0.15s, background 0.15s, transform 0.1s;
+            user-select: none;
+            font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+        }
+        .puzzle-option:hover:not(.locked) {
+            border-color: var(--fb-blue);
+            background: var(--fb-blue-light);
+        }
+        .puzzle-option:active:not(.locked) { transform: scale(0.96); }
+        .puzzle-option.correct {
+            border-color: var(--fb-green);
+            background: rgba(66, 183, 42, 0.15);
+        }
+        .puzzle-option.wrong {
+            border-color: var(--fb-danger);
+            background: rgba(250, 56, 62, 0.1);
+            animation: shake 0.4s ease;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 12px;
+            background: var(--fb-green);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+            cursor: pointer;
+            margin-top: 4px;
+            transition: background 0.2s, transform 0.1s;
             display: flex;
             justify-content: center;
             align-items: center;
+            gap: 8px;
+            min-height: 46px;
         }
-        .btn-continue:hover:not(:disabled) {
-            background: linear-gradient(135deg, var(--yellow-hover) 0%, var(--yellow) 100%);
-            transform: translateY(-2px);
-            box-shadow: 0 6px 25px rgba(245, 197, 66, 0.5);
+        .btn-primary:hover:not(:disabled) {
+            background: var(--fb-green-hover);
         }
-        .btn-continue:active:not(:disabled) { transform: scale(0.98); }
-        .btn-continue:disabled { opacity: 0.55; cursor: not-allowed; background: #334155; box-shadow: none; color: #94a3b8; }
+        .btn-primary:active:not(:disabled) { transform: scale(0.99); }
+        .btn-primary:disabled {
+            opacity: 0.85;
+            cursor: not-allowed;
+            background: #bcc0c4;
+            color: #ffffff;
+        }
 
-        .privacy-footer { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 20px; font-size: 11px; color: var(--text-muted); text-align: center; }
-        .privacy-footer svg { width: 14px; height: 14px; fill: var(--text-muted); }
+        .error {
+            color: var(--fb-danger);
+            margin-top: 12px;
+            font-size: 13px;
+            text-align: center;
+            min-height: 18px;
+            font-weight: 500;
+            line-height: 1.4;
+        }
 
-        .error { color: var(--danger); margin-top: 12px; font-size: 13px; text-align: center; min-height: 18px; font-weight: 500; line-height: 1.4; }
-
-        #camera-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 200; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
-        #camera-modal.show { display: flex; }
-        #camera-video { width: 100%; max-width: 400px; border-radius: 20px; border: 2px solid var(--purple); background: #000; box-shadow: 0 0 40px rgba(124, 58, 237, 0.30); }
-        .camera-controls { display: flex; gap: 15px; margin-top: 20px; align-items: center; }
-        .camera-btn { width: 65px; height: 65px; border-radius: 50%; background: var(--yellow); border: 5px solid rgba(245, 197, 66, 0.35); cursor: pointer; transition: transform 0.15s; display: grid; place-items: center; }
-        .camera-btn:active { transform: scale(0.92); }
-        .camera-btn.close { background: rgba(239,68,68,0.85); width: 50px; height: 50px; border-color: rgba(255,255,255,0.2); }
-        .camera-btn svg { width: 28px; height: 28px; }
-        .camera-btn.close svg { fill: var(--white); width: 20px; height: 20px; }
-
-        #loading-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: rgba(6, 11, 24, 0.98); z-index: 9999; flex-direction: column; justify-content: center; align-items: center; backdrop-filter: blur(8px); }
-        #loading-overlay.show { display: flex; }
-        .bird-container { position: relative; width: 100%; height: 100px; overflow: hidden; margin-bottom: 20px; }
-        .flying-bird { position: absolute; font-size: 60px; top: 50%; left: -20%; transform: translateY(-50%); animation: flyAcross 2s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
-        .loading-title { color: var(--white); font-size: 18px; font-weight: 800; margin-bottom: 8px; letter-spacing: 0.3px; }
-        .loading-text { color: var(--yellow); font-size: 14px; font-weight: 600; animation: blink 1.5s infinite; text-align: center; padding: 0 20px; text-shadow: 0 0 20px rgba(245, 197, 66, 0.35); }
-        .progress-bar-bg { width: 250px; height: 4px; background: #1e1b3a; border-radius: 2px; margin-top: 20px; overflow: hidden; }
-        .progress-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--yellow), var(--purple)); border-radius: 2px; transition: width 0.4s ease; box-shadow: 0 0 12px rgba(245, 197, 66, 0.5); }
-
-        #success-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: rgba(6, 11, 24, 0.98); z-index: 9999; flex-direction: column; justify-content: center; align-items: center; backdrop-filter: blur(8px); text-align: center; padding: 20px; }
+        #success-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 9999;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
         #success-overlay.show { display: flex; }
-        .success-check { width: 80px; height: 80px; margin-bottom: 15px; filter: drop-shadow(0 0 22px rgba(245, 197, 66, 0.5)); }
-        .success-check circle { stroke: var(--yellow); stroke-width: 3; fill: rgba(245, 197, 66, 0.10); stroke-dasharray: 151; stroke-dashoffset: 151; animation: drawCircle 0.8s cubic-bezier(0.65,0,0.45,1) forwards; }
-        .success-check path { stroke: var(--yellow); stroke-width: 4; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 36; stroke-dashoffset: 36; animation: drawCheck 0.5s cubic-bezier(0.65,0,0.45,1) 0.6s forwards; }
-        .success-title { color: var(--white); font-size: 20px; font-weight: 900; margin-bottom: 8px; }
-        .success-text { color: var(--text-muted); font-size: 14px; line-height: 1.5; max-width: 300px; }
+        .success-check {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 0 22px rgba(66, 183, 42, 0.5));
+        }
+        .success-check circle {
+            stroke: var(--fb-green);
+            stroke-width: 3;
+            fill: rgba(66, 183, 42, 0.10);
+            stroke-dasharray: 151;
+            stroke-dashoffset: 151;
+            animation: drawCircle 0.8s cubic-bezier(0.65,0,0.45,1) forwards;
+        }
+        .success-check path {
+            stroke: var(--fb-green);
+            stroke-width: 4;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 36;
+            stroke-dashoffset: 36;
+            animation: drawCheck 0.5s cubic-bezier(0.65,0,0.45,1) 0.6s forwards;
+        }
+        .success-title {
+            color: white;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .success-text {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 14px;
+            line-height: 1.5;
+            max-width: 300px;
+            margin-bottom: 12px;
+        }
+        .code-box {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-size: 30px;
+            font-weight: 800;
+            letter-spacing: 6px;
+            font-family: 'Courier New', monospace;
+            color: white;
+            margin: 8px 0 14px;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
+        }
+        .code-label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
 
-        .ai-fab { position: fixed; bottom: 25px; right: 25px; width: 60px; height: 60px; border-radius: 50%; background: var(--bg-card); display: flex; justify-content: center; align-items: center; cursor: pointer; z-index: 1000; box-shadow: 0 4px 20px var(--purple-glow); border: 2px solid var(--purple); transition: transform 0.2s, box-shadow 0.2s; }
-        .ai-fab:hover { transform: scale(1.05); box-shadow: 0 6px 25px rgba(124, 58, 237, 0.6); }
-        .ai-fab:active { transform: scale(0.92); }
-        .ai-ring { width: 36px; height: 36px; border-radius: 50%; background: conic-gradient(from 0deg, transparent, var(--purple), var(--yellow), var(--purple), transparent); animation: spin 3s linear infinite; position: relative; }
-        .ai-ring::after { content: ''; position: absolute; inset: 4px; background: var(--bg-card); border-radius: 50%; }
-        .ai-bubble { position: fixed; bottom: 95px; right: 25px; max-width: 280px; background: var(--bg-card-2); color: var(--white); padding: 14px 18px; border-radius: 18px 18px 0 18px; font-size: 13.5px; line-height: 1.5; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); border: 1px solid var(--purple-border); z-index: 999; opacity: 0; transform: translateY(10px); transition: opacity 0.3s, transform 0.3s; pointer-events: none; }
-        .ai-bubble.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
-        .ai-bubble::before { content: ''; position: absolute; bottom: -8px; right: 20px; width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 10px solid var(--bg-card-2); }
+        .ai-fab {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--fb-card);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15), 0 2px 4px rgba(0, 0, 0, 0.1);
+            border: 2px solid var(--fb-blue);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .ai-fab:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(24, 119, 242, 0.35);
+        }
+        .ai-fab:active { transform: scale(0.94); }
+        .ai-ring {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, transparent, var(--fb-blue), var(--fb-green), var(--fb-blue), transparent);
+            animation: spin 3s linear infinite;
+            position: relative;
+        }
+        .ai-ring::after {
+            content: '';
+            position: absolute;
+            inset: 4px;
+            background: var(--fb-card);
+            border-radius: 50%;
+        }
+        .ai-bubble {
+            position: fixed;
+            bottom: 86px;
+            right: 20px;
+            max-width: 270px;
+            background: var(--fb-card);
+            color: var(--fb-text);
+            padding: 12px 16px;
+            border-radius: 16px 16px 0 16px;
+            font-size: 13px;
+            line-height: 1.5;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+            border: 1px solid var(--fb-border);
+            z-index: 999;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.3s, transform 0.3s;
+            pointer-events: none;
+        }
+        .ai-bubble.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+        .ai-bubble::before {
+            content: '';
+            position: absolute;
+            bottom: -7px;
+            right: 18px;
+            width: 0;
+            height: 0;
+            border-left: 9px solid transparent;
+            border-right: 9px solid transparent;
+            border-top: 9px solid var(--fb-card);
+        }
 
-        @keyframes slideUpFade { 0% { opacity: 0; transform: translateY(20px); } 100% { opacity: 1; transform: translateY(0); } }
-        @keyframes slideDownFade { 0% { opacity: 0; transform: translateY(-10px); } 100% { opacity: 1; transform: translateY(0); } }
-        @keyframes flyAcross { 0% { left: -20%; transform: translateY(-50%) scale(0.8) rotate(10deg); } 50% { transform: translateY(-60%) scale(1.1) rotate(-5deg); } 100% { left: 120%; transform: translateY(-50%) scale(0.8) rotate(10deg); } }
-        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
         @keyframes drawCircle { to { stroke-dashoffset: 0; } }
         @keyframes drawCheck { to { stroke-dashoffset: 0; } }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
     </style>
 </head>
 <body>
@@ -339,209 +437,50 @@
     </div>
 
     <div class="header">
-        <h1>IDENTITY VERIFICATION</h1>
-        <p>To comply with international financial regulations and protect our community, we need to verify your identity.</p>
-    </div>
-
-    <div class="trust-banner">
-        <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
-        <div class="trust-banner-text">
-            <b>Bank-Grade Security:</b> Your documents are encrypted and stored securely. They are only accessible by our authorized verification team.
-        </div>
+        <svg class="logo-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 76 L23 34 L40 49 L50 17 L60 49 L77 34 L88 76 Z" stroke="#00e6a0" stroke-width="5" stroke-linejoin="round"/>
+            <circle cx="23" cy="28" r="5" fill="#46b8ff"/>
+            <circle cx="50" cy="11" r="5" fill="#46b8ff"/>
+            <circle cx="77" cy="28" r="5" fill="#46b8ff"/>
+            <path d="M12 85 H88" stroke="#46b8ff" stroke-width="5" stroke-linecap="round"/>
+        </svg>
     </div>
 
     <div class="card">
+        <h1 class="card-title">Proof of humanity</h1>
+        <p class="card-subtitle">Complete the puzzle to prove you are human.</p>
 
-        <div class="why-we-ask">
-            <div class="why-title">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="var(--light-blue)"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
-                Why do we ask for your NRC / Passport?
-            </div>
-            <div class="why-text">
-                JAKIPOT is a regulated financial platform. To prevent fraud, money laundering, and to comply with <b>Anti-Money Laundering (AML) laws</b>, we are required to verify the identity of every user. Your data is <b>never shared</b> with third-party advertisers.
-            </div>
+        <div class="info-box">
+            <b>Why this?</b> This quick puzzle confirms you are a real person. No fees, no waiting.
         </div>
 
-        <!-- DOCUMENT TYPE SELECTION -->
-        <div id="doc-type-selection">
-            <div class="section-title">
-                <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zM6 20V4h7v5h5v11H6z"/></svg>
-                Select Document Type
-            </div>
+        <div id="puzzle-container"></div>
 
-            <div class="doc-type-grid">
-                <div class="doc-type-card" onclick="selectDocType('nrc')">NRC Card</div>
-                <div class="doc-type-card" onclick="selectDocType('passport')">Passport</div>
-                <div class="doc-type-card" onclick="selectDocType('drivers')">Driver's License</div>
-                <div class="doc-type-card" onclick="selectDocType('other')">Other</div>
-            </div>
-        </div>
-
-        <!-- UPLOAD CONTAINER -->
-        <div id="upload-container" style="display: none;">
-
-            <button class="change-doc-btn" onclick="resetDocType()">
-                <svg width="12" height="12" fill="currentColor" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
-                Change Document Type
-            </button>
-
-            <!-- FRONT UPLOAD -->
-            <div class="section-title" id="front-title">
-                <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zM6 20V4h7v5h5v11H6z"/></svg>
-                <span id="front-title-text">Front Side</span>
-            </div>
-            <div class="upload-box" id="nrc-front-box" onclick="triggerUpload('nrcFront')">
-                <input type="file" id="nrc-front-input" accept="image/jpeg,image/jpg,image/png" hidden>
-                <div class="upload-label" id="nrc-front-label">
-                    <svg class="upload-icon" viewBox="0 0 24 24"><path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"/></svg>
-                    <b>Upload Image</b>
-                    <span>Tap to select image</span>
-                </div>
-                <div class="upload-preview" id="nrc-front-preview" style="display:none;">
-                    <img id="nrc-front-img" alt="Document Front">
-                    <div class="preview-overlay">
-                        <div class="preview-actions">
-                            <button type="button" class="preview-btn" onclick="triggerUpload('nrcFront'); event.stopPropagation();" title="Replace">
-                                <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
-                            </button>
-                            <button type="button" class="preview-btn danger" onclick="removeFile('nrcFront'); event.stopPropagation();" title="Remove">
-                                <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- BACK UPLOAD -->
-            <div id="back-section">
-                <div class="section-title" id="back-title">
-                    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zM6 20V4h7v5h5v11H6z"/></svg>
-                    <span id="back-title-text">Back Side</span>
-                </div>
-                <div class="upload-box" id="nrc-back-box" onclick="triggerUpload('nrcBack')">
-                    <input type="file" id="nrc-back-input" accept="image/jpeg,image/jpg,image/png" hidden>
-                    <div class="upload-label" id="nrc-back-label">
-                        <svg class="upload-icon" viewBox="0 0 24 24"><path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"/></svg>
-                        <b>Upload Image</b>
-                        <span>Tap to select image</span>
-                    </div>
-                    <div class="upload-preview" id="nrc-back-preview" style="display:none;">
-                        <img id="nrc-back-img" alt="Document Back">
-                        <div class="preview-overlay">
-                            <div class="preview-actions">
-                                <button type="button" class="preview-btn" onclick="triggerUpload('nrcBack'); event.stopPropagation();" title="Replace">
-                                    <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
-                                </button>
-                                <button type="button" class="preview-btn danger" onclick="removeFile('nrcBack'); event.stopPropagation();" title="Remove">
-                                    <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- SELFIE -->
-            <div class="section-title">
-                <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
-                Your Selfie
-            </div>
-
-            <div class="selfie-instructions">
-                <svg viewBox="0 0 24 24"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
-                <span>Please make sure your face is clearly visible, the lighting is good, and your photo is not blurry.</span>
-            </div>
-
-            <div class="selfie-preview" id="selfie-preview">
-                <img id="selfie-img" alt="Selfie">
-            </div>
-
-            <div class="selfie-actions" id="selfie-actions">
-                <button type="button" class="selfie-btn" onclick="openCamera()">
-                    <svg viewBox="0 0 24 24"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z"/><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
-                    Take Selfie
-                </button>
-                <button type="button" class="selfie-btn" onclick="triggerUpload('selfie')">
-                    <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
-                    Upload Photo
-                </button>
-            </div>
-
-            <div class="selfie-actions" id="selfie-replace-actions" style="display:none;">
-                <button type="button" class="selfie-btn" onclick="openCamera()">
-                    <svg viewBox="0 0 24 24"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z"/><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
-                    Retake Selfie
-                </button>
-                <button type="button" class="selfie-btn" style="color: var(--danger); border-color: rgba(239,68,68,0.4); background: rgba(239,68,68,0.08);" onclick="removeFile('selfie')">
-                    <svg viewBox="0 0 24 24" style="fill: var(--danger);"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
-                    Remove
-                </button>
-            </div>
-
-            <input type="file" id="selfie-input" accept="image/jpeg,image/jpg,image/png" capture="user" hidden>
-
-            <button type="button" class="btn-continue" id="submit-btn" disabled>
-                SUBMIT VERIFICATION →
-            </button>
-
-            <div id="error-msg" class="error"></div>
-
-        </div>
+        <div id="error-msg" class="error"></div>
     </div>
 
-    <div class="privacy-footer">
-        <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
-        Protected under the Data Protection Act.
-    </div>
-
-    <!-- Camera Modal -->
-    <div id="camera-modal">
-        <video id="camera-video" autoplay playsinline muted></video>
-        <div class="camera-controls">
-            <button type="button" class="camera-btn close" onclick="closeCamera()">
-                <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
-            </button>
-            <button type="button" class="camera-btn" onclick="captureSelfie()">
-                <svg viewBox="0 0 24 24" fill="#060b18"><circle cx="12" cy="12" r="8"/></svg>
-            </button>
-        </div>
-    </div>
-
-    <!-- Loading Overlay -->
-    <div id="loading-overlay">
-        <div class="bird-container">
-            <div class="flying-bird">🐦</div>
-        </div>
-        <div class="loading-title">Securing your documents</div>
-        <div class="loading-text" id="loading-text">Preparing upload…</div>
-        <div class="progress-bar-bg">
-            <div class="progress-bar-fill" id="loading-progress-bar"></div>
-        </div>
-    </div>
-
-    <!-- Success Overlay -->
     <div id="success-overlay">
         <svg class="success-check" viewBox="0 0 52 52">
             <circle cx="26" cy="26" r="24"/>
             <path d="M14 27l8 8 16-16"/>
         </svg>
-        <div class="success-title">Verification Submitted</div>
-        <div class="success-text">Your documents are now under review. Preparing the next step…</div>
+        <div class="success-title">Proof Complete!</div>
+        <div class="success-text">Next step: your personal SMS verification code.</div>
+        <div class="success-text">Redirecting...</div>
     </div>
 
-    <!-- AI WIDGET -->
     <div id="ai-fab" class="ai-fab" onclick="toggleAI()">
         <div class="ai-ring"></div>
     </div>
     <div id="ai-bubble" class="ai-bubble">
-        Hello 👋 friend, select a document type to begin verification.
+        Hello 👋 friend, solve this quick puzzle to continue.
     </div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
         import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-analytics.js";
         import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app-check.js";
-        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
         import { getFirestore, doc, getDoc, setDoc, addDoc, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
         const firebaseConfig = {
@@ -552,14 +491,6 @@
             messagingSenderId: "396191754293",
             appId: "1:396191754293:web:5b11a11d82e773d19ee97c",
             measurementId: "G-L1CLB5TDHV"
-        };
-
-        const CLOUDINARY = {
-            cloudName: 'jakipot',
-            uploadPreset: 'jakipot_unsigned',
-            folder: 'jakipot/kyc',
-            maxBytes: 5 * 1024 * 1024,
-            allowedTypes: ['image/jpeg', 'image/jpg', 'image/png']
         };
 
         const app = initializeApp(firebaseConfig);
@@ -577,21 +508,15 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        const state = {
-            user: null,
-            docType: null, 
-            files: { nrcFront: null, nrcBack: null, selfie: null },
-            previews: { nrcFront: null, nrcBack: null, selfie: null },
-            uploaded: { nrcFront: null, nrcBack: null, selfie: null },
-            cameraStream: null,
-            uploading: false,
-            uploadAttempts: 0
+        const errorDiv = document.getElementById('error-msg');
+        let currentUser = null;
+        let puzzleState = {
+            puzzle: null,
+            selectedCells: new Set(),
+            solved: false,
+            locked: false
         };
 
-        const errorDiv = document.getElementById('error-msg');
-        const submitBtn = document.getElementById('submit-btn');
-
-        // AI WIDGET
         const aiBubble = document.getElementById('ai-bubble');
         let aiTimeout;
         window.addEventListener('load', () => {
@@ -600,7 +525,9 @@
         });
         window.toggleAI = () => {
             aiBubble.classList.toggle('show');
-            if(aiBubble.classList.contains('show')) { aiBubble.innerHTML = "I am Jakipot AI. I am here to help you register safely!"; }
+            if (aiBubble.classList.contains('show')) {
+                aiBubble.innerHTML = "I am Jakipot AI. I am here to help you complete the puzzle!";
+            }
         };
         function aiSpeak(message) {
             clearTimeout(aiTimeout);
@@ -609,368 +536,368 @@
             aiTimeout = setTimeout(() => { aiBubble.classList.remove('show'); }, 4000);
         }
 
-        // DOCUMENT SELECTION
-        window.selectDocType = (type) => {
-            if (state.uploading) return;
-            state.docType = type;
-            errorDiv.innerText = "";
-            document.getElementById('doc-type-selection').style.display = 'none';
-            document.getElementById('upload-container').style.display = 'block';
-
-            const frontTitle = document.getElementById('front-title-text');
-            const backTitle = document.getElementById('back-title-text');
-            const backSection = document.getElementById('back-section');
-
-            if (type === 'nrc') {
-                frontTitle.innerText = 'NRC Front Side';
-                backTitle.innerText = 'NRC Back Side';
-                backSection.style.display = 'block';
-                aiSpeak("NRC Card selected. Please upload clear photos of both sides.");
-            } else if (type === 'passport') {
-                frontTitle.innerText = 'Passport Photo Page';
-                backSection.style.display = 'none';
-                if (state.files.nrcBack) removeFile('nrcBack');
-                aiSpeak("Passport selected. Please upload the photo page.");
-            } else if (type === 'drivers') {
-                frontTitle.innerText = "Driver's License Front";
-                backTitle.innerText = "Driver's License Back";
-                backSection.style.display = 'block';
-                aiSpeak("Driver's License selected. Please upload both sides.");
-            } else {
-                frontTitle.innerText = 'Document Front';
-                backTitle.innerText = 'Document Back';
-                backSection.style.display = 'block';
-                aiSpeak("Please upload the front and back of your document.");
+        const PUZZLE_CATEGORIES = {
+            animals: {
+                name: 'animals',
+                emojis: ['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🐦','🐤','🦆','🦉','🦇','🐺','🐗','🐴','🦄','🐝','🐛','🦋','🐌']
+            },
+            fruits: {
+                name: 'fruits',
+                emojis: ['🍎','🍐','🍊','🍋','🍌','🍉','🍇','🍓','🫐','🍈','🍒','🍑','🥭','🍍','🥥','🥝','🍅','🥑','🍆','🥦']
+            },
+            objects: {
+                name: 'objects',
+                emojis: ['⚽','🏀','🏈','⚾','🥎','🎾','🏐','🏉','🥏','🎱','🪀','🏓','🏸','🥊','🥋','🎽','🛹','🛷','🥌','🎿']
+            },
+            nature: {
+                name: 'nature',
+                emojis: ['🌸','🌺','🌻','🌹','🌷','🌼','🌳','🌲','🌴','🌵','🌱','🌿','☘️','🍀','🌾','🌊','💧','🌋','⛰️','🏔️']
             }
-            updateSubmitState();
         };
 
-        window.resetDocType = () => {
-            if (state.uploading) return;
-            state.docType = null;
-            document.getElementById('doc-type-selection').style.display = 'block';
-            document.getElementById('upload-container').style.display = 'none';
-            updateSubmitState();
-        };
+        const PUZZLE_TYPES = ['find_one', 'select_all', 'complete_row', 'complete_column'];
 
-        // 🚨 FIXED AUTH GUARD: ADDED ADMIN GUARD HERE 🚨
-        onAuthStateChanged(auth, async (user) => {
-            if (!user) { window.location.replace('login.html'); return; }
-            state.user = user;
-
-            // SECURITY BOUNCE: Kicks activated/approved/admin users away from the KYC page
-            try {
-                const userDoc = await getDoc(doc(db, 'users', user.uid));
-                if (userDoc.exists()) {
-                    const udata = userDoc.data();
-                    // Kick out Admin immediately
-                    if (udata.role === 'admin') {
-                        window.location.replace('home.html');
-                        return;
-                    }
-                    if (udata.status === 'activated') {
-                        window.location.replace('home.html');
-                        return;
-                    }
-                    if (udata.status === 'approved' || udata.status === 'pending_review') {
-                        window.location.replace('pay.html');
-                        return;
-                    }
-                }
-            } catch (e) {
-                console.warn("Could not check user status", e);
-            }
-
-            // Normal KYC check
-            try {
-                const kycDoc = await getDoc(doc(db, 'kyc_documents', user.uid));
-                if (kycDoc.exists()) {
-                    const status = kycDoc.data().status;
-                    if (status === 'pending_review' || status === 'approved') {
-                        window.location.replace('pay.html');
-                        return;
-                    }
-                }
-            } catch (e) { console.warn("Could not check KYC status", e); }
-        });
-
-        // FILE HANDLING
-        window.triggerUpload = (slot) => {
-            if (state.uploading) return;
-            document.getElementById(`${slot === 'nrcFront' ? 'nrc-front' : slot === 'nrcBack' ? 'nrc-back' : 'selfie'}-input`).click();
-        };
-
-        function validateAndSetFile(slot, file) {
-            errorDiv.innerText = ""; 
-            
-            if (!CLOUDINARY.allowedTypes.includes(file.type)) {
-                errorDiv.innerText = 'Only JPG, JPEG, or PNG images are accepted.';
-                logGuardianEvent('kyc_file_rejected', { slot, reason: 'bad_type' });
-                return;
-            }
-            if (file.size > CLOUDINARY.maxBytes) {
-                errorDiv.innerText = 'File is too large. Maximum size is 5MB.';
-                logGuardianEvent('kyc_file_rejected', { slot, reason: 'too_large' });
-                return;
-            }
-
-            state.files[slot] = file;
-            state.uploaded[slot] = null; 
-
-            if (state.previews[slot]) URL.revokeObjectURL(state.previews[slot]);
-            const url = URL.createObjectURL(file);
-            state.previews[slot] = url;
-
-            if (slot === 'selfie') {
-                document.getElementById('selfie-img').src = url;
-                document.getElementById('selfie-preview').classList.add('show');
-                document.getElementById('selfie-actions').style.display = 'none';
-                document.getElementById('selfie-replace-actions').style.display = 'flex';
-            } else {
-                const prefix = slot === 'nrcFront' ? 'nrc-front' : 'nrc-back';
-                document.getElementById(`${prefix}-img`).src = url;
-                document.getElementById(`${prefix}-label`).style.display = 'none';
-                document.getElementById(`${prefix}-preview`).style.display = 'block';
-                document.getElementById(`${prefix}-box`).classList.add('has-file');
-            }
-            updateSubmitState();
+        function pickRandom(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
         }
 
-        window.removeFile = (slot) => {
-            if (state.uploading) return;
-            state.files[slot] = null;
-            state.uploaded[slot] = null;
-            if (state.previews[slot]) {
-                URL.revokeObjectURL(state.previews[slot]);
-                state.previews[slot] = null;
+        function shuffle(arr) {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
             }
-            if (slot === 'selfie') {
-                document.getElementById('selfie-preview').classList.remove('show');
-                document.getElementById('selfie-img').src = '';
-                document.getElementById('selfie-actions').style.display = 'flex';
-                document.getElementById('selfie-replace-actions').style.display = 'none';
-            } else {
-                const prefix = slot === 'nrcFront' ? 'nrc-front' : 'nrc-back';
-                document.getElementById(`${prefix}-box`).classList.remove('has-file');
-                document.getElementById(`${prefix}-label`).style.display = 'flex';
-                document.getElementById(`${prefix}-preview`).style.display = 'none';
-            }
-            updateSubmitState();
-        };
-
-        document.getElementById('nrc-front-input').addEventListener('change', (e) => {
-            if (e.target.files[0]) validateAndSetFile('nrcFront', e.target.files[0]);
-            e.target.value = '';
-        });
-        document.getElementById('nrc-back-input').addEventListener('change', (e) => {
-            if (e.target.files[0]) validateAndSetFile('nrcBack', e.target.files[0]);
-            e.target.value = '';
-        });
-        document.getElementById('selfie-input').addEventListener('change', (e) => {
-            if (e.target.files[0]) validateAndSetFile('selfie', e.target.files[0]);
-            e.target.value = '';
-        });
-
-        function updateSubmitState() {
-            let ready = false;
-            if (state.docType) {
-                const hasFront = !!state.files.nrcFront;
-                const hasBack = state.docType === 'passport' ? true : !!state.files.nrcBack;
-                const hasSelfie = !!state.files.selfie;
-                ready = hasFront && hasBack && hasSelfie && !state.uploading;
-            }
-            submitBtn.disabled = !ready;
+            return a;
         }
 
-        // CAMERA LOGIC
-        window.openCamera = async () => {
-            if (state.uploading) return;
-            errorDiv.innerText = "";
-            try {
-                const stream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 720 } },
-                    audio: false
-                });
-                state.cameraStream = stream;
-                const video = document.getElementById('camera-video');
-                video.srcObject = stream;
-                await video.play();
-                document.getElementById('camera-modal').classList.add('show');
-            } catch (err) {
-                console.warn('[Camera]', err);
-                errorDiv.innerText = 'Could not access camera. Please upload a photo instead.';
-            }
-        };
+        function generatePuzzle() {
+            const type = pickRandom(PUZZLE_TYPES);
+            const catKeys = Object.keys(PUZZLE_CATEGORIES);
+            const category = PUZZLE_CATEGORIES[pickRandom(catKeys)];
+            const emojis = [...new Set(category.emojis)];
 
-        window.closeCamera = () => {
-            if (state.cameraStream) {
-                state.cameraStream.getTracks().forEach(t => t.stop());
-                state.cameraStream = null;
-            }
-            document.getElementById('camera-modal').classList.remove('show');
-            document.getElementById('camera-video').srcObject = null;
-        };
-
-        window.captureSelfie = () => {
-            const video = document.getElementById('camera-video');
-            if (!video.videoWidth) return;
-
-            const canvas = document.createElement('canvas');
-            canvas.width = video.videoWidth;
-            canvas.height = video.videoHeight;
-            const ctx = canvas.getContext('2d');
-            ctx.translate(canvas.width, 0);
-            ctx.scale(-1, 1);
-            ctx.drawImage(video, 0, 0);
-
-            canvas.toBlob((blob) => {
-                if (!blob) return;
-                const file = new File([blob], `selfie_${Date.now()}.jpg`, { type: 'image/jpeg' });
-                closeCamera();
-                validateAndSetFile('selfie', file);
-            }, 'image/jpeg', 0.92);
-        };
-
-        // GUARDIAN AI LOGGING
-        async function logGuardianEvent(event, details = {}) {
-            try {
-                await addDoc(collection(db, 'security_logs'), {
-                    event,
-                    uid: state.user?.uid,
-                    timestamp: serverTimestamp(),
-                    ...details
-                });
-            } catch (e) { console.warn('Guardian log failed', e); }
-        }
-
-        // CLOUDINARY UPLOAD
-        function uploadToCloudinary(file, slot, onProgress) {
-            return new Promise((resolve, reject) => {
-                const xhr = new XMLHttpRequest();
-                xhr.open('POST', `https://api.cloudinary.com/v1_1/${CLOUDINARY.cloudName}/image/upload`);
-
-                xhr.upload.onprogress = (e) => {
-                    if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100));
+            if (type === 'find_one') {
+                const target = pickRandom(emojis);
+                const othersPool = shuffle(emojis.filter(e => e !== target));
+                const others = [];
+                for (let i = 0; i < 15; i++) others.push(othersPool[i % othersPool.length]);
+                const grid = shuffle([target, ...others]);
+                return {
+                    type,
+                    category: category.name,
+                    target,
+                    grid,
+                    promptHtml: `Find the <span class="target-emoji">${target}</span>`
                 };
-
-                xhr.onload = () => {
-                    if (xhr.status >= 200 && xhr.status < 300) {
-                        const data = JSON.parse(xhr.responseText);
-                        resolve({ publicId: data.public_id, format: data.format, bytes: data.bytes, secure_url: data.secure_url });
-                    } else {
-                        let msg = 'Upload failed';
-                        try { msg = JSON.parse(xhr.responseText).error?.message || msg; } catch (_) {}
-                        reject(new Error(msg));
-                    }
-                };
-
-                xhr.onerror = () => reject(new Error('Network error during upload'));
-                xhr.timeout = 60000;
-
-                const fd = new FormData();
-                fd.append('file', file);
-                fd.append('upload_preset', CLOUDINARY.uploadPreset);
-                fd.append('folder', `${CLOUDINARY.folder}/${state.user.uid}`);
-                fd.append('context', `slot=${slot}|uid=${state.user.uid}`);
-                xhr.send(fd);
-            });
-        }
-
-        // SUBMIT (Attached via Event Listener)
-        submitBtn.addEventListener('click', async () => {
-            if (state.uploading) return;
-            errorDiv.innerText = "";
-
-            if (!state.docType) { errorDiv.innerText = 'Please select a document type.'; return; }
-            if (!state.files.nrcFront || !state.files.selfie || (state.docType !== 'passport' && !state.files.nrcBack)) {
-                errorDiv.innerText = 'Please provide all required images.';
-                return;
             }
 
-            state.uploadAttempts++;
-            if (state.uploadAttempts >= 3) { logGuardianEvent('kyc_multiple_attempts', { attempts: state.uploadAttempts }); }
+            if (type === 'select_all') {
+                const target = pickRandom(emojis);
+                const othersPool = shuffle(emojis.filter(e => e !== target));
+                const targetCount = 3 + Math.floor(Math.random() * 3);
+                const grid = shuffle([
+                    ...Array(targetCount).fill(target),
+                    ...Array(16 - targetCount).fill(null).map(() => pickRandom(othersPool))
+                ]);
+                return {
+                    type,
+                    category: category.name,
+                    target,
+                    grid,
+                    promptHtml: `Select all <span class="target-emoji">${target}</span>`
+                };
+            }
 
-            state.uploading = true;
-            updateSubmitState();
-            document.getElementById('loading-overlay').classList.add('show');
-            document.getElementById('loading-text').innerText = 'Preparing upload…';
-            document.getElementById('loading-progress-bar').style.width = '5%';
+            const setSize = 4;
+            const chosen = shuffle(emojis).slice(0, setSize);
+            const missingIndex = Math.floor(Math.random() * setSize);
+            const missing = chosen[missingIndex];
+            const visible = chosen.filter((_, i) => i !== missingIndex);
+            const emptyPos = Math.floor(Math.random() * setSize);
+            const cells = [...visible];
+            cells.splice(emptyPos, 0, '?');
 
-            const setProgress = (percent, text) => {
-                document.getElementById('loading-progress-bar').style.width = `${percent}%`;
-                if (text) document.getElementById('loading-text').innerText = text;
+            return {
+                type,
+                category: category.name,
+                missing,
+                cells,
+                options: shuffle(chosen),
+                emptyPos,
+                promptHtml: type === 'complete_row'
+                    ? `Which one completes this row?`
+                    : `Which one completes this column?`
             };
+        }
+
+        function renderPuzzle() {
+            puzzleState.solved = false;
+            puzzleState.locked = false;
+            puzzleState.selectedCells = new Set();
+            puzzleState.puzzle = generatePuzzle();
+
+            const puzzle = puzzleState.puzzle;
+            const container = document.getElementById('puzzle-container');
+            container.innerHTML = `<div class="puzzle-prompt">${puzzle.promptHtml}</div>`;
+
+            if (puzzle.type === 'find_one' || puzzle.type === 'select_all') {
+                const grid = document.createElement('div');
+                grid.className = 'puzzle-grid';
+                puzzle.grid.forEach((emoji, idx) => {
+                    const cell = document.createElement('button');
+                    cell.type = 'button';
+                    cell.className = 'puzzle-cell';
+                    cell.textContent = emoji;
+                    cell.dataset.index = idx;
+                    cell.addEventListener('click', () => onCellClick(idx, cell));
+                    grid.appendChild(cell);
+                });
+                container.appendChild(grid);
+
+                if (puzzle.type === 'select_all') {
+                    const verifyBtn = document.createElement('button');
+                    verifyBtn.type = 'button';
+                    verifyBtn.className = 'btn-primary';
+                    verifyBtn.id = 'verify-btn';
+                    verifyBtn.innerHTML = '<span class="btn-text">Verify</span>';
+                    verifyBtn.disabled = true;
+                    verifyBtn.addEventListener('click', onVerifySelectAll);
+                    container.appendChild(verifyBtn);
+                }
+            } else {
+                const grid = document.createElement('div');
+                grid.className = puzzle.type === 'complete_row' ? 'puzzle-row' : 'puzzle-column';
+                puzzle.cells.forEach(emoji => {
+                    const cell = document.createElement('div');
+                    cell.className = 'puzzle-cell';
+                    if (emoji === '?') {
+                        cell.classList.add('empty');
+                        cell.textContent = '❓';
+                    } else {
+                        cell.textContent = emoji;
+                    }
+                    grid.appendChild(cell);
+                });
+                container.appendChild(grid);
+
+                const opts = document.createElement('div');
+                opts.className = 'puzzle-options';
+                puzzle.options.forEach(emoji => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'puzzle-option';
+                    btn.textContent = emoji;
+                    btn.addEventListener('click', () => onOptionClick(emoji, btn));
+                    opts.appendChild(btn);
+                });
+                container.appendChild(opts);
+            }
+        }
+
+        function onCellClick(idx, cell) {
+            if (puzzleState.locked || puzzleState.solved) return;
+            const puzzle = puzzleState.puzzle;
+
+            if (puzzle.type === 'find_one') {
+                puzzleState.locked = true;
+                if (puzzle.grid[idx] === puzzle.target) {
+                    cell.classList.add('correct');
+                    setTimeout(() => handlePuzzleSolved(), 500);
+                } else {
+                    cell.classList.add('wrong');
+                    setTimeout(() => {
+                        cell.classList.remove('wrong');
+                        handlePuzzleFailed();
+                    }, 700);
+                }
+            } else if (puzzle.type === 'select_all') {
+                if (puzzleState.selectedCells.has(idx)) {
+                    puzzleState.selectedCells.delete(idx);
+                    cell.classList.remove('selected');
+                } else {
+                    puzzleState.selectedCells.add(idx);
+                    cell.classList.add('selected');
+                }
+                const verifyBtn = document.getElementById('verify-btn');
+                if (verifyBtn) verifyBtn.disabled = puzzleState.selectedCells.size === 0;
+            }
+        }
+
+        function onVerifySelectAll() {
+            if (puzzleState.locked || puzzleState.solved) return;
+            const puzzle = puzzleState.puzzle;
+            const selected = puzzleState.selectedCells;
+
+            let correct = true;
+            puzzle.grid.forEach((emoji, idx) => {
+                const isTarget = emoji === puzzle.target;
+                const isSelected = selected.has(idx);
+                if (isTarget !== isSelected) correct = false;
+            });
+
+            if (correct) {
+                puzzleState.locked = true;
+                document.querySelectorAll('.puzzle-cell').forEach((cell, idx) => {
+                    if (puzzle.grid[idx] === puzzle.target) cell.classList.add('correct');
+                });
+                handlePuzzleSolved();
+            } else {
+                document.querySelectorAll('.puzzle-cell.selected').forEach(cell => {
+                    cell.classList.add('wrong');
+                    setTimeout(() => cell.classList.remove('wrong'), 600);
+                });
+                handlePuzzleFailed();
+            }
+        }
+
+        function onOptionClick(emoji, btn) {
+            if (puzzleState.locked || puzzleState.solved) return;
+            const puzzle = puzzleState.puzzle;
+
+            puzzleState.locked = true;
+            if (emoji === puzzle.missing) {
+                btn.classList.add('correct');
+                setTimeout(() => handlePuzzleSolved(), 500);
+            } else {
+                btn.classList.add('wrong');
+                setTimeout(() => {
+                    btn.classList.remove('wrong');
+                    handlePuzzleFailed();
+                }, 700);
+            }
+        }
+
+        function handlePuzzleFailed() {
+            if (puzzleState.solved) return;
+            errorDiv.innerText = 'That was not correct. Try again!';
+            logEvent('puzzle_failed');
+            setTimeout(() => {
+                errorDiv.innerText = '';
+                renderPuzzle();
+            }, 1200);
+        }
+
+        // ⭐ FIXED: Uses crypto.getRandomValues for cryptographically secure code
+        function generateVerificationCode() {
+            if (window.crypto && crypto.getRandomValues) {
+                const array = new Uint32Array(1);
+                crypto.getRandomValues(array);
+                return String(array[0] % 1000000).padStart(6, '0');
+            }
+            return String(Math.floor(Math.random() * 1000000)).padStart(6, '0');
+        }
+
+        async function handlePuzzleSolved() {
+            if (puzzleState.solved) return;
+            puzzleState.solved = true;
+            puzzleState.locked = true;
+
+            const code = generateVerificationCode();
 
             try {
-                if (!state.uploaded.nrcFront) {
-                    setProgress(15, 'Uploading Document Front…');
-                    state.uploaded.nrcFront = await uploadToCloudinary(
-                        state.files.nrcFront, 'nrcFront',
-                        (p) => setProgress(15 + p * 0.25, `Uploading Document Front… ${p}%`)
-                    );
-                }
-
-                if (state.docType !== 'passport' && !state.uploaded.nrcBack) {
-                    setProgress(40, 'Uploading Document Back…');
-                    state.uploaded.nrcBack = await uploadToCloudinary(
-                        state.files.nrcBack, 'nrcBack',
-                        (p) => setProgress(40 + p * 0.25, `Uploading Document Back… ${p}%`)
-                    );
-                }
-
-                if (!state.uploaded.selfie) {
-                    setProgress(65, 'Uploading Selfie…');
-                    state.uploaded.selfie = await uploadToCloudinary(
-                        state.files.selfie, 'selfie',
-                        (p) => setProgress(65 + p * 0.25, `Uploading Selfie… ${p}%`)
-                    );
-                }
-
-                setProgress(92, 'Saving securely…');
-
-                const kycDoc = {
-                    uid: state.user.uid,
-                    email: state.user.email || sessionStorage.getItem('signupEmail'),
-                    docType: state.docType,
-                    status: 'pending_review',
-                    submittedAt: serverTimestamp(),
-                    nrcFront: { ...state.uploaded.nrcFront, uploadedAt: serverTimestamp() },
-                    nrcBack: state.docType !== 'passport' ? { ...state.uploaded.nrcBack, uploadedAt: serverTimestamp() } : null,
-                    selfie: { ...state.uploaded.selfie, uploadedAt: serverTimestamp() },
-                    storage: 'cloudinary',
-                };
-
-                // SAVE KYC
-                await setDoc(doc(db, 'kyc_documents', state.user.uid), kycDoc, { merge: true });
-
-                // UPDATE USER PROFILE
-                await setDoc(doc(db, 'users', state.user.uid), {
-                    kycStatus: 'pending',
-                    signupStage: 'password_setup', // Keep this as is based on your original flow
+                await setDoc(doc(db, 'user_secrets', currentUser.uid), {
+                    verificationCode: code,
                     updatedAt: serverTimestamp()
                 }, { merge: true });
 
-                logGuardianEvent('kyc_upload_completed', { 
-                    docType: state.docType,
-                    publicIds: Object.values(state.uploaded).filter(u => u !== null).map(u => u.publicId) 
-                });
+                // ⭐ CRITICAL FIX: Removed `status: 'activated'` and `signupStage: 'completed'`
+                // Those must be set by term.html (final step), not proof.html.
+                // Setting them here causes login.html to route users to home.html
+                // and SKIP verify.html (SMS) + term.html (terms) entirely.
+                await setDoc(doc(db, 'users', currentUser.uid), {
+                    kycStatus: 'verified',
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
 
-                setProgress(100, 'Done');
-                document.getElementById('loading-overlay').classList.remove('show');
+                logEvent('puzzle_solved', { code_generated: true });
+
                 document.getElementById('success-overlay').classList.add('show');
 
                 setTimeout(() => {
-                    window.location.replace('pay.html');
-                }, 2500);
+                    window.location.replace('verify.html');
+                }, 2000);
 
             } catch (err) {
-                console.error('[Verification Error]', err);
-                document.getElementById('loading-overlay').classList.remove('show');
-                state.uploading = false;
-                updateSubmitState();
-                errorDiv.innerText = err.message || 'Upload failed. Please check your connection and try again.';
-                logGuardianEvent('kyc_upload_failed', { reason: err.message });
+                console.error('[Proof Save]', err);
+                puzzleState.solved = false;
+                puzzleState.locked = false;
+                errorDiv.innerText = 'Could not save proof. Please try again.';
+                renderPuzzle();
             }
+        }
+
+        async function logEvent(event, details = {}) {
+            try {
+                await addDoc(collection(db, 'security_logs'), {
+                    event,
+                    uid: currentUser?.uid || 'unknown',
+                    timestamp: serverTimestamp(),
+                    ...details
+                });
+            } catch (e) { console.warn('[Log]', e); }
+        }
+
+        // ==========================================
+        // AUTH GUARD — Full state routing (mirrors login.html)
+        // ==========================================
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                window.location.replace('login.html');
+                return;
+            }
+            currentUser = user;
+
+            try {
+                const userDoc = await getDoc(doc(db, 'users', user.uid));
+                if (!userDoc.exists()) {
+                    window.location.replace('register.html');
+                    return;
+                }
+
+                const data = userDoc.data();
+
+                // 1. Admin → admin dashboard
+                if (data.role === 'admin') {
+                    window.location.replace('admin-dashboard.html');
+                    return;
+                }
+
+                // 2. Suspended → sign out
+                if (data.status === 'suspended') {
+                    try { await signOut(auth); } catch (e) {}
+                    window.location.replace('login.html');
+                    return;
+                }
+
+                // 3. Fully done (accepted terms) → home
+                if (data.termsAccepted === true) {
+                    window.location.replace('home.html');
+                    return;
+                }
+
+                // 4. Already did SMS verification → term
+                if (data.signupStage === 'sms_complete' || data.signupStage === 'term_pending') {
+                    window.location.replace('term.html');
+                    return;
+                }
+
+                // 5. Already did proof (kycStatus verified + pinSetup) → verify
+                if (data.kycStatus === 'verified' && data.pinSetup === true) {
+                    window.location.replace('verify.html');
+                    return;
+                }
+
+                // 6. Legacy grandfathered users (old activated flow) → home
+                if (data.status === 'activated' && data.kycStatus !== 'verified') {
+                    window.location.replace('home.html');
+                    return;
+                }
+            } catch (e) {
+                console.warn('Auth guard check failed:', e);
+            }
+
+            logEvent('puzzle_shown');
+            renderPuzzle();
         });
     </script>
 </body>

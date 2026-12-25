@@ -53,6 +53,15 @@
         .badge-active { background: rgba(16, 185, 129, 0.15); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.3); }
         .badge-blocked { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }
 
+        .status-pill{padding:6px 12px;border-radius:8px;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.5px}
+        .status-active{background:rgba(16,185,129,0.15);color:var(--emerald);border:1px solid rgba(16,185,129,0.3)}
+        .status-matured{background:rgba(251,191,36,0.15);color:var(--gold);border:1px solid rgba(251,191,36,0.3)}
+        .status-claimed{background:rgba(0,217,255,0.15);color:var(--cyan);border:1px solid rgba(0,217,255,0.3)}
+        .status-cancelled{background:rgba(239,68,68,0.15);color:var(--danger);border:1px solid rgba(239,68,68,0.3)}
+        .payout-input{padding:10px 12px;border-radius:8px;background:var(--bg-elevated);border:1px solid var(--border-light);color:var(--text-white);width:130px;font-size:14px;font-weight:800}
+        .payout-input:focus{outline:none;border-color:var(--cyan)}
+        .payout-input:disabled{opacity:.5;cursor:not-allowed}
+
         .btn { padding: 10px 16px; border-radius: 10px; border: none; font-size: 13px; font-weight: 800; cursor: pointer; transition: 0.2s; }
         .btn:active { transform: scale(0.95); }
         .btn-approve { background: var(--emerald); color: #fff; }
@@ -182,8 +191,6 @@
     <nav class="nav-bar">
         <div class="nav-tab active" onclick="switchTab('dashboard', this)">📊 Overview</div>
         <div class="nav-tab" onclick="switchTab('profile', this)">👤 My Profile</div>
-        <div class="nav-tab" onclick="switchTab('activations', this)">🚀 Activations</div>
-        <div class="nav-tab" onclick="switchTab('kyc', this)">🛡️ KYC</div>
         <div class="nav-tab" onclick="switchTab('users', this)">👥 Users</div>
         <div class="nav-tab" onclick="switchTab('vip', this)">👑 VIP</div>
         <div class="nav-tab" onclick="switchTab('deposits', this)">💰 Deposits</div>
@@ -193,6 +200,7 @@
         <div class="nav-tab" onclick="switchTab('packages', this)">🎬 Create Package</div>
         <div class="nav-tab" onclick="switchTab('mix', this)">🎥 Movie Mix</div>
         <div class="nav-tab" onclick="switchTab('machine', this)">🏭 Trending Machine</div>
+        <div class="nav-tab" onclick="switchTab('machine-purchases', this)">💰 Machine Purchases</div>
         <div class="nav-tab" onclick="switchTab('challenge', this)">⚔️ Challenge</div>
         <div class="nav-tab" onclick="switchTab('live-trending', this)">📉 Live Trending Engine</div>
         <div class="nav-tab" onclick="switchTab('chat', this)">💬 Live Chat</div>
@@ -213,13 +221,6 @@
                         <h2 id="stat-users" style="color: var(--cyan);">0</h2>
                     </div>
                     <div class="stat-icon" style="background: rgba(0, 217, 255, 0.1); color: var(--cyan);">👥</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-info">
-                        <h4>Pending Activations</h4>
-                        <h2 id="stat-activations" style="color: var(--gold);">0</h2>
-                    </div>
-                    <div class="stat-icon" style="background: rgba(251, 191, 36, 0.1); color: var(--gold);">🚀</div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-info">
@@ -259,20 +260,6 @@
                 
                 <button class="btn btn-approve" style="width: 100%; padding: 16px; font-size: 16px;" onclick="updateAdminProfile()">SAVE PROFILE</button>
             </div>
-        </div>
-
-        <div class="tab-panel" id="tab-activations">
-            <div class="page-title">Pending Activations ($0.25)</div>
-            <div class="list-container" id="activations-list"></div>
-
-            <div class="page-title" style="margin-top: 40px; color: var(--gold);">Approved - Awaiting Code Entry</div>
-            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 15px; margin-top: -15px;">If a user lost their code or the 7-day timer expired, you can regenerate a new code for them here.</p>
-            <div class="list-container" id="approved-activations-list"></div>
-        </div>
-
-        <div class="tab-panel" id="tab-kyc">
-            <div class="page-title">KYC Document Reviews</div>
-            <div class="list-container" id="kyc-list"></div>
         </div>
 
         <div class="tab-panel" id="tab-users">
@@ -593,6 +580,16 @@
             <div class="list-container" id="machines-list"></div>
         </div>
 
+        <div class="tab-panel" id="tab-machine-purchases">
+            <div class="page-title">💰 Machine Purchases</div>
+            <p style="font-size:13px;color:var(--gold);margin-bottom:20px;line-height:1.5">
+                <b>Note:</b> Every user who purchased a trending machine. You can edit the <b>Total Payout (ZMW)</b> — increase or decrease it — before the user claims. Once claimed, editing is disabled. Changes write to <code>totalClaimableZMW</code> (source of truth) and recalculate <code>totalClaimable</code> (local display).
+            </p>
+            <div class="list-container" id="machine-purchases-list">
+                <div style="color:var(--text-muted);text-align:center;padding:20px">Loading purchases...</div>
+            </div>
+        </div>
+
         <div class="tab-panel" id="tab-challenge">
             <div class="page-title">Create PvP Challenge</div>
             <div class="form-card">
@@ -845,6 +842,7 @@
         };
 
         const CLOUDINARY = { cloudName: 'jakipot', uploadPreset: 'jakipot_unsigned' };
+        const MACHINE_PURCHASES_COLLECTION = 'user_trending_investments';
 
         const app = initializeApp(firebaseConfig);
         initializeAppCheck(app, { provider: new ReCaptchaV3Provider('6LdTwQsuAAAAAITxU1ur4P5_lw3Qg3pltPqO3D3H'), isTokenAutoRefreshEnabled: true });
@@ -925,6 +923,7 @@
                         ['loadSettings', () => loadSettings()],
                         ['loadMachines', () => loadMachines()],
                         ['loadUsersCache', () => loadUsersCache()],
+                        ['loadMachinePurchases', () => loadMachinePurchases()],
                         ['loadAdminProfile', () => loadAdminProfile()],
                         ['loadChallengeSelects', () => loadChallengeSelects()],
                         ['listenToChallenges', () => listenToChallenges()],
@@ -1669,138 +1668,6 @@
                 if (list) list.innerHTML = `<div style="color: var(--danger); text-align: center; padding: 20px;">Failed to load VIP requests: ${err.message}</div>`;
             });
 
-            // KYC
-            onSnapshot(query(collection(db, 'kyc_documents'), where('status', '==', 'pending_review')), async (snap) => {
-                const list = document.getElementById('kyc-list');
-                if (!list) return;
-                list.innerHTML = '';
-
-                if (snap.empty) { list.innerHTML = '<div style="color: var(--text-muted); text-align: center; padding: 20px;">No pending KYC documents.</div>'; return; }
-
-                for (const docSnap of snap.docs) {
-                    const d = docSnap.data();
-                    let userName = "Unknown User";
-                    try {
-                        const uSnap = await getDoc(doc(db, 'users', d.uid));
-                        if (uSnap.exists()) userName = uSnap.data().fullName || "No Name";
-                    } catch (e) { }
-
-                    const frontImg = d.nrcFront?.secure_url || (d.nrcFront ? `https://res.cloudinary.com/jakipot/image/upload/${d.nrcFront.publicId}.${d.nrcFront.format}` : '#');
-                    const backImg = d.nrcBack ? (d.nrcBack.secure_url || `https://res.cloudinary.com/jakipot/image/upload/${d.nrcBack.publicId}.${d.nrcBack.format}`) : null;
-                    const selfieImg = d.selfie?.secure_url || (d.selfie ? `https://res.cloudinary.com/jakipot/image/upload/${d.selfie.publicId}.${d.selfie.format}` : '#');
-
-                    list.innerHTML += `
-                        <div class="row-card" style="align-items: flex-start; flex-direction: column; padding: 20px;">
-                            <div style="display: flex; justify-content: space-between; width: 100%; flex-wrap: wrap; gap: 15px; margin-bottom: 15px;">
-                                <div class="row-info">
-                                    <div class="row-title" style="color: var(--cyan);">${userName}</div>
-                                    <div class="row-sub">Doc Type: <span style="text-transform: uppercase;">${d.docType}</span></div>
-                                </div>
-                                <div class="row-actions">
-                                    <button class="btn btn-approve" onclick="approveKyc('${d.uid}')">✅ Approve KYC</button>
-                                    <button class="btn btn-reject" onclick="rejectKyc('${d.uid}')">❌ Reject KYC</button>
-                                </div>
-                            </div>
-                            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; width: 100%; background: #060b19; padding: 15px; border-radius: 8px;">
-                                <div>
-                                    <div style="font-size: 11px; color: var(--gold); font-weight: 800; margin-bottom: 5px;">FRONT</div>
-                                    ${frontImg !== '#' ? `<a href="${frontImg}" target="_blank"><img src="${frontImg}" style="width: 100%; border-radius: 6px; border: 1px solid #334155;"></a>` : 'Missing'}
-                                </div>
-                                ${backImg ? `
-                                <div>
-                                    <div style="font-size: 11px; color: var(--gold); font-weight: 800; margin-bottom: 5px;">BACK</div>
-                                    <a href="${backImg}" target="_blank"><img src="${backImg}" style="width: 100%; border-radius: 6px; border: 1px solid #334155;"></a>
-                                </div>
-                                ` : '<div></div>'}
-                                <div>
-                                    <div style="font-size: 11px; color: var(--gold); font-weight: 800; margin-bottom: 5px;">SELFIE</div>
-                                    ${selfieImg !== '#' ? `<a href="${selfieImg}" target="_blank"><img src="${selfieImg}" style="width: 100%; border-radius: 6px; border: 1px solid #334155;"></a>` : 'Missing'}
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                }
-            }, (err) => {
-                console.error('kyc listener error:', err);
-                const list = document.getElementById('kyc-list');
-                if (list) list.innerHTML = `<div style="color: var(--danger); text-align: center; padding: 20px;">Failed to load KYC: ${err.message}</div>`;
-            });
-
-            // ACTIVATIONS
-            onSnapshot(query(collection(db, 'deposits'), where('status', '==', 'pending'), where('type', '==', 'activation')), async (snap) => {
-                const list = document.getElementById('activations-list');
-                const dashStat = document.getElementById('stat-activations');
-                if (!list) return;
-                list.innerHTML = '';
-                dashStat.innerText = snap.size;
-
-                if (snap.empty) { list.innerHTML = '<div style="color: var(--text-muted); text-align: center; padding: 20px;">No pending activations.</div>'; return; }
-
-                for (const docSnap of snap.docs) {
-                    const d = docSnap.data();
-                    let userName = "Unknown User";
-                    try {
-                        const uSnap = await getDoc(doc(db, 'users', d.uid));
-                        if (uSnap.exists()) userName = uSnap.data().fullName || "No Name";
-                    } catch (e) { }
-
-                    const screenshotUrl = d.screenshotUrl || (d.screenshot?.secure_url) || (d.screenshot ? `https://res.cloudinary.com/jakipot/image/upload/${d.screenshot.publicId}.${d.screenshot.format}` : '#');
-
-                    list.innerHTML += `
-                        <div class="row-card" style="align-items: flex-start; flex-direction: column; padding: 20px;">
-                            <div style="display: flex; justify-content: space-between; width: 100%; flex-wrap: wrap; gap: 15px;">
-                                <div class="row-info">
-                                    <div class="row-title" style="color: var(--cyan);">${userName}</div>
-                                    <div class="row-sub">Paid: <span style="color: var(--emerald);">$${d.amountUSD || 0.25} USD</span></div>
-                                </div>
-                                <div class="row-actions">
-                                    <button class="btn btn-cyan" onclick="generateActivationCode('${docSnap.id}', '${d.uid}')">🔑 Generate Code</button>
-                                    <button class="btn btn-reject" onclick="rejectDeposit('${docSnap.id}')">❌ Reject</button>
-                                </div>
-                            </div>
-                            <div style="width: 100%; margin-top: 15px; background: #060b19; border-radius: 8px; padding: 15px;">
-                                <div style="font-size: 12px; font-weight: 800; color: var(--gold); margin-bottom: 8px;">SMS PROOF:</div>
-                                <div style="font-size: 13px; font-family: monospace; margin-bottom: 15px;">${d.smsText || 'No SMS'}</div>
-                                ${screenshotUrl !== '#' ? `<a href="${screenshotUrl}" target="_blank"><img src="${screenshotUrl}" style="max-width: 100%; max-height: 200px; border-radius: 8px;" onerror="this.style.display='none'"></a>` : 'No Image'}
-                            </div>
-                        </div>
-                    `;
-                }
-            }, (err) => {
-                console.error('activations listener error:', err);
-                const list = document.getElementById('activations-list');
-                if (list) list.innerHTML = `<div style="color: var(--danger); text-align: center; padding: 20px;">Failed to load activations: ${err.message}</div>`;
-            });
-
-            // APPROVED USERS AWAITING CODE
-            onSnapshot(query(collection(db, 'users'), where('status', '==', 'approved')), (snap) => {
-                const list = document.getElementById('approved-activations-list');
-                if (!list) return;
-                list.innerHTML = '';
-
-                if (snap.empty) { list.innerHTML = '<div style="color: var(--text-muted); text-align: center; padding: 20px;">No users awaiting activation.</div>'; return; }
-
-                snap.forEach(docSnap => {
-                    const u = docSnap.data();
-                    list.innerHTML += `
-                        <div class="row-card">
-                            <div class="row-info">
-                                <div class="row-title">${u.fullName || 'User'}</div>
-                                <div class="row-sub">Phone: <span>${u.phone || 'N/A'}</span></div>
-                                <div class="row-sub">Current Code: <span style="color: var(--gold); font-family: monospace; font-size: 16px;">${u.verificationCode || 'None'}</span></div>
-                            </div>
-                            <div class="row-actions">
-                                <button class="btn btn-neutral" onclick="regenerateUserCode('${docSnap.id}')">🔄 Regenerate Code</button>
-                            </div>
-                        </div>
-                    `;
-                });
-            }, (err) => {
-                console.error('approved users listener error:', err);
-                const list = document.getElementById('approved-activations-list');
-                if (list) list.innerHTML = `<div style="color: var(--danger); text-align: center; padding: 20px;">Failed to load: ${err.message}</div>`;
-            });
-
             // DEPOSITS
             onSnapshot(query(collection(db, 'deposits'), where('status', '==', 'pending'), where('type', '==', 'deposit')), async (snap) => {
                 const list = document.getElementById('deposits-list');
@@ -2359,24 +2226,6 @@
         // ============================================================
         // GENERAL ACTIONS
         // ============================================================
-        window.generateActivationCode = async (depositId, uid) => {
-            try {
-                const code = Math.floor(100000 + Math.random() * 900000).toString();
-                await updateDoc(doc(db, 'deposits', depositId), { status: 'approved', approvedAt: serverTimestamp() });
-                await updateDoc(doc(db, 'users', uid), { status: 'approved', verificationCode: code, updatedAt: serverTimestamp() });
-                alert(`✅ Activation Code Generated: ${code}`);
-            } catch (error) { alert("Failed to generate code."); }
-        };
-
-        window.regenerateUserCode = async (uid) => {
-            if (!confirm("Generate a brand new code for this user?")) return;
-            try {
-                const newCode = Math.floor(100000 + Math.random() * 900000).toString();
-                await updateDoc(doc(db, 'users', uid), { verificationCode: newCode, updatedAt: serverTimestamp() });
-                alert(`✅ New Code: ${newCode}`);
-            } catch (error) { alert("Failed."); }
-        };
-
         window.rejectDeposit = async (depositId) => {
             if (!confirm("Reject this request?")) return;
             try {
@@ -2397,23 +2246,6 @@
         window.toggleBlock = async (uid, currentStatus) => {
             const newStatus = currentStatus === 'suspended' ? 'active' : 'suspended';
             await updateDoc(doc(db, 'users', uid), { status: newStatus });
-        };
-
-        window.approveKyc = async (uid) => {
-            try {
-                await updateDoc(doc(db, 'kyc_documents', uid), { status: 'approved' });
-                await updateDoc(doc(db, 'users', uid), { kycStatus: 'verified' });
-                alert("KYC Approved!");
-            } catch (e) { alert("Failed."); }
-        };
-
-        window.rejectKyc = async (uid) => {
-            if (!confirm("Reject this KYC?")) return;
-            try {
-                await updateDoc(doc(db, 'kyc_documents', uid), { status: 'rejected' });
-                await updateDoc(doc(db, 'users', uid), { kycStatus: 'rejected' });
-                alert("KYC Rejected.");
-            } catch (e) { alert("Failed."); }
         };
 
         window.openBalanceModal = (uid, currentBal) => {
@@ -2662,6 +2494,93 @@
                 await deleteDoc(doc(db, 'trending_machines', id));
                 alert("Machine Deleted.");
             }
+        };
+
+        // ============================================================
+        // MACHINE PURCHASES
+        // ============================================================
+        function loadMachinePurchases() {
+            onSnapshot(collection(db, MACHINE_PURCHASES_COLLECTION), (snap) => {
+                const list = document.getElementById('machine-purchases-list');
+                if (!list) return;
+                if (snap.empty) {
+                    list.innerHTML = '<div style="color:var(--text-muted);text-align:center;padding:20px">No purchases yet.</div>';
+                    return;
+                }
+                const purchases = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                purchases.sort((a, b) => (b.startTime?.toMillis?.() || 0) - (a.startTime?.toMillis?.() || 0));
+                const now = Date.now();
+                list.innerHTML = '';
+                purchases.forEach(p => {
+                    const u = userCache[p.uid] || {};
+                    const un = u.fullName || 'Unknown User';
+                    const country = p.countryName || 'Unknown Market';
+                    const amountLocal = parseFloat(p.amountInvested ?? 0);
+                    const amountZMW = parseFloat(p.amountInvestedZMW ?? 0);
+                    const days = parseInt(p.durationDays ?? 0);
+                    const totalZMW = parseFloat(p.totalClaimableZMW ?? p.totalClaimable ?? 0);
+                    const totalLocal = parseFloat(p.totalClaimable ?? 0);
+                    const currency = p.currency || 'ZMW';
+                    const hasOverride = p.payoutOverride === true;
+                    const rawStatus = p.status || 'active';
+                    const endMs = p.endDate?.toMillis?.() || (p.endDate instanceof Date ? p.endDate.getTime() : null);
+                    let statusClass = 'status-active', statusLabel = 'ACTIVE', timeLeft = '—';
+                    if (rawStatus === 'claimed') { statusClass = 'status-claimed'; statusLabel = 'CLAIMED'; }
+                    else if (rawStatus === 'cancelled' || rawStatus === 'rejected') { statusClass = 'status-cancelled'; statusLabel = rawStatus.toUpperCase(); }
+                    else if (endMs && endMs <= now) { statusClass = 'status-matured'; statusLabel = 'MATURED'; timeLeft = 'Ended — awaiting claim'; }
+                    else if (endMs) {
+                        const diff = endMs - now;
+                        const d = Math.floor(diff / 86400000);
+                        const h = Math.floor((diff % 86400000) / 3600000);
+                        const m = Math.floor((diff % 3600000) / 60000);
+                        timeLeft = d > 0 ? `${d}d ${h}h ${m}m left` : `${h}h ${m}m left`;
+                    }
+                    const isClaimed = rawStatus === 'claimed';
+                    const endDateStr = endMs ? new Date(endMs).toLocaleString() : '—';
+                    const ratio = amountZMW > 0 ? (amountLocal / amountZMW) : 1;
+                    list.innerHTML += `<div class="row-card">
+                        <div class="row-info">
+                            <div class="row-title">${un} — ${country} <span class="status-pill ${statusClass}" style="margin-left:8px">${statusLabel}</span></div>
+                            <div class="row-sub">Invested: <span style="color:var(--cyan);font-weight:900">${currency} ${amountLocal.toFixed(2)}</span> <span style="color:var(--text-muted)">(ZMW ${amountZMW.toFixed(2)})</span> · Days: <span style="font-weight:900">${days}</span></div>
+                            <div class="row-sub">End Date: <span>${endDateStr}</span> · <span style="color:var(--gold);font-weight:800">${timeLeft}</span></div>
+                            <div class="row-sub">Current Total Payout: <span style="color:var(--emerald);font-weight:900">ZMW ${totalZMW.toFixed(2)}</span> <span style="color:var(--text-muted)">→</span> <span style="font-weight:900">${currency} ${totalLocal.toFixed(2)}</span> ${hasOverride ? '<span style="color:var(--gold);font-size:11px;font-weight:800;margin-left:6px">(ADMIN OVERRIDE)</span>' : ''}</div>
+                            <div class="row-sub" style="font-size:11px">Input in ZMW — local recalculated at 1 ZMW = ${ratio.toFixed(4)} ${currency}</div>
+                        </div>
+                        <div class="row-actions">
+                            <input type="number" id="payout-input-${p.id}" value="${totalZMW.toFixed(2)}" step="0.01" min="0" placeholder="ZMW" class="payout-input" ${isClaimed ? 'disabled' : ''}>
+                            <button class="btn btn-approve" onclick="saveMachinePayout('${p.id}')" ${isClaimed ? 'disabled style="opacity:.5;cursor:not-allowed"' : ''}>💾 Save</button>
+                        </div>
+                    </div>`;
+                });
+            }, (err) => {
+                const list = document.getElementById('machine-purchases-list');
+                if (list) list.innerHTML = `<div style="color:var(--danger);text-align:center;padding:20px">Failed: ${err.message}</div>`;
+            });
+        }
+
+        window.saveMachinePayout = async (purchaseId) => {
+            const input = document.getElementById(`payout-input-${purchaseId}`);
+            if (!input) return;
+            const newZMW = parseFloat(input.value);
+            if (isNaN(newZMW) || newZMW < 0) { alert("Enter a valid amount (0 or more)."); return; }
+            try {
+                const snap = await getDoc(doc(db, MACHINE_PURCHASES_COLLECTION, purchaseId));
+                if (!snap.exists()) { alert("Purchase not found."); return; }
+                const inv = snap.data();
+                if (inv.status === 'claimed') { alert("❌ Cannot edit — user has already claimed."); return; }
+                const amountLocal = Number(inv.amountInvested ?? 0);
+                const amountZMW = Number(inv.amountInvestedZMW ?? 0);
+                const ratio = amountZMW > 0 ? (amountLocal / amountZMW) : 1;
+                const newLocal = Math.round(newZMW * ratio * 100) / 100;
+                await updateDoc(doc(db, MACHINE_PURCHASES_COLLECTION, purchaseId), {
+                    totalClaimableZMW: newZMW,
+                    totalClaimable: newLocal,
+                    payoutOverride: true,
+                    payoutUpdatedAt: serverTimestamp(),
+                    payoutUpdatedBy: currentAdmin.uid
+                });
+                alert(`✅ Total payout updated!\n\nZMW: ${newZMW.toFixed(2)}\nLocal (${inv.currency || 'ZMW'}): ${newLocal.toFixed(2)}\n\nThe user will see the new amount on their EV page.`);
+            } catch (e) { console.error(e); alert("Failed: " + e.message); }
         };
 
         // ============================================================
