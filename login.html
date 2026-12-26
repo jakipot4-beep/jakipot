@@ -62,15 +62,8 @@
         }
         .back-link:hover { color: var(--fb-blue); }
 
-        .header {
-            text-align: center;
-            margin-bottom: 20px;
-        }
-        .logo-svg {
-            width: 70px;
-            height: 70px;
-            filter: drop-shadow(0 2px 8px rgba(24, 119, 242, 0.15));
-        }
+        .header { text-align: center; margin-bottom: 20px; }
+        .logo-svg { width: 70px; height: 70px; filter: drop-shadow(0 2px 8px rgba(24, 119, 242, 0.15)); }
 
         .card {
             background: var(--fb-card);
@@ -83,358 +76,208 @@
         }
 
         .card-title {
-            font-size: 24px;
-            font-weight: 700;
-            text-align: center;
-            color: var(--fb-text);
-            letter-spacing: -0.3px;
-            margin-bottom: 4px;
+            font-size: 24px; font-weight: 700; text-align: center;
+            color: var(--fb-text); letter-spacing: -0.3px; margin-bottom: 4px;
         }
         .card-subtitle {
-            font-size: 15px;
-            color: var(--fb-text-secondary);
-            text-align: center;
-            margin-bottom: 20px;
-            font-weight: 400;
-            line-height: 1.4;
-            padding: 0 8px;
+            font-size: 15px; color: var(--fb-text-secondary);
+            text-align: center; margin-bottom: 20px; font-weight: 400;
+            line-height: 1.4; padding: 0 8px;
         }
 
         .lockout-banner {
             background: rgba(250, 56, 62, 0.08);
             border: 1px solid rgba(250, 56, 62, 0.3);
-            border-radius: 6px;
-            padding: 10px 12px;
-            margin-bottom: 14px;
-            font-size: 13px;
-            color: var(--fb-danger);
-            text-align: center;
-            font-weight: 600;
-            display: none;
+            border-radius: 6px; padding: 10px 12px; margin-bottom: 14px;
+            font-size: 13px; color: var(--fb-danger); text-align: center;
+            font-weight: 600; display: none;
         }
         .lockout-banner.show { display: block; }
 
         .btn-google {
-            width: 100%;
-            padding: 12px;
-            background: var(--fb-card);
-            color: var(--fb-text);
-            border: 1px solid var(--fb-border);
-            border-radius: 6px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 10px;
-            transition: background 0.2s, opacity 0.2s;
-            position: relative;
+            width: 100%; padding: 12px; background: var(--fb-card);
+            color: var(--fb-text); border: 1px solid var(--fb-border);
+            border-radius: 6px; font-size: 14px; font-weight: 600;
+            cursor: pointer; display: flex; justify-content: center;
+            align-items: center; gap: 10px;
+            transition: background 0.2s, opacity 0.2s; position: relative;
         }
-        .btn-google:hover:not(:disabled) {
-            background: #f5f6f7;
-        }
+        .btn-google:hover:not(:disabled) { background: #f5f6f7; }
         .btn-google:active:not(:disabled) { transform: scale(0.99); }
         .btn-google:disabled { opacity: 0.6; cursor: not-allowed; }
         .google-icon { width: 20px; height: 20px; flex-shrink: 0; }
 
         .google-spinner {
-            display: none;
-            width: 18px;
-            height: 18px;
-            border: 2.5px solid rgba(0,0,0,0.1);
-            border-top-color: #4285F4;
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
+            display: none; width: 18px; height: 18px;
+            border: 2.5px solid rgba(0,0,0,0.1); border-top-color: #4285F4;
+            border-radius: 50%; animation: spin 0.8s linear infinite;
         }
         .btn-google.connecting .google-icon { display: none; }
         .btn-google.connecting .google-spinner { display: inline-block; }
 
         .divider {
-            display: flex;
-            align-items: center;
-            text-align: center;
-            margin: 18px 0;
-            color: var(--fb-text-secondary);
-            font-size: 13px;
-            font-weight: 400;
-            text-transform: lowercase;
+            display: flex; align-items: center; text-align: center;
+            margin: 18px 0; color: var(--fb-text-secondary);
+            font-size: 13px; font-weight: 400; text-transform: lowercase;
         }
         .divider::before, .divider::after {
-            content: '';
-            flex: 1;
-            border-bottom: 1px solid var(--fb-border-soft);
+            content: ''; flex: 1; border-bottom: 1px solid var(--fb-border-soft);
         }
         .divider:not(:empty)::before { margin-right: 12px; }
         .divider:not(:empty)::after { margin-left: 12px; }
 
         .field { margin-bottom: 12px; }
         .field-label {
-            display: block;
-            font-size: 11px;
-            font-weight: 700;
-            color: var(--fb-text-tertiary);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 5px;
+            display: block; font-size: 11px; font-weight: 700;
+            color: var(--fb-text-tertiary); text-transform: uppercase;
+            letter-spacing: 0.5px; margin-bottom: 5px;
         }
 
         .input-group { position: relative; }
         .input-icon {
-            position: absolute;
-            left: 14px;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 18px;
-            height: 18px;
-            fill: var(--fb-text-tertiary);
-            transition: fill 0.2s;
-            pointer-events: none;
-            z-index: 1;
+            position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+            width: 18px; height: 18px; fill: var(--fb-text-tertiary);
+            transition: fill 0.2s; pointer-events: none; z-index: 1;
         }
         .input-field {
-            width: 100%;
-            padding: 13px 42px 13px 40px;
-            border-radius: 6px;
-            border: 1px solid var(--fb-border);
-            background: var(--fb-input-bg);
-            color: var(--fb-text);
-            font-size: 15px;
+            width: 100%; padding: 13px 42px 13px 40px; border-radius: 6px;
+            border: 1px solid var(--fb-border); background: var(--fb-input-bg);
+            color: var(--fb-text); font-size: 15px;
             transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
         }
         .input-field:focus {
-            outline: none;
-            border-color: var(--fb-blue);
-            background: var(--fb-card);
-            box-shadow: 0 0 0 2px rgba(24, 119, 242, 0.15);
+            outline: none; border-color: var(--fb-blue);
+            background: var(--fb-card); box-shadow: 0 0 0 2px rgba(24, 119, 242, 0.15);
         }
         .input-group:focus-within .input-icon { fill: var(--fb-blue); }
         .input-field::placeholder { color: #90949c; }
 
         .toggle-password {
-            position: absolute;
-            right: 14px;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 18px;
-            height: 18px;
-            fill: var(--fb-text-tertiary);
-            cursor: pointer;
-            transition: fill 0.2s;
-            z-index: 10;
+            position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+            width: 18px; height: 18px; fill: var(--fb-text-tertiary);
+            cursor: pointer; transition: fill 0.2s; z-index: 10;
         }
         .toggle-password:hover { fill: var(--fb-blue); }
 
         .forgot-link {
-            display: block;
-            text-align: center;
-            font-size: 13px;
-            color: var(--fb-blue);
-            text-decoration: none;
-            margin-top: 8px;
-            margin-bottom: 14px;
-            font-weight: 500;
+            display: block; text-align: center; font-size: 13px;
+            color: var(--fb-blue); text-decoration: none;
+            margin-top: 8px; margin-bottom: 14px; font-weight: 500;
             transition: color 0.2s;
         }
         .forgot-link:hover { text-decoration: underline; }
 
         .btn-primary {
-            width: 100%;
-            padding: 12px;
-            background: var(--fb-green);
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-size: 17px;
-            font-weight: 700;
-            letter-spacing: 0.2px;
-            cursor: pointer;
-            margin-top: 4px;
+            width: 100%; padding: 12px; background: var(--fb-green);
+            color: white; border: none; border-radius: 6px;
+            font-size: 17px; font-weight: 700; letter-spacing: 0.2px;
+            cursor: pointer; margin-top: 4px;
             transition: background 0.2s, transform 0.1s;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 8px;
-            min-height: 46px;
+            display: flex; justify-content: center; align-items: center;
+            gap: 8px; min-height: 46px;
         }
-        .btn-primary:hover:not(:disabled) {
-            background: var(--fb-green-hover);
-        }
+        .btn-primary:hover:not(:disabled) { background: var(--fb-green-hover); }
         .btn-primary:active:not(:disabled) { transform: scale(0.99); }
         .btn-primary:disabled {
-            opacity: 0.85;
-            cursor: not-allowed;
-            background: #bcc0c4;
-            color: white;
+            opacity: 0.85; cursor: not-allowed;
+            background: #bcc0c4; color: white;
         }
 
         .message-box {
-            margin-top: 12px;
-            font-size: 13px;
-            text-align: center;
-            min-height: 18px;
-            font-weight: 500;
-            line-height: 1.4;
+            margin-top: 12px; font-size: 13px; text-align: center;
+            min-height: 18px; font-weight: 500; line-height: 1.4;
         }
         .message-box.error { color: var(--fb-danger); }
         .message-box.success { color: var(--fb-green); }
 
         .card-footer {
-            text-align: center;
-            margin-top: 16px;
-            padding-top: 16px;
+            text-align: center; margin-top: 16px; padding-top: 16px;
             border-top: 1px solid var(--fb-border-soft);
-            font-size: 14px;
-            color: var(--fb-text-secondary);
+            font-size: 14px; color: var(--fb-text-secondary);
         }
         .card-footer a {
-            color: var(--fb-blue);
-            font-weight: 600;
-            text-decoration: none;
-            transition: color 0.2s;
+            color: var(--fb-blue); font-weight: 600;
+            text-decoration: none; transition: color 0.2s;
         }
         .card-footer a:hover { text-decoration: underline; }
 
-        /* Loading overlay */
         #loading-overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
+            display: none; position: fixed; inset: 0;
             background: rgba(0, 0, 0, 0.75);
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
-            z-index: 9999;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            padding: 20px;
+            backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+            z-index: 9999; flex-direction: column;
+            justify-content: center; align-items: center;
+            text-align: center; padding: 20px;
         }
         #loading-overlay.show { display: flex; }
         .bird-container {
-            position: relative;
-            width: 100%;
-            height: 100px;
-            overflow: hidden;
-            margin-bottom: 20px;
+            position: relative; width: 100%; height: 100px;
+            overflow: hidden; margin-bottom: 20px;
         }
         .flying-bird {
-            position: absolute;
-            font-size: 60px;
-            top: 50%;
-            left: -20%;
+            position: absolute; font-size: 60px; top: 50%; left: -20%;
             transform: translateY(-50%);
             animation: flyAcross 2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
         }
-        .loading-title {
-            color: white;
-            font-size: 18px;
-            font-weight: 700;
-            margin-bottom: 8px;
-        }
+        .loading-title { color: white; font-size: 18px; font-weight: 700; margin-bottom: 8px; }
         .loading-text {
-            color: rgba(255, 255, 255, 0.8);
-            font-size: 14px;
-            font-weight: 500;
-            animation: blink 1.5s infinite;
+            color: rgba(255, 255, 255, 0.8); font-size: 14px;
+            font-weight: 500; animation: blink 1.5s infinite;
         }
 
-        /* AI widget */
         .ai-fab {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            width: 56px;
-            height: 56px;
-            border-radius: 50%;
-            background: var(--fb-card);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            cursor: pointer;
-            z-index: 1000;
+            position: fixed; bottom: 20px; right: 20px;
+            width: 56px; height: 56px; border-radius: 50%;
+            background: var(--fb-card); display: flex;
+            justify-content: center; align-items: center;
+            cursor: pointer; z-index: 1000;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15), 0 2px 4px rgba(0, 0, 0, 0.1);
             border: 2px solid var(--fb-blue);
             transition: transform 0.2s, box-shadow 0.2s;
         }
-        .ai-fab:hover {
-            transform: scale(1.05);
-            box-shadow: 0 6px 20px rgba(24, 119, 242, 0.35);
-        }
+        .ai-fab:hover { transform: scale(1.05); box-shadow: 0 6px 20px rgba(24, 119, 242, 0.35); }
         .ai-fab:active { transform: scale(0.94); }
         .ai-ring {
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
+            width: 32px; height: 32px; border-radius: 50%;
             background: conic-gradient(from 0deg, transparent, var(--fb-blue), var(--fb-green), var(--fb-blue), transparent);
-            animation: spin 3s linear infinite;
-            position: relative;
+            animation: spin 3s linear infinite; position: relative;
         }
         .ai-ring::after {
-            content: '';
-            position: absolute;
-            inset: 4px;
-            background: var(--fb-card);
-            border-radius: 50%;
+            content: ''; position: absolute; inset: 4px;
+            background: var(--fb-card); border-radius: 50%;
         }
         .ai-bubble {
-            position: fixed;
-            bottom: 86px;
-            right: 20px;
-            max-width: 270px;
-            background: var(--fb-card);
-            color: var(--fb-text);
-            padding: 12px 16px;
-            border-radius: 16px 16px 0 16px;
-            font-size: 13px;
-            line-height: 1.5;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
-            border: 1px solid var(--fb-border);
-            z-index: 999;
-            opacity: 0;
-            transform: translateY(10px);
-            transition: opacity 0.3s, transform 0.3s;
-            pointer-events: none;
+            position: fixed; bottom: 86px; right: 20px;
+            max-width: 270px; background: var(--fb-card);
+            color: var(--fb-text); padding: 12px 16px;
+            border-radius: 16px 16px 0 16px; font-size: 13px;
+            line-height: 1.5; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+            border: 1px solid var(--fb-border); z-index: 999;
+            opacity: 0; transform: translateY(10px);
+            transition: opacity 0.3s, transform 0.3s; pointer-events: none;
         }
-        .ai-bubble.show {
-            opacity: 1;
-            transform: translateY(0);
-            pointer-events: auto;
-        }
+        .ai-bubble.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
         .ai-bubble::before {
-            content: '';
-            position: absolute;
-            bottom: -7px;
-            right: 18px;
-            width: 0;
-            height: 0;
+            content: ''; position: absolute; bottom: -7px; right: 18px;
+            width: 0; height: 0;
             border-left: 9px solid transparent;
             border-right: 9px solid transparent;
             border-top: 9px solid var(--fb-card);
         }
 
         .version-tag {
-            text-align: center;
-            font-size: 11px;
-            color: var(--fb-text-tertiary);
-            margin-top: 16px;
-            font-weight: 500;
-            letter-spacing: 0.5px;
+            text-align: center; font-size: 11px;
+            color: var(--fb-text-tertiary); margin-top: 16px;
+            font-weight: 500; letter-spacing: 0.5px;
         }
 
         @keyframes flyAcross {
-            0% { left: -20%; transform: translateY(-50%) scale(0.8) rotate(10deg); }
-            50% { transform: translateY(-60%) scale(1.1) rotate(-5deg); }
+            0%   { left: -20%; transform: translateY(-50%) scale(0.8) rotate(10deg); }
+            50%  { transform: translateY(-60%) scale(1.1) rotate(-5deg); }
             100% { left: 120%; transform: translateY(-50%) scale(0.8) rotate(10deg); }
         }
-        @keyframes blink {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
-        }
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     </style>
 </head>
 <body>
@@ -523,11 +366,35 @@
         Hello 👋 welcome back! Log in to continue.
     </div>
 
+    <!-- ============================================================
+         FALLBACK SCRIPT — runs BEFORE the module.
+         If the module fails to load (bad SDK URL, blocked script,
+         network), the form still won't reload the page and the user
+         gets a clear message instead of "nothing happens".
+    ============================================================ -->
+    <script>
+        window.__firebaseLoaded = false;
+        window.handleEmailLogin = function (e) {
+            e.preventDefault();
+            if (!window.__firebaseLoaded) {
+                alert('The login script did not load. Open DevTools (F12) → Console ' +
+                      'and look for a 404 on the firebasejs URL, or a blocked-script error.');
+            }
+        };
+    </script>
+
+    <!-- ============================================================
+         MAIN MODULE
+    ============================================================ -->
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
-        import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app-check.js";
-        import { getAuth, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
-        import { getFirestore, doc, getDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+        import { initializeAppCheck, ReCaptchaV3Provider, getToken as getAppCheckToken }
+            from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app-check.js";
+        import { getAuth, signInWithEmailAndPassword, GoogleAuthProvider,
+                 signInWithPopup, sendPasswordResetEmail, signOut }
+            from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+        import { getFirestore, doc, getDoc, updateDoc, serverTimestamp }
+            from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBpKp2TePXAmJjc_qR-bJPCZJ123QsCyxw",
@@ -540,66 +407,110 @@
 
         const app = initializeApp(firebaseConfig);
 
-        const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-        if (isLocal) self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
-        try {
-            initializeAppCheck(app, {
-                provider: new ReCaptchaV3Provider('6LdTwQsuAAAAAITxU1ur4P5_lw3Qg3pltPqO3D3H'),
-                isTokenAutoRefreshEnabled: true
-            });
-        } catch (e) { console.warn('App Check:', e); }
+        /* --------------------------------------------------------
+           APP CHECK — toggle this to false to test whether App Check
+           is what's silently blocking your "correct" credentials.
+        -------------------------------------------------------- */
+        const ENABLE_APP_CHECK = true;
+        let appCheck = null;
 
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-
-        const msgBox = document.getElementById('message-box');
-        const submitBtn = document.getElementById('submit-btn');
-        const googleBtn = document.getElementById('google-btn');
-        const googleBtnLabel = document.getElementById('google-btn-label');
-        const lockoutBanner = document.getElementById('lockout-banner');
-
-        let failedAttempts = 0;
-        let lockoutUntil = 0;
-        const MAX_ATTEMPTS = 5;
-        const LOCKOUT_DURATION = 60000;
-
-        // AI WIDGET
-        const aiBubble = document.getElementById('ai-bubble');
-        let aiTimeout;
-        window.addEventListener('load', () => {
-            setTimeout(() => { aiBubble.classList.add('show'); }, 1500);
-            setTimeout(() => { aiBubble.classList.remove('show'); }, 8000);
-        });
-        window.toggleAI = () => {
-            aiBubble.classList.toggle('show');
-            if (aiBubble.classList.contains('show')) {
-                aiBubble.innerHTML = "I am Jakipot AI. I am here to help you log in!";
+        if (ENABLE_APP_CHECK) {
+            const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
+            if (isLocal) self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+            try {
+                appCheck = initializeAppCheck(app, {
+                    provider: new ReCaptchaV3Provider('6LdTwQsuAAAAAITxU1ur4P5_lw3Qg3pltPqO3D3H'),
+                    isTokenAutoRefreshEnabled: true
+                });
+            } catch (e) {
+                console.warn('[appcheck] init failed:', e);
             }
-        };
-        function aiSpeak(message) {
-            clearTimeout(aiTimeout);
-            aiBubble.innerHTML = message;
-            aiBubble.classList.add('show');
-            aiTimeout = setTimeout(() => { aiBubble.classList.remove('show'); }, 4000);
         }
 
+        // WAIT for a valid App Check token before hitting Auth/Firestore.
+        // Without this, the first request can fail with an App Check error
+        // that Firebase reports as "invalid-credential".
+        async function ensureAppCheck() {
+            if (!appCheck) return;
+            try {
+                await getAppCheckToken(appCheck, false);
+            } catch (e) {
+                console.warn('[appcheck] token error:', e.code || e.message);
+            }
+        }
+
+        const auth = getAuth(app);
+        const db   = getFirestore(app);
+
+        const msgBox         = document.getElementById('message-box');
+        const submitBtn      = document.getElementById('submit-btn');
+        const googleBtn      = document.getElementById('google-btn');
+        const googleBtnLabel = document.getElementById('google-btn-label');
+        const lockoutBanner  = document.getElementById('lockout-banner');
+        const overlay        = document.getElementById('loading-overlay');
+
+        let failedAttempts = 0;
+        let lockoutUntil   = 0;
+        let lockoutTimer   = null;
+        const MAX_ATTEMPTS     = 5;
+        const LOCKOUT_DURATION = 60000;
+
+        /* ---------- UI HELPERS ---------- */
+        function resetLoginButtons() {
+            submitBtn.disabled = false;
+            submitBtn.innerText = 'Log In';
+            googleBtn.disabled = false;
+            googleBtn.classList.remove('connecting');
+            googleBtnLabel.textContent = 'Continue with Google';
+        }
+
+        function showError(msg) {
+            msgBox.className = 'message-box error';
+            msgBox.innerText = msg;
+        }
+
+        function showSuccess(msg) {
+            msgBox.className = 'message-box success';
+            msgBox.innerText = msg;
+        }
+
+        /* ---------- ADMIN DETECTION (tolerant) ---------- */
+        function isAdminRole(data) {
+            if (!data) return false;
+            if (data._source === 'admins') return true;
+            if (data.isAdmin === true || data.admin === true || data.is_admin === true) return true;
+            const r = String(data.role || data.userType || data.accountType || '')
+                .toLowerCase().trim();
+            if (['admin', 'administrator', 'superadmin', 'super_admin', 'super-admin'].includes(r)) {
+                return true;
+            }
+            if (Array.isArray(data.roles) &&
+                data.roles.map(x => String(x).toLowerCase()).includes('admin')) {
+                return true;
+            }
+            return false;
+        }
+
+        /* ---------- LOCKOUT (fixed: no leaked intervals) ---------- */
         function checkLockout() {
             const now = Date.now();
             if (lockoutUntil > now) {
                 const remaining = Math.ceil((lockoutUntil - now) / 1000);
                 lockoutBanner.classList.add('show');
-                lockoutBanner.innerText = `Too many failed attempts. Please wait ${remaining} seconds.`;
+                lockoutBanner.innerText =
+                    `Too many failed attempts. Please wait ${remaining} seconds.`;
                 submitBtn.disabled = true;
                 submitBtn.innerText = `Wait ${remaining}s`;
                 return true;
             }
 
-            if (lockoutUntil > 0) {
+            if (lockoutUntil && lockoutUntil <= now) {
                 lockoutUntil = 0;
                 failedAttempts = 0;
                 lockoutBanner.classList.remove('show');
                 submitBtn.disabled = false;
                 submitBtn.innerText = 'Log In';
+                if (lockoutTimer) { clearInterval(lockoutTimer); lockoutTimer = null; }
             }
             return false;
         }
@@ -609,120 +520,242 @@
             if (failedAttempts >= MAX_ATTEMPTS) {
                 lockoutUntil = Date.now() + LOCKOUT_DURATION;
                 checkLockout();
-                setInterval(() => { checkLockout(); }, 1000);
+                if (lockoutTimer) clearInterval(lockoutTimer);
+                lockoutTimer = setInterval(checkLockout, 1000);
             }
         }
 
-        // ==========================================
-        // ROUTING — BASED ON NEW FLOW
-        // Flow: register → register2 → password-set-up → proof → verify → term → home
-        // ==========================================
+        /* ---------- PROFILE LOADER (users + admins fallback) ---------- */
+        async function loadProfile(uid) {
+            let primaryError = null;
+
+            try {
+                const snap = await getDoc(doc(db, 'users', uid));
+                if (snap.exists()) return { ...snap.data(), _source: 'users' };
+            } catch (e) {
+                primaryError = e;
+                console.error('[profile] users/' + uid + ' read failed:', e.code, e.message);
+            }
+
+            // Fallback: admin profiles may live in a separate collection
+            try {
+                const snap2 = await getDoc(doc(db, 'admins', uid));
+                if (snap2.exists()) {
+                    return { ...snap2.data(), role: 'admin', _source: 'admins' };
+                }
+            } catch (e) {
+                console.warn('[profile] admins/' + uid + ' read failed:', e.code, e.message);
+            }
+
+            if (primaryError) throw primaryError;
+            return null;
+        }
+
+        /* ---------- ROUTING ---------- */
         async function routeUser(user) {
             try {
-                const docRef = doc(db, 'users', user.uid);
-                const docSnap = await getDoc(docRef);
+                const data = await loadProfile(user.uid);
 
-                if (!docSnap.exists()) {
-                    showError("No account profile found. Redirecting to signup...");
-                    setTimeout(() => window.location.replace('register.html'), 1500);
+                if (!data) {
+                    await signOut(auth).catch(() => {});
+                    overlay.classList.remove('show');
+                    resetLoginButtons();
+                    showError('No account profile found for UID ' + user.uid +
+                              '. If you are the admin, create users/' + user.uid +
+                              ' (or admins/' + user.uid + ') with role: "admin".');
                     return;
                 }
 
-                const data = docSnap.data();
+                console.log('[route] profile:', {
+                    role: data.role,
+                    isAdmin: data.isAdmin,
+                    status: data.status,
+                    signupStage: data.signupStage,
+                    pinSetup: data.pinSetup,
+                    kycStatus: data.kycStatus,
+                    termsAccepted: data.termsAccepted,
+                    _source: data._source
+                });
 
-                if (data.status === 'suspended') {
+                if (String(data.status || '').toLowerCase() === 'suspended') {
                     await signOut(auth);
-                    showError("Your account has been suspended. Please contact support.");
-                    document.getElementById('loading-overlay').classList.remove('show');
+                    overlay.classList.remove('show');
+                    resetLoginButtons();
+                    showError('Your account has been suspended. Please contact support.');
                     return;
                 }
 
                 try {
-                    await updateDoc(docRef, { lastActive: serverTimestamp() });
-                } catch (e) { console.warn('Could not update lastActive:', e.message); }
+                    await updateDoc(doc(db, 'users', user.uid),
+                                    { lastActive: serverTimestamp() });
+                } catch (e) {
+                    console.warn('[route] lastActive not updated:', e.code, e.message);
+                }
 
-                // 1. ADMIN
-                if (data.role === 'admin') {
+                // 1. ADMIN — checked first, tolerant of field names
+                if (isAdminRole(data)) {
                     window.location.replace('admin-dashboard.html');
                     return;
                 }
 
-                // 2. FULLY DONE — terms accepted + activated
+                // 2. fully done
                 if (data.termsAccepted === true) {
                     window.location.replace('home.html');
                     return;
                 }
 
-                // 3. VERIFY (SMS) DONE — marker set by verify.html
-                if (data.signupStage === 'sms_complete' || data.signupStage === 'term_pending') {
+                // 3. SMS done
+                if (data.signupStage === 'sms_complete' ||
+                    data.signupStage === 'term_pending') {
                     window.location.replace('term.html');
                     return;
                 }
 
-                // 4. LEGACY PAYMENT STATES — old flow users → jump to new SMS step
+                // 4. legacy states
                 if (data.status === 'pending_review' || data.status === 'approved') {
                     window.location.replace('verify.html');
                     return;
                 }
-                if (data.signupStage === 'payment_submitted' || data.signupStage === 'payment' ||
-                    data.signupStage === 'password_setup' || data.signupStage === 'kyc') {
+                if (['payment_submitted', 'payment', 'password_setup', 'kyc']
+                        .includes(data.signupStage)) {
                     window.location.replace('verify.html');
                     return;
                 }
 
-                // 5. NEW FLOW — after proof (puzzle)
-                // kycStatus: 'verified' is set by proof.html
-                if (data.kycStatus === 'verified' && data.pinSetup === true && !data.termsAccepted) {
+                // 5. after proof
+                if (data.kycStatus === 'verified' && data.pinSetup === true &&
+                    !data.termsAccepted) {
                     window.location.replace('verify.html');
                     return;
                 }
 
-                // 6. NEW FLOW — after password-set-up
+                // 6. after password-set-up
                 if (data.pinSetup === true) {
                     window.location.replace('proof.html');
                     return;
                 }
 
-                // 7. NEW FLOW — after register2 (signupStage 'proof')
+                // 7. after register2
                 if (data.signupStage === 'proof') {
                     window.location.replace('password-set-up.html');
                     return;
                 }
 
-                // 8. LEGACY — incomplete without pinSetup
+                // 8. legacy incomplete
                 if (data.status === 'incomplete' && !data.pinSetup) {
                     window.location.replace('register2.html');
                     return;
                 }
 
-                // 9. GRANDFATHER — old activated users (not new flow) → home
-                // Distinguisher: kycStatus is 'approved'/'pending' (old) not 'verified' (new)
+                // 9. grandfathered users
                 if (data.status === 'activated' && data.kycStatus !== 'verified') {
                     window.location.replace('home.html');
                     return;
                 }
 
-                // 10. FALLBACK
+                // 10. fallback
                 window.location.replace('home.html');
 
             } catch (err) {
-                console.error('Routing error:', err);
-                showError("Network connection issue. Please check your internet and try again.");
-                document.getElementById('loading-overlay').classList.remove('show');
-                submitBtn.disabled = false;
-                submitBtn.innerText = 'Log In';
-                googleBtn.disabled = false;
+                console.error('[route] failed:', err.code, err.message);
+                overlay.classList.remove('show');
+                resetLoginButtons();
+
+                if (err.code === 'permission-denied') {
+                    showError('Your profile could not be read (Firestore rules ' +
+                              'or App Check blocked it: permission-denied).');
+                } else if (err.code === 'failed-precondition' ||
+                           String(err.code || '').includes('app-check')) {
+                    showError('App Check rejected the request (' + err.code +
+                              '). Check the reCAPTCHA key/domain or disable enforcement.');
+                } else if (err.code === 'unavailable') {
+                    showError('Cannot reach Firestore. Check your internet connection.');
+                } else {
+                    showError('Login failed while loading your profile: ' +
+                              (err.code || err.message));
+                }
             }
         }
 
+        /* ---------- PASSWORD TOGGLE ---------- */
         window.togglePassword = () => {
-            const pwdInput = document.getElementById('login-password');
-            pwdInput.type = pwdInput.type === 'password' ? 'text' : 'password';
+            const p = document.getElementById('login-password');
+            p.type = p.type === 'password' ? 'text' : 'password';
         };
 
+        /* ---------- EMAIL / PASSWORD LOGIN ---------- */
+        window.handleEmailLogin = async (e) => {
+            e.preventDefault();
+            if (checkLockout()) return;
+            msgBox.className = 'message-box';
+            msgBox.innerText = '';
+
+            // Only the EMAIL is normalised.
+            // Passwords are NOT trimmed — a space in a password is a valid character.
+            const email    = document.getElementById('login-email').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value;
+
+            if (!email || !password) {
+                showError('Please fill in all fields.');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.innerText = 'Logging in...';
+
+            try {
+                await ensureAppCheck();
+                const result = await signInWithEmailAndPassword(auth, email, password);
+
+                failedAttempts = 0;
+                overlay.classList.add('show');
+                await routeUser(result.user);
+
+            } catch (error) {
+                // ALWAYS log the real code first — the user-facing message is only
+                // a hint. DevTools → Console shows what actually went wrong.
+                console.error('[login] auth error:', error.code, error.message);
+                resetLoginButtons();
+
+                const credentialErrors = [
+                    'auth/invalid-credential',
+                    'auth/invalid-login-credentials',
+                    'auth/wrong-password',
+                    'auth/user-not-found',
+                    'auth/invalid-email'
+                ];
+
+                if (credentialErrors.includes(error.code)) {
+                    registerFailedAttempt();
+                    const left = Math.max(0, MAX_ATTEMPTS - failedAttempts);
+                    showError(
+                        `Invalid email or password. ${left} attempt(s) left before a 60s lock. ` +
+                        `If you are sure the password is correct, open DevTools → Console ` +
+                        `and check the code printed there.`
+                    );
+                } else if (error.code === 'auth/too-many-requests') {
+                    showError('Firebase blocked too many attempts. Wait a few minutes.');
+                } else if (error.code === 'auth/operation-not-allowed') {
+                    showError('Email/Password sign-in is disabled in the Firebase Console.');
+                } else if (error.code === 'auth/user-disabled') {
+                    showError('This account has been disabled in the Firebase Console.');
+                } else if (error.code === 'auth/network-request-failed') {
+                    showError('Network error. Check your connection and try again.');
+                } else if (String(error.code || '').includes('app-check')) {
+                    showError('App Check rejected the request (' + error.code +
+                              '). Fix the reCAPTCHA key/domain or disable App Check enforcement.');
+                } else {
+                    showError('Login failed: ' + (error.code || error.message));
+                }
+            }
+        };
+
+        /* ---------- GOOGLE LOGIN ---------- */
         window.loginWithGoogle = async () => {
             if (checkLockout()) return;
-            msgBox.className = 'message-box'; msgBox.innerText = "";
+            msgBox.className = 'message-box';
+            msgBox.innerText = '';
+
             googleBtn.disabled = true;
             googleBtn.classList.add('connecting');
             googleBtnLabel.textContent = 'Connecting...';
@@ -731,81 +764,82 @@
             provider.setCustomParameters({ prompt: 'select_account' });
 
             try {
+                await ensureAppCheck();
                 const result = await signInWithPopup(auth, provider);
-                document.getElementById('loading-overlay').classList.add('show');
+                overlay.classList.add('show');
                 await routeUser(result.user);
+
             } catch (error) {
-                googleBtn.disabled = false;
-                googleBtn.classList.remove('connecting');
-                googleBtnLabel.textContent = 'Continue with Google';
-                if (error.code === 'auth/popup-closed-by-user' || error.code === 'auth/cancelled-popup-request') {
+                console.error('[google] auth error:', error.code, error.message);
+                resetLoginButtons();
+
+                if (['auth/popup-closed-by-user',
+                     'auth/cancelled-popup-request'].includes(error.code)) {
                     showError('Sign-in cancelled.');
                 } else if (error.code === 'auth/popup-blocked') {
-                    showError('Popup blocked. Please allow popups for this site.');
+                    showError('Popup blocked. Allow popups for this site.');
                 } else if (error.code === 'auth/unauthorized-domain') {
-                    showError('Domain not authorized for Google Sign-In.');
+                    showError('This domain is not authorized for Google Sign-In ' +
+                              '(add it in Firebase Console → Authentication → Settings → ' +
+                              'Authorized domains).');
+                } else if (String(error.code || '').includes('app-check')) {
+                    showError('App Check rejected the request (' + error.code + ').');
                 } else {
-                    showError(error.message || 'Google login failed.');
+                    showError('Google login failed: ' + (error.code || error.message));
                 }
             }
         };
 
-        window.handleEmailLogin = async (e) => {
-            e.preventDefault();
-            if (checkLockout()) return;
-            msgBox.className = 'message-box'; msgBox.innerText = "";
-
-            const email = document.getElementById('login-email').value.trim();
-            const password = document.getElementById('login-password').value;
-
-            if (!email || !password) { showError('Please fill in all fields.'); return; }
-
-            submitBtn.disabled = true;
-            submitBtn.innerText = 'Logging in...';
-
-            try {
-                const result = await signInWithEmailAndPassword(auth, email, password);
-                failedAttempts = 0;
-                document.getElementById('loading-overlay').classList.add('show');
-                await routeUser(result.user);
-            } catch (error) {
-                submitBtn.disabled = false;
-                submitBtn.innerText = 'Log In';
-                registerFailedAttempt();
-
-                if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found') {
-                    showError(`Invalid email or password. (${MAX_ATTEMPTS - failedAttempts} attempts left)`);
-                } else if (error.code === 'auth/too-many-requests') {
-                    showError('Too many attempts. Please wait and try again later.');
-                } else {
-                    showError(error.message || 'Login failed. Please try again.');
-                }
-            }
-        };
-
+        /* ---------- FORGOT PASSWORD ---------- */
         window.forgotPassword = async (e) => {
             e.preventDefault();
-            msgBox.className = 'message-box'; msgBox.innerText = "";
-            const email = document.getElementById('login-email').value.trim();
+            msgBox.className = 'message-box';
+            msgBox.innerText = '';
+
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
             if (!email) { showError('Please enter your email address first.'); return; }
 
             try {
+                await ensureAppCheck();
                 await sendPasswordResetEmail(auth, email);
-                msgBox.className = 'message-box success';
-                msgBox.innerText = 'Password reset link sent! Check your inbox.';
+                showSuccess('Password reset link sent! Check your inbox (and spam).');
             } catch (error) {
-                showError('Failed to send reset email. Check the email address.');
+                console.error('[reset] error:', error.code, error.message);
+                showError('Failed to send reset email: ' + (error.code || error.message));
             }
         };
 
-        function showError(msg) {
-            msgBox.className = 'message-box error';
-            msgBox.innerText = msg;
+        /* ---------- AI WIDGET ---------- */
+        const aiBubble = document.getElementById('ai-bubble');
+        let aiTimeout;
+
+        window.addEventListener('load', () => {
+            setTimeout(() => aiBubble.classList.add('show'), 1500);
+            setTimeout(() => aiBubble.classList.remove('show'), 8000);
+        });
+
+        window.toggleAI = () => {
+            aiBubble.classList.toggle('show');
+            if (aiBubble.classList.contains('show')) {
+                aiBubble.innerHTML = 'I am Jakipot AI. I am here to help you log in!';
+            }
+        };
+
+        function aiSpeak(message) {
+            clearTimeout(aiTimeout);
+            aiBubble.innerHTML = message;
+            aiBubble.classList.add('show');
+            aiTimeout = setTimeout(() => aiBubble.classList.remove('show'), 4000);
         }
 
         ['login-email', 'login-password'].forEach(id => {
-            document.getElementById(id).addEventListener('input', () => { msgBox.innerText = ""; });
+            document.getElementById(id).addEventListener('input', () => {
+                msgBox.innerText = '';
+            });
         });
+
+        // Tell the fallback script everything loaded fine
+        window.__firebaseLoaded = true;
     </script>
 </body>
 </html>
